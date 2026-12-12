@@ -2394,6 +2394,36 @@
 
             <div class="col-12 col-md-4 mb-4">
 
+                <a href="all_work.php">
+
+                    <div class="card">
+
+                        <div
+
+                            style="background-image: url('img/1.png'); background-size: cover; background-position: center; width:100%; height:200px;">
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">Upcoming Event Dates</h5>
+
+                            <p class="card-text">
+
+                                Stay updated with our upcoming workshops, bootcamps, seminars, and event schedules. Check dates, explore details, and book your slot early!</p>
+
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+
+            <div class="col-12 col-md-4 mb-4">
+
                 <a href="https://forms.gle/viQvrCTnkdgmyTb48">
 
                     <div class="card">
