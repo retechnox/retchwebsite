@@ -4,13 +4,21 @@ session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
+    $password = trim((string)($_POST['password'] ?? ''));
     $authenticated = false;
 
+    $getEnvVar = static function (string $key): string {
+        $val = getenv($key);
+        if ($val === false || $val === '') {
+            $val = $_ENV[$key] ?? ($_SERVER[$key] ?? '');
+        }
+        return trim((string)$val);
+    };
+
     // 1. Check Render environment variables (ADMIN_USERNAME / ADMIN_PASSWORD)
-    $envUser = getenv('ADMIN_USERNAME');
-    $envPass = getenv('ADMIN_PASSWORD');
-    if ($envUser !== false && $envUser !== '' && $envPass !== false && $envPass !== '') {
+    $envUser = $getEnvVar('ADMIN_USERNAME');
+    $envPass = $getEnvVar('ADMIN_PASSWORD');
+    if ($envUser !== '' && $envPass !== '') {
         if (hash_equals($envUser, $username) && hash_equals($envPass, $password)) {
             $authenticated = true;
         }
