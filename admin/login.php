@@ -1,29 +1,48 @@
 <?php
 ob_start();
 session_start();
-$pdo = include 'db.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
-    $hashedPassword = md5($password); // Hash before passing
+    $username = trim((string)($_POST['username'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+    $authenticated = false;
 
-    try {
-        $stmt = $pdo->prepare("SELECT * FROM admins WHERE username = :username AND password = :password");
-        $stmt->bindParam(':username', $username, PDO::PARAM_STR);
-        $stmt->bindParam(':password', $hashedPassword, PDO::PARAM_STR);
-
-        $stmt->execute();
-
-        if ($stmt->rowCount() > 0) {
-            $_SESSION['loggedin'] = true;
-            header("Location: admin.php");
-            exit();
-        } else {
-            $error = "Invalid username or password.";
+    // 1. Check Render environment variables (ADMIN_USERNAME / ADMIN_PASSWORD)
+    $envUser = getenv('ADMIN_USERNAME');
+    $envPass = getenv('ADMIN_PASSWORD');
+    if ($envUser !== false && $envUser !== '' && $envPass !== false && $envPass !== '') {
+        if (hash_equals($envUser, $username) && hash_equals($envPass, $password)) {
+            $authenticated = true;
         }
-    } catch (PDOException $e) {
-        die("Error: " . $e->getMessage());
+    }
+
+    // 2. Fallback to existing MySQL admins table if not authenticated via env vars
+    if (!$authenticated) {
+        try {
+            $pdo = include 'db.php';
+            $hashedPassword = md5($password);
+            $stmt = $pdo->prepare("SELECT * FROM admins WHERE username = :username AND password = :password");
+            $stmt->bindParam(':username', $username, PDO::PARAM_STR);
+            $stmt->bindParam(':password', $hashedPassword, PDO::PARAM_STR);
+            $stmt->execute();
+
+            if ($stmt->rowCount() > 0) {
+                $authenticated = true;
+            }
+        } catch (PDOException $e) {
+            if ($envUser === false || $envUser === '') {
+                die("Error: " . $e->getMessage());
+            }
+        }
+    }
+
+    if ($authenticated) {
+        session_regenerate_id(true);
+        $_SESSION['loggedin'] = true;
+        header("Location: admin.php");
+        exit();
+    } else {
+        $error = "Invalid username or password.";
     }
 }
 ob_end_flush();
