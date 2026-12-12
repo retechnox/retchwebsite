@@ -12,18 +12,15 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Tuitions</title>
+    <title>All Internships</title>
+    <link rel="preconnect" href="https://stackpath.bootstrapcdn.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
     <style>
         /* Custom CSS for the headline */
         body {
@@ -31,8 +28,12 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
             color: #fff; /* White text by default */
         }
 
+        a, button, .btn {
+            touch-action: manipulation;
+        }
+
         .headline {
-            color: #007bff; /* Bootstrap primary blue */
+            color: #38bdf8;
             font-weight: 700;
             text-align: center;
             margin-bottom: 20px;
@@ -41,48 +42,17 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
         .card {
             position: relative;
             border-radius: 15px;
-          
-            transition: box-shadow 0.3s ease-in-out;
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             background: white;
             z-index: 1;
             overflow: hidden;
-            /* Add background blue glow */
         }
 
-        /* Pseudo-element to create the glowing, moving gradient border */
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            border-radius: inherit;
-            padding: 2px;
-            background: linear-gradient(90deg,
-                    rgba(255, 255, 255, 0) 25%,
-                    rgba(0, 123, 255, 0.8) 50%,
-                    rgba(255, 0, 122, 0.8) 75%,
-                    rgba(255, 255, 255, 0) 100%);
-            -webkit-mask:
-                linear-gradient(#fff 0 0) content-box,
-                linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            z-index: -1;
-            background-size: 300% 300%;
-            animation: glowingMove 4s linear infinite;
-        }
-
-        /* Keyframes for the snake-like gradient movement */
-        @keyframes glowingMove {
-            0% {
-                background-position: 0% 50%;
-            }
-
-            100% {
-                background-position: 100% 50%;
-            }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.2);
         }
 
         .card-body {
@@ -317,8 +287,7 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
             echo '<div class="col-16 col-md-3 mb-3">';
             echo '<div class="card h-100">';
 
-            echo '<img src="admin/intern/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Internship Image" style="    height: 150px;
-    object-fit: contain">';
+            echo '<img src="admin/intern/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Internship Image" loading="lazy" decoding="async" style="height: 150px; object-fit: contain">';
 
             echo '<div class="card-body">';
             echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
@@ -552,6 +521,20 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
         </footer>
 
 
+<script>
+(function () {
+    const prefetched = new Set();
+    document.addEventListener('pointerover', function (e) {
+        const a = e.target.closest('a[href]');
+        if (!a || a.origin !== window.location.origin || a.href.indexOf('/admin/') !== -1 || prefetched.has(a.href)) return;
+        prefetched.add(a.href);
+        const l = document.createElement('link');
+        l.rel = 'prefetch';
+        l.href = a.href;
+        document.head.appendChild(l);
+    }, { passive: true });
+})();
+</script>
 </body>
 
 </html>

@@ -8,10 +8,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 
+    <!-- Preconnect for faster CDN & font loading -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Prerender internal pages on hover/pointerdown in Chromium browsers -->
+    <script type="speculationrules">
+    {
+        "prerender": [
+            {
+                "where": {
+                    "and": [
+                        { "href_matches": "/*.php*" },
+                        { "not": { "href_matches": "/admin/*" } }
+                    ]
+                },
+                "eagerness": "moderate"
+            }
+        ]
+    }
+    </script>
 
     <style>
         :root {
@@ -42,15 +65,18 @@
             overflow-x: hidden;
         }
 
+        a, button, .btn, .program-card {
+            touch-action: manipulation;
+        }
+
         /* ================= NAVBAR ================= */
         .rtx-navbar {
             position: sticky;
             top: 0;
             z-index: 1000;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
+            background: #ffffff;
             border-bottom: 1px solid rgba(12, 29, 51, 0.08);
-            box-shadow: 0 4px 20px rgba(5, 10, 20, 0.06);
+            box-shadow: 0 4px 16px rgba(5, 10, 20, 0.06);
             padding: 12px 40px;
             display: flex;
             align-items: center;
@@ -510,6 +536,7 @@
             display: flex;
             gap: 22px;
             width: max-content;
+            will-change: transform;
             animation: scroll-left 32s linear infinite;
         }
 
@@ -659,9 +686,16 @@
         .program-thumb {
             width: 100%;
             height: 210px;
-            background-size: cover;
-            background-position: center;
+            overflow: hidden;
             position: relative;
+            background-color: var(--rtx-dark-blue);
+        }
+
+        .program-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .program-thumb::after {
@@ -775,6 +809,7 @@
             align-items: center;
             height: 100%;
             width: max-content;
+            will-change: transform;
             animation: gallery-scroll 30s linear infinite;
         }
 
@@ -1394,7 +1429,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="all_internship.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb" style="background-image: url('img/3.jpg');"></div>
+                            <div class="program-thumb"><img src="img/3.jpg" alt="Internships" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Internships</h5>
                                 <p>
@@ -1411,7 +1446,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="all_work.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb" style="background-image: url('img/my.jpg');"></div>
+                            <div class="program-thumb"><img src="img/my.jpg" alt="Workshops and Events" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Workshops &amp; Events</h5>
                                 <p>
@@ -1428,7 +1463,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="all_tut.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb" style="background-image: url('img/2.jpg');"></div>
+                            <div class="program-thumb"><img src="img/2.jpg" alt="Tuition" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Tuition</h5>
                                 <p>
@@ -1445,7 +1480,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="master.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb" style="background-image: url('img/101.jpg');"></div>
+                            <div class="program-thumb"><img src="img/101.jpg" alt="Master Course" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Master Course</h5>
                                 <p>
@@ -1462,7 +1497,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="upcoming_events.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb" style="background-image: url('img/1.png');"></div>
+                            <div class="program-thumb"><img src="img/1.png" alt="Upcoming Event Dates" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Upcoming Event Dates</h5>
                                 <p>
@@ -1478,7 +1513,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb" style="background-image: url('img/2.png');"></div>
+                            <div class="program-thumb"><img src="img/2.png" alt="Campus Ambassador" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Campus Ambassador</h5>
                                 <p>
@@ -1521,18 +1556,18 @@
 
         <div class="gallery-container">
             <div class="image-track" id="imageTrack">
-                <img src="img/f1.jpg" alt="Retechnox Event 1">
-                <img src="img/f2.jpg" alt="Retechnox Event 2">
-                <img src="img/f3.jpg" alt="Retechnox Event 3">
-                <img src="img/f4.jpg" alt="Retechnox Event 4">
-                <img src="img/f5.jpg" alt="Retechnox Event 5">
-                <img src="img/f6.jpg" alt="Retechnox Event 6">
-                <img src="img/f7.jpg" alt="Retechnox Event 7">
-                <img src="img/f8.jpg" alt="Retechnox Event 8">
-                <img src="img/f9.jpg" alt="Retechnox Event 9">
-                <img src="img/f10.jpg" alt="Retechnox Event 10">
-                <img src="img/f11.jpg" alt="Retechnox Event 11">
-                <img src="img/f12.jpg" alt="Retechnox Event 12">
+                <img src="img/f1.jpg" alt="Retechnox Event 1" loading="lazy" decoding="async">
+                <img src="img/f2.jpg" alt="Retechnox Event 2" loading="lazy" decoding="async">
+                <img src="img/f3.jpg" alt="Retechnox Event 3" loading="lazy" decoding="async">
+                <img src="img/f4.jpg" alt="Retechnox Event 4" loading="lazy" decoding="async">
+                <img src="img/f5.jpg" alt="Retechnox Event 5" loading="lazy" decoding="async">
+                <img src="img/f6.jpg" alt="Retechnox Event 6" loading="lazy" decoding="async">
+                <img src="img/f7.jpg" alt="Retechnox Event 7" loading="lazy" decoding="async">
+                <img src="img/f8.jpg" alt="Retechnox Event 8" loading="lazy" decoding="async">
+                <img src="img/f9.jpg" alt="Retechnox Event 9" loading="lazy" decoding="async">
+                <img src="img/f10.jpg" alt="Retechnox Event 10" loading="lazy" decoding="async">
+                <img src="img/f11.jpg" alt="Retechnox Event 11" loading="lazy" decoding="async">
+                <img src="img/f12.jpg" alt="Retechnox Event 12" loading="lazy" decoding="async">
             </div>
         </div>
     </section>
@@ -1653,7 +1688,7 @@
     </footer>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
         function openNav() {
             document.getElementById("myNav").style.height = "100%";
@@ -1662,6 +1697,28 @@
         function closeNav() {
             document.getElementById("myNav").style.height = "0%";
         }
+
+        // Instant prefetch on hover/touchstart for near-zero click latency
+        (function () {
+            const prefetched = new Set();
+            function prefetchUrl(url) {
+                if (!url || prefetched.has(url)) return;
+                if (url.indexOf('/admin/') !== -1) return;
+                prefetched.add(url);
+                const link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = url;
+                document.head.appendChild(link);
+            }
+            function handleIntent(e) {
+                const anchor = e.target.closest('a[href]');
+                if (!anchor) return;
+                if (anchor.origin !== window.location.origin) return;
+                prefetchUrl(anchor.href);
+            }
+            document.addEventListener('pointerover', handleIntent, { passive: true });
+            document.addEventListener('touchstart', handleIntent, { passive: true });
+        })();
 
         // WhatsApp Chat Widget
         document.addEventListener('DOMContentLoaded', function () {

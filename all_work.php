@@ -7,20 +7,19 @@ $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
 
 <!DOCTYPE html>
 <html lang="en">
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Workshops</title>
+    <link rel="preconnect" href="https://stackpath.bootstrapcdn.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
     <style>
         /* Custom CSS for the headline */
         body {
@@ -28,8 +27,12 @@ $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
             color: #fff; /* White text by default */
         }
 
+        a, button, .btn {
+            touch-action: manipulation;
+        }
+
         .headline {
-            color: #007bff; /* Bootstrap primary blue */
+            color: #38bdf8;
             font-weight: 700;
             text-align: center;
             margin-bottom: 20px;
@@ -38,44 +41,17 @@ $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
         .card {
             position: relative;
             border-radius: 15px;
-            transition: box-shadow 0.3s ease-in-out;
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             background: white;
             z-index: 1;
             overflow: hidden;
         }
 
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            border-radius: inherit;
-            padding: 2px;
-            background: linear-gradient(90deg,
-                    rgba(255, 255, 255, 0) 25%,
-                    rgba(0, 123, 255, 0.8) 50%,
-                    rgba(255, 0, 122, 0.8) 75%,
-                    rgba(255, 255, 255, 0) 100%);
-            -webkit-mask:
-                linear-gradient(#fff 0 0) content-box,
-                linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            z-index: -1;
-            background-size: 300% 300%;
-            animation: glowingMove 4s linear infinite;
-        }
-
-        @keyframes glowingMove {
-            0% {
-                background-position: 0% 50%;
-            }
-
-            100% {
-                background-position: 100% 50%;
-            }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.2);
         }
 
         .card-body {
@@ -309,7 +285,7 @@ $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
                 echo '<div class="card h-100">';
 
                 // Display the workshop image; update the image path as needed
-                echo '<img src="admin/workshop/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Workshop Image">';
+                echo '<img src="admin/workshop/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Workshop Image" loading="lazy" decoding="async">';
 
                 echo '<div class="card-body">';
 
@@ -508,9 +484,23 @@ $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
         </footer>
 
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js" defer></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" defer></script>
+    <script>
+    (function () {
+        const prefetched = new Set();
+        document.addEventListener('pointerover', function (e) {
+            const a = e.target.closest('a[href]');
+            if (!a || a.origin !== window.location.origin || a.href.indexOf('/admin/') !== -1 || prefetched.has(a.href)) return;
+            prefetched.add(a.href);
+            const l = document.createElement('link');
+            l.rel = 'prefetch';
+            l.href = a.href;
+            document.head.appendChild(l);
+        }, { passive: true });
+    })();
+    </script>
 </body>
 
 </html>

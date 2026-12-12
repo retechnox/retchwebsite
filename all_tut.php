@@ -13,19 +13,23 @@ $stmt = $pdo->query('SELECT * FROM tuitions ORDER BY created_at DESC');
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Tuitions</title>
+    <link rel="preconnect" href="https://stackpath.bootstrapcdn.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
     
     <style>
         body {
             background-color: black;
             color: #fff;
+        }
+
+        a, button, .btn {
+            touch-action: manipulation;
         }
 
         .headline {
@@ -278,7 +282,7 @@ $stmt = $pdo->query('SELECT * FROM tuitions ORDER BY created_at DESC');
                 echo '<div class="card h-100">';
                 
                 // Tuition image
-                echo '<img src="admin/tut/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Tuition Image">';
+                echo '<img src="admin/tut/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Tuition Image" loading="lazy" decoding="async">';
                 
                 echo '<div class="card-body">';
                 
@@ -475,9 +479,23 @@ $stmt = $pdo->query('SELECT * FROM tuitions ORDER BY created_at DESC');
                     href="https://www.instagram.com/crem.create/">crem.create</a> </div>
         </footer>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npam/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js" defer></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" defer></script>
+    <script>
+    (function () {
+        const prefetched = new Set();
+        document.addEventListener('pointerover', function (e) {
+            const a = e.target.closest('a[href]');
+            if (!a || a.origin !== window.location.origin || a.href.indexOf('/admin/') !== -1 || prefetched.has(a.href)) return;
+            prefetched.add(a.href);
+            const l = document.createElement('link');
+            l.rel = 'prefetch';
+            l.href = a.href;
+            document.head.appendChild(l);
+        }, { passive: true });
+    })();
+    </script>
 </body>
 
 </html>
