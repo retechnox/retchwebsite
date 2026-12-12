@@ -1155,7 +1155,7 @@
             gap: 22px;
             width: max-content;
             will-change: transform;
-            animation: scroll-left 32s linear infinite;
+            animation: scroll-left 22s linear infinite;
         }
 
         .scroll-container:hover .scroll-content {
@@ -1514,7 +1514,7 @@
             height: 100%;
             width: max-content;
             will-change: transform;
-            animation: gallery-scroll 30s linear infinite;
+            animation: gallery-scroll 24s linear infinite;
         }
 
         .gallery-container:hover .image-track {
@@ -2161,7 +2161,7 @@
     </div>
 
     <!-- Hero Carousel -->
-    <div id="carouselExample" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="4000">
+    <div id="carouselExample" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="3200">
         <div class="carousel-inner">
             <!-- Slide 1: Internships -->
             <div class="carousel-item active">
@@ -2894,7 +2894,7 @@
                 images.forEach(image => {
                     imageTrack.appendChild(image.cloneNode(true));
                 });
-                imageTrack.style.animationDuration = Math.max(18, images.length * 2.5) + 's';
+                imageTrack.style.animationDuration = Math.max(15, images.length * 2.0) + 's';
             }
 
             // Animated counters on scroll
