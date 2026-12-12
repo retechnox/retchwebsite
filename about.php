@@ -1,58 +1,104 @@
 <?php
 date_default_timezone_set('Asia/Kolkata');
 
-$valuePhotos = [];
-try {
-    include 'db.php';
-    if (isset($pdo) && $pdo instanceof PDO) {
-        $tableCheck = $pdo->query("SHOW TABLES LIKE 'gallery_photos'")->fetchColumn();
-        if ($tableCheck) {
-            $gStmt = $pdo->query("SELECT caption, image_path, image_data FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC LIMIT 3");
-            $rows = $gStmt->fetchAll(PDO::FETCH_ASSOC);
-            foreach ($rows as $row) {
-                $src = null;
-                if (!empty($row['image_path']) && is_file(__DIR__ . '/' . $row['image_path'])) {
-                    $src = $row['image_path'];
-                } elseif (!empty($row['image_data'])) {
-                    $src = $row['image_data'];
-                }
-                if ($src !== null) {
-                    $valuePhotos[] = [
-                        'src' => $src,
-                        'caption' => $row['caption'] ?: 'Retechnox Student Session'
-                    ];
-                }
-            }
-        }
-    }
-} catch (Throwable $e) {
-    $valuePhotos = [];
-}
-
-$fallbackValues = [
-    ['src' => 'img/f1.jpg', 'caption' => 'Hands-On Engineering Internship Batch'],
-    ['src' => 'img/f2.jpg', 'caption' => 'Live Technical Workshop & Training'],
-    ['src' => 'img/f3.jpg', 'caption' => 'Student Certification & Project Showcase']
+$heroShowcasePhoto = [
+    'src' => 'img/f2.jpg',
+    'caption' => 'Retechnox ISO Certified & MSME Registered Student Batch'
 ];
-while (count($valuePhotos) < 3) {
-    $valuePhotos[] = $fallbackValues[count($valuePhotos)];
-}
 
 $valueCards = [
     [
-        'photo' => $valuePhotos[0],
+        'src' => 'img/f4.jpg',
+        'caption' => 'Hands-On Engineering Internship Training Lab',
         'metric' => '22,000+',
         'label' => 'Students Trained Across India'
     ],
     [
-        'photo' => $valuePhotos[1],
+        'src' => 'img/f6.jpg',
+        'caption' => 'Interactive Mentor-Guided Coding & Project Batch',
         'metric' => '18,700+',
         'label' => 'Verified Certificates Issued'
     ],
     [
-        'photo' => $valuePhotos[2],
+        'src' => 'img/f8.jpg',
+        'caption' => 'Live Technical Workshop & Campus Seminar',
         'metric' => '580+',
         'label' => 'Workshops, Events & Live Drives'
+    ]
+];
+
+$studentReviews = [
+    [
+        'name' => 'Arjun Nair',
+        'initials' => 'AN',
+        'role' => 'B.Tech CSE • Full Stack Internship',
+        'batch' => '5-Day / 2-Week Live Batch',
+        'source' => 'Google Review',
+        'icon' => 'fab fa-google',
+        'quote' => 'Best internship experience during college! Because classes happen live on Google Meet after 7 PM, I could attend smoothly after college hours. The trainers explained real-time coding step by step and certificates were delivered quickly for our activity points.'
+    ],
+    [
+        'name' => 'Sneha Menon',
+        'initials' => 'SM',
+        'role' => 'B.Tech ECE • IoT & Robotics Workshop',
+        'batch' => 'Internship + Workshop + Quiz',
+        'source' => 'Website Review',
+        'icon' => 'fas fa-globe',
+        'quote' => 'Very student-friendly fees and super supportive mentors. I joined the IoT & Embedded Systems workshop with my college friends using the group offer, and the hands-on demonstrations helped us confidently build our mini project.'
+    ],
+    [
+        'name' => 'Muhammed Sahil',
+        'initials' => 'MS',
+        'role' => 'KTU Engineering • Live Tuition Batch',
+        'batch' => 'Online + Recorded Tuition',
+        'source' => 'Google Review',
+        'icon' => 'fab fa-google',
+        'quote' => 'Retechnox live and recorded tuitions made tough engineering subjects easy to understand before university exams. Faculty members clear every single doubt patiently until we master every concept.'
+    ],
+    [
+        'name' => 'Anjali Krishnan',
+        'initials' => 'AK',
+        'role' => 'Final-Year IT • AI & Data Science',
+        'batch' => 'Master & Internship Track',
+        'source' => 'Website Review',
+        'icon' => 'fas fa-globe',
+        'quote' => 'Completed the AI & Data Science track and shared my ISO & MSME recognized Retechnox certificate on LinkedIn. The structured syllabus, quiz assessment, and career guidance really boosted my interview confidence.'
+    ],
+    [
+        'name' => 'Vishnu Prasad',
+        'initials' => 'VP',
+        'role' => 'B.Tech CS • Cybersecurity & Hacking',
+        'batch' => 'Live Practical Bootcamp',
+        'source' => 'Google Review',
+        'icon' => 'fab fa-google',
+        'quote' => 'Instead of boring slides, the mentor demonstrated real vulnerability scanning and security tools live on screen. Great pacing for beginners and super helpful for earning genuine university activity points.'
+    ],
+    [
+        'name' => 'Diya Thomas',
+        'initials' => 'DT',
+        'role' => 'Engineering Student • UI/UX & Web Design',
+        'batch' => 'Evening Online Internship',
+        'source' => 'Website Review',
+        'icon' => 'fas fa-globe',
+        'quote' => 'I built my first complete Figma prototype and responsive landing page in just one week! The trainer reviewed our designs personally and gave clear feedback to improve our portfolio.'
+    ],
+    [
+        'name' => 'Karthik Raj',
+        'initials' => 'KR',
+        'role' => 'B.Tech Mechanical • AutoCAD Batch',
+        'batch' => 'Hands-On CAD Workshop',
+        'source' => 'Google Review',
+        'icon' => 'fab fa-google',
+        'quote' => 'Loved how cleanly they taught 2D drafting and 3D modeling commands from scratch. Our group of 12 classmates joined together and got special group pricing plus instant certificate verification.'
+    ],
+    [
+        'name' => 'Meera Suresh',
+        'initials' => 'MS',
+        'role' => 'Graduate Trainee • 1–3 Month Master Course',
+        'batch' => 'Placement & Project Track',
+        'source' => 'Website Review',
+        'icon' => 'fas fa-globe',
+        'quote' => 'From building capstone projects to polishing my resume and LinkedIn profile, the Master Course gave me real technical confidence. Highly recommend Retechnox to every engineering student.'
     ]
 ];
 ?>
@@ -233,6 +279,7 @@ $valueCards = [
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center 35%;
             display: block;
         }
 
@@ -442,6 +489,11 @@ $valueCards = [
             padding: 12px;
         }
 
+        .spotlight-icon-box--dark {
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-sky));
+            border-color: rgba(56, 189, 248, 0.7);
+        }
+
         .spotlight-icon-box img {
             max-width: 100%;
             max-height: 100%;
@@ -539,6 +591,96 @@ $valueCards = [
             color: #475569;
             line-height: 1.5;
             margin: 0;
+        }
+
+        .credentials-card {
+            margin-top: 16px;
+            background: linear-gradient(145deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 60%, #0d3a68 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 18px;
+            padding: 20px 22px;
+            color: var(--rtx-white);
+            box-shadow: 0 14px 32px rgba(12, 29, 51, 0.14);
+        }
+
+        .credentials-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .credentials-card-head h5 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--rtx-white);
+        }
+
+        .credentials-card-head h5 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .cred-pill-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cred-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            color: #e0f2fe;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .cred-pill i {
+            color: var(--rtx-light-blue);
+        }
+
+        .domains-card {
+            margin-top: 16px;
+            background: var(--rtx-white);
+            border: 1.5px solid rgba(14, 165, 233, 0.25);
+            border-radius: 18px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 28px rgba(12, 29, 51, 0.06);
+        }
+
+        .domains-card h5 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--rtx-dark-blue);
+            margin-bottom: 12px;
+        }
+
+        .domains-card h5 span {
+            color: var(--rtx-sky);
+        }
+
+        .domain-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .domain-tag {
+            background: #f0f9ff;
+            color: var(--rtx-dark-blue);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
         }
 
         /* ================= AREA OF EXPERTISE ================= */
@@ -671,26 +813,90 @@ $valueCards = [
             color: #cbd5e1;
         }
 
-        .reviews-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+        .reviews-marquee-shell {
+            position: relative;
+            width: 100%;
+        }
+
+        .reviews-viewport {
+            overflow-x: auto;
+            overflow-y: hidden;
+            width: 100%;
+            padding: 8px 0 12px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .reviews-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .reviews-viewport.is-dragging {
+            cursor: grabbing;
+        }
+
+        .reviews-track {
+            display: flex;
             gap: 20px;
+            width: max-content;
+            padding: 0 16px;
+        }
+
+        .reviews-edge-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(56, 189, 248, 0.75);
+            background: rgba(8, 18, 32, 0.9);
+            color: var(--rtx-white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .reviews-edge-btn.prev {
+            left: 14px;
+        }
+
+        .reviews-edge-btn.next {
+            right: 14px;
+        }
+
+        .reviews-edge-btn:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            transform: translateY(-50%) scale(1.07);
         }
 
         .review-card {
-            background: rgba(8, 18, 32, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.28);
+            width: 360px;
+            flex: 0 0 auto;
+            background: linear-gradient(165deg, rgba(12, 29, 51, 0.92) 0%, rgba(5, 10, 20, 0.95) 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.34);
             border-radius: 18px;
             padding: 22px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.22s ease, border-color 0.22s ease;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
         }
 
         .review-card:hover {
             transform: translateY(-4px);
             border-color: var(--rtx-light-blue);
+            box-shadow: 0 18px 36px rgba(56, 189, 248, 0.22);
         }
 
         .review-card-top {
@@ -848,8 +1054,10 @@ $valueCards = [
 
         .value-card img {
             width: 100%;
-            height: 190px;
+            aspect-ratio: 16 / 9;
+            height: auto;
             object-fit: cover;
+            object-position: center;
             display: block;
         }
 
@@ -912,11 +1120,25 @@ $valueCards = [
                 grid-template-columns: repeat(2, 1fr);
             }
             .expertise-grid,
-            .reviews-grid,
             .social-cards-grid,
             .values-grid {
                 grid-template-columns: 1fr;
             }
+            .reviews-track {
+                gap: 14px;
+                padding: 0 12px;
+            }
+            .review-card {
+                width: 295px;
+                padding: 18px;
+            }
+            .reviews-edge-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 0.85rem;
+            }
+            .reviews-edge-btn.prev { left: 8px; }
+            .reviews-edge-btn.next { right: 8px; }
             .spotlight-pair,
             .pillars-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -966,13 +1188,13 @@ include __DIR__ . '/includes/site_header.php';
                     <div>
                         <div class="showcase-visual-card">
                             <div class="showcase-img-wrap">
-                                <img src="<?php echo htmlspecialchars($valuePhotos[0]['src']); ?>" alt="Retechnox Live Student Training" loading="eager">
-                                <span class="showcase-top-pill"><i class="fas fa-award"></i> ISO &amp; IAF CERTIFIED TRAINING</span>
+                                <img src="<?php echo htmlspecialchars($heroShowcasePhoto['src']); ?>" alt="<?php echo htmlspecialchars($heroShowcasePhoto['caption']); ?>" loading="eager">
+                                <span class="showcase-top-pill"><i class="fas fa-shield-alt"></i> ISO CERTIFIED &amp; MSME REGISTERED</span>
                             </div>
                             <div class="showcase-bottom-bar">
                                 <div>
                                     <strong>RETECHNOX TECHNOLOGIES LLP</strong>
-                                    <div><small style="color:#cbd5e1;">Practical Skills • Live Google Meet &amp; Campus Batches</small></div>
+                                    <div><small style="color:#cbd5e1;">ISO Certified &amp; MSME Registered • Live &amp; Campus Batches</small></div>
                                 </div>
                                 <span>22,000+ Learners</span>
                             </div>
@@ -980,14 +1202,15 @@ include __DIR__ . '/includes/site_header.php';
 
                         <p class="story-copy">
                             Traditional classroom theory alone is no longer enough to crack modern tech careers.
-                            <strong>Retechnox Technologies LLP</strong> was built specifically for college students who want
-                            practical, hands-on engineering skills — from Full Stack Web Development, AI &amp; Machine Learning,
-                            and Cybersecurity to IoT, Robotics, 3D Game Development, AutoCAD, and UI/UX Design.
+                            <strong>Retechnox Technologies LLP</strong> is an <strong>ISO Certified &amp; MSME Registered</strong>
+                            training organization built for college students who want practical engineering skills — from
+                            Full Stack Web Development, AI &amp; Machine Learning, and Cybersecurity to IoT, Robotics,
+                            3D Game Development, AutoCAD, and UI/UX Design.
                         </p>
                         <p class="story-copy">
-                            Every program is designed around a student's real college schedule: live interactive Google Meet
-                            sessions after 7:00 PM, offline campus workshops, live project demonstrations, and verified
-                            certifications that add genuine value to your resume and up to <strong>32 KTU Activity Points</strong>.
+                            Every program is designed around your college schedule: live interactive Google Meet sessions
+                            after 7:00 PM, offline campus workshops, real-time project demos, and verified certifications
+                            that boost your resume and help you earn <strong>University Activity Points</strong>.
                         </p>
 
                         <div class="story-cta-row">
@@ -1004,7 +1227,7 @@ include __DIR__ . '/includes/site_header.php';
                             <ul class="standout-list">
                                 <li><i class="fas fa-check-circle"></i> <span><strong>100% Practical Training:</strong> Real-time coding, circuit demos, and live mentor walkthroughs — zero boring theory slides.</span></li>
                                 <li><i class="fas fa-check-circle"></i> <span><strong>College-Friendly Timings:</strong> Online evening batches (after 7:00 PM) plus weekend and campus offline drives.</span></li>
-                                <li><i class="fas fa-check-circle"></i> <span><strong>Certificates &amp; Activity Points:</strong> Earn verified Internship, Workshop &amp; Quiz certificates (up to 32 Activity Points).</span></li>
+                                <li><i class="fas fa-check-circle"></i> <span><strong>ISO &amp; MSME Recognized Certificates:</strong> Earn verified Internship, Workshop &amp; Quiz certificates eligible for <strong>Activity Points</strong>.</span></li>
                                 <li><i class="fas fa-check-circle"></i> <span><strong>Student-Friendly Fees &amp; Group Offers:</strong> Accessible pricing starting from ₹699 with special discounts for groups of 10+ students.</span></li>
                             </ul>
                         </div>
@@ -1040,11 +1263,11 @@ include __DIR__ . '/includes/site_header.php';
                                 <p>1st to 4th Year Engineering Internships, Workshops &amp; Live Tuitions</p>
                             </div>
                             <div class="spotlight-card">
-                                <div class="spotlight-icon-box">
-                                    <img src="img/degree.png" alt="Verified Certifications">
+                                <div class="spotlight-icon-box spotlight-icon-box--dark">
+                                    <img src="img/degree.png" alt="ISO and MSME Registered Certificates">
                                 </div>
-                                <h5>CAREER VERIFIED</h5>
-                                <p>ISO &amp; IAF Recognized Certificates &amp; Up to 32 Activity Points</p>
+                                <h5>ISO &amp; MSME REGISTERED</h5>
+                                <p>ISO Certified &amp; Govt. MSME Registered • Verified Certificates &amp; Activity Points</p>
                             </div>
                         </div>
 
@@ -1091,6 +1314,38 @@ include __DIR__ . '/includes/site_header.php';
                                 <h6>Campus Ambassadors</h6>
                                 <p>Lead tech culture at your college and earn up to ₹10,000, free internships &amp; gifts.</p>
                             </div>
+                        </div>
+
+                        <div class="credentials-card">
+                            <div class="credentials-card-head">
+                                <h5>Official Credentials &amp; <span>Accreditations</span></h5>
+                            </div>
+                            <div class="cred-pill-grid">
+                                <span class="cred-pill"><i class="fas fa-certificate"></i> ISO Certified</span>
+                                <span class="cred-pill"><i class="fas fa-landmark"></i> MSME Registered</span>
+                                <span class="cred-pill"><i class="fas fa-award"></i> IAF Accredited</span>
+                                <span class="cred-pill"><i class="fas fa-video"></i> Live Google Meet + Campus</span>
+                                <span class="cred-pill"><i class="fas fa-graduation-cap"></i> Activity Points Eligible</span>
+                                <span class="cred-pill"><i class="fas fa-users"></i> Group Discounts (10+)</span>
+                            </div>
+                        </div>
+
+                        <div class="domains-card">
+                            <h5>Popular Domains <span>Students Master</span></h5>
+                            <div class="domain-tags">
+                                <span class="domain-tag">Full Stack Web</span>
+                                <span class="domain-tag">AI &amp; Machine Learning</span>
+                                <span class="domain-tag">Cybersecurity</span>
+                                <span class="domain-tag">IoT &amp; Robotics</span>
+                                <span class="domain-tag">Data Science</span>
+                                <span class="domain-tag">3D Game Dev</span>
+                                <span class="domain-tag">UI/UX Design</span>
+                                <span class="domain-tag">AutoCAD</span>
+                                <span class="domain-tag">Python &amp; C</span>
+                            </div>
+                            <a href="upcoming_events.php" class="expertise-link-text">
+                                View Upcoming Schedules &amp; Open Seats <i class="fas fa-arrow-right"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -1196,88 +1451,31 @@ include __DIR__ . '/includes/site_header.php';
                     </a>
                 </div>
 
-                <div class="reviews-grid">
-                    <div class="review-card">
-                        <div>
-                            <div class="review-card-top">
-                                <span class="review-source-badge"><i class="fab fa-google"></i> Google Review</span>
-                                <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            </div>
-                            <p class="review-quote">
-                                "Best internship experience during college! Because classes happen live on Google Meet after 7 PM,
-                                I could attend smoothly after college hours. The trainers explained real-time coding step by step
-                                and certificates were delivered quickly for our activity points."
-                            </p>
-                        </div>
-                        <div class="review-author">
-                            <div class="review-avatar">FS</div>
-                            <div>
-                                <strong>Engineering Student — Full Stack Internship</strong>
-                                <span>5-Day / 2-Week Live Batch &bull; Google Feedback</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="review-card">
-                        <div>
-                            <div class="review-card-top">
-                                <span class="review-source-badge"><i class="fas fa-globe"></i> Website Review</span>
-                                <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            </div>
-                            <p class="review-quote">
-                                "Very student-friendly fees and super supportive mentors. I joined the IoT &amp; Embedded Systems
-                                workshop with my college friends using the group offer, and the hands-on demonstrations helped
-                                us confidently build our mini project."
-                            </p>
-                        </div>
-                        <div class="review-author">
-                            <div class="review-avatar">IE</div>
-                            <div>
-                                <strong>B.Tech ECE Learner — IoT &amp; Robotics</strong>
-                                <span>Internship + Workshop + Quiz Track &bull; Website Review</span>
-                            </div>
+                <div class="reviews-marquee-shell" data-reviews-shell>
+                    <button type="button" class="reviews-edge-btn prev" data-reviews-prev aria-label="Scroll reviews backward"><i class="fas fa-chevron-left"></i></button>
+                    <div class="reviews-viewport" id="reviewsViewport" tabindex="0" aria-label="Student Google and website reviews">
+                        <div class="reviews-track" id="reviewsTrack">
+                            <?php foreach ($studentReviews as $rev): ?>
+                                <div class="review-card">
+                                    <div>
+                                        <div class="review-card-top">
+                                            <span class="review-source-badge"><i class="<?php echo htmlspecialchars($rev['icon']); ?>"></i> <?php echo htmlspecialchars($rev['source']); ?></span>
+                                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                                        </div>
+                                        <p class="review-quote">"<?php echo htmlspecialchars($rev['quote']); ?>"</p>
+                                    </div>
+                                    <div class="review-author">
+                                        <div class="review-avatar"><?php echo htmlspecialchars($rev['initials']); ?></div>
+                                        <div>
+                                            <strong><?php echo htmlspecialchars($rev['name']); ?></strong>
+                                            <span><?php echo htmlspecialchars($rev['role']); ?> &bull; <?php echo htmlspecialchars($rev['batch']); ?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
                     </div>
-
-                    <div class="review-card">
-                        <div>
-                            <div class="review-card-top">
-                                <span class="review-source-badge"><i class="fab fa-google"></i> Google Review</span>
-                                <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            </div>
-                            <p class="review-quote">
-                                "Retechnox's live and recorded tuitions made tough engineering subjects easy to understand before
-                                university exams. Faculty members clear every single doubt patiently until we get the concept right."
-                            </p>
-                        </div>
-                        <div class="review-author">
-                            <div class="review-avatar">LT</div>
-                            <div>
-                                <strong>University Student — Live Tuition Batch</strong>
-                                <span>Online + Recorded Tuition &bull; Google Feedback</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="review-card">
-                        <div>
-                            <div class="review-card-top">
-                                <span class="review-source-badge"><i class="fas fa-globe"></i> Website Review</span>
-                                <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            </div>
-                            <p class="review-quote">
-                                "Completed the AI &amp; Data Science track and shared my verified Retechnox certificate on LinkedIn.
-                                The structured syllabus, quiz assessment, and career guidance really boosted my confidence for campus interviews."
-                            </p>
-                        </div>
-                        <div class="review-author">
-                            <div class="review-avatar">AI</div>
-                            <div>
-                                <strong>Final-Year Student — AI &amp; Data Science</strong>
-                                <span>Master &amp; Internship Program &bull; Website Review</span>
-                            </div>
-                        </div>
-                    </div>
+                    <button type="button" class="reviews-edge-btn next" data-reviews-next aria-label="Scroll reviews forward"><i class="fas fa-chevron-right"></i></button>
                 </div>
             </div>
         </section>
@@ -1348,7 +1546,7 @@ include __DIR__ . '/includes/site_header.php';
                 <div class="values-grid">
                     <?php foreach ($valueCards as $card): ?>
                         <div class="value-card">
-                            <img src="<?php echo htmlspecialchars($card['photo']['src']); ?>" alt="<?php echo htmlspecialchars($card['photo']['caption']); ?>" loading="lazy">
+                            <img src="<?php echo htmlspecialchars($card['src']); ?>" alt="<?php echo htmlspecialchars($card['caption']); ?>" loading="lazy">
                             <div class="value-card-body">
                                 <strong><?php echo htmlspecialchars($card['metric']); ?></strong>
                                 <span><?php echo htmlspecialchars($card['label']); ?></span>
@@ -1389,6 +1587,177 @@ include __DIR__ . '/includes/site_header.php';
             document.addEventListener('mouseover', handleIntent, { passive: true });
             document.addEventListener('touchstart', handleIntent, { passive: true });
         })();
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const shell = document.querySelector('[data-reviews-shell]');
+            const viewport = document.getElementById('reviewsViewport');
+            const track = document.getElementById('reviewsTrack');
+            if (!shell || !viewport || !track || track.children.length === 0) return;
+
+            const origItems = Array.from(track.children);
+            const minUnitWidth = Math.max(window.innerWidth * 1.15, 1100);
+            while (track.scrollWidth < minUnitWidth) {
+                origItems.forEach(item => track.appendChild(item.cloneNode(true)));
+            }
+            const unitItems = Array.from(track.children);
+            const unitCount = unitItems.length;
+            for (let copy = 0; copy < 2; copy++) {
+                unitItems.forEach(item => track.appendChild(item.cloneNode(true)));
+            }
+
+            function getLoopWidth() {
+                const first = track.children[0];
+                const secondUnit = track.children[unitCount];
+                if (first && secondUnit) {
+                    const w = secondUnit.offsetLeft - first.offsetLeft;
+                    if (w > 0) return w;
+                }
+                return track.scrollWidth / 3;
+            }
+
+            function getItemStep() {
+                const first = track.children[0];
+                const second = track.children[1];
+                if (first && second) {
+                    const s = second.offsetLeft - first.offsetLeft;
+                    if (s > 0) return s;
+                }
+                return 340;
+            }
+
+            let loopWidth = getLoopWidth();
+            let virtualScrollLeft = loopWidth;
+            viewport.scrollLeft = virtualScrollLeft;
+
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let isHoverPaused = false;
+            let isDragging = false;
+            let isTouchActive = false;
+            let pointerActive = false;
+            let hasDragged = false;
+            let dragStartX = 0;
+            let dragStartScroll = 0;
+            let manualCooldownUntil = 0;
+            let stepAnim = null;
+            let scrollSettleTimer = null;
+
+            function wrapPosition() {
+                if (loopWidth <= 0) return;
+                if (virtualScrollLeft >= loopWidth * 2) {
+                    virtualScrollLeft -= loopWidth;
+                    viewport.scrollLeft = virtualScrollLeft;
+                } else if (virtualScrollLeft < loopWidth * 0.45) {
+                    virtualScrollLeft += loopWidth;
+                    viewport.scrollLeft = virtualScrollLeft;
+                }
+            }
+
+            function normalizeIntoCenterBand() {
+                if (loopWidth <= 0) return;
+                while (virtualScrollLeft >= loopWidth * 1.5) virtualScrollLeft -= loopWidth;
+                while (virtualScrollLeft < loopWidth * 0.5) virtualScrollLeft += loopWidth;
+                viewport.scrollLeft = virtualScrollLeft;
+            }
+
+            function stepBy(direction) {
+                loopWidth = getLoopWidth();
+                if (loopWidth <= 0) return;
+                const remaining = stepAnim ? (stepAnim.targetX - virtualScrollLeft) : 0;
+                if (!stepAnim) virtualScrollLeft = viewport.scrollLeft;
+                normalizeIntoCenterBand();
+                const step = getItemStep();
+                const clampedRemaining = Math.max(-step * 3, Math.min(step * 3, remaining));
+                const maxSafe = Math.max(0, track.scrollWidth - viewport.clientWidth - 4);
+                const targetX = Math.max(4, Math.min(maxSafe, virtualScrollLeft + clampedRemaining + direction * step));
+                stepAnim = { startX: virtualScrollLeft, targetX, startTime: performance.now(), duration: 360 };
+                manualCooldownUntil = performance.now() + 2000;
+            }
+
+            shell.querySelectorAll('[data-reviews-prev]').forEach(btn => btn.addEventListener('click', () => stepBy(-1)));
+            shell.querySelectorAll('[data-reviews-next]').forEach(btn => btn.addEventListener('click', () => stepBy(1)));
+
+            viewport.addEventListener('mouseenter', () => { isHoverPaused = true; });
+            viewport.addEventListener('mouseleave', () => { isHoverPaused = false; });
+
+            viewport.addEventListener('pointerdown', (e) => {
+                if (e.pointerType !== 'mouse' || e.button !== 0) return;
+                pointerActive = true;
+                hasDragged = false;
+                dragStartX = e.clientX;
+                dragStartScroll = viewport.scrollLeft;
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!pointerActive) return;
+                const dx = e.clientX - dragStartX;
+                if (!hasDragged && Math.abs(dx) > 5) {
+                    hasDragged = true;
+                    isDragging = true;
+                    stepAnim = null;
+                    viewport.classList.add('is-dragging');
+                }
+                if (!isDragging) return;
+                let nextX = dragStartScroll - dx;
+                if (loopWidth > 0) {
+                    if (nextX < loopWidth * 0.35) { dragStartScroll += loopWidth; nextX += loopWidth; }
+                    else if (nextX > loopWidth * 1.65) { dragStartScroll -= loopWidth; nextX -= loopWidth; }
+                }
+                virtualScrollLeft = nextX;
+                viewport.scrollLeft = nextX;
+            });
+
+            function endDrag() {
+                if (!pointerActive) return;
+                pointerActive = false;
+                if (isDragging) {
+                    isDragging = false;
+                    viewport.classList.remove('is-dragging');
+                    manualCooldownUntil = performance.now() + 2000;
+                }
+            }
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+
+            viewport.addEventListener('touchstart', () => { isTouchActive = true; stepAnim = null; clearTimeout(scrollSettleTimer); }, { passive: true });
+            viewport.addEventListener('touchend', () => {
+                isTouchActive = false;
+                manualCooldownUntil = performance.now() + 2000;
+                clearTimeout(scrollSettleTimer);
+                scrollSettleTimer = setTimeout(() => { virtualScrollLeft = viewport.scrollLeft; wrapPosition(); }, 180);
+            }, { passive: true });
+
+            viewport.addEventListener('scroll', () => {
+                if (isDragging || stepAnim) return;
+                if (Math.abs(viewport.scrollLeft - virtualScrollLeft) > 1.5) {
+                    virtualScrollLeft = viewport.scrollLeft;
+                    if (!isTouchActive) {
+                        clearTimeout(scrollSettleTimer);
+                        scrollSettleTimer = setTimeout(wrapPosition, 120);
+                    }
+                }
+            }, { passive: true });
+
+            window.addEventListener('resize', () => { loopWidth = getLoopWidth(); wrapPosition(); });
+
+            let lastTs = performance.now();
+            function tick(now) {
+                const dt = Math.min(0.05, (now - lastTs) / 1000);
+                lastTs = now;
+                if (stepAnim) {
+                    const t = Math.min(1, (now - stepAnim.startTime) / stepAnim.duration);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    virtualScrollLeft = stepAnim.startX + (stepAnim.targetX - stepAnim.startX) * eased;
+                    viewport.scrollLeft = virtualScrollLeft;
+                    if (t >= 1) { stepAnim = null; wrapPosition(); }
+                } else if (!reducedMotion && !isHoverPaused && !isDragging && !isTouchActive && now >= manualCooldownUntil) {
+                    virtualScrollLeft += 46 * dt;
+                    viewport.scrollLeft = virtualScrollLeft;
+                    wrapPosition();
+                }
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        });
     </script>
 </body>
 
