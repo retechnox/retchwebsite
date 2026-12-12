@@ -108,7 +108,7 @@ function buildPosterDataUri(?string $relativePath): ?string
         }
     }
 
-    if (function_exists('imagecreatefromstring')) {
+    if (function_exists('imagecreatefromstring') && (function_exists('imagejpeg') || function_exists('imagepng'))) {
         $raw = @file_get_contents($fullPath);
         $img = $raw !== false ? @imagecreatefromstring($raw) : false;
         if ($img !== false) {
@@ -127,16 +127,22 @@ function buildPosterDataUri(?string $relativePath): ?string
                 $img = $resized;
             }
             ob_start();
-            imagejpeg($img, null, 84);
+            $outMime = 'image/jpeg';
+            if (function_exists('imagejpeg')) {
+                imagejpeg($img, null, 84);
+            } else {
+                $outMime = 'image/png';
+                imagepng($img, null, 6);
+            }
             $compressed = ob_get_clean();
             imagedestroy($img);
             if ($compressed !== false && strlen($compressed) > 0) {
-                return 'data:image/jpeg;base64,' . base64_encode($compressed);
+                return 'data:' . $outMime . ';base64,' . base64_encode($compressed);
             }
         }
     }
 
-    if ($size <= 8000000) {
+    if ($size <= 10000000) {
         $raw = @file_get_contents($fullPath);
         if ($raw !== false) {
             return 'data:' . $info['mime'] . ';base64,' . base64_encode($raw);

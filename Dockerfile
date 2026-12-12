@@ -3,6 +3,9 @@ FROM php:8.1-apache
 # Install system dependencies and PHP extensions
 RUN apt-get update && apt-get install -y \
     libpng-dev \
+    libjpeg62-turbo-dev \
+    libwebp-dev \
+    libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
     zip \
@@ -14,7 +17,8 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath gd
+RUN docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
+    && docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath gd
 
 # Allow larger poster & gallery image uploads
 RUN printf "upload_max_filesize = 16M\npost_max_size = 20M\n" > /usr/local/etc/php/conf.d/uploads.ini

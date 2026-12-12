@@ -96,7 +96,7 @@ function processStudentPhoto(string $tmpPath, string $origName, string &$errorMs
         $fileName = uniqid('student_', true) . '.jpg';
         $targetPath = $uploadDir . $fileName;
 
-        if (imagejpeg($dstImg, $targetPath, 80)) {
+        if (function_exists('imagejpeg') && imagejpeg($dstImg, $targetPath, 80)) {
             imagedestroy($dstImg);
             $rawBytes = @file_get_contents($targetPath);
             $dataUri = ($rawBytes !== false && strlen($rawBytes) <= 1500000)
