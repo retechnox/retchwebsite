@@ -1763,9 +1763,52 @@
 
         /* ================= METRICS & GALLERY ================= */
         .metrics-gallery-section {
-            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
+            position: relative;
+            overflow: hidden;
+            background-color: var(--rtx-dark-blue);
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.2) 0%, transparent 34%),
+                radial-gradient(circle at 88% 42%, rgba(14, 165, 233, 0.16) 0%, transparent 36%),
+                radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 56px 56px, 56px 56px, 100% 100%;
             color: var(--rtx-white);
             padding: 76px 0 64px;
+        }
+
+        .metrics-gallery-section::before,
+        .metrics-gallery-section::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .metrics-gallery-section::before {
+            width: 360px;
+            height: 360px;
+            top: -140px;
+            right: -110px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: inset 0 0 50px rgba(56, 189, 248, 0.1);
+        }
+
+        .metrics-gallery-section::after {
+            width: 320px;
+            height: 320px;
+            bottom: 40px;
+            left: -120px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 40px rgba(14, 165, 233, 0.1);
+        }
+
+        .metrics-gallery-section > .container,
+        .metrics-gallery-section > .marquee-shell {
+            position: relative;
+            z-index: 2;
         }
 
         .metrics-grid {
@@ -1777,8 +1820,10 @@
         }
 
         .metric-card {
-            background: rgba(5, 10, 20, 0.65);
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(5, 10, 20, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(56, 189, 248, 0.34);
             border-radius: 16px;
             padding: 28px 18px;
             text-align: center;
@@ -1819,10 +1864,29 @@
             }
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 768px) {
+            .metrics-gallery-section .section-header {
+                margin-bottom: 22px;
+            }
+            .metrics-gallery-section .section-heading {
+                font-size: 1.4rem;
+            }
             .metrics-grid {
-                grid-template-columns: 1fr;
-                gap: 14px;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 26px;
+            }
+            .metric-card {
+                padding: 15px 10px;
+                border-radius: 13px;
+            }
+            .metric-card .count {
+                font-size: 1.42rem;
+            }
+            .metric-card .metric-label {
+                margin-top: 4px;
+                font-size: 0.68rem;
+                letter-spacing: 0.6px;
             }
         }
 
@@ -2267,7 +2331,7 @@
                 padding: 52px 0;
             }
             .metrics-gallery-section {
-                padding: 52px 0 46px;
+                padding: 36px 0 32px;
             }
             .partner-section {
                 padding: 40px 16px 70px;
