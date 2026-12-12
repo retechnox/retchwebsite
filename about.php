@@ -962,6 +962,51 @@ $studentReviews = [
             color: #94a3b8;
         }
 
+        .reviews-google-note {
+            margin-top: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 16px 22px;
+            text-align: center;
+        }
+
+        .reviews-google-note p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+
+        .reviews-google-note strong {
+            color: var(--rtx-light-blue);
+        }
+
+        .btn-google-reviews {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            background: var(--rtx-white);
+            color: var(--rtx-dark-blue);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid var(--rtx-light-blue);
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-google-reviews:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            transform: translateY(-2px);
+        }
+
         /* ================= SOCIAL MEDIA PLATFORMS ================= */
         .social-platforms-section {
             padding: 60px 0;
@@ -1476,6 +1521,13 @@ include __DIR__ . '/includes/site_header.php';
                         </div>
                     </div>
                     <button type="button" class="reviews-edge-btn next" data-reviews-next aria-label="Scroll reviews forward"><i class="fas fa-chevron-right"></i></button>
+                </div>
+
+                <div class="reviews-google-note">
+                    <p><i class="fab fa-google" style="color:#38bdf8;margin-right:6px;"></i> For more reviews, check <strong>Retechnox Google Reviews</strong> directly on Google.</p>
+                    <a href="https://www.google.com/search?q=Retechnox+Technologies+LLP+Google+Reviews" target="_blank" rel="noopener" class="btn-google-reviews">
+                        <i class="fab fa-google"></i> Check Retechnox Google Reviews <i class="fas fa-external-link-alt" style="font-size:0.75rem;"></i>
+                    </a>
                 </div>
             </div>
         </section>
