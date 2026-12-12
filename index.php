@@ -906,9 +906,7 @@
             position: relative;
             overflow: hidden;
             width: 100%;
-            padding: 12px 0;
-            -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-            mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+            padding: 14px 0;
         }
 
         .scroll-content {
@@ -932,19 +930,31 @@
             width: 310px;
             flex: 0 0 auto;
             background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, #081220 100%);
-            border: 1px solid rgba(56, 189, 248, 0.28);
+            border: 1.5px solid #ffffff;
             border-radius: 16px;
             padding: 22px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-            transition: transform 0.25s ease, border-color 0.25s ease;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .internship-slide-card:hover {
             transform: translateY(-5px);
             border-color: var(--rtx-light-blue);
+            box-shadow: 0 14px 32px rgba(56, 189, 248, 0.28);
+        }
+
+        @media (max-width: 768px) {
+            .scroll-content {
+                gap: 14px;
+                padding-left: 12px;
+            }
+            .internship-slide-card {
+                width: 260px;
+                padding: 18px;
+            }
         }
 
         .internship-slide-card .card-title {
@@ -1637,10 +1647,12 @@
 
         @media (max-width: 768px) {
             .about-band,
-            .internships-showcase,
             .programs-section,
             .features-section {
                 padding: 52px 12px;
+            }
+            .internships-showcase {
+                padding: 52px 0;
             }
             .metrics-gallery-section {
                 padding: 52px 0 46px;
@@ -2040,6 +2052,7 @@
                 $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 if (count($internshipsList) > 0) {
+                    echo '</div>'; // Close container for full-width edge-to-edge scrolling
                     echo '<div class="scroll-container">';
                     echo '<div class="scroll-content" id="internshipsTrack">';
                     foreach ($internshipsList as $row) {
@@ -2052,6 +2065,7 @@
                     }
                     echo '</div>';
                     echo '</div>';
+                    echo '<div class="container">';
                 } else {
                     echo '<p class="text-center text-light">No internships available at the moment.</p>';
                 }
