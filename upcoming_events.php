@@ -946,6 +946,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             <?php else: ?>
                 <div class="row g-4" id="eventsGrid">
+                    <?php $usedEventSlugs = []; ?>
                     <?php foreach ($events as $ev): ?>
                         <?php
                             $eventId = (int)$ev['id'];
@@ -978,8 +979,16 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             $defaultWa = 'https://wa.me/+916238795437?text=' . rawurlencode("Hi Retechnox, I want to register for: " . $ev['title'] . " (" . $formattedDate . ")");
                             $regUrl = !empty($ev['register_link']) ? $ev['register_link'] : $defaultWa;
                             $evPlans = decodeEventPlans($ev['payment_plans'] ?? null);
+
+                            $modeSlug = trim(strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($ev['venue_mode'] ?: 'EVENT'))), '-');
+                            $dateSlug = strtoupper(date('MY', $evTs));
+                            $baseSlug = ($modeSlug !== '' ? $modeSlug : 'EVENT') . '-' . $dateSlug;
+                            $usedEventSlugs[$baseSlug] = ($usedEventSlugs[$baseSlug] ?? 0) + 1;
+                            $eventAnchor = $usedEventSlugs[$baseSlug] > 1 ? ($baseSlug . '-' . $usedEventSlugs[$baseSlug]) : $baseSlug;
+
                             $eventPayload = [
                                 'id' => $eventId,
+                                'anchor' => $eventAnchor,
                                 'title' => $ev['title'],
                                 'category' => $ev['category'],
                                 'date' => $formattedDate,
@@ -998,7 +1007,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             ];
                             $payloadJson = htmlspecialchars(json_encode($eventPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
                         ?>
-                        <div class="col-12 col-md-6 col-lg-4 event-item" id="event-<?php echo $eventId; ?>" data-category="<?php echo htmlspecialchars($ev['category']); ?>">
+                        <div class="col-12 col-md-6 col-lg-4 event-item" id="<?php echo htmlspecialchars($eventAnchor); ?>" data-legacy-id="event-<?php echo $eventId; ?>" data-category="<?php echo htmlspecialchars($ev['category']); ?>">
                             <article class="event-card">
                                 <div class="event-card-top">
                                     <span class="event-badge-cat"><?php echo htmlspecialchars($ev['category']); ?></span>
@@ -1068,7 +1077,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <?php endif; ?>
 
                                         <button type="button" class="btn-share"
-                                            onclick="shareEvent(<?php echo $eventId; ?>, '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($formattedDate, ENT_QUOTES); ?>', <?php echo $seats; ?>)">
+                                            onclick="shareEvent('<?php echo htmlspecialchars($eventAnchor, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($formattedDate, ENT_QUOTES); ?>', <?php echo $seats; ?>)">
                                             <i class="fas fa-share-alt"></i> Share
                                         </button>
                                     </div>
@@ -1428,18 +1437,28 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
 
             document.getElementById('detShareBtn').onclick = () => {
-                shareEvent(data.id, data.title, data.date, data.seats);
+                shareEvent(data.anchor || ('event-' + data.id), data.title, data.date, data.seats);
             };
 
             const modal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
             modal.show();
         }
 
+        // Support scrolling to both new readable hashes (#ONLINE-DEC2026) and legacy (#event-1)
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash ? window.location.hash.slice(1) : '';
+            if (!hash) return;
+            const target = document.getElementById(hash) || document.querySelector(`[data-legacy-id="${CSS.escape(hash)}"]`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
         // Share Event
         let currentShareUrl = '';
-        function shareEvent(eventId, title, dateStr, seats) {
+        function shareEvent(anchorSlug, title, dateStr, seats) {
             const baseUrl = window.location.href.split('#')[0];
-            currentShareUrl = baseUrl + '#event-' + eventId;
+            currentShareUrl = baseUrl + '#' + anchorSlug;
             const seatsNote = seats > 0 ? `${seats} seats available` : 'Limited seats';
             const shareText = `${title} — ${dateStr} (${seatsNote}). Check details & register at Retechnox:`;
 
