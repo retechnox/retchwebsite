@@ -950,9 +950,12 @@
         }
 
         @media (max-width: 900px) {
+            .hero-carousel .carousel-inner {
+                overflow: hidden;
+            }
             .hero-carousel .carousel-item {
                 height: auto;
-                min-height: 0;
+                min-height: 100%;
                 max-height: none;
             }
             .hero-split {
@@ -2392,7 +2395,7 @@
                             <span class="hero-float-orb orb-ml"><i class="fas fa-lightbulb"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-atom"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs &bull; 95%</span>
-                            <img src="img/hero_clear_tuitions.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
+                            <img src="img/hero_clear_tuitions.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -2911,6 +2914,72 @@
         })();
 
         document.addEventListener('DOMContentLoaded', function () {
+            // Lock mobile hero carousel height to tallest slide so slide changes never jump the page
+            const heroCarousel = document.getElementById('carouselExample');
+            const heroInner = heroCarousel ? heroCarousel.querySelector('.carousel-inner') : null;
+            function syncHeroCarouselHeight() {
+                if (!heroInner || heroInner.querySelector('.carousel-item-next, .carousel-item-prev')) return;
+                const items = Array.from(heroInner.querySelectorAll('.carousel-item'));
+                if (!items.length) return;
+
+                if (window.innerWidth > 900) {
+                    heroInner.style.height = '';
+                    items.forEach(item => { item.style.minHeight = ''; });
+                    return;
+                }
+
+                heroInner.style.height = '';
+                items.forEach(item => { item.style.minHeight = ''; });
+
+                let maxH = 0;
+                items.forEach(item => {
+                    const isVisible = item.classList.contains('active');
+                    let prevStyles = null;
+                    if (!isVisible) {
+                        prevStyles = {
+                            display: item.style.display,
+                            position: item.style.position,
+                            visibility: item.style.visibility,
+                            width: item.style.width,
+                            top: item.style.top,
+                            left: item.style.left
+                        };
+                        item.style.display = 'block';
+                        item.style.position = 'absolute';
+                        item.style.visibility = 'hidden';
+                        item.style.width = '100%';
+                        item.style.top = '0';
+                        item.style.left = '0';
+                    }
+                    const h = Math.ceil(item.getBoundingClientRect().height);
+                    if (h > maxH) maxH = h;
+                    if (prevStyles) {
+                        item.style.display = prevStyles.display;
+                        item.style.position = prevStyles.position;
+                        item.style.visibility = prevStyles.visibility;
+                        item.style.width = prevStyles.width;
+                        item.style.top = prevStyles.top;
+                        item.style.left = prevStyles.left;
+                    }
+                });
+
+                if (maxH > 0) {
+                    heroInner.style.height = maxH + 'px';
+                    items.forEach(item => { item.style.minHeight = maxH + 'px'; });
+                }
+            }
+
+            syncHeroCarouselHeight();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(syncHeroCarouselHeight);
+            }
+            window.addEventListener('load', syncHeroCarouselHeight);
+            let heroResizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(heroResizeTimer);
+                heroResizeTimer = setTimeout(syncHeroCarouselHeight, 120);
+            });
+
             // Sticky navbar scroll polish
             const mainNavbar = document.getElementById('mainNavbar');
             window.addEventListener('scroll', function () {
