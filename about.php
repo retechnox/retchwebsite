@@ -31,74 +31,74 @@ $studentReviews = [
     [
         'name' => 'Arjun Nair',
         'initials' => 'AN',
-        'role' => 'B.Tech CSE • Full Stack Internship',
-        'batch' => '5-Day / 2-Week Live Batch',
+        'role' => 'S5 CSE • Full Stack Internship',
+        'batch' => 'Online Evening Batch',
         'source' => 'Google Review',
         'icon' => 'fab fa-google',
-        'quote' => 'Best internship experience during college! Because classes happen live on Google Meet after 7 PM, I could attend smoothly after college hours. The trainers explained real-time coding step by step and certificates were delivered quickly for our activity points.'
+        'quote' => 'Attended the 5-day online batch after college hours. The 7 PM timing really helped since we had labs till 4. Trainer showed everything live in VS Code instead of just reading slides, and we got our certificate on time for semester submission.'
     ],
     [
         'name' => 'Sneha Menon',
         'initials' => 'SM',
-        'role' => 'B.Tech ECE • IoT & Robotics Workshop',
-        'batch' => 'Internship + Workshop + Quiz',
+        'role' => 'ECE Student • IoT & Embedded Workshop',
+        'batch' => 'Group Registration',
         'source' => 'Website Review',
         'icon' => 'fas fa-globe',
-        'quote' => 'Very student-friendly fees and super supportive mentors. I joined the IoT & Embedded Systems workshop with my college friends using the group offer, and the hands-on demonstrations helped us confidently build our mini project.'
+        'quote' => 'Me and a few friends from our class joined together under the group fee. Really worth it for the price — sessions were interactive and helped us a lot while setting up sensors for our mini project.'
     ],
     [
         'name' => 'Muhammed Sahil',
         'initials' => 'MS',
-        'role' => 'KTU Engineering • Live Tuition Batch',
-        'batch' => 'Online + Recorded Tuition',
+        'role' => 'KTU B.Tech • Live Tuition Batch',
+        'batch' => 'Live + Recorded Classes',
         'source' => 'Google Review',
         'icon' => 'fab fa-google',
-        'quote' => 'Retechnox live and recorded tuitions made tough engineering subjects easy to understand before university exams. Faculty members clear every single doubt patiently until we master every concept.'
+        'quote' => 'Joined the tuition batch right before my university exams. Having the recorded videos alongside live doubt clearing really saved me, especially for the tougher problem-solving modules.'
     ],
     [
         'name' => 'Anjali Krishnan',
         'initials' => 'AK',
-        'role' => 'Final-Year IT • AI & Data Science',
-        'batch' => 'Master & Internship Track',
+        'role' => 'B.Tech IT • AI & Data Science',
+        'batch' => 'Internship + Quiz Track',
         'source' => 'Website Review',
         'icon' => 'fas fa-globe',
-        'quote' => 'Completed the AI & Data Science track and shared my ISO & MSME recognized Retechnox certificate on LinkedIn. The structured syllabus, quiz assessment, and career guidance really boosted my interview confidence.'
+        'quote' => 'Good introduction to Python libraries and basic ML models for beginners. Also their WhatsApp support team replies quickly whenever you ask about Google Meet links or certificate details.'
     ],
     [
         'name' => 'Vishnu Prasad',
         'initials' => 'VP',
-        'role' => 'B.Tech CS • Cybersecurity & Hacking',
-        'batch' => 'Live Practical Bootcamp',
+        'role' => 'CSE • Cybersecurity Internship',
+        'batch' => 'Online Live Bootcamp',
         'source' => 'Google Review',
         'icon' => 'fab fa-google',
-        'quote' => 'Instead of boring slides, the mentor demonstrated real vulnerability scanning and security tools live on screen. Great pacing for beginners and super helpful for earning genuine university activity points.'
+        'quote' => 'Attended their online cybersecurity session recently. Liked that they showed actual tools live rather than boring theory, and the quiz at the end was good. Helpful for activity points and basic practical exposure.'
     ],
     [
         'name' => 'Diya Thomas',
         'initials' => 'DT',
-        'role' => 'Engineering Student • UI/UX & Web Design',
-        'batch' => 'Evening Online Internship',
+        'role' => 'S4 Student • UI/UX & Web Design',
+        'batch' => '1-Week Online Batch',
         'source' => 'Website Review',
         'icon' => 'fas fa-globe',
-        'quote' => 'I built my first complete Figma prototype and responsive landing page in just one week! The trainer reviewed our designs personally and gave clear feedback to improve our portfolio.'
+        'quote' => 'First time attending an online internship and it went smoothly. Built a small Figma layout during the week and got clear feedback from the mentor on spacing and layout.'
     ],
     [
         'name' => 'Karthik Raj',
         'initials' => 'KR',
-        'role' => 'B.Tech Mechanical • AutoCAD Batch',
-        'batch' => 'Hands-On CAD Workshop',
+        'role' => 'Mechanical • AutoCAD Batch',
+        'batch' => 'Department Group Batch',
         'source' => 'Google Review',
         'icon' => 'fab fa-google',
-        'quote' => 'Loved how cleanly they taught 2D drafting and 3D modeling commands from scratch. Our group of 12 classmates joined together and got special group pricing plus instant certificate verification.'
+        'quote' => 'Clear explanation right from the basics. Eleven of us from our mechanical batch registered together so the fees stayed very affordable. Useful if you want a solid hands-on refresher.'
     ],
     [
         'name' => 'Meera Suresh',
         'initials' => 'MS',
-        'role' => 'Graduate Trainee • 1–3 Month Master Course',
-        'batch' => 'Placement & Project Track',
+        'role' => 'Final Year • Master Course',
+        'batch' => '1–3 Month Track',
         'source' => 'Website Review',
         'icon' => 'fas fa-globe',
-        'quote' => 'From building capstone projects to polishing my resume and LinkedIn profile, the Master Course gave me real technical confidence. Highly recommend Retechnox to every engineering student.'
+        'quote' => 'Did the master course alongside my final year project work. Mentors were approachable whenever I got stuck with errors and helped me put together decent projects to talk about in campus interviews.'
     ]
 ];
 ?>
