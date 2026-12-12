@@ -2261,8 +2261,8 @@
                             </a>
                         </div>
                         <div class="hero-mini-stats">
-                            <div class="hero-stat"><strong>25,000+</strong><span>Students Trained</span></div>
-                            <div class="hero-stat"><strong>20,500+</strong><span>Certificates Issued</span></div>
+                            <div class="hero-stat"><strong>22,000+</strong><span>Students Trained</span></div>
+                            <div class="hero-stat"><strong>18,700+</strong><span>Certificates Issued</span></div>
                             <div class="hero-stat"><strong>580+</strong><span>Events</span></div>
                         </div>
                     </div>
@@ -2281,7 +2281,7 @@
                             <span class="hero-float-orb orb-mr"><i class="fas fa-code"></i></span>
                             <span class="hero-float-orb orb-ml"><i class="fas fa-users"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-rocket"></i></span>
-                            <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> 20,500+ Verified Certs</span>
+                            <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> 18,700+ Verified Certs</span>
                             <img src="img/hero_clear_internships.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
                         </div>
                     </div>
@@ -2583,11 +2583,11 @@
 
             <div class="metrics-grid metrics-section reveal">
                 <div class="metric-card">
-                    <div class="count" data-count="25000" data-display="25,000">0</div>
+                    <div class="count" data-count="22000" data-display="22,000">0</div>
                     <div class="metric-label">STUDENTS TRAINED</div>
                 </div>
                 <div class="metric-card">
-                    <div class="count" data-count="20500" data-display="20,500">0</div>
+                    <div class="count" data-count="18700" data-display="18,700">0</div>
                     <div class="metric-label">CERTIFICATES ISSUED</div>
                 </div>
                 <div class="metric-card">
@@ -2677,7 +2677,7 @@
 
                 <div class="feature-card">
                     <div class="feature-icon-bg"><img src="img/classes.png" alt="Students Trained" loading="lazy" decoding="async"></div>
-                    <h3>25,000+ Students Trained</h3>
+                    <h3>22,000+ Students Trained</h3>
                     <p>Backed by 95% positive student feedback across workshops and internships.</p>
                 </div>
 
