@@ -1400,9 +1400,55 @@
 
         /* ================= LATEST INTERNSHIPS ================= */
         .internships-showcase {
+            position: relative;
+            overflow: hidden;
             background-color: var(--rtx-black);
+            background-image:
+                radial-gradient(circle at 14% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 36%),
+                radial-gradient(circle at 86% 78%, rgba(14, 165, 233, 0.15) 0%, transparent 38%),
+                radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 56px 56px, 56px 56px;
             color: var(--rtx-white);
             padding: 76px 0;
+        }
+
+        .internships-showcase::before,
+        .internships-showcase::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .internships-showcase::before {
+            width: 380px;
+            height: 380px;
+            top: -160px;
+            left: -130px;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: inset 0 0 55px rgba(56, 189, 248, 0.1);
+        }
+
+        .internships-showcase::after {
+            width: 360px;
+            height: 360px;
+            bottom: -150px;
+            right: -120px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 50px rgba(14, 165, 233, 0.1);
+        }
+
+        .internships-showcase > .container,
+        .internships-showcase > .marquee-shell {
+            position: relative;
+            z-index: 2;
+        }
+
+        .internships-showcase .section-heading span {
+            color: var(--rtx-light-blue);
         }
 
         .internships-showcase .section-eyebrow {
@@ -1484,52 +1530,65 @@
         }
 
         .internship-slide-card {
-            width: 310px;
+            position: relative;
+            overflow: hidden;
+            width: 312px;
             flex: 0 0 auto;
-            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, #081220 100%);
-            border: 1.5px solid #ffffff;
-            border-radius: 16px;
-            padding: 22px;
+            background: linear-gradient(155deg, #102744 0%, #091629 58%, #050b16 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            border-radius: 18px;
+            padding: 22px 20px 20px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .internship-slide-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--rtx-sky), var(--rtx-light-blue), rgba(255, 255, 255, 0.85));
+            opacity: 0.9;
         }
 
         .internship-slide-card:hover {
             transform: translateY(-5px);
             border-color: var(--rtx-light-blue);
-            box-shadow: 0 14px 32px rgba(56, 189, 248, 0.28);
+            box-shadow: 0 16px 36px rgba(56, 189, 248, 0.28);
         }
 
-        @media (max-width: 768px) {
-            .marquee-edge-btn {
-                width: 36px;
-                height: 36px;
-                font-size: 0.85rem;
-            }
-            .marquee-edge-btn.prev {
-                left: 8px;
-            }
-            .marquee-edge-btn.next {
-                right: 8px;
-            }
-            .scroll-content {
-                gap: 14px;
-                padding: 0 14px;
-            }
-            .internship-slide-card {
-                width: 260px;
-                padding: 18px;
-            }
+        .internship-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .internship-card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.1));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
         }
 
         .internship-slide-card .card-title {
             color: var(--rtx-white);
-            font-size: 1.12rem;
+            font-size: 1.08rem;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1537,50 +1596,79 @@
 
         .internship-slide-card .card-text {
             color: #cbd5e1;
-            font-size: 0.88rem;
-            line-height: 1.6;
+            font-size: 0.85rem;
+            line-height: 1.58;
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            margin-bottom: 16px;
-        }
-
-        .status-pill {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
             margin-bottom: 14px;
         }
 
-        .status-open {
-            background: rgba(56, 189, 248, 0.16);
+        .internship-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            margin-bottom: 12px;
+            border-top: 1px solid rgba(56, 189, 248, 0.18);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #bae6fd;
+        }
+
+        .internship-card-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .internship-card-meta i {
             color: var(--rtx-light-blue);
-            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            margin-bottom: 0;
+        }
+
+        .status-open {
+            background: rgba(56, 189, 248, 0.18);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.5);
         }
 
         .status-closed {
             background: rgba(255, 255, 255, 0.08);
-            color: #cbd5e1;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.24);
         }
 
         .btn-card-action {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             width: 100%;
             text-align: center;
             padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 0.88rem;
-            font-weight: 600;
+            border-radius: 11px;
+            font-size: 0.86rem;
+            font-weight: 700;
             text-decoration: none;
             transition: all 0.25s ease;
         }
 
         .btn-card-register {
-            background: var(--rtx-light-blue);
+            background: linear-gradient(135deg, var(--rtx-light-blue), #7dd3fc);
             color: var(--rtx-black);
         }
 
@@ -1590,14 +1678,81 @@
         }
 
         .btn-card-book {
-            background: transparent;
+            background: rgba(56, 189, 248, 0.12);
             color: var(--rtx-light-blue);
-            border: 1px solid var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.55);
         }
 
         .btn-card-book:hover {
             background: var(--rtx-light-blue);
             color: var(--rtx-black);
+        }
+
+        @media (max-width: 768px) {
+            .marquee-edge-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 0.8rem;
+            }
+            .marquee-edge-btn.prev {
+                left: 6px;
+            }
+            .marquee-edge-btn.next {
+                right: 6px;
+            }
+            .internships-showcase .section-header {
+                margin-bottom: 18px;
+            }
+            .internships-showcase .section-heading {
+                font-size: 1.42rem;
+                margin-bottom: 6px;
+            }
+            .internships-showcase .section-sub {
+                font-size: 0.82rem;
+                line-height: 1.5;
+            }
+            .scroll-content {
+                gap: 12px;
+                padding: 0 12px;
+            }
+            .internship-slide-card {
+                width: 235px;
+                padding: 14px 14px;
+                border-radius: 14px;
+            }
+            .internship-card-head {
+                margin-bottom: 10px;
+            }
+            .internship-card-icon {
+                width: 31px;
+                height: 31px;
+                font-size: 0.85rem;
+                border-radius: 9px;
+            }
+            .status-pill {
+                padding: 3px 9px;
+                font-size: 0.66rem;
+            }
+            .internship-slide-card .card-title {
+                font-size: 0.94rem;
+                margin-bottom: 5px;
+            }
+            .internship-slide-card .card-text {
+                font-size: 0.76rem;
+                line-height: 1.45;
+                -webkit-line-clamp: 2;
+                margin-bottom: 10px;
+            }
+            .internship-card-meta {
+                padding-top: 8px;
+                margin-bottom: 10px;
+                font-size: 0.66rem;
+            }
+            .btn-card-action {
+                padding: 8px 10px;
+                font-size: 0.78rem;
+                border-radius: 9px;
+            }
         }
 
         /* ================= 6 SERVICES CARDS ================= */
@@ -2357,7 +2512,7 @@
                 white-space: nowrap;
             }
             .internships-showcase {
-                padding: 52px 0;
+                padding: 36px 0 38px;
             }
             .metrics-gallery-section {
                 padding: 36px 0 32px;
@@ -2804,7 +2959,7 @@
         <div class="container">
             <div class="section-header reveal">
                 <span class="section-eyebrow">Open Batches &amp; Slots</span>
-                <h2 class="section-heading text-white">Latest Internships</h2>
+                <h2 class="section-heading text-white">Latest <span>Internships</span></h2>
                 <p class="section-sub">Browse active internship tracks and reserve your seat before batches fill up.</p>
             </div>
 
@@ -2836,23 +2991,45 @@
                 echo '<p class="text-danger text-center">Error fetching internships: ' . htmlspecialchars($e->getMessage()) . '</p>';
             }
 
+            function pickInternshipIcon($title)
+            {
+                $t = strtolower((string)$title);
+                if (strpos($t, 'iot') !== false || strpos($t, 'embedded') !== false) return 'fas fa-microchip';
+                if (strpos($t, 'web') !== false || strpos($t, 'full stack') !== false) return 'fas fa-code';
+                if (strpos($t, 'autocad') !== false || strpos($t, 'cad') !== false) return 'fas fa-drafting-compass';
+                if (strpos($t, 'cyber') !== false || strpos($t, 'hack') !== false) return 'fas fa-shield-alt';
+                if (strpos($t, 'ai') !== false || strpos($t, 'ml') !== false || strpos($t, 'data') !== false) return 'fas fa-brain';
+                if (strpos($t, 'robot') !== false) return 'fas fa-robot';
+                if (strpos($t, 'python') !== false) return 'fas fa-terminal';
+                if (strpos($t, 'game') !== false || strpos($t, '3d') !== false) return 'fas fa-gamepad';
+                return 'fas fa-laptop-code';
+            }
+
             function renderInternshipCard($row)
             {
+                $iconClass = pickInternshipIcon($row['title'] ?? '');
                 echo '<div class="internship-slide-card">';
                 echo '<div>';
+                echo '<div class="internship-card-head">';
+                echo '<div class="internship-card-icon"><i class="' . $iconClass . '"></i></div>';
                 if ($row['status'] === 'open') {
                     echo '<span class="status-pill status-open">Open</span>';
                 } else {
                     echo '<span class="status-pill status-closed">Upcoming Batch</span>';
                 }
+                echo '</div>';
                 echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
                 echo '<p class="card-text">' . htmlspecialchars($row['description']) . '</p>';
                 echo '</div>';
                 echo '<div>';
+                echo '<div class="internship-card-meta">';
+                echo '<span><i class="fas fa-laptop"></i> Online &amp; Offline</span>';
+                echo '<span><i class="fas fa-certificate"></i> Certified</span>';
+                echo '</div>';
                 if ($row['status'] === 'open') {
-                    echo '<a href="registerintern.php?id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register" target="_blank">Register Now</a>';
+                    echo '<a href="registerintern.php?id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register" target="_blank">Register Now <i class="fas fa-arrow-right"></i></a>';
                 } else {
-                    echo '<a href="https://wa.me/+916238795437" class="btn-card-action btn-card-book">Book Slot</a>';
+                    echo '<a href="https://wa.me/+916238795437" class="btn-card-action btn-card-book">Book Slot <i class="fas fa-arrow-right"></i></a>';
                 }
                 echo '</div>';
                 echo '</div>';
