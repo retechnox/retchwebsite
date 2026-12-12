@@ -1002,6 +1002,178 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background-color: #38bdf8;
             transform: translateY(-2px);
         }
+
+        /* ================= MOBILE PHONE VIEW TUNING (ONLY <= 767px) ================= */
+        @media (max-width: 767px) {
+            .events-hero {
+                padding: 14px 8px 10px;
+            }
+            .events-hero-box {
+                padding: 18px 14px 16px;
+                border-radius: 16px;
+            }
+            .hero-pill {
+                font-size: 0.65rem;
+                padding: 4px 11px;
+                margin-bottom: 10px;
+                letter-spacing: 0.6px;
+            }
+            .events-hero h1 {
+                font-size: 1.38rem;
+                line-height: 1.25;
+                margin-bottom: 8px;
+            }
+            .events-hero p {
+                font-size: 0.8rem;
+                line-height: 1.5;
+                margin-bottom: 14px;
+            }
+            .filter-bar {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                justify-content: flex-start;
+                gap: 7px;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .filter-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .filter-btn {
+                padding: 6px 13px;
+                font-size: 0.76rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .events-section {
+                padding: 12px 0 48px;
+            }
+            .event-card {
+                border-radius: 15px;
+            }
+            .event-card-top {
+                padding: 8px 12px;
+            }
+            .event-badge-cat,
+            .event-badge-seats {
+                font-size: 0.64rem;
+                padding: 3px 9px;
+            }
+            .poster-wrap {
+                padding: 8px 10px 4px;
+            }
+            .poster-wrap img {
+                max-height: 240px;
+                border-radius: 8px;
+            }
+            .poster-zoom-hint {
+                font-size: 0.64rem;
+                padding: 2px 8px;
+                margin-top: 4px;
+            }
+            .event-body {
+                padding: 12px 14px 14px;
+            }
+            .event-title {
+                font-size: 0.94rem;
+                line-height: 1.32;
+                margin-bottom: 6px;
+            }
+            .event-meta {
+                font-size: 0.75rem;
+                gap: 4px 10px;
+                margin-bottom: 8px;
+            }
+            .countdown-box {
+                padding: 7px 6px;
+                margin-bottom: 9px;
+            }
+            .countdown-label {
+                font-size: 0.6rem;
+                margin-bottom: 4px;
+            }
+            .countdown-grid {
+                gap: 5px;
+            }
+            .time-unit {
+                padding: 4px 2px;
+            }
+            .time-unit .num {
+                font-size: 0.88rem;
+            }
+            .time-unit .lbl {
+                font-size: 0.54rem;
+            }
+            .event-desc-preview {
+                font-size: 0.78rem;
+                line-height: 1.45;
+                margin-bottom: 9px;
+            }
+            .payment-mini-grid {
+                gap: 5px;
+                margin-bottom: 9px;
+            }
+            .payment-mini-box {
+                padding: 6px 10px;
+                border-radius: 8px;
+                gap: 8px;
+            }
+            .payment-mini-label {
+                font-size: 0.72rem;
+                line-height: 1.3;
+            }
+            .payment-mini-price {
+                font-size: 0.86rem;
+            }
+            .seats-bar-row {
+                padding: 6px 10px;
+                font-size: 0.76rem;
+                margin-bottom: 9px;
+            }
+            .event-actions {
+                gap: 6px;
+            }
+            .btn-details,
+            .btn-register,
+            .btn-share {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+                border-radius: 8px;
+            }
+
+            /* Mobile Big Details Modal tuning */
+            .details-topbar {
+                padding: 10px 14px;
+            }
+            .details-poster-box {
+                padding: 10px;
+            }
+            .details-poster-box img {
+                max-height: 320px;
+            }
+            .details-info-panel {
+                padding: 16px;
+            }
+            .details-info-panel h2 {
+                font-size: 1.15rem;
+            }
+            .details-plan-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .details-plan-card {
+                padding: 10px 12px;
+            }
+            .details-plan-card .plan-price {
+                font-size: 1.12rem;
+            }
+            .details-full-desc {
+                font-size: 0.86rem;
+                line-height: 1.65;
+            }
+        }
     </style>
 </head>
 
