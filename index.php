@@ -13,7 +13,6 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="img/hero_internship.jpg" fetchpriority="high">
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -381,28 +380,261 @@
             height: 100%;
             position: relative;
             overflow: hidden;
-            background-color: var(--rtx-dark-blue);
+            background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.16), transparent 55%),
+                        linear-gradient(135deg, #071326 0%, var(--rtx-dark-blue) 50%, #050a14 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 40px;
+            border-right: 1px solid rgba(56, 189, 248, 0.2);
         }
 
-        .hero-media img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-            transition: transform 6s ease;
-        }
-
-        .carousel-item.active .hero-media img {
-            transform: scale(1.04);
-        }
-
-        .hero-media::after {
-            content: '';
+        .hero-stage-grid {
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent 78%, rgba(5, 10, 20, 0.55) 100%);
+            background-image: linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 42px 42px;
             pointer-events: none;
+        }
+
+        .stage-ring {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            border: 1px dashed rgba(56, 189, 248, 0.28);
+            pointer-events: none;
+            animation: spinSlow 24s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .stage-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(5, 10, 20, 0.88);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 20px;
+            padding: 22px 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(56, 189, 248, 0.15);
+            animation: floatStage 5s ease-in-out infinite;
+        }
+
+        @keyframes floatStage {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .stage-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .stage-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .stage-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .stage-dots span:first-child {
+            background: var(--rtx-light-blue);
+        }
+
+        .stage-title-bar {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+        }
+
+        .stage-pill {
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .stage-code-block {
+            background: var(--rtx-dark-blue);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+        }
+
+        .code-accent { color: var(--rtx-light-blue); font-weight: 600; }
+        .code-white { color: var(--rtx-white); font-weight: 600; }
+
+        .stage-progress-wrap {
+            margin-bottom: 18px;
+        }
+
+        .stage-progress-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .stage-progress-head span:last-child {
+            color: var(--rtx-light-blue);
+        }
+
+        .stage-progress-track {
+            height: 8px;
+            background: var(--rtx-navy);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .stage-progress-fill {
+            height: 100%;
+            width: 92%;
+            background: linear-gradient(90deg, var(--rtx-sky), var(--rtx-light-blue), var(--rtx-white));
+            background-size: 200% auto;
+            border-radius: 999px;
+            animation: shimmerBar 2.8s linear infinite;
+        }
+
+        @keyframes shimmerBar {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .stage-chips {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stage-chip-link {
+            background: var(--rtx-navy);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--rtx-white);
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stage-chip-link i {
+            display: block;
+            font-size: 1.05rem;
+            color: var(--rtx-light-blue);
+            margin-bottom: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .stage-chip-link:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border-color: var(--rtx-light-blue);
+            transform: translateY(-3px);
+        }
+
+        .stage-chip-link:hover i {
+            color: var(--rtx-black);
+        }
+
+        .stage-footer-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.78rem;
+            color: var(--rtx-white);
+        }
+
+        .stage-footer-badge span i {
+            color: var(--rtx-light-blue);
+            margin-right: 6px;
+        }
+
+        /* Tuition equalizer wave bars inside Slide 2 */
+        .wave-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 20px;
+        }
+
+        .wave-row span {
+            width: 4px;
+            background: var(--rtx-light-blue);
+            border-radius: 999px;
+            animation: eqWave 1.1s ease-in-out infinite alternate;
+        }
+
+        .wave-row span:nth-child(2) { animation-delay: 0.2s; }
+        .wave-row span:nth-child(3) { animation-delay: 0.4s; }
+        .wave-row span:nth-child(4) { animation-delay: 0.15s; }
+
+        @keyframes eqWave {
+            0% { height: 6px; opacity: 0.55; }
+            100% { height: 20px; opacity: 1; }
+        }
+
+        .stage-modules {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stage-module-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--rtx-dark-blue);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            color: var(--rtx-white);
+        }
+
+        .stage-module-item i {
+            color: var(--rtx-light-blue);
+            margin-right: 8px;
+        }
+
+        .stage-module-tag {
+            font-size: 0.72rem;
+            color: var(--rtx-light-blue);
+            font-weight: 700;
         }
 
         .carousel-item.active .hero-badge,
@@ -651,11 +883,20 @@
             .hero-media {
                 width: 100%;
                 height: auto;
-                aspect-ratio: 16 / 9;
+                padding: 24px 16px;
+                border-right: none;
+                border-bottom: 1px solid rgba(56, 189, 248, 0.2);
                 flex-shrink: 0;
             }
-            .hero-media::after {
-                background: linear-gradient(180deg, transparent 75%, rgba(5, 10, 20, 0.45) 100%);
+            .stage-card {
+                padding: 18px 16px;
+            }
+            .stage-chips {
+                gap: 8px;
+            }
+            .stage-chip-link {
+                font-size: 0.7rem;
+                padding: 9px 6px;
             }
             .hero-panel {
                 width: 100%;
@@ -697,11 +938,10 @@
             }
             .hero-carousel .carousel-control-prev,
             .hero-carousel .carousel-control-next {
-                top: 0;
+                top: 120px;
                 bottom: auto;
-                height: 56.25vw;
-                max-height: 280px;
-                width: 44px;
+                height: 44px;
+                width: 36px;
             }
         }
 
@@ -1926,7 +2166,48 @@
             <div class="carousel-item active">
                 <div class="hero-split">
                     <div class="hero-media">
-                        <img src="img/hero_internship.jpg" alt="Retechnox Engineering Internships" fetchpriority="high" decoding="async">
+                        <div class="hero-stage-grid"></div>
+                        <div class="stage-ring"></div>
+                        <div class="stage-card">
+                            <div class="stage-topbar">
+                                <div class="stage-dots"><span></span><span></span><span></span></div>
+                                <span class="stage-title-bar">RETECHNOX LABS</span>
+                                <span class="stage-pill"><span class="live-dot"></span>Open</span>
+                            </div>
+
+                            <div class="stage-code-block">
+                                <div><span class="code-accent">const</span> <span class="code-white">program</span> = <span class="code-accent">"Tech Internship"</span>;</div>
+                                <div><span class="code-accent">mode</span>: <span class="code-white">"Online &amp; Offline"</span>,</div>
+                                <div><span class="code-accent">outcome</span>: <span class="code-white">"Real Projects + Certificate"</span></div>
+                            </div>
+
+                            <div class="stage-progress-wrap">
+                                <div class="stage-progress-head">
+                                    <span>Hands-On Skill Track</span>
+                                    <span>25,000+ Trained</span>
+                                </div>
+                                <div class="stage-progress-track">
+                                    <div class="stage-progress-fill"></div>
+                                </div>
+                            </div>
+
+                            <div class="stage-chips">
+                                <a href="all_internship.php" class="stage-chip-link">
+                                    <i class="fas fa-code"></i> Software &amp; AI
+                                </a>
+                                <a href="all_internship.php" class="stage-chip-link">
+                                    <i class="fas fa-microchip"></i> Core Branches
+                                </a>
+                                <a href="upcoming_events.php" class="stage-chip-link">
+                                    <i class="far fa-calendar-check"></i> Event Dates
+                                </a>
+                            </div>
+
+                            <div class="stage-footer-badge">
+                                <span><i class="fas fa-award"></i> Verified Industry Certificate</span>
+                                <strong style="color:#38bdf8;">Click Cards Above</strong>
+                            </div>
+                        </div>
                     </div>
                     <div class="hero-panel">
                         <div class="hero-orb"></div>
@@ -1959,7 +2240,47 @@
             <div class="carousel-item">
                 <div class="hero-split">
                     <div class="hero-media">
-                        <img src="img/hero_tuition.jpg" alt="Retechnox Live and Recorded Tuitions" loading="lazy" decoding="async">
+                        <div class="hero-stage-grid"></div>
+                        <div class="stage-ring"></div>
+                        <div class="stage-card">
+                            <div class="stage-topbar">
+                                <div class="stage-dots"><span></span><span></span><span></span></div>
+                                <span class="stage-title-bar">SMART TUITION STUDIO</span>
+                                <div class="wave-row" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                            </div>
+
+                            <div class="stage-modules">
+                                <div class="stage-module-item">
+                                    <span><i class="fas fa-video"></i> Live Interactive Classes</span>
+                                    <span class="stage-module-tag">ACTIVE</span>
+                                </div>
+                                <div class="stage-module-item">
+                                    <span><i class="fas fa-play-circle"></i> Recorded HD Revision</span>
+                                    <span class="stage-module-tag">24/7 ACCESS</span>
+                                </div>
+                                <div class="stage-module-item">
+                                    <span><i class="fas fa-user-check"></i> 1-on-1 Doubt Clearing</span>
+                                    <span class="stage-module-tag">MENTORS</span>
+                                </div>
+                            </div>
+
+                            <div class="stage-chips">
+                                <a href="all_tut.php" class="stage-chip-link">
+                                    <i class="fas fa-graduation-cap"></i> Join Tuition
+                                </a>
+                                <a href="all_work.php" class="stage-chip-link">
+                                    <i class="fas fa-tools"></i> Workshops
+                                </a>
+                                <a href="upcoming_events.php" class="stage-chip-link">
+                                    <i class="far fa-clock"></i> Schedules
+                                </a>
+                            </div>
+
+                            <div class="stage-footer-badge">
+                                <span><i class="fas fa-star"></i> 400+ Tuition Programs</span>
+                                <strong style="color:#38bdf8;">95% Feedback</strong>
+                            </div>
+                        </div>
                     </div>
                     <div class="hero-panel">
                         <div class="hero-orb"></div>
