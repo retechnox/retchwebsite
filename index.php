@@ -1773,9 +1773,9 @@
                             </a>
                         </div>
                         <div class="hero-mini-stats">
-                            <div class="hero-stat"><strong>2,200+</strong><span>Certificates Issued</span></div>
-                            <div class="hero-stat"><strong>400+</strong><span>Internship Batches</span></div>
-                            <div class="hero-stat"><strong>17,000+</strong><span>Students Trained</span></div>
+                            <div class="hero-stat"><strong>25K+</strong><span>Students Trained</span></div>
+                            <div class="hero-stat"><strong>20,500+</strong><span>Certificates Issued</span></div>
+                            <div class="hero-stat"><strong>580+</strong><span>Events</span></div>
                         </div>
                     </div>
                 </div>
@@ -2039,16 +2039,16 @@
 
             <div class="metrics-grid metrics-section reveal">
                 <div class="metric-card">
-                    <div class="count" data-count="2200">0</div>
+                    <div class="count" data-count="25000" data-display="25K">0</div>
+                    <div class="metric-label">STUDENTS TRAINED</div>
+                </div>
+                <div class="metric-card">
+                    <div class="count" data-count="20500" data-display="20,500">0</div>
                     <div class="metric-label">CERTIFICATES ISSUED</div>
                 </div>
                 <div class="metric-card">
-                    <div class="count" data-count="400">0</div>
-                    <div class="metric-label">INTERNSHIPS</div>
-                </div>
-                <div class="metric-card">
-                    <div class="count" data-count="150">0</div>
-                    <div class="metric-label">TUITIONS</div>
+                    <div class="count" data-count="580" data-display="580">0</div>
+                    <div class="metric-label">EVENTS</div>
                 </div>
             </div>
         </div>
@@ -2129,7 +2129,7 @@
 
                 <div class="feature-card">
                     <div class="feature-icon-bg"><img src="img/classes.png" alt="Students Trained" loading="lazy" decoding="async"></div>
-                    <h3>17,000+ Students Last Year</h3>
+                    <h3>25K+ Students Trained</h3>
                     <p>Backed by 95% positive student feedback across workshops and internships.</p>
                 </div>
 
@@ -2367,16 +2367,18 @@
                 const counters = document.querySelectorAll('.count');
                 counters.forEach(counter => {
                     const target = +counter.getAttribute('data-count');
+                    const finalDisplay = counter.getAttribute('data-display') || target.toLocaleString();
                     const increment = Math.ceil(target / 90);
                     let current = 0;
 
                     const updateCounter = () => {
                         if (current < target) {
                             current += increment;
-                            counter.textContent = current > target ? target : current;
+                            const val = current > target ? target : current;
+                            counter.textContent = val.toLocaleString();
                             setTimeout(updateCounter, 14);
                         } else {
-                            counter.textContent = target;
+                            counter.textContent = finalDisplay;
                         }
                     };
                     updateCounter();
