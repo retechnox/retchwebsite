@@ -1103,14 +1103,200 @@
 
         /* ================= ABOUT BAND (HIGH-CONTRAST LOGO SHOWCASE) ================= */
         .about-band {
-            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-navy) 100%);
+            background-color: var(--rtx-dark-blue);
+            background-image:
+                radial-gradient(circle at 12% 24%, rgba(56, 189, 248, 0.2) 0%, transparent 34%),
+                radial-gradient(circle at 88% 76%, rgba(255, 255, 255, 0.1) 0%, transparent 32%),
+                radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+                linear-gradient(125deg, transparent 48%, rgba(56, 189, 248, 0.08) 49%, rgba(56, 189, 248, 0.08) 50%, transparent 51%),
+                linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-navy) 100%);
+            background-size: 100% 100%, 100% 100%, 28px 28px, 140px 140px, 100% 100%;
             color: var(--rtx-white);
-            padding: 76px 20px;
+            padding: 82px 20px;
             text-align: center;
-            border-top: 1px solid rgba(56, 189, 248, 0.25);
-            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            border-top: 1px solid rgba(56, 189, 248, 0.28);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
             position: relative;
             overflow: hidden;
+        }
+
+        .about-band::before,
+        .about-band::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .about-band::before {
+            width: 420px;
+            height: 420px;
+            top: -170px;
+            left: -130px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 0 60px rgba(56, 189, 248, 0.14);
+        }
+
+        .about-band::after {
+            width: 420px;
+            height: 420px;
+            bottom: -170px;
+            right: -130px;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.08);
+        }
+
+        .about-band .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Side Decorative Clusters (Desktop) */
+        .about-side-decor {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 250px;
+            height: 280px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .about-side-decor--left {
+            left: max(18px, calc(50% - 690px));
+        }
+
+        .about-side-decor--right {
+            right: max(18px, calc(50% - 690px));
+        }
+
+        .about-side-ring {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1.5px dashed rgba(56, 189, 248, 0.35);
+            animation: heroOrbitSpin 28s linear infinite;
+        }
+
+        .about-side-ring::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--rtx-white);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+        }
+
+        .about-side-ring--inner {
+            width: 145px;
+            height: 145px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            animation: heroOrbitSpinReverse 22s linear infinite;
+        }
+
+        .about-side-ring--inner::before {
+            background: var(--rtx-light-blue);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+        }
+
+        .about-side-card {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: rgba(5, 10, 20, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+            text-align: left;
+            min-width: 195px;
+        }
+
+        .about-side-card--top {
+            top: 22px;
+            left: 8px;
+            animation: floatBadge 4.4s ease-in-out infinite;
+        }
+
+        .about-side-card--bottom {
+            bottom: 22px;
+            right: 8px;
+            animation: floatBadge 5.1s ease-in-out infinite reverse;
+        }
+
+        .about-side-decor--right .about-side-card--top {
+            left: auto;
+            right: 8px;
+        }
+
+        .about-side-decor--right .about-side-card--bottom {
+            right: auto;
+            left: 8px;
+        }
+
+        .about-side-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(255, 255, 255, 0.12));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .about-side-card strong {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--rtx-white);
+            line-height: 1.2;
+        }
+
+        .about-side-card span {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--rtx-ice);
+            opacity: 0.88;
+        }
+
+        .about-side-dots {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.34) 1.5px, transparent 1.5px);
+            background-size: 12px 12px;
+            opacity: 0.55;
+        }
+
+        .about-side-decor--left .about-side-dots {
+            bottom: 18px;
+            left: 16px;
+        }
+
+        .about-side-decor--right .about-side-dots {
+            top: 18px;
+            right: 16px;
+        }
+
+        @media (max-width: 1240px) {
+            .about-side-decor {
+                display: none;
+            }
         }
 
         .about-logo-badge {
@@ -1145,7 +1331,7 @@
         }
 
         .about-band p {
-            max-width: 780px;
+            max-width: 640px;
             margin: 0 auto 28px;
             color: var(--rtx-ice);
             font-size: 1.02rem;
@@ -1179,6 +1365,74 @@
         .about-pill i {
             color: var(--rtx-light-blue);
             margin-right: 6px;
+        }
+
+        .about-band-cta {
+            margin-top: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-about-band {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 28px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--rtx-white) 0%, #e0f2fe 100%);
+            color: var(--rtx-dark-blue);
+            font-size: 0.94rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1.5px solid var(--rtx-light-blue);
+            box-shadow: 0 12px 28px rgba(5, 10, 20, 0.36), 0 0 0 4px rgba(56, 189, 248, 0.14);
+            transition: transform 0.22s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+        }
+
+        .btn-about-band i.fa-arrow-right {
+            transition: transform 0.22s ease;
+        }
+
+        .btn-about-band:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(56, 189, 248, 0.35), 0 0 0 4px rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-about-band:hover i.fa-arrow-right {
+            transform: translateX(4px);
+        }
+
+        .btn-about-reviews {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: rgba(5, 10, 20, 0.55);
+            color: var(--rtx-white);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+
+        .btn-about-reviews i {
+            color: #fbbf24;
+        }
+
+        .btn-about-reviews:hover {
+            color: var(--rtx-light-blue);
+            border-color: var(--rtx-light-blue);
+            background: rgba(5, 10, 20, 0.85);
+            transform: translateY(-2px);
         }
 
         /* ================= SECTION HEADINGS ================= */
@@ -2419,6 +2673,48 @@
 
     <!-- Brand Identity Section -->
     <section class="about-band">
+        <!-- Left Decorative Cluster -->
+        <div class="about-side-decor about-side-decor--left" aria-hidden="true">
+            <div class="about-side-ring"></div>
+            <div class="about-side-ring about-side-ring--inner"></div>
+            <div class="about-side-dots"></div>
+            <div class="about-side-card about-side-card--top">
+                <div class="about-side-icon"><i class="fas fa-shield-alt"></i></div>
+                <div>
+                    <strong>ISO &amp; MSME</strong>
+                    <span>Registered Institution</span>
+                </div>
+            </div>
+            <div class="about-side-card about-side-card--bottom">
+                <div class="about-side-icon"><i class="fas fa-users"></i></div>
+                <div>
+                    <strong>22,000+ Learners</strong>
+                    <span>Trained Across India</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Decorative Cluster -->
+        <div class="about-side-decor about-side-decor--right" aria-hidden="true">
+            <div class="about-side-ring"></div>
+            <div class="about-side-ring about-side-ring--inner"></div>
+            <div class="about-side-dots"></div>
+            <div class="about-side-card about-side-card--top">
+                <div class="about-side-icon"><i class="fas fa-certificate"></i></div>
+                <div>
+                    <strong>18,700+ Certs</strong>
+                    <span>Activity Points Eligible</span>
+                </div>
+            </div>
+            <div class="about-side-card about-side-card--bottom">
+                <div class="about-side-icon"><i class="fas fa-star"></i></div>
+                <div>
+                    <strong>4.9 / 5 Rating</strong>
+                    <span>95% Student Feedback</span>
+                </div>
+            </div>
+        </div>
+
         <div class="container reveal">
             <div class="about-logo-badge">
                 <img src="img/rtx-white.png?v=2" alt="Retechnox Logo">
@@ -2426,13 +2722,21 @@
             <h2>RETECHNOX <span>TECHNOLOGIES LLP</span></h2>
             <p>
                 We offer internships, workshops, and personalized tuition to meet your needs.
-                Looking to enhance your tech skills? Our institution provides cutting-edge courses
-                across various technology domains, ensuring you stay ahead in your field.
+                Looking to enhance your tech skills? Our ISO Certified &amp; MSME Registered institution provides
+                cutting-edge courses across technology domains, ensuring you stay ahead in your field.
             </p>
             <div class="about-pills">
                 <span class="about-pill"><i class="fas fa-check-circle"></i> Hands-On Projects</span>
                 <span class="about-pill"><i class="fas fa-check-circle"></i> Corporate Expert Mentors</span>
                 <span class="about-pill"><i class="fas fa-check-circle"></i> Verified Certificates</span>
+            </div>
+            <div class="about-band-cta">
+                <a href="about.php" class="btn-about-band">
+                    <i class="fas fa-building"></i> About Us <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="about.php#reviews" class="btn-about-reviews">
+                    <i class="fas fa-star"></i> Student Reviews
+                </a>
             </div>
         </div>
     </section>
