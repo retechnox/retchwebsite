@@ -2281,10 +2281,52 @@
         }
 
         @media (max-width: 768px) {
-            .about-band,
             .programs-section,
             .features-section {
                 padding: 52px 12px;
+            }
+            .about-band {
+                padding: 30px 14px;
+            }
+            .about-band::before,
+            .about-band::after {
+                width: 220px;
+                height: 220px;
+            }
+            .about-logo-badge {
+                margin-bottom: 10px;
+            }
+            .about-logo-badge img {
+                height: 46px;
+            }
+            .about-band h2 {
+                font-size: 1.32rem;
+                margin-bottom: 8px;
+            }
+            .about-band p {
+                font-size: 0.84rem;
+                line-height: 1.55;
+                margin-bottom: 14px;
+            }
+            .about-pills {
+                gap: 7px;
+            }
+            .about-pill {
+                padding: 5px 11px;
+                font-size: 0.74rem;
+            }
+            .about-band-cta {
+                margin-top: 16px;
+                gap: 10px;
+            }
+            .btn-about-band,
+            .btn-about-reviews {
+                flex: 1 1 140px;
+                max-width: 176px;
+                justify-content: center;
+                padding: 9px 14px;
+                font-size: 0.8rem;
+                white-space: nowrap;
             }
             .internships-showcase {
                 padding: 52px 0;
