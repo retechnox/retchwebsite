@@ -1220,28 +1220,112 @@
             color: #cbd5e1;
         }
 
+        .marquee-shell,
+        .marquee-stage {
+            position: relative;
+            width: 100%;
+        }
+
         .scroll-container {
             position: relative;
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
             width: 100%;
             padding: 14px 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scroll-container.is-dragging,
+        .gallery-container.is-dragging {
+            cursor: grabbing;
         }
 
         .scroll-content {
             display: flex;
             gap: 22px;
             width: max-content;
-            will-change: transform;
-            animation: scroll-left 22s linear infinite;
+            padding: 0 22px;
         }
 
-        .scroll-container:hover .scroll-content {
-            animation-play-state: paused;
+        .marquee-edge-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(56, 189, 248, 0.75);
+            background: rgba(8, 18, 32, 0.88);
+            color: var(--rtx-white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
-        @keyframes scroll-left {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+        .marquee-edge-btn.prev {
+            left: 16px;
+        }
+
+        .marquee-edge-btn.next {
+            right: 16px;
+        }
+
+        .marquee-edge-btn:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border-color: var(--rtx-white);
+            transform: translateY(-50%) scale(1.07);
+        }
+
+        .scroller-controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .scroller-ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(12, 29, 51, 0.88);
+            color: var(--rtx-white);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .scroller-ctrl-btn:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border-color: var(--rtx-light-blue);
+            transform: translateY(-1px);
+        }
+
+        .scroller-ctrl-btn.scroller-toggle-btn[aria-pressed="true"] {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: var(--rtx-light-blue);
         }
 
         .internship-slide-card {
@@ -1265,13 +1349,20 @@
         }
 
         @media (max-width: 768px) {
+            .marquee-edge-btn {
+                display: none;
+            }
             .scroll-content {
                 gap: 14px;
-                padding-left: 12px;
+                padding: 0 14px;
             }
             .internship-slide-card {
                 width: 260px;
                 padding: 18px;
+            }
+            .scroller-ctrl-btn {
+                padding: 9px 15px;
+                font-size: 0.82rem;
             }
         }
 
@@ -1578,11 +1669,21 @@
 
         .gallery-container {
             position: relative;
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
             width: 100%;
             height: 210px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+            user-select: none;
             -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
             mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+        }
+
+        .gallery-container::-webkit-scrollbar {
+            display: none;
         }
 
         .image-track {
@@ -1590,12 +1691,6 @@
             align-items: center;
             height: 100%;
             width: max-content;
-            will-change: transform;
-            animation: gallery-scroll 24s linear infinite;
-        }
-
-        .gallery-container:hover .image-track {
-            animation-play-state: paused;
         }
 
         .image-track img {
@@ -1605,11 +1700,9 @@
             object-fit: cover;
             border-radius: 14px;
             border: 1px solid rgba(56, 189, 248, 0.25);
-        }
-
-        @keyframes gallery-scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+            -webkit-user-drag: none;
+            user-select: none;
+            flex-shrink: 0;
         }
 
         /* ================= WHY CHOOSE US 8-GRID ================= */
@@ -2388,16 +2481,24 @@
 
                 if (count($internshipsList) > 0) {
                     echo '</div>'; // Close container for full-width edge-to-edge scrolling
-                    echo '<div class="scroll-container">';
+                    echo '<div class="marquee-shell" data-marquee-shell="internships">';
+                    echo '<div class="marquee-stage">';
+                    echo '<button type="button" class="marquee-edge-btn prev" data-marquee-prev aria-label="Scroll internships backward"><i class="fas fa-chevron-left"></i></button>';
+                    echo '<div class="scroll-container" id="internshipsViewport" tabindex="0" aria-label="Latest internships horizontal scroller">';
                     echo '<div class="scroll-content" id="internshipsTrack">';
                     foreach ($internshipsList as $row) {
                         renderInternshipCard($row);
                     }
-                    if (count($internshipsList) >= 2) {
-                        foreach ($internshipsList as $row) {
-                            renderInternshipCard($row);
-                        }
-                    }
+                    echo '</div>';
+                    echo '</div>';
+                    echo '<button type="button" class="marquee-edge-btn next" data-marquee-next aria-label="Scroll internships forward"><i class="fas fa-chevron-right"></i></button>';
+                    echo '</div>';
+                    echo '<div class="container">';
+                    echo '<div class="scroller-controls-bar">';
+                    echo '<button type="button" class="scroller-ctrl-btn" data-marquee-prev aria-label="Move internships backward"><i class="fas fa-chevron-left"></i> Back</button>';
+                    echo '<button type="button" class="scroller-ctrl-btn scroller-toggle-btn" data-marquee-toggle aria-pressed="false" aria-label="Pause or resume auto scroll"><i class="fas fa-pause"></i> <span>Auto</span></button>';
+                    echo '<button type="button" class="scroller-ctrl-btn" data-marquee-next aria-label="Move internships forward">Forward <i class="fas fa-chevron-right"></i></button>';
+                    echo '</div>';
                     echo '</div>';
                     echo '</div>';
                     echo '<div class="container">';
@@ -2601,54 +2702,67 @@
             </div>
         </div>
 
-        <div class="gallery-container" id="studentGallery">
-            <div class="image-track" id="imageTrack">
-                <?php
-                $galleryPhotos = [];
-                try {
-                    $galleryTableExists = $pdo->query("SHOW TABLES LIKE 'gallery_photos'")->fetchColumn();
-                    $pdo->exec("
-                        CREATE TABLE IF NOT EXISTS gallery_photos (
-                            id INT AUTO_INCREMENT PRIMARY KEY,
-                            caption VARCHAR(255) DEFAULT NULL,
-                            image_path VARCHAR(255) DEFAULT NULL,
-                            image_data MEDIUMTEXT DEFAULT NULL,
-                            is_active TINYINT(1) NOT NULL DEFAULT 1,
-                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-                    ");
-
-                    if (!$galleryTableExists) {
-                        $seedStmt = $pdo->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
-                        for ($i = 1; $i <= 12; $i++) {
-                            $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
-                        }
-                    }
-
-                    $gStmt = $pdo->query("SELECT id, caption, image_path, image_data FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC");
-                    $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
-                } catch (PDOException $e) {
+        <div class="marquee-shell" data-marquee-shell="gallery">
+            <div class="marquee-stage">
+                <button type="button" class="marquee-edge-btn prev" data-marquee-prev aria-label="Scroll student photos backward"><i class="fas fa-chevron-left"></i></button>
+                <div class="gallery-container" id="studentGallery" tabindex="0" aria-label="Student photos horizontal gallery">
+                <div class="image-track" id="imageTrack">
+                    <?php
                     $galleryPhotos = [];
-                }
+                    try {
+                        $galleryTableExists = $pdo->query("SHOW TABLES LIKE 'gallery_photos'")->fetchColumn();
+                        $pdo->exec("
+                            CREATE TABLE IF NOT EXISTS gallery_photos (
+                                id INT AUTO_INCREMENT PRIMARY KEY,
+                                caption VARCHAR(255) DEFAULT NULL,
+                                image_path VARCHAR(255) DEFAULT NULL,
+                                image_data MEDIUMTEXT DEFAULT NULL,
+                                is_active TINYINT(1) NOT NULL DEFAULT 1,
+                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                        ");
 
-                if (!empty($galleryPhotos)) {
-                    foreach ($galleryPhotos as $gPhoto) {
-                        $src = null;
-                        if (!empty($gPhoto['image_path']) && is_file(__DIR__ . '/' . $gPhoto['image_path'])) {
-                            $src = $gPhoto['image_path'];
-                        } elseif (!empty($gPhoto['image_data'])) {
-                            $src = $gPhoto['image_data'];
+                        if (!$galleryTableExists) {
+                            $seedStmt = $pdo->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
+                            for ($i = 1; $i <= 12; $i++) {
+                                $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
+                            }
                         }
-                        if ($src !== null) {
-                            echo '<img src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($gPhoto['caption'] ?: 'Retechnox Student Photo') . '" loading="lazy" decoding="async">';
+
+                        $gStmt = $pdo->query("SELECT id, caption, image_path, image_data FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC");
+                        $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
+                    } catch (PDOException $e) {
+                        $galleryPhotos = [];
+                    }
+
+                    if (!empty($galleryPhotos)) {
+                        foreach ($galleryPhotos as $gPhoto) {
+                            $src = null;
+                            if (!empty($gPhoto['image_path']) && is_file(__DIR__ . '/' . $gPhoto['image_path'])) {
+                                $src = $gPhoto['image_path'];
+                            } elseif (!empty($gPhoto['image_data'])) {
+                                $src = $gPhoto['image_data'];
+                            }
+                            if ($src !== null) {
+                                echo '<img src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($gPhoto['caption'] ?: 'Retechnox Student Photo') . '" loading="lazy" decoding="async" draggable="false">';
+                            }
+                        }
+                    } else {
+                        for ($i = 1; $i <= 12; $i++) {
+                            echo '<img src="img/f' . $i . '.jpg" alt="Retechnox Event ' . $i . '" loading="lazy" decoding="async" draggable="false">';
                         }
                     }
-                } else {
-                    for ($i = 1; $i <= 12; $i++) {
-                        echo '<img src="img/f' . $i . '.jpg" alt="Retechnox Event ' . $i . '" loading="lazy" decoding="async">';
-                    }
-                }
-                ?>
+                    ?>
+                </div>
+            </div>
+            <button type="button" class="marquee-edge-btn next" data-marquee-next aria-label="Scroll student photos forward"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="container">
+                <div class="scroller-controls-bar">
+                    <button type="button" class="scroller-ctrl-btn" data-marquee-prev aria-label="Move student photos backward"><i class="fas fa-chevron-left"></i> Back</button>
+                    <button type="button" class="scroller-ctrl-btn scroller-toggle-btn" data-marquee-toggle aria-pressed="false" aria-label="Pause or resume auto scroll"><i class="fas fa-pause"></i> <span>Auto</span></button>
+                    <button type="button" class="scroller-ctrl-btn" data-marquee-next aria-label="Move student photos forward">Forward <i class="fas fa-chevron-right"></i></button>
+                </div>
             </div>
         </div>
     </section>
@@ -2899,15 +3013,294 @@
                 }
             });
 
-            // Seamless photo gallery clone & proportional scroll duration
-            const imageTrack = document.getElementById('imageTrack');
-            if (imageTrack && imageTrack.children.length > 0) {
-                const images = Array.from(imageTrack.children);
-                images.forEach(image => {
-                    imageTrack.appendChild(image.cloneNode(true));
+            // Interactive auto + manual (back/forward, drag, swipe) marquee controller
+            function initInteractiveMarquee({ shellSelector, viewportId, trackId, speedPxPerSec }) {
+                const shell = document.querySelector(shellSelector);
+                const viewport = document.getElementById(viewportId);
+                const track = document.getElementById(trackId);
+                if (!shell || !viewport || !track || track.children.length === 0) return;
+
+                const origItems = Array.from(track.children);
+                const minUnitWidth = Math.max(window.innerWidth * 1.15, 1000);
+                while (track.scrollWidth < minUnitWidth) {
+                    origItems.forEach(item => track.appendChild(item.cloneNode(true)));
+                }
+                const unitItems = Array.from(track.children);
+                const unitCount = unitItems.length;
+                for (let copy = 0; copy < 2; copy++) {
+                    unitItems.forEach(item => track.appendChild(item.cloneNode(true)));
+                }
+
+                function getLoopWidth() {
+                    const first = track.children[0];
+                    const secondUnit = track.children[unitCount];
+                    if (first && secondUnit) {
+                        const w = secondUnit.offsetLeft - first.offsetLeft;
+                        if (w > 0) return w;
+                    }
+                    return track.scrollWidth / 3;
+                }
+
+                function getItemStep() {
+                    const first = track.children[0];
+                    const second = track.children[1];
+                    if (first && second) {
+                        const s = second.offsetLeft - first.offsetLeft;
+                        if (s > 0) return s;
+                    }
+                    return 300;
+                }
+
+                let loopWidth = getLoopWidth();
+                let virtualScrollLeft = loopWidth;
+                viewport.scrollLeft = virtualScrollLeft;
+
+                let isPausedByUser = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                let isHoverPaused = false;
+                let isDragging = false;
+                let isTouchActive = false;
+                let pointerActive = false;
+                let hasDragged = false;
+                let dragStartX = 0;
+                let dragStartScroll = 0;
+                let suppressClickUntil = 0;
+                let manualCooldownUntil = 0;
+                let stepAnim = null;
+                let scrollSettleTimer = null;
+
+                const toggleBtn = shell.querySelector('[data-marquee-toggle]');
+                function syncToggleUI() {
+                    if (!toggleBtn) return;
+                    toggleBtn.setAttribute('aria-pressed', isPausedByUser ? 'true' : 'false');
+                    toggleBtn.setAttribute('aria-label', isPausedByUser ? 'Resume auto scroll' : 'Pause auto scroll');
+                    const icon = toggleBtn.querySelector('i');
+                    const label = toggleBtn.querySelector('span');
+                    if (icon) icon.className = isPausedByUser ? 'fas fa-play' : 'fas fa-pause';
+                    if (label) label.textContent = isPausedByUser ? 'Paused' : 'Auto';
+                }
+                syncToggleUI();
+
+                function wrapPosition() {
+                    if (loopWidth <= 0) return;
+                    if (virtualScrollLeft >= loopWidth * 2) {
+                        virtualScrollLeft -= loopWidth;
+                        viewport.scrollLeft = virtualScrollLeft;
+                    } else if (virtualScrollLeft < loopWidth * 0.45) {
+                        virtualScrollLeft += loopWidth;
+                        viewport.scrollLeft = virtualScrollLeft;
+                    }
+                }
+
+                function normalizeIntoCenterBand() {
+                    if (loopWidth <= 0) return;
+                    while (virtualScrollLeft >= loopWidth * 1.5) {
+                        virtualScrollLeft -= loopWidth;
+                    }
+                    while (virtualScrollLeft < loopWidth * 0.5) {
+                        virtualScrollLeft += loopWidth;
+                    }
+                    viewport.scrollLeft = virtualScrollLeft;
+                }
+
+                function stepBy(direction) {
+                    loopWidth = getLoopWidth();
+                    if (loopWidth <= 0) return;
+
+                    let remaining = 0;
+                    if (stepAnim) {
+                        remaining = stepAnim.targetX - virtualScrollLeft;
+                    } else {
+                        virtualScrollLeft = viewport.scrollLeft;
+                    }
+
+                    normalizeIntoCenterBand();
+                    const step = getItemStep();
+                    const clampedRemaining = Math.max(-step * 3, Math.min(step * 3, remaining));
+                    let targetX = virtualScrollLeft + clampedRemaining + direction * step;
+                    const maxSafe = Math.max(0, track.scrollWidth - viewport.clientWidth - 4);
+                    targetX = Math.max(4, Math.min(maxSafe, targetX));
+
+                    stepAnim = {
+                        startX: virtualScrollLeft,
+                        targetX: targetX,
+                        startTime: performance.now(),
+                        duration: 340
+                    };
+                    manualCooldownUntil = performance.now() + 1800;
+                }
+
+                shell.querySelectorAll('[data-marquee-prev]').forEach(btn => {
+                    btn.addEventListener('click', () => stepBy(-1));
                 });
-                imageTrack.style.animationDuration = Math.max(15, images.length * 2.0) + 's';
+                shell.querySelectorAll('[data-marquee-next]').forEach(btn => {
+                    btn.addEventListener('click', () => stepBy(1));
+                });
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', () => {
+                        isPausedByUser = !isPausedByUser;
+                        if (!isPausedByUser) manualCooldownUntil = 0;
+                        syncToggleUI();
+                    });
+                }
+
+                shell.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        stepBy(-1);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        stepBy(1);
+                    }
+                });
+
+                viewport.addEventListener('mouseenter', () => { isHoverPaused = true; });
+                viewport.addEventListener('mouseleave', () => { isHoverPaused = false; });
+
+                viewport.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+                    pointerActive = true;
+                    hasDragged = false;
+                    dragStartX = e.clientX;
+                    dragStartScroll = viewport.scrollLeft;
+                });
+
+                window.addEventListener('pointermove', (e) => {
+                    if (!pointerActive) return;
+                    const dx = e.clientX - dragStartX;
+                    if (!hasDragged && Math.abs(dx) > 5) {
+                        hasDragged = true;
+                        isDragging = true;
+                        stepAnim = null;
+                        viewport.classList.add('is-dragging');
+                    }
+                    if (!isDragging) return;
+
+                    let nextX = dragStartScroll - dx;
+                    if (loopWidth > 0) {
+                        if (nextX < loopWidth * 0.35) {
+                            dragStartScroll += loopWidth;
+                            nextX += loopWidth;
+                        } else if (nextX > loopWidth * 1.65) {
+                            dragStartScroll -= loopWidth;
+                            nextX -= loopWidth;
+                        }
+                    }
+                    virtualScrollLeft = nextX;
+                    viewport.scrollLeft = nextX;
+                });
+
+                function endPointerDrag() {
+                    if (!pointerActive) return;
+                    pointerActive = false;
+                    if (isDragging) {
+                        isDragging = false;
+                        viewport.classList.remove('is-dragging');
+                        suppressClickUntil = performance.now() + 140;
+                        manualCooldownUntil = performance.now() + 1800;
+                    }
+                }
+                window.addEventListener('pointerup', endPointerDrag);
+                window.addEventListener('pointercancel', endPointerDrag);
+
+                viewport.addEventListener('click', (e) => {
+                    if (performance.now() < suppressClickUntil) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                }, true);
+
+                viewport.addEventListener('touchstart', () => {
+                    isTouchActive = true;
+                    stepAnim = null;
+                    clearTimeout(scrollSettleTimer);
+                }, { passive: true });
+
+                viewport.addEventListener('touchend', () => {
+                    isTouchActive = false;
+                    manualCooldownUntil = performance.now() + 1800;
+                    clearTimeout(scrollSettleTimer);
+                    scrollSettleTimer = setTimeout(() => {
+                        virtualScrollLeft = viewport.scrollLeft;
+                        wrapPosition();
+                    }, 180);
+                }, { passive: true });
+
+                viewport.addEventListener('touchcancel', () => {
+                    isTouchActive = false;
+                    manualCooldownUntil = performance.now() + 1800;
+                }, { passive: true });
+
+                viewport.addEventListener('wheel', (e) => {
+                    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+                        stepAnim = null;
+                        manualCooldownUntil = performance.now() + 1400;
+                    } else if (e.shiftKey && Math.abs(e.deltaY) > 0) {
+                        e.preventDefault();
+                        stepAnim = null;
+                        viewport.scrollLeft += e.deltaY;
+                        virtualScrollLeft = viewport.scrollLeft;
+                        wrapPosition();
+                        manualCooldownUntil = performance.now() + 1400;
+                    }
+                }, { passive: false });
+
+                viewport.addEventListener('scroll', () => {
+                    if (isDragging || stepAnim) return;
+                    if (Math.abs(viewport.scrollLeft - virtualScrollLeft) > 1.5) {
+                        virtualScrollLeft = viewport.scrollLeft;
+                        if (!isTouchActive) {
+                            clearTimeout(scrollSettleTimer);
+                            scrollSettleTimer = setTimeout(() => {
+                                wrapPosition();
+                            }, 120);
+                        }
+                    }
+                }, { passive: true });
+
+                window.addEventListener('resize', () => {
+                    loopWidth = getLoopWidth();
+                    wrapPosition();
+                });
+
+                let lastTs = performance.now();
+                function tick(now) {
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+
+                    if (stepAnim) {
+                        const t = Math.min(1, (now - stepAnim.startTime) / stepAnim.duration);
+                        const eased = 1 - Math.pow(1 - t, 3);
+                        virtualScrollLeft = stepAnim.startX + (stepAnim.targetX - stepAnim.startX) * eased;
+                        viewport.scrollLeft = virtualScrollLeft;
+                        if (t >= 1) {
+                            stepAnim = null;
+                            wrapPosition();
+                        }
+                    } else if (!isPausedByUser && !isHoverPaused && !isDragging && !isTouchActive && now >= manualCooldownUntil) {
+                        virtualScrollLeft += speedPxPerSec * dt;
+                        viewport.scrollLeft = virtualScrollLeft;
+                        wrapPosition();
+                    }
+
+                    requestAnimationFrame(tick);
+                }
+
+                requestAnimationFrame(tick);
             }
+
+            initInteractiveMarquee({
+                shellSelector: '[data-marquee-shell="internships"]',
+                viewportId: 'internshipsViewport',
+                trackId: 'internshipsTrack',
+                speedPxPerSec: 54
+            });
+
+            initInteractiveMarquee({
+                shellSelector: '[data-marquee-shell="gallery"]',
+                viewportId: 'studentGallery',
+                trackId: 'imageTrack',
+                speedPxPerSec: 60
+            });
 
             // Animated counters on scroll
             function animateCounters() {
