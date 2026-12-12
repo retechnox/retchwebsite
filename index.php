@@ -2276,7 +2276,7 @@
         /* ================= ASSOCIATED INSTITUTE ================= */
         .partner-section {
             background-color: var(--rtx-ice);
-            padding: 48px 20px 88px;
+            padding: 38px 20px 40px;
             text-align: center;
             border-top: 1px solid rgba(14, 165, 233, 0.25);
         }
@@ -2298,6 +2298,214 @@
 
         .partner-section img:hover {
             transform: scale(1.06);
+        }
+
+        /* ================= COMPACT BOTTOM REVIEWS ================= */
+        .home-reviews-section {
+            position: relative;
+            overflow: hidden;
+            background-color: var(--rtx-dark-blue);
+            background-image:
+                radial-gradient(circle at 12% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 36%),
+                radial-gradient(circle at 88% 72%, rgba(14, 165, 233, 0.14) 0%, transparent 38%),
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(180deg, var(--rtx-dark-blue) 0%, #071324 100%);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+            color: var(--rtx-white);
+            padding: 36px 0 88px;
+            border-top: 1px solid rgba(56, 189, 248, 0.24);
+        }
+
+        .home-reviews-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .home-reviews-heading-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .home-rating-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(5, 10, 20, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
+        }
+
+        .home-rating-pill .stars {
+            color: #fbbf24;
+            font-size: 0.75rem;
+        }
+
+        .home-reviews-title {
+            margin: 0;
+            font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+            font-weight: 800;
+            color: var(--rtx-white);
+        }
+
+        .home-reviews-title span {
+            color: var(--rtx-light-blue);
+        }
+
+        .home-reviews-sub {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin: 2px 0 0;
+        }
+
+        .btn-home-google {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--rtx-white);
+            color: var(--rtx-dark-blue);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid var(--rtx-light-blue);
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-home-google:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            transform: translateY(-2px);
+        }
+
+        .home-reviews-viewport {
+            overflow-x: auto;
+            overflow-y: hidden;
+            width: 100%;
+            padding: 4px 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .home-reviews-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .home-reviews-viewport.is-dragging {
+            cursor: grabbing;
+        }
+
+        .home-reviews-track {
+            display: flex;
+            gap: 16px;
+            width: max-content;
+            padding: 0 18px;
+        }
+
+        .home-review-card {
+            width: 300px;
+            flex: 0 0 auto;
+            background: linear-gradient(160deg, rgba(16, 39, 68, 0.88) 0%, rgba(5, 10, 20, 0.94) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.34);
+            border-radius: 15px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .home-review-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--rtx-light-blue);
+        }
+
+        .home-review-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .home-review-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.67rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+        }
+
+        .home-review-stars {
+            color: #fbbf24;
+            font-size: 0.72rem;
+        }
+
+        .home-review-quote {
+            font-size: 0.79rem;
+            color: #e2e8f0;
+            line-height: 1.48;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .home-review-author {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(56, 189, 248, 0.16);
+        }
+
+        .home-review-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rtx-sky), var(--rtx-dark-blue));
+            border: 1px solid var(--rtx-light-blue);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .home-review-author strong {
+            display: block;
+            font-size: 0.78rem;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .home-review-author span {
+            display: block;
+            font-size: 0.68rem;
+            color: #94a3b8;
         }
 
         /* ================= MODERN PRE-FOOTER CTA + FOOTER ================= */
@@ -2639,7 +2847,49 @@
                 padding: 36px 0 32px;
             }
             .partner-section {
-                padding: 40px 16px 70px;
+                padding: 28px 16px 30px;
+            }
+            .home-reviews-section {
+                padding: 26px 0 66px;
+            }
+            .home-reviews-top {
+                margin-bottom: 12px;
+                gap: 8px;
+            }
+            .home-rating-pill {
+                padding: 4px 10px;
+                font-size: 0.76rem;
+            }
+            .home-reviews-title {
+                font-size: 1.08rem;
+            }
+            .home-reviews-sub {
+                font-size: 0.72rem;
+            }
+            .btn-home-google {
+                padding: 6px 12px;
+                font-size: 0.72rem;
+            }
+            .home-reviews-track {
+                gap: 10px;
+                padding: 0 12px;
+            }
+            .home-review-card {
+                width: 242px;
+                padding: 11px 12px;
+                border-radius: 13px;
+            }
+            .home-review-quote {
+                font-size: 0.72rem;
+                line-height: 1.42;
+                -webkit-line-clamp: 2;
+                margin-bottom: 8px;
+            }
+            .home-review-author strong {
+                font-size: 0.74rem;
+            }
+            .home-review-author span {
+                font-size: 0.64rem;
             }
             .pre-footer-cta {
                 margin-top: -40px;
@@ -3490,6 +3740,56 @@
         <img src="img/ktupori.png" alt="Associated Institute Logo" loading="lazy" decoding="async">
     </section>
 
+    <!-- Compact Google & Student Reviews Strip -->
+    <?php $homeReviews = require __DIR__ . '/includes/reviews_data.php'; ?>
+    <section class="home-reviews-section">
+        <div class="container">
+            <div class="home-reviews-top">
+                <div class="home-reviews-heading-wrap">
+                    <span class="home-rating-pill">
+                        4.9 / 5.0 <span class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                    </span>
+                    <div>
+                        <h3 class="home-reviews-title">Google &amp; <span>Website Reviews</span></h3>
+                        <p class="home-reviews-sub">95% positive feedback across 22,000+ learners &bull; Check Retechnox Google Reviews</p>
+                    </div>
+                </div>
+                <a href="https://www.google.com/search?q=Retechnox+Technologies+LLP+Google+Reviews" target="_blank" rel="noopener" class="btn-home-google">
+                    <i class="fab fa-google"></i> Check Google Reviews <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="marquee-shell" data-marquee-shell="reviews">
+            <div class="marquee-stage">
+                <button type="button" class="marquee-edge-btn prev" data-marquee-prev aria-label="Scroll reviews backward"><i class="fas fa-chevron-left"></i></button>
+                <div class="home-reviews-viewport" id="homeReviewsViewport" tabindex="0" aria-label="Student reviews horizontal scroller">
+                    <div class="home-reviews-track" id="homeReviewsTrack">
+                        <?php foreach ($homeReviews as $rev): ?>
+                            <div class="home-review-card">
+                                <div>
+                                    <div class="home-review-top">
+                                        <span class="home-review-badge"><i class="<?php echo htmlspecialchars($rev['icon']); ?>"></i> <?php echo htmlspecialchars($rev['source']); ?></span>
+                                        <span class="home-review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                                    </div>
+                                    <p class="home-review-quote">"<?php echo htmlspecialchars($rev['quote']); ?>"</p>
+                                </div>
+                                <div class="home-review-author">
+                                    <div class="home-review-avatar"><?php echo htmlspecialchars($rev['initials']); ?></div>
+                                    <div>
+                                        <strong><?php echo htmlspecialchars($rev['name']); ?></strong>
+                                        <span><?php echo htmlspecialchars($rev['role']); ?></span>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <button type="button" class="marquee-edge-btn next" data-marquee-next aria-label="Scroll reviews forward"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
     <!-- Modern Pre-Footer CTA + 4-Column Footer -->
     <div class="rtx-footer-wrap">
         <div class="container">
@@ -4006,6 +4306,13 @@
                 viewportId: 'studentGallery',
                 trackId: 'imageTrack',
                 speedPxPerSec: 60
+            });
+
+            initInteractiveMarquee({
+                shellSelector: '[data-marquee-shell="reviews"]',
+                viewportId: 'homeReviewsViewport',
+                trackId: 'homeReviewsTrack',
+                speedPxPerSec: 44
             });
 
             // Animated counters on scroll
