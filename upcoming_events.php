@@ -93,8 +93,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: var(--rtx-black);
-            color: var(--rtx-white);
+            background-color: #f8fafc;
+            color: var(--rtx-black);
             margin: 0;
         }
 
@@ -266,47 +266,67 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
         }
 
-        /* Hero Section */
+        /* Hero Section — Clean White & Soft Light Blue */
         .events-hero {
-            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 45%),
-                        linear-gradient(135deg, #050a14 0%, #0c1d33 55%, #132f51 100%);
-            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
-            padding: 70px 20px 55px;
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 58%, #e0f2fe 100%);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.22);
+            padding: 64px 20px 52px;
             text-align: center;
+            overflow: hidden;
+        }
+
+        .events-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(14, 165, 233, 0.055) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(14, 165, 233, 0.055) 1px, transparent 1px);
+            background-size: 38px 38px;
+            pointer-events: none;
+        }
+
+        .events-hero .container {
+            position: relative;
+            z-index: 1;
         }
 
         .hero-pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 16px;
+            padding: 7px 18px;
             border-radius: 999px;
-            background: rgba(56, 189, 248, 0.12);
+            background: var(--rtx-dark-blue);
             border: 1px solid rgba(56, 189, 248, 0.4);
             color: var(--rtx-light-blue);
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.8rem;
+            font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
             margin-bottom: 18px;
+            box-shadow: 0 8px 20px rgba(12, 29, 51, 0.14);
         }
 
         .events-hero h1 {
-            font-size: clamp(2rem, 4vw, 3.1rem);
+            font-size: clamp(2rem, 4vw, 3.15rem);
             font-weight: 800;
-            color: var(--rtx-white);
+            color: var(--rtx-black);
             margin-bottom: 16px;
-            line-height: 1.2;
+            line-height: 1.18;
         }
 
         .events-hero h1 span {
-            color: var(--rtx-light-blue);
+            background: linear-gradient(90deg, var(--rtx-dark-blue), var(--rtx-sky), var(--rtx-dark-blue));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .events-hero p {
             max-width: 780px;
             margin: 0 auto 28px;
-            color: #cbd5e1;
+            color: #334155;
             font-size: 1.02rem;
             line-height: 1.75;
         }
@@ -321,47 +341,54 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .filter-btn {
-            background-color: rgba(12, 29, 51, 0.9);
-            color: #e2e8f0;
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background-color: #ffffff;
+            color: var(--rtx-dark-blue);
+            border: 1.5px solid rgba(12, 29, 51, 0.18);
             border-radius: 999px;
             padding: 8px 20px;
             font-size: 0.9rem;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
+            box-shadow: 0 4px 12px rgba(12, 29, 51, 0.05);
             transition: all 0.25s ease;
         }
 
-        .filter-btn:hover,
-        .filter-btn.active {
-            background-color: var(--rtx-light-blue);
-            color: var(--rtx-black);
-            border-color: var(--rtx-light-blue);
-            font-weight: 600;
+        .filter-btn:hover {
+            background-color: var(--rtx-ice);
+            border-color: var(--rtx-sky);
+            color: var(--rtx-dark-blue);
+            transform: translateY(-1px);
         }
 
-        /* Events Grid */
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-navy));
+            color: var(--rtx-white);
+            border-color: var(--rtx-dark-blue);
+            box-shadow: 0 10px 22px rgba(12, 29, 51, 0.22);
+        }
+
+        /* Events Grid — Crisp Clean White Background */
         .events-section {
-            padding: 55px 0 80px;
-            background: linear-gradient(180deg, #050a14 0%, #091526 100%);
+            padding: 52px 0 84px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
         }
 
         .event-card {
-            background: linear-gradient(180deg, #0c1d33 0%, #081220 100%);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 18px;
+            background: #ffffff;
+            border: 1.5px solid rgba(14, 165, 233, 0.24);
+            border-radius: 20px;
             overflow: hidden;
             height: 100%;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 12px 32px rgba(12, 29, 51, 0.08);
             transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .event-card:hover {
             transform: translateY(-6px);
-            border-color: var(--rtx-light-blue);
-            box-shadow: 0 20px 45px rgba(14, 165, 233, 0.2);
+            border-color: var(--rtx-sky);
+            box-shadow: 0 22px 44px rgba(14, 165, 233, 0.16);
         }
 
         .event-card-top {
@@ -369,18 +396,19 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 12px 14px 8px;
-            background: #071222;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+            padding: 12px 16px;
+            background: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.18);
         }
 
         .poster-wrap {
             position: relative;
-            background-color: #071222;
-            padding: 10px 12px 6px;
+            background-color: #f8fafc;
+            padding: 12px 12px 6px;
             overflow: hidden;
             cursor: pointer;
             text-align: right;
+            border-bottom: 1px solid rgba(12, 29, 51, 0.06);
         }
 
         .poster-wrap img {
@@ -389,33 +417,35 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             max-height: 360px;
             object-fit: contain;
             display: block;
-            border-radius: 10px;
+            border-radius: 12px;
             background: #ffffff;
+            border: 1px solid rgba(12, 29, 51, 0.08);
             transition: transform 0.3s ease;
         }
 
         .poster-wrap:hover img {
-            transform: scale(1.02);
+            transform: scale(1.015);
         }
 
         .poster-zoom-hint {
             margin-top: 6px;
-            background: rgba(5, 10, 20, 0.86);
+            background: var(--rtx-dark-blue);
             color: var(--rtx-light-blue);
-            border: 1px solid rgba(56, 189, 248, 0.4);
+            border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 999px;
-            padding: 3px 10px;
+            padding: 3px 11px;
             font-size: 0.7rem;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 5px;
         }
 
         .event-badge-cat {
-            background: rgba(56, 189, 248, 0.14);
+            background: var(--rtx-dark-blue);
             color: var(--rtx-light-blue);
-            border: 1px solid rgba(56, 189, 248, 0.5);
-            padding: 4px 11px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.7rem;
             font-weight: 700;
@@ -425,7 +455,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .event-badge-seats {
-            padding: 4px 11px;
+            padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
@@ -433,34 +463,35 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .seats-open {
-            background: #e0f2fe;
-            color: #0c1d33;
+            background: #ffffff;
+            color: var(--rtx-dark-blue);
+            border: 1px solid rgba(14, 165, 233, 0.45);
         }
 
         .seats-low {
-            background: var(--rtx-light-blue);
-            color: #050a14;
+            background: var(--rtx-sky);
+            color: #ffffff;
         }
 
         .seats-closed {
-            background: #1e293b;
-            color: #cbd5e1;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #e2e8f0;
+            color: #475569;
+            border: 1px solid #cbd5e1;
         }
 
         .event-body {
-            padding: 16px 18px 18px;
+            padding: 18px 20px 20px;
             display: flex;
             flex-direction: column;
             flex-grow: 1;
         }
 
         .event-title {
-            font-size: 1.06rem;
-            font-weight: 700;
-            color: var(--rtx-white);
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--rtx-dark-blue);
             margin-bottom: 8px;
-            line-height: 1.35;
+            line-height: 1.38;
         }
 
         .event-meta {
@@ -469,19 +500,19 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 8px 14px;
             margin-bottom: 12px;
             font-size: 0.82rem;
-            color: #cbd5e1;
+            color: #334155;
         }
 
         .event-meta i {
-            color: var(--rtx-light-blue);
+            color: var(--rtx-sky);
             width: 16px;
         }
 
-        /* Compact Countdown Timer */
+        /* Compact Dark-Blue Accent Countdown Strip inside White Card */
         .countdown-box {
-            background-color: #050a14;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 10px;
+            background: linear-gradient(135deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 100%);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            border-radius: 12px;
             padding: 9px 8px;
             margin-bottom: 12px;
         }
@@ -505,7 +536,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .time-unit {
             background-color: var(--rtx-navy);
-            border: 1px solid rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.25);
             border-radius: 7px;
             padding: 5px 3px;
         }
@@ -521,23 +552,15 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .time-unit .lbl {
             display: block;
             font-size: 0.6rem;
-            color: #93c5fd;
+            color: #bae6fd;
             text-transform: uppercase;
             letter-spacing: 0.4px;
         }
 
-        .countdown-ended {
-            text-align: center;
-            color: #93c5fd;
-            font-size: 0.82rem;
-            font-weight: 600;
-            padding: 6px 0;
-        }
-
         .event-desc-preview {
-            color: #cbd5e1;
-            font-size: 0.84rem;
-            line-height: 1.55;
+            color: #475569;
+            font-size: 0.85rem;
+            line-height: 1.58;
             margin-bottom: 12px;
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -545,7 +568,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             overflow: hidden;
         }
 
-        /* Full-Text Payment Boxes on Card */
+        /* Full-Text Payment Boxes on White Card */
         .payment-mini-grid {
             display: flex;
             flex-direction: column;
@@ -554,8 +577,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .payment-mini-box {
-            background: rgba(5, 10, 20, 0.72);
-            border: 1px solid rgba(56, 189, 248, 0.32);
+            background: #f0f9ff;
+            border: 1px solid rgba(14, 165, 233, 0.28);
             border-radius: 10px;
             padding: 8px 12px;
             display: flex;
@@ -566,7 +589,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .payment-mini-label {
             font-size: 0.78rem;
-            color: #e2e8f0;
+            font-weight: 600;
+            color: var(--rtx-dark-blue);
             line-height: 1.35;
             white-space: normal;
             word-break: break-word;
@@ -574,9 +598,9 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .payment-mini-price {
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             font-weight: 800;
-            color: var(--rtx-light-blue);
+            color: #0284c7;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -585,17 +609,18 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(19, 47, 81, 0.6);
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            background: #f8fafc;
+            border: 1px solid rgba(12, 29, 51, 0.12);
             border-radius: 10px;
-            padding: 7px 12px;
+            padding: 8px 12px;
             margin-top: auto;
             margin-bottom: 12px;
             font-size: 0.82rem;
+            color: #334155;
         }
 
         .seats-bar-row strong {
-            color: var(--rtx-light-blue);
+            color: var(--rtx-dark-blue);
         }
 
         .event-actions {
@@ -607,9 +632,9 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .btn-details {
             flex: 1 1 100%;
-            background: #ffffff;
-            border: 1px solid #ffffff;
-            color: #050a14;
+            background: var(--rtx-ice);
+            border: 1px solid rgba(14, 165, 233, 0.45);
+            color: var(--rtx-dark-blue);
             font-weight: 700;
             font-size: 0.86rem;
             padding: 9px 14px;
@@ -621,14 +646,14 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .btn-details:hover {
             background: var(--rtx-light-blue);
-            border-color: var(--rtx-light-blue);
-            color: #050a14;
+            border-color: var(--rtx-sky);
+            color: var(--rtx-black);
         }
 
         .btn-register {
             flex: 1;
-            background: linear-gradient(135deg, #0ea5e9, #132f51);
-            border: 1px solid #38bdf8;
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-navy));
+            border: 1px solid var(--rtx-dark-blue);
             color: #ffffff;
             font-weight: 600;
             font-size: 0.86rem;
@@ -640,21 +665,22 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .btn-register:hover {
-            background: var(--rtx-light-blue);
-            color: var(--rtx-black);
+            background: var(--rtx-sky);
+            border-color: var(--rtx-sky);
+            color: #ffffff;
         }
 
         .btn-register.disabled {
-            background: #1e293b;
-            border-color: #475569;
-            color: #94a3b8;
+            background: #cbd5e1;
+            border-color: #94a3b8;
+            color: #475569;
             pointer-events: none;
         }
 
         .btn-share {
-            background-color: #050a14;
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            color: var(--rtx-light-blue);
+            background-color: #ffffff;
+            border: 1.5px solid rgba(12, 29, 51, 0.2);
+            color: var(--rtx-dark-blue);
             font-weight: 600;
             font-size: 0.86rem;
             padding: 9px 13px;
@@ -666,23 +692,28 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 6px;
         }
 
-        .btn-share:hover {
-            background-color: var(--rtx-light-blue);
-            color: var(--rtx-black);
+        .btn-share i {
+            color: var(--rtx-sky);
         }
 
-        /* Big Full-Page Details Modal */
+        .btn-share:hover {
+            background-color: var(--rtx-ice);
+            border-color: var(--rtx-sky);
+            color: var(--rtx-dark-blue);
+        }
+
+        /* Big Full-Page Details Modal — Clean White & Dark Blue Executive View */
         .details-fullscreen-modal .modal-content {
-            background: linear-gradient(180deg, #071222 0%, #050a14 100%);
+            background: linear-gradient(180deg, #f8fafc 0%, #f0f9ff 100%);
+            color: var(--rtx-black);
             border: none;
             border-radius: 0;
             min-height: 100vh;
         }
 
         .details-topbar {
-            background: rgba(12, 29, 51, 0.96);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+            background: var(--rtx-dark-blue);
+            border-bottom: 2px solid var(--rtx-sky);
             padding: 14px 20px;
             position: sticky;
             top: 0;
@@ -690,11 +721,12 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .details-poster-box {
-            background: #0c1d33;
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            background: #ffffff;
+            border: 1.5px solid rgba(14, 165, 233, 0.25);
             border-radius: 16px;
             padding: 14px;
             text-align: center;
+            box-shadow: 0 10px 28px rgba(12, 29, 51, 0.08);
         }
 
         .details-poster-box img {
@@ -708,60 +740,64 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .details-info-panel {
-            background: rgba(12, 29, 51, 0.72);
-            border: 1px solid rgba(56, 189, 248, 0.24);
+            background: #ffffff;
+            border: 1.5px solid rgba(14, 165, 233, 0.22);
             border-radius: 16px;
-            padding: 24px;
+            padding: 26px;
+            box-shadow: 0 12px 32px rgba(12, 29, 51, 0.08);
         }
 
         .details-plan-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 12px;
         }
 
         .details-plan-card {
-            background: #050a14;
-            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            background: #f0f9ff;
+            border: 1.5px solid rgba(14, 165, 233, 0.3);
             border-radius: 12px;
             padding: 14px 16px;
             cursor: pointer;
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
         }
 
         .details-plan-card:hover,
         .details-plan-card.selected {
-            border-color: var(--rtx-light-blue);
-            background: rgba(14, 165, 233, 0.14);
+            border-color: var(--rtx-dark-blue);
+            background: #e0f2fe;
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.18);
             transform: translateY(-2px);
         }
 
         .details-plan-card .plan-title {
             font-size: 0.85rem;
             font-weight: 600;
-            color: #e2e8f0;
+            color: var(--rtx-dark-blue);
             margin-bottom: 4px;
         }
 
         .details-plan-card .plan-price {
             font-size: 1.35rem;
             font-weight: 800;
-            color: var(--rtx-light-blue);
+            color: #0284c7;
         }
 
         .details-full-desc {
-            color: #e2e8f0;
+            color: #334155;
             font-size: 0.96rem;
-            line-height: 1.8;
+            line-height: 1.85;
             white-space: normal;
         }
 
         .empty-state {
-            background: var(--rtx-dark-blue);
-            border: 1px dashed rgba(56, 189, 248, 0.4);
+            background: #ffffff;
+            border: 1.5px dashed rgba(14, 165, 233, 0.45);
             border-radius: 16px;
             padding: 50px 20px;
             text-align: center;
+            color: var(--rtx-dark-blue);
+            box-shadow: 0 10px 26px rgba(12, 29, 51, 0.06);
         }
 
         /* Modals */
@@ -935,9 +971,9 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="container">
             <?php if (empty($events)): ?>
                 <div class="empty-state">
-                    <i class="far fa-calendar-alt fa-3x text-info mb-3"></i>
-                    <h3 class="text-white mb-2">New Upcoming Event Dates Announcing Soon</h3>
-                    <p class="text-light mb-4">
+                    <i class="far fa-calendar-alt fa-3x text-primary mb-3"></i>
+                    <h3 class="fw-bold mb-2" style="color:#0c1d33;">New Upcoming Event Dates Announcing Soon</h3>
+                    <p class="text-secondary mb-4">
                         Our team is finalizing the next batch of internships, workshops, and live events.
                         Reach out on WhatsApp to reserve early priority slots!
                     </p>
@@ -1088,8 +1124,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <?php endforeach; ?>
                 </div>
                 <div id="noFilterMatch" class="empty-state d-none mt-4">
-                    <h4 class="text-white mb-2">No events found in this category</h4>
-                    <p class="text-light mb-0">Try selecting "All Programs" to view all upcoming dates.</p>
+                    <h4 class="fw-bold mb-2" style="color:#0c1d33;">No events found in this category</h4>
+                    <p class="text-secondary mb-0">Try selecting "All Programs" to view all upcoming dates.</p>
                 </div>
             <?php endif; ?>
         </div>
@@ -1116,7 +1152,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-lg-5">
                                 <div class="details-poster-box mb-3">
                                     <img id="detPosterImg" src="" alt="Full Event Poster" onclick="openPosterModal(this.src, document.getElementById('detTitle').textContent)">
-                                    <div class="small text-info mt-2"><i class="fas fa-search-plus me-1"></i> Click poster to zoom</div>
+                                    <div class="small fw-semibold mt-2" style="color:#0284c7;"><i class="fas fa-search-plus me-1"></i> Click poster to zoom</div>
                                 </div>
                                 <div class="countdown-box" id="detCountdownBox" data-countdown="">
                                     <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
@@ -1128,35 +1164,35 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </div>
                                 </div>
                                 <div class="seats-bar-row">
-                                    <span><i class="fas fa-chair text-info me-1"></i> Available Seats</span>
+                                    <span><i class="fas fa-chair text-primary me-1"></i> Available Seats</span>
                                     <strong id="detSeatsText">0</strong>
                                 </div>
                             </div>
                             <div class="col-lg-7">
                                 <div class="details-info-panel">
-                                    <h2 class="text-white fw-bold mb-3" id="detTitle">Event Title</h2>
+                                    <h2 class="fw-bold mb-3" id="detTitle" style="color:#0c1d33;">Event Title</h2>
                                     <div class="event-meta mb-3">
                                         <div><i class="far fa-calendar-alt"></i> <strong id="detDateLabel">Date:</strong> <span id="detDateValue"></span></div>
                                         <div><i class="fas fa-map-marker-alt"></i> <strong>Mode / Venue:</strong> <span id="detVenue"></span></div>
                                     </div>
 
                                     <div id="detPlansSection" class="mb-4 d-none">
-                                        <h5 class="text-info fw-bold mb-2"><i class="fas fa-rupee-sign me-1"></i> Payment &amp; Package Options</h5>
-                                        <p class="small text-light opacity-75 mb-2">Select a package box below or register directly:</p>
+                                        <h5 class="fw-bold mb-2" style="color:#0c1d33;"><i class="fas fa-rupee-sign me-1 text-primary"></i> Payment &amp; Package Options</h5>
+                                        <p class="small text-secondary mb-2">Select a package box below or register directly:</p>
                                         <div class="details-plan-grid" id="detPlansGrid"></div>
                                     </div>
 
-                                    <h5 class="text-info fw-bold mb-2"><i class="fas fa-align-left me-1"></i> Complete Program Details</h5>
+                                    <h5 class="fw-bold mb-2" style="color:#0c1d33;"><i class="fas fa-align-left me-1 text-primary"></i> Complete Program Details</h5>
                                     <div class="details-full-desc mb-4" id="detDescription"></div>
 
-                                    <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary">
+                                    <div class="d-flex flex-wrap gap-2 pt-3 border-top">
                                         <a id="detRegisterBtn" href="#" target="_blank" class="btn-register px-4 py-2">
                                             <i class="fas fa-ticket-alt me-1"></i> Register Now
                                         </a>
                                         <button type="button" id="detShareBtn" class="btn-share px-4 py-2">
                                             <i class="fas fa-share-alt"></i> Share
                                         </button>
-                                        <button type="button" class="btn btn-outline-light px-4 py-2" data-bs-dismiss="modal">
+                                        <button type="button" class="btn btn-outline-dark px-4 py-2 fw-semibold" data-bs-dismiss="modal">
                                             <i class="fas fa-times me-1"></i> Close
                                         </button>
                                     </div>
