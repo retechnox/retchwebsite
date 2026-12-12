@@ -744,6 +744,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <button type="button" class="filter-btn active" data-filter="all">All Programs</button>
                 <button type="button" class="filter-btn" data-filter="Internship">Internships</button>
                 <button type="button" class="filter-btn" data-filter="Workshop">Workshops</button>
+                <button type="button" class="filter-btn" data-filter="Internship &amp; Workshop">Internships &amp; Workshops</button>
                 <button type="button" class="filter-btn" data-filter="Event">Events</button>
                 <button type="button" class="filter-btn" data-filter="Tuition">Tuitions</button>
                 <button type="button" class="filter-btn" data-filter="Master Course">Master Courses</button>
@@ -990,7 +991,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 document.querySelectorAll('.event-item').forEach(item => {
                     const cat = item.getAttribute('data-category');
-                    if (filter === 'all' || cat === filter) {
+                    const matchesCombo = cat === 'Internship & Workshop' && (filter === 'Internship' || filter === 'Workshop');
+                    if (filter === 'all' || cat === filter || matchesCombo) {
                         item.classList.remove('d-none');
                         visibleCount++;
                     } else {

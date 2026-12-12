@@ -350,12 +350,13 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                     </div>
                     <div class="col-md-3">
                         <label for="category" class="form-label">Category *</label>
+                        <?php $eventCategories = ['Internship', 'Workshop', 'Internship & Workshop', 'Event', 'Tuition', 'Master Course']; ?>
                         <select class="form-select" id="category" name="category" required>
-                            <option value="Internship">Internship</option>
-                            <option value="Workshop" selected>Workshop</option>
-                            <option value="Event">Event</option>
-                            <option value="Tuition">Tuition</option>
-                            <option value="Master Course">Master Course</option>
+                            <?php foreach ($eventCategories as $cat): ?>
+                                <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo $cat === 'Workshop' ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cat); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-md-3">
@@ -476,9 +477,9 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                             <div class="col-md-3">
                                                 <label class="form-label">Category</label>
                                                 <select class="form-select" name="category">
-                                                    <?php foreach (['Internship', 'Workshop', 'Event', 'Tuition', 'Master Course'] as $cat): ?>
-                                                        <option value="<?php echo $cat; ?>" <?php echo $ev['category'] === $cat ? 'selected' : ''; ?>>
-                                                            <?php echo $cat; ?>
+                                                    <?php foreach ($eventCategories as $cat): ?>
+                                                        <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo $ev['category'] === $cat ? 'selected' : ''; ?>>
+                                                            <?php echo htmlspecialchars($cat); ?>
                                                         </option>
                                                     <?php endforeach; ?>
                                                 </select>
