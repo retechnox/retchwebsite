@@ -3214,13 +3214,13 @@
 
             <div class="icon-bg">
 
-                <img src="img/awards.png" alt="Icon" class="icon">
+                <img src="img/timer.png" alt="Icon" class="icon">
 
             </div>
 
-            <h2 class="card-title">Study Material</h2>
+            <h2 class="card-title">Upcoming Event Dates</h2>
 
-            <p class="card-subtitle">Access study materials, Videos, notifications of KTU ...</p>
+            <p class="card-subtitle">Stay updated with our upcoming workshops, events, and schedules</p>
 
         </div>
 
