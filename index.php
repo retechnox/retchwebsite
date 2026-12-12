@@ -70,60 +70,148 @@
             touch-action: manipulation;
         }
 
-        /* ================= NAVBAR ================= */
+        /* ================= TOP ANNOUNCEMENT BAR ================= */
+        .rtx-announcement {
+            background: linear-gradient(90deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 50%, var(--rtx-black) 100%);
+            color: var(--rtx-white);
+            font-size: 0.82rem;
+            padding: 8px 16px;
+            text-align: center;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .rtx-announcement a {
+            color: var(--rtx-light-blue);
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 6px;
+            transition: color 0.2s ease;
+        }
+
+        .rtx-announcement a:hover {
+            color: var(--rtx-white);
+            text-decoration: underline;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--rtx-light-blue);
+            margin-right: 8px;
+            box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+            animation: pulseDot 1.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); }
+            70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+
+        /* ================= HEADER / NAVBAR ================= */
         .rtx-navbar {
             position: sticky;
             top: 0;
             z-index: 1000;
-            background: #ffffff;
+            background: var(--rtx-white);
             border-bottom: 1px solid rgba(12, 29, 51, 0.08);
-            box-shadow: 0 4px 16px rgba(5, 10, 20, 0.06);
+            box-shadow: 0 4px 18px rgba(5, 10, 20, 0.05);
             padding: 12px 40px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            transition: padding 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .rtx-navbar.scrolled {
+            padding: 9px 40px;
+            box-shadow: 0 10px 30px rgba(5, 10, 20, 0.12);
+            border-bottom-color: rgba(56, 189, 248, 0.35);
         }
 
         .rtx-brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             text-decoration: none;
-            color: var(--rtx-dark-blue);
-            font-weight: 800;
-            font-size: 1.5rem;
-            letter-spacing: -0.3px;
         }
 
-        .rtx-brand img {
-            height: 44px;
+        .rtx-brand-mark {
+            background: var(--rtx-offwhite);
+            border: 1px solid rgba(14, 165, 233, 0.28);
+            border-radius: 12px;
+            padding: 6px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .rtx-brand:hover .rtx-brand-mark {
+            transform: translateY(-1px) scale(1.03);
+            border-color: var(--rtx-sky);
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.18);
+        }
+
+        .rtx-brand-mark img {
+            height: 30px;
             width: auto;
+            display: block;
             object-fit: contain;
+        }
+
+        .rtx-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
+        }
+
+        .rtx-brand-name {
+            color: var(--rtx-dark-blue);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
+        }
+
+        .rtx-brand-sub {
+            color: var(--rtx-sky);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-top: 2px;
         }
 
         .rtx-nav-links {
             display: flex;
             align-items: center;
-            gap: 24px;
+            gap: 22px;
         }
 
         .rtx-nav-links a {
             text-decoration: none;
             color: var(--rtx-dark-blue);
             font-weight: 600;
-            font-size: 0.94rem;
+            font-size: 0.92rem;
             position: relative;
             transition: color 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .rtx-nav-links a:not(.nav-cta)::after {
             content: '';
             position: absolute;
             left: 0;
-            bottom: -5px;
+            bottom: -6px;
             width: 0;
-            height: 2px;
-            background-color: var(--rtx-sky);
+            height: 2.5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--rtx-dark-blue), var(--rtx-light-blue));
             transition: width 0.25s ease;
         }
 
@@ -135,29 +223,45 @@
             width: 100%;
         }
 
+        .nav-badge-new {
+            background: var(--rtx-ice);
+            color: var(--rtx-dark-blue);
+            border: 1px solid rgba(14, 165, 233, 0.4);
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
         .nav-cta {
+            position: relative;
+            overflow: hidden;
             background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-navy));
             color: var(--rtx-white) !important;
-            padding: 9px 20px;
+            padding: 10px 22px;
             border-radius: 999px;
             border: 1px solid var(--rtx-light-blue);
-            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.22);
-            transition: transform 0.25s ease, background 0.25s ease !important;
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.22);
+            transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
         }
 
         .nav-cta:hover {
             background: var(--rtx-light-blue);
             color: var(--rtx-black) !important;
             transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.35);
         }
 
         .nav-toggle {
             display: none;
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             color: var(--rtx-dark-blue);
             cursor: pointer;
-            background: none;
-            border: none;
+            background: var(--rtx-offwhite);
+            border: 1px solid rgba(12, 29, 51, 0.12);
+            border-radius: 10px;
+            padding: 6px 12px;
         }
 
         .mobile-overlay {
@@ -165,7 +269,7 @@
             position: fixed;
             inset: 0;
             height: 0;
-            background: rgba(5, 10, 20, 0.97);
+            background: linear-gradient(180deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 100%);
             overflow: hidden;
             z-index: 1050;
             transition: height 0.35s ease;
@@ -176,26 +280,28 @@
             top: 50%;
             transform: translateY(-50%);
             text-align: center;
+            padding: 0 24px;
         }
 
         .mobile-overlay-content a {
             display: block;
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 600;
             color: var(--rtx-white);
             margin: 16px 0;
             text-decoration: none;
-            transition: color 0.25s ease;
+            transition: color 0.25s ease, transform 0.25s ease;
         }
 
         .mobile-overlay-content a:hover {
             color: var(--rtx-light-blue);
+            transform: translateX(4px);
         }
 
         .mobile-overlay .close-btn {
             position: absolute;
             top: 20px;
-            right: 28px;
+            right: 24px;
             font-size: 2.2rem;
             color: var(--rtx-white);
             background: none;
@@ -207,7 +313,7 @@
             margin-top: 28px;
             display: flex;
             justify-content: center;
-            gap: 20px;
+            gap: 18px;
         }
 
         .social-icons-mobile a {
@@ -223,9 +329,10 @@
             margin: 0 !important;
         }
 
-        @media (max-width: 1050px) {
-            .rtx-navbar {
-                padding: 12px 20px;
+        @media (max-width: 1120px) {
+            .rtx-navbar,
+            .rtx-navbar.scrolled {
+                padding: 11px 18px;
             }
             .rtx-nav-links {
                 display: none;
@@ -239,11 +346,12 @@
         .hero-carousel {
             background-color: var(--rtx-black);
             position: relative;
+            overflow: hidden;
         }
 
         .hero-carousel .carousel-item {
             min-height: 580px;
-            height: calc(100vh - 72px);
+            height: calc(100vh - 108px);
             max-height: 760px;
         }
 
@@ -259,26 +367,64 @@
             background-size: cover;
             background-position: center;
             position: relative;
+            transition: transform 6s ease;
+        }
+
+        .carousel-item.active .hero-media {
+            transform: scale(1.03);
         }
 
         .hero-media::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(5, 10, 20, 0.15) 0%, rgba(12, 29, 51, 0.55) 100%);
+            background: linear-gradient(90deg, rgba(5, 10, 20, 0.12) 0%, rgba(5, 10, 20, 0.65) 100%);
         }
 
         .hero-panel {
             width: 48%;
             height: 100%;
-            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 55%),
-                        linear-gradient(145deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 60%, var(--rtx-navy) 100%);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 55%, var(--rtx-navy) 100%);
             color: var(--rtx-white);
-            padding: 60px 56px;
+            padding: 56px 52px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: flex-start;
+        }
+
+        /* Animated glowing orb & subtle grid inside hero panel */
+        .hero-orb {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%);
+            top: -80px;
+            right: -90px;
+            pointer-events: none;
+            animation: floatOrb 7s ease-in-out infinite alternate;
+        }
+
+        .hero-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-25px, 25px) scale(1.12); }
+        }
+
+        .hero-panel > * {
+            position: relative;
+            z-index: 2;
         }
 
         .hero-badge {
@@ -294,33 +440,43 @@
             text-transform: uppercase;
             padding: 6px 14px;
             border-radius: 999px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .hero-title {
-            font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+            font-size: clamp(2.2rem, 4.3vw, 3.7rem);
             font-weight: 800;
             line-height: 1.12;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             color: var(--rtx-white);
         }
 
         .hero-title span {
-            color: var(--rtx-light-blue);
+            background: linear-gradient(90deg, var(--rtx-light-blue), #bae6fd, var(--rtx-light-blue));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 4s linear infinite;
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
         }
 
         .hero-desc {
-            font-size: 1.04rem;
+            font-size: 1rem;
             line-height: 1.75;
             color: #cbd5e1;
             max-width: 520px;
-            margin-bottom: 30px;
+            margin-bottom: 26px;
         }
 
         .hero-actions {
             display: flex;
             flex-wrap: wrap;
             gap: 14px;
+            margin-bottom: 28px;
         }
 
         .btn-rtx-primary {
@@ -335,7 +491,8 @@
             align-items: center;
             gap: 8px;
             border: 1px solid var(--rtx-light-blue);
-            transition: all 0.25s ease;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.28);
+            transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
         }
 
         .btn-rtx-primary:hover {
@@ -346,7 +503,7 @@
         }
 
         .btn-rtx-outline {
-            background: transparent;
+            background: rgba(5, 10, 20, 0.4);
             color: var(--rtx-white);
             font-weight: 600;
             font-size: 0.92rem;
@@ -357,16 +514,39 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.25s ease;
+            transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
         }
 
         .btn-rtx-outline:hover {
             border-color: var(--rtx-light-blue);
             color: var(--rtx-light-blue);
+            transform: translateY(-2px);
+        }
+
+        .hero-mini-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
+        }
+
+        .hero-stat span {
+            font-size: 0.78rem;
+            color: #cbd5e1;
         }
 
         .hero-carousel .carousel-indicators {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .hero-carousel .carousel-indicators [data-bs-target] {
@@ -380,7 +560,7 @@
         }
 
         .hero-carousel .carousel-indicators .active {
-            width: 42px;
+            width: 44px;
             background-color: var(--rtx-light-blue);
         }
 
@@ -395,7 +575,7 @@
             }
             .hero-media {
                 width: 100%;
-                height: 260px;
+                height: 250px;
             }
             .hero-panel {
                 width: 100%;
@@ -404,43 +584,60 @@
             }
         }
 
-        /* ================= ABOUT BAND ================= */
+        /* ================= SCROLL REVEAL ANIMATIONS ================= */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.08s; }
+        .reveal-delay-2 { transition-delay: 0.16s; }
+        .reveal-delay-3 { transition-delay: 0.24s; }
+
+        /* ================= ABOUT BAND (HIGH-CONTRAST LOGO SHOWCASE) ================= */
         .about-band {
             background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-navy) 100%);
             color: var(--rtx-white);
-            padding: 72px 20px;
+            padding: 76px 20px;
             text-align: center;
-            border-top: 1px solid rgba(56, 189, 248, 0.2);
-            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            border-top: 1px solid rgba(56, 189, 248, 0.25);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            position: relative;
+            overflow: hidden;
         }
 
-        .about-logo-ring {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 22px;
-            border-radius: 28px;
-            background: var(--rtx-black);
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            box-shadow: 0 0 35px rgba(56, 189, 248, 0.18);
-            display: flex;
+        .about-logo-badge {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 14px;
-            transition: transform 0.3s ease;
+            background: var(--rtx-white);
+            border: 2px solid var(--rtx-light-blue);
+            border-radius: 22px;
+            padding: 18px 34px;
+            margin: 0 auto 24px;
+            box-shadow: 0 0 36px rgba(56, 189, 248, 0.28);
+            animation: floatBadge 4.5s ease-in-out infinite;
         }
 
-        .about-logo-ring:hover {
-            transform: scale(1.06);
+        @keyframes floatBadge {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
         }
 
-        .about-logo-ring img {
-            max-width: 100%;
-            max-height: 100%;
+        .about-logo-badge img {
+            height: 62px;
+            width: auto;
             object-fit: contain;
         }
 
         .about-band h2 {
-            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            font-size: clamp(1.65rem, 3vw, 2.35rem);
             font-weight: 800;
             letter-spacing: 0.5px;
             margin-bottom: 14px;
@@ -452,7 +649,7 @@
 
         .about-band p {
             max-width: 780px;
-            margin: 0 auto 26px;
+            margin: 0 auto 28px;
             color: var(--rtx-ice);
             font-size: 1.02rem;
             line-height: 1.75;
@@ -467,13 +664,19 @@
         }
 
         .about-pill {
-            background: rgba(5, 10, 20, 0.55);
+            background: rgba(5, 10, 20, 0.6);
             border: 1px solid rgba(56, 189, 248, 0.35);
             color: var(--rtx-white);
-            padding: 8px 18px;
+            padding: 9px 18px;
             border-radius: 999px;
             font-size: 0.85rem;
             font-weight: 500;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .about-pill:hover {
+            transform: translateY(-2px);
+            border-color: var(--rtx-light-blue);
         }
 
         .about-pill i {
@@ -493,7 +696,7 @@
             font-size: 0.78rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1.4px;
+            letter-spacing: 1.5px;
             color: var(--rtx-sky);
             margin-bottom: 8px;
         }
@@ -513,7 +716,7 @@
         .internships-showcase {
             background-color: var(--rtx-black);
             color: var(--rtx-white);
-            padding: 72px 0;
+            padding: 76px 0;
         }
 
         .internships-showcase .section-eyebrow {
@@ -667,6 +870,7 @@
         }
 
         .program-card {
+            position: relative;
             background: var(--rtx-white);
             border: 1px solid rgba(12, 29, 51, 0.1);
             border-radius: 18px;
@@ -678,10 +882,26 @@
             transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
         }
 
+        .program-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--rtx-dark-blue), var(--rtx-light-blue));
+            z-index: 3;
+            transition: width 0.3s ease;
+        }
+
         .program-card:hover {
             transform: translateY(-7px);
             border-color: var(--rtx-sky);
             box-shadow: 0 18px 40px rgba(14, 165, 233, 0.16);
+        }
+
+        .program-card:hover::before {
+            width: 100%;
         }
 
         .program-thumb {
@@ -697,6 +917,11 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: transform 0.45s ease;
+        }
+
+        .program-card:hover .program-thumb img {
+            transform: scale(1.06);
         }
 
         .program-thumb::after {
@@ -741,15 +966,23 @@
             gap: 6px;
         }
 
+        .program-more i {
+            transition: transform 0.25s ease;
+        }
+
         .program-card:hover .program-more {
             color: var(--rtx-dark-blue);
+        }
+
+        .program-card:hover .program-more i {
+            transform: translateX(4px);
         }
 
         /* ================= METRICS & GALLERY ================= */
         .metrics-gallery-section {
             background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
             color: var(--rtx-white);
-            padding: 72px 0 64px;
+            padding: 76px 0 64px;
         }
 
         .metrics-grid {
@@ -761,12 +994,18 @@
         }
 
         .metric-card {
-            background: rgba(5, 10, 20, 0.6);
+            background: rgba(5, 10, 20, 0.65);
             border: 1px solid rgba(56, 189, 248, 0.3);
             border-radius: 16px;
             padding: 28px 20px;
             text-align: center;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--rtx-light-blue);
         }
 
         .metric-card .count {
@@ -878,6 +1117,12 @@
             align-items: center;
             justify-content: center;
             margin: 0 auto 18px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon-bg {
+            transform: rotate(-4deg) scale(1.06);
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
         }
 
         .feature-icon-bg img {
@@ -915,7 +1160,7 @@
         /* ================= ASSOCIATED INSTITUTE ================= */
         .partner-section {
             background-color: var(--rtx-ice);
-            padding: 46px 20px;
+            padding: 48px 20px 88px;
             text-align: center;
             border-top: 1px solid rgba(14, 165, 233, 0.25);
         }
@@ -939,32 +1184,105 @@
             transform: scale(1.06);
         }
 
-        /* ================= FOOTER ================= */
-        .rtx-footer {
-            background-color: var(--rtx-dark-blue);
+        /* ================= MODERN PRE-FOOTER CTA + FOOTER ================= */
+        .rtx-footer-wrap {
+            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
             color: var(--rtx-white);
-            padding: 60px 0 0;
-            border-top: 2px solid var(--rtx-sky);
+            position: relative;
         }
 
-        .footer-brand-logo {
-            height: 54px;
+        .pre-footer-cta {
+            margin-top: -54px;
+            margin-bottom: 48px;
+            background: linear-gradient(135deg, var(--rtx-black) 0%, var(--rtx-navy) 65%, #0c3b66 100%);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 22px;
+            padding: 34px 36px;
+            box-shadow: 0 22px 50px rgba(5, 10, 20, 0.4);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .pre-footer-cta h3 {
+            font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--rtx-white);
+        }
+
+        .pre-footer-cta h3 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .pre-footer-cta p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+            font-size: 0.94rem;
+        }
+
+        .pre-footer-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .rtx-footer {
+            padding-top: 8px;
+        }
+
+        .footer-logo-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--rtx-white);
+            border: 2px solid var(--rtx-light-blue);
+            border-radius: 16px;
+            padding: 10px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22);
+        }
+
+        .footer-logo-card img {
+            height: 36px;
             width: auto;
-            margin-bottom: 14px;
+            display: block;
+        }
+
+        .footer-logo-card span {
+            color: var(--rtx-dark-blue);
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.4px;
         }
 
         .footer-tagline {
             color: #cbd5e1;
             font-size: 0.88rem;
             line-height: 1.7;
-            max-width: 260px;
+            margin-bottom: 14px;
+        }
+
+        .footer-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--rtx-light-blue);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.76rem;
+            font-weight: 600;
         }
 
         .rtx-footer h4 {
-            font-size: 1rem;
+            font-size: 0.96rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 1px;
             color: var(--rtx-white);
             margin-bottom: 22px;
             position: relative;
@@ -975,9 +1293,10 @@
             position: absolute;
             left: 0;
             bottom: -8px;
-            width: 40px;
-            height: 2px;
-            background-color: var(--rtx-light-blue);
+            width: 38px;
+            height: 2.5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--rtx-light-blue), var(--rtx-sky));
         }
 
         .footer-links {
@@ -993,25 +1312,34 @@
         .footer-links a {
             color: #cbd5e1;
             text-decoration: none;
-            font-size: 0.92rem;
-            transition: color 0.25s ease, padding-left 0.25s ease;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        .footer-links a i {
+            color: var(--rtx-light-blue);
+            font-size: 0.72rem;
         }
 
         .footer-links a:hover {
             color: var(--rtx-light-blue);
-            padding-left: 6px;
+            transform: translateX(5px);
         }
 
         .footer-social {
             display: flex;
             gap: 10px;
+            margin-bottom: 18px;
         }
 
         .footer-social a {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.12);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(56, 189, 248, 0.3);
             color: var(--rtx-white);
             display: inline-flex;
@@ -1024,7 +1352,62 @@
         .footer-social a:hover {
             background: var(--rtx-light-blue);
             color: var(--rtx-black);
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(56, 189, 248, 0.3);
+        }
+
+        .footer-inquiry-box {
+            background: rgba(5, 10, 20, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .footer-inquiry-box p {
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            margin-bottom: 12px;
+        }
+
+        .footer-inquiry-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .footer-inquiry-form input {
+            flex: 1;
+            min-width: 0;
+            background: var(--rtx-dark-blue);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: var(--rtx-white);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .footer-inquiry-form input:focus {
+            border-color: var(--rtx-light-blue);
+        }
+
+        .footer-inquiry-form input::placeholder {
+            color: #94a3b8;
+        }
+
+        .footer-inquiry-form button {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .footer-inquiry-form button:hover {
+            background: var(--rtx-white);
         }
 
         .footer-bottom {
@@ -1032,9 +1415,9 @@
             color: #cbd5e1;
             text-align: center;
             padding: 18px 15px;
-            margin-top: 44px;
-            font-size: 0.85rem;
-            border-top: 1px solid rgba(56, 189, 248, 0.15);
+            margin-top: 48px;
+            font-size: 0.84rem;
+            border-top: 1px solid rgba(56, 189, 248, 0.18);
         }
 
         .footer-bottom a {
@@ -1105,12 +1488,12 @@
         }
 
         .chat-header-info img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
+            width: 44px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: contain;
             background: var(--rtx-white);
-            padding: 2px;
+            padding: 4px;
         }
 
         .contact-name {
@@ -1190,11 +1573,23 @@
 </head>
 
 <body>
-    <!-- Navbar -->
-    <nav class="rtx-navbar">
+    <!-- Top Announcement Bar -->
+    <div class="rtx-announcement">
+        <span class="live-dot"></span>
+        New Internships, Workshops &amp; Live Tech Batches Open
+        <a href="upcoming_events.php">Check Upcoming Event Dates <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <!-- Header / Navbar -->
+    <nav class="rtx-navbar" id="mainNavbar">
         <a href="index.php" class="rtx-brand">
-            <img src="img/rtxxxnew.png" alt="ReTechNox Logo">
-            <span>Retechnox</span>
+            <div class="rtx-brand-mark">
+                <img src="img/rtx.png" alt="Retechnox RTX Logo">
+            </div>
+            <div class="rtx-brand-text">
+                <span class="rtx-brand-name">RETECHNOX</span>
+                <span class="rtx-brand-sub">Technologies LLP</span>
+            </div>
         </a>
 
         <div class="rtx-nav-links">
@@ -1202,8 +1597,10 @@
             <a href="all_internship.php">Internship</a>
             <a href="all_work.php">Workshops &amp; Events</a>
             <a href="all_tut.php">Tuitions</a>
-            <a href="upcoming_events.php">Upcoming Dates</a>
-            <a href="https://wa.me/+916238795437" class="nav-cta">Contact Us</a>
+            <a href="upcoming_events.php">Upcoming Dates <span class="nav-badge-new">Live</span></a>
+            <a href="https://wa.me/+916238795437" class="nav-cta">
+                <i class="fab fa-whatsapp"></i> Contact Us
+            </a>
         </div>
 
         <button class="nav-toggle" type="button" aria-label="Open menu" onclick="openNav()">
@@ -1238,7 +1635,7 @@
         <div class="whatsapp-chat-container" id="chatContainer">
             <div class="chat-header">
                 <div class="chat-header-info">
-                    <img src="img/rtxxxnew.png" alt="Retechnox Logo">
+                    <img src="img/rtx.png" alt="Retechnox Logo">
                     <div>
                         <span class="contact-name">Retechnox</span>
                         <span class="contact-status">Typically replies fast</span>
@@ -1263,13 +1660,15 @@
     </div>
 
     <!-- Hero Carousel -->
-    <div id="carouselExample" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="3500">
+    <div id="carouselExample" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="4000">
         <div class="carousel-inner">
             <!-- Slide 1: Internships -->
             <div class="carousel-item active">
                 <div class="hero-split">
                     <div class="hero-media" style="background-image: url('img/3.jpg');"></div>
                     <div class="hero-panel">
+                        <div class="hero-orb"></div>
+                        <div class="hero-grid-bg"></div>
                         <span class="hero-badge"><i class="fas fa-laptop-code"></i> Career-Ready Programs</span>
                         <h1 class="hero-title">Industry <span>Internships</span></h1>
                         <p class="hero-desc">
@@ -1282,8 +1681,13 @@
                                 Explore Internships <i class="fas fa-arrow-right"></i>
                             </a>
                             <a href="upcoming_events.php" class="btn-rtx-outline">
-                                Upcoming Dates
+                                <i class="far fa-calendar-alt"></i> Upcoming Dates
                             </a>
+                        </div>
+                        <div class="hero-mini-stats">
+                            <div class="hero-stat"><strong>2,200+</strong><span>Certificates Issued</span></div>
+                            <div class="hero-stat"><strong>400+</strong><span>Internship Batches</span></div>
+                            <div class="hero-stat"><strong>17,000+</strong><span>Students Trained</span></div>
                         </div>
                     </div>
                 </div>
@@ -1294,6 +1698,8 @@
                 <div class="hero-split">
                     <div class="hero-media" style="background-image: url('img/2.jpg');"></div>
                     <div class="hero-panel">
+                        <div class="hero-orb"></div>
+                        <div class="hero-grid-bg"></div>
                         <span class="hero-badge"><i class="fas fa-chalkboard-teacher"></i> Live &amp; Recorded Sessions</span>
                         <h1 class="hero-title">Focused <span>Tuitions</span></h1>
                         <p class="hero-desc">
@@ -1308,6 +1714,11 @@
                             <a href="all_work.php" class="btn-rtx-outline">
                                 Workshops &amp; Events
                             </a>
+                        </div>
+                        <div class="hero-mini-stats">
+                            <div class="hero-stat"><strong>150+</strong><span>Tuition Programs</span></div>
+                            <div class="hero-stat"><strong>95%</strong><span>Positive Feedback</span></div>
+                            <div class="hero-stat"><strong>Live + Rec</strong><span>Flexible Access</span></div>
                         </div>
                     </div>
                 </div>
@@ -1331,8 +1742,8 @@
 
     <!-- Brand Identity Section -->
     <section class="about-band">
-        <div class="container">
-            <div class="about-logo-ring">
+        <div class="container reveal">
+            <div class="about-logo-badge">
                 <img src="img/rtx.png" alt="Retechnox Logo">
             </div>
             <h2>RETECHNOX <span>TECHNOLOGIES LLP</span></h2>
@@ -1352,7 +1763,7 @@
     <!-- Latest Internships Marquee -->
     <section class="internships-showcase">
         <div class="container">
-            <div class="section-header">
+            <div class="section-header reveal">
                 <span class="section-eyebrow">Open Batches &amp; Slots</span>
                 <h2 class="section-heading text-white">Latest Internships</h2>
                 <p class="section-sub">Browse active internship tracks and reserve your seat before batches fill up.</p>
@@ -1369,7 +1780,6 @@
                     foreach ($internshipsList as $row) {
                         renderInternshipCard($row);
                     }
-                    // Duplicate once for seamless loop when enough cards exist
                     if (count($internshipsList) >= 2) {
                         foreach ($internshipsList as $row) {
                             renderInternshipCard($row);
@@ -1418,7 +1828,7 @@
     <!-- 6 Programs & Services Grid -->
     <section class="programs-section">
         <div class="container">
-            <div class="section-header">
+            <div class="section-header reveal">
                 <span class="section-eyebrow">What We Offer</span>
                 <h2 class="section-heading">Explore Our Programs</h2>
                 <p class="section-sub">
@@ -1427,7 +1837,7 @@
             </div>
 
             <div class="row g-4 justify-content-center">
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-6 col-lg-4 reveal">
                     <a href="all_internship.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb"><img src="img/3.jpg" alt="Internships" loading="lazy" decoding="async"></div>
@@ -1444,7 +1854,7 @@
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
                     <a href="all_work.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb"><img src="img/my.jpg" alt="Workshops and Events" loading="lazy" decoding="async"></div>
@@ -1461,7 +1871,7 @@
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-2">
                     <a href="all_tut.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb"><img src="img/2.jpg" alt="Tuition" loading="lazy" decoding="async"></div>
@@ -1478,7 +1888,7 @@
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-6 col-lg-4 reveal">
                     <a href="master.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb"><img src="img/101.jpg" alt="Master Course" loading="lazy" decoding="async"></div>
@@ -1495,7 +1905,7 @@
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
                     <a href="upcoming_events.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb"><img src="img/card_events.jpg" alt="Upcoming Event Dates" loading="lazy" decoding="async"></div>
@@ -1511,7 +1921,7 @@
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-2">
                     <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb"><img src="img/card_ambassador.jpg" alt="Campus Ambassador" loading="lazy" decoding="async"></div>
@@ -1534,12 +1944,12 @@
     <!-- Impact Metrics & Event Gallery -->
     <section class="metrics-gallery-section">
         <div class="container">
-            <div class="section-header">
+            <div class="section-header reveal">
                 <span class="section-eyebrow text-info">Our Impact</span>
                 <h2 class="section-heading text-white">Trusted By Thousands of Learners</h2>
             </div>
 
-            <div class="metrics-grid metrics-section">
+            <div class="metrics-grid metrics-section reveal">
                 <div class="metric-card">
                     <div class="count" data-count="2200">0</div>
                     <div class="metric-label">CERTIFICATES ISSUED</div>
@@ -1576,57 +1986,57 @@
     <!-- Why Choose Retechnox (8 Feature Cards) -->
     <section class="features-section">
         <div class="container">
-            <div class="section-header">
+            <div class="section-header reveal">
                 <span class="section-eyebrow">Why Retechnox</span>
                 <h2 class="section-heading">Built For Practical Learning</h2>
                 <p class="section-sub">Everything designed to give you real-world confidence, mentorship, and career momentum.</p>
             </div>
 
-            <div class="features-grid">
+            <div class="features-grid reveal">
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/timer.png" alt="Flexible Timings"></div>
+                    <div class="feature-icon-bg"><img src="img/timer.png" alt="Flexible Timings" loading="lazy" decoding="async"></div>
                     <h3>Flexible Timings</h3>
                     <p>Learn comfortably with sessions scheduled around your college and project hours.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/user.png" alt="Full Hands-On Training"></div>
+                    <div class="feature-icon-bg"><img src="img/user.png" alt="Full Hands-On Training" loading="lazy" decoding="async"></div>
                     <h3>Full Hands-On Training</h3>
                     <p>Learn from anywhere with guided practical implementation and live demos.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/classes.png" alt="Students Trained"></div>
+                    <div class="feature-icon-bg"><img src="img/classes.png" alt="Students Trained" loading="lazy" decoding="async"></div>
                     <h3>17,000+ Students Last Year</h3>
                     <p>Backed by 95% positive student feedback across workshops and internships.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/money.png" alt="Affordable Fees"></div>
+                    <div class="feature-icon-bg"><img src="img/money.png" alt="Affordable Fees" loading="lazy" decoding="async"></div>
                     <h3>Affordable Fees</h3>
                     <p>Accessible, student-friendly pricing without compromising training quality.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/user.png" alt="Corporate Expert Trainer"></div>
+                    <div class="feature-icon-bg"><img src="img/user.png" alt="Corporate Expert Trainer" loading="lazy" decoding="async"></div>
                     <h3>Corporate Expert Trainers</h3>
                     <p>Certified industry trainers guiding you through real-time engineering projects.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/classes.png" alt="Updated Syllabus"></div>
+                    <div class="feature-icon-bg"><img src="img/classes.png" alt="Updated Syllabus" loading="lazy" decoding="async"></div>
                     <h3>Updated Syllabus</h3>
                     <p>Modern curriculum crafted by industry experts aligned with current tech stacks.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/degree.png" alt="Earn Certificates"></div>
+                    <div class="feature-icon-bg"><img src="img/degree.png" alt="Earn Certificates" loading="lazy" decoding="async"></div>
                     <h3>Earn Certificates</h3>
                     <p>Verified certificates valuable for campus placements and building your CV.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon-bg"><img src="img/timer.png" alt="Upcoming Event Dates"></div>
+                    <div class="feature-icon-bg"><img src="img/timer.png" alt="Upcoming Event Dates" loading="lazy" decoding="async"></div>
                     <h3>Upcoming Event Dates</h3>
                     <p>Stay updated with our upcoming workshops, events, and schedules.</p>
                 </div>
@@ -1640,53 +2050,85 @@
         <img src="img/ktupori.png" alt="Associated Institute Logo" loading="lazy" decoding="async">
     </section>
 
-    <!-- Footer -->
-    <footer class="rtx-footer">
+    <!-- Modern Pre-Footer CTA + 4-Column Footer -->
+    <div class="rtx-footer-wrap">
         <div class="container">
-            <div class="row g-4">
-                <div class="col-12 col-md-6 col-lg-3">
-                    <img src="img/rtxxxnew.png" alt="ReTechNox Logo" class="footer-brand-logo" loading="lazy" decoding="async">
-                    <p class="footer-tagline">
-                        Empowering engineering students and professionals with hands-on internships, workshops, and tailored tuitions.
-                    </p>
+            <div class="pre-footer-cta reveal">
+                <div>
+                    <h3>Ready to Build Your <span>Tech Career</span>?</h3>
+                    <p>Join upcoming workshops, internships, or personalized tuitions with Retechnox mentors.</p>
                 </div>
-
-                <div class="col-6 col-md-6 col-lg-3">
-                    <h4>Services</h4>
-                    <ul class="footer-links">
-                        <li><a href="all_internship.php">Internships</a></li>
-                        <li><a href="all_tut.php">Tuitions</a></li>
-                        <li><a href="all_work.php">Workshops And Events</a></li>
-                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
-                        <li><a href="https://wa.me/+916238795437">Contact</a></li>
-                        <li><a href="admin/admin.php">Admin</a></li>
-                    </ul>
-                </div>
-
-                <div class="col-6 col-md-6 col-lg-3">
-                    <h4>Follow Us</h4>
-                    <div class="footer-social">
-                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                        <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-3">
-                    <h4>Contact</h4>
-                    <ul class="footer-links">
-                        <li><a href="https://wa.me/+916238795437">Contact-us: +916238795437</a></li>
-                        <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
-                    </ul>
+                <div class="pre-footer-btns">
+                    <a href="upcoming_events.php" class="btn-rtx-primary">
+                        <i class="far fa-calendar-check"></i> Upcoming Event Dates
+                    </a>
+                    <a href="https://wa.me/+916238795437" class="btn-rtx-outline">
+                        <i class="fab fa-whatsapp"></i> Talk to Advisor
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="footer-bottom">
-            Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
-            <a href="https://www.instagram.com/crem.create/">crem.create</a>
-        </div>
-    </footer>
+        <footer class="rtx-footer">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="footer-logo-card">
+                            <img src="img/rtx.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                            <span>RETECHNOX</span>
+                        </div>
+                        <p class="footer-tagline">
+                            Empowering engineering students and professionals with hands-on internships, workshops, and tailored tuitions.
+                        </p>
+                        <span class="footer-status-pill">
+                            <span class="live-dot"></span> Admissions Open 2026
+                        </span>
+                    </div>
+
+                    <div class="col-6 col-md-6 col-lg-3">
+                        <h4>Programs &amp; Links</h4>
+                        <ul class="footer-links">
+                            <li><a href="all_internship.php"><i class="fas fa-chevron-right"></i> Internships</a></li>
+                            <li><a href="all_tut.php"><i class="fas fa-chevron-right"></i> Tuitions</a></li>
+                            <li><a href="all_work.php"><i class="fas fa-chevron-right"></i> Workshops &amp; Events</a></li>
+                            <li><a href="master.php"><i class="fas fa-chevron-right"></i> Master Course</a></li>
+                            <li><a href="upcoming_events.php"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
+                            <li><a href="admin/admin.php"><i class="fas fa-chevron-right"></i> Admin Portal</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-6 col-md-6 col-lg-3">
+                        <h4>Connect &amp; Contact</h4>
+                        <div class="footer-social">
+                            <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                            <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                            <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                        <ul class="footer-links">
+                            <li><a href="https://wa.me/+916238795437"><i class="fas fa-phone-alt"></i> +91 62387 95437</a></li>
+                            <li><a href="mailto:Retechnox@gmail.com"><i class="fas fa-envelope"></i> Retechnox@gmail.com</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <h4>Quick Inquiry</h4>
+                        <div class="footer-inquiry-box">
+                            <p>Want details on an upcoming batch or workshop? Message us directly on WhatsApp:</p>
+                            <form class="footer-inquiry-form" onsubmit="sendFooterInquiry(event)">
+                                <input type="text" id="footerInquiryInput" placeholder="e.g. Python Internship" required>
+                                <button type="submit" aria-label="Send inquiry"><i class="fas fa-paper-plane"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
+                <a href="https://www.instagram.com/crem.create/">crem.create</a>
+            </div>
+        </footer>
+    </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
@@ -1697,6 +2139,14 @@
 
         function closeNav() {
             document.getElementById("myNav").style.height = "0%";
+        }
+
+        function sendFooterInquiry(e) {
+            e.preventDefault();
+            const val = document.getElementById('footerInquiryInput').value.trim();
+            if (!val) return;
+            const msg = 'Hi Retechnox, I would like details about: ' + val;
+            window.open('https://wa.me/+916238795437?text=' + encodeURIComponent(msg), '_blank');
         }
 
         // Instant prefetch on hover/touchstart for near-zero click latency
@@ -1721,8 +2171,34 @@
             document.addEventListener('touchstart', handleIntent, { passive: true });
         })();
 
-        // WhatsApp Chat Widget
         document.addEventListener('DOMContentLoaded', function () {
+            // Sticky navbar scroll polish
+            const mainNavbar = document.getElementById('mainNavbar');
+            window.addEventListener('scroll', function () {
+                if (window.scrollY > 24) {
+                    mainNavbar.classList.add('scrolled');
+                } else {
+                    mainNavbar.classList.remove('scrolled');
+                }
+            }, { passive: true });
+
+            // Scroll reveal observer
+            const revealEls = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const revealObs = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealEls.forEach(el => revealObs.observe(el));
+            } else {
+                revealEls.forEach(el => el.classList.add('is-visible'));
+            }
+
+            // WhatsApp Chat Widget
             const toggleChatBtn = document.getElementById('toggleChatBtn');
             const closeChatBtn = document.getElementById('closeChatBtn');
             const chatContainer = document.getElementById('chatContainer');

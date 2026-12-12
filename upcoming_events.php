@@ -87,34 +87,56 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 15px 40px;
+            padding: 12px 40px;
             background-color: #ffffff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(12, 29, 51, 0.08);
+            box-shadow: 0 4px 18px rgba(5, 10, 20, 0.08);
             position: sticky;
             top: 0;
             z-index: 100;
         }
 
-        .navbar-brand {
-            font-size: 1.7em;
-            font-weight: bold;
-            color: #0c1d33;
+        .rtx-brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             text-decoration: none;
         }
 
-        .navbar-brand span {
-            margin-left: -13px;
+        .rtx-brand-mark {
+            background: #f8fafc;
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 12px;
+            padding: 6px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .navbar-brand img {
-            width: 80px;
-            height: 40px;
+        .rtx-brand-mark img {
+            height: 30px;
+            width: auto;
+            display: block;
             object-fit: contain;
-            margin-top: 3px;
-            scale: 2.5;
+        }
+
+        .rtx-brand-name {
+            color: #0c1d33;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
+            display: block;
+            line-height: 1.05;
+        }
+
+        .rtx-brand-sub {
+            color: #0ea5e9;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            display: block;
+            margin-top: 2px;
         }
 
         .nav-links {
@@ -566,23 +588,42 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         /* Footer */
         .footer {
-            background-color: rgb(12, 29, 51);
-            padding: 25px 0 15px;
-            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            background: linear-gradient(180deg, #0c1d33 0%, #050a14 100%);
+            padding: 48px 0 0;
+            border-top: 2px solid #0ea5e9;
         }
 
-        .footer-col {
-            width: 20%;
-            padding: 0 15px;
-            margin-left: 50px;
+        .footer-logo-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 2px solid #38bdf8;
+            border-radius: 16px;
+            padding: 10px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22);
+        }
+
+        .footer-logo-card img {
+            height: 36px;
+            width: auto;
+            display: block;
+        }
+
+        .footer-logo-card span {
+            color: #0c1d33;
+            font-weight: 800;
+            font-size: 1.05rem;
         }
 
         .footer-col h4 {
-            font-size: 18px;
+            font-size: 0.96rem;
             color: #ffffff;
-            text-transform: capitalize;
-            margin-bottom: 35px;
-            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            font-weight: 700;
             position: relative;
         }
 
@@ -590,10 +631,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             content: '';
             position: absolute;
             left: 0;
-            bottom: -10px;
-            background-color: #38bdf8;
-            height: 2px;
-            width: 50px;
+            bottom: -8px;
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+            height: 2.5px;
+            width: 40px;
         }
 
         .footer ul {
@@ -607,10 +648,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .footer-col ul li a {
             font-size: 15px;
-            color: #e2e8f0;
+            color: #cbd5e1;
             text-decoration: none;
             display: block;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
         }
 
         .footer-col ul li a:hover {
@@ -619,60 +660,39 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .footer-col .social-links a {
-            display: inline-block;
-            height: 40px;
-            width: 40px;
-            background-color: rgba(255, 255, 255, 0.15);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            width: 42px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.3);
             margin: 0 10px 10px 0;
-            text-align: center;
-            line-height: 40px;
-            border-radius: 50%;
+            border-radius: 12px;
             color: #ffffff;
-            transition: all 0.3s ease;
+            text-decoration: none;
+            transition: all 0.25s ease;
         }
 
         .footer-col .social-links a:hover {
             color: #050a14;
             background-color: #38bdf8;
-        }
-
-        .navbar1 img {
-            justify-content: center;
-            margin-left: 100%;
-            margin-top: 30%;
-            scale: 6;
-        }
-
-        @media (max-width: 800px) {
-            .navbar1 img {
-                margin-left: 1%;
-                margin-bottom: 15%;
-                scale: 4;
-            }
-        }
-
-        @media (max-width: 767px) {
-            .footer-col {
-                width: 45%;
-                margin-left: 0;
-                margin-bottom: 30px;
-            }
-        }
-
-        @media (max-width: 574px) {
-            .footer-col {
-                width: 100%;
-            }
+            transform: translateY(-2px);
         }
     </style>
 </head>
 
 <body>
     <nav class="navbar">
-        <div class="navbar-brand">
-            <a href="index.php"><img src="img/rtxxxnew.png" alt="ReTechNox Logo"></a>
-            <span>Retechnox</span>
-        </div>
+        <a href="index.php" class="rtx-brand">
+            <div class="rtx-brand-mark">
+                <img src="img/rtx.png" alt="Retechnox RTX Logo">
+            </div>
+            <div>
+                <span class="rtx-brand-name">RETECHNOX</span>
+                <span class="rtx-brand-sub">Technologies LLP</span>
+            </div>
+        </a>
         <div class="nav-links">
             <a href="index.php">Home</a>
             <a href="all_internship.php">Internship</a>
@@ -888,17 +908,19 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="container"><br>
-            <div class="row">
-                <div class="footer-col">
-                    <div class="navbar-brand">
-                        <div class="navbar1">
-                            <img src="img/rtxxxnew.png" alt="ReTechNox Logo">
-                        </div>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-3 footer-col">
+                    <div class="footer-logo-card">
+                        <img src="img/rtx.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                        <span>RETECHNOX</span>
                     </div>
+                    <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.7;">
+                        Empowering engineering students with hands-on internships, workshops, and live tech events.
+                    </p>
                 </div>
-                <div class="footer-col">
-                    <h4>SERVICES</h4>
+                <div class="col-6 col-md-6 col-lg-3 footer-col">
+                    <h4>Services</h4>
                     <ul>
                         <li><a href="all_internship.php">Internships</a></li>
                         <li><a href="all_tut.php">Tuitions</a></li>
@@ -908,26 +930,26 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <li><a href="admin/admin.php">Admin</a></li>
                     </ul>
                 </div>
-                <div class="footer-col">
-                    <h4>FOLLOW US</h4>
+                <div class="col-6 col-md-6 col-lg-3 footer-col">
+                    <h4>Follow Us</h4>
                     <div class="social-links">
-                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
-                        <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
-                        <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                     </div>
                 </div>
-                <div class="footer-col">
-                    <h4>CONTACT</h4>
+                <div class="col-12 col-md-6 col-lg-3 footer-col">
+                    <h4>Contact</h4>
                     <ul>
-                        <li><a href="https://wa.me/+916238795437">Contact-us: +916238795437</a></li>
+                        <li><a href="https://wa.me/+916238795437">Contact-us: +91 62387 95437</a></li>
                         <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
                     </ul>
                 </div>
             </div>
         </div>
-        <div style="color:white; padding: 25px 0 10px; font-size: 13px; text-align:center;">
-            Copyright 2024 Retechnox Technologies LLP all rights reserved
-            <a href="https://www.instagram.com/crem.create/" style="color:#38bdf8;">crem.create</a>
+        <div style="background:#050a14; color:#cbd5e1; padding: 18px 15px; margin-top:40px; font-size: 13px; text-align:center; border-top:1px solid rgba(56,189,248,0.18);">
+            Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
+            <a href="https://www.instagram.com/crem.create/" style="color:#38bdf8; text-decoration:none; font-weight:600;">crem.create</a>
         </div>
     </footer>
 
