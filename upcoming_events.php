@@ -1,0 +1,1024 @@
+<?php
+date_default_timezone_set('Asia/Kolkata');
+include 'db.php';
+
+// Ensure upcoming_events table exists so the page renders cleanly even before first admin post
+$pdo->exec("
+    CREATE TABLE IF NOT EXISTS upcoming_events (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        category VARCHAR(100) NOT NULL DEFAULT 'Workshop',
+        description TEXT NOT NULL,
+        event_datetime DATETIME NOT NULL,
+        venue_mode VARCHAR(150) DEFAULT 'Online / Offline',
+        available_seats INT NOT NULL DEFAULT 0,
+        poster_image VARCHAR(255) DEFAULT NULL,
+        poster_data MEDIUMTEXT DEFAULT NULL,
+        register_link VARCHAR(500) DEFAULT NULL,
+        status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+");
+
+$stmt = $pdo->query("
+    SELECT * FROM upcoming_events
+    ORDER BY FIELD(status, 'open', 'closed'), event_datetime ASC
+");
+$events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Events &amp; Program Dates | Retechnox</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rtx-black: #050a14;
+            --rtx-dark-blue: #0c1d33;
+            --rtx-navy: #132f51;
+            --rtx-light-blue: #38bdf8;
+            --rtx-sky: #0ea5e9;
+            --rtx-ice: #e0f2fe;
+            --rtx-white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--rtx-black);
+            color: var(--rtx-white);
+            margin: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 40px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 1.7em;
+            font-weight: bold;
+            color: #0c1d33;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .navbar-brand span {
+            margin-left: -13px;
+        }
+
+        .navbar-brand img {
+            width: 80px;
+            height: 40px;
+            object-fit: contain;
+            margin-top: 3px;
+            scale: 2.5;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #0c1d33;
+            font-weight: 600;
+            transition: color 0.25s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: #0ea5e9;
+        }
+
+        .nav-toggle,
+        .overlay {
+            display: none;
+        }
+
+        .overlay-content {
+            position: relative;
+            top: 50%;
+            transform: translateY(-50%);
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .overlay-content a {
+            display: block;
+            font-size: 1.8em;
+            color: #ffffff;
+            margin: 12px 0;
+            text-decoration: none;
+        }
+
+        .overlay-content a:hover {
+            color: var(--rtx-light-blue);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2em;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .social-icons-mobile {
+            display: none;
+        }
+
+        @media (max-width: 1090px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            .nav-links {
+                display: none;
+            }
+            .nav-toggle {
+                display: block;
+                font-size: 1.6em;
+                cursor: pointer;
+                color: #0c1d33;
+            }
+            .overlay {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 0;
+                background: rgba(5, 10, 20, 0.96);
+                overflow: hidden;
+                z-index: 999;
+                transition: height 0.4s ease;
+            }
+            .overlay-content .social-icons-mobile {
+                margin-top: 20px;
+                display: flex;
+                gap: 20px;
+                justify-content: center;
+            }
+            .overlay-content .social-icons-mobile a {
+                font-size: 1.5em;
+                display: inline-block;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .navbar-brand img {
+                scale: 2;
+            }
+        }
+
+        /* Hero Section */
+        .events-hero {
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 45%),
+                        linear-gradient(135deg, #050a14 0%, #0c1d33 55%, #132f51 100%);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 70px 20px 55px;
+            text-align: center;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--rtx-light-blue);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .events-hero h1 {
+            font-size: clamp(2rem, 4vw, 3.1rem);
+            font-weight: 800;
+            color: var(--rtx-white);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .events-hero h1 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .events-hero p {
+            max-width: 780px;
+            margin: 0 auto 28px;
+            color: #cbd5e1;
+            font-size: 1.02rem;
+            line-height: 1.75;
+        }
+
+        /* Filter Tabs */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .filter-btn {
+            background-color: rgba(12, 29, 51, 0.9);
+            color: #e2e8f0;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 999px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border-color: var(--rtx-light-blue);
+            font-weight: 600;
+        }
+
+        /* Events Grid */
+        .events-section {
+            padding: 55px 0 80px;
+            background: linear-gradient(180deg, #050a14 0%, #091526 100%);
+        }
+
+        .event-card {
+            background: linear-gradient(180deg, #0c1d33 0%, #081220 100%);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 18px;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--rtx-light-blue);
+            box-shadow: 0 20px 45px rgba(14, 165, 233, 0.2);
+        }
+
+        .poster-wrap {
+            position: relative;
+            background-color: #04070e;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .poster-wrap img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .poster-wrap:hover img {
+            transform: scale(1.04);
+        }
+
+        .poster-zoom-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(5, 10, 20, 0.8);
+            color: var(--rtx-white);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .event-badge-cat {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(5, 10, 20, 0.85);
+            color: var(--rtx-light-blue);
+            border: 1px solid var(--rtx-light-blue);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .event-badge-seats {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .seats-open {
+            background: #e0f2fe;
+            color: #0c1d33;
+        }
+
+        .seats-low {
+            background: var(--rtx-light-blue);
+            color: #050a14;
+        }
+
+        .seats-closed {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .event-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .event-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--rtx-white);
+            margin-bottom: 10px;
+        }
+
+        .event-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        .event-meta i {
+            color: var(--rtx-light-blue);
+            width: 18px;
+        }
+
+        /* Countdown Timer */
+        .countdown-box {
+            background-color: #050a14;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 12px 10px;
+            margin-bottom: 15px;
+        }
+
+        .countdown-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--rtx-light-blue);
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .time-unit {
+            background-color: var(--rtx-navy);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 8px;
+            padding: 6px 4px;
+        }
+
+        .time-unit .num {
+            display: block;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--rtx-white);
+            line-height: 1.2;
+        }
+
+        .time-unit .lbl {
+            display: block;
+            font-size: 0.65rem;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .countdown-ended {
+            text-align: center;
+            color: #93c5fd;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 8px 0;
+        }
+
+        .event-desc {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            margin-bottom: 18px;
+            flex-grow: 1;
+        }
+
+        .seats-bar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(19, 47, 81, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 9px 14px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .seats-bar-row strong {
+            color: var(--rtx-light-blue);
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-register {
+            flex: 1;
+            background: linear-gradient(135deg, #0ea5e9, #132f51);
+            border: 1px solid #38bdf8;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-register:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
+        .btn-register.disabled {
+            background: #1e293b;
+            border-color: #475569;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .btn-share {
+            background-color: #050a14;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-share:hover {
+            background-color: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
+        .empty-state {
+            background: var(--rtx-dark-blue);
+            border: 1px dashed rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        /* Modals */
+        .modal-content {
+            background-color: var(--rtx-dark-blue);
+            color: var(--rtx-white);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: rgb(12, 29, 51);
+            padding: 25px 0 15px;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .footer-col {
+            width: 20%;
+            padding: 0 15px;
+            margin-left: 50px;
+        }
+
+        .footer-col h4 {
+            font-size: 18px;
+            color: #ffffff;
+            text-transform: capitalize;
+            margin-bottom: 35px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .footer-col h4::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            background-color: #38bdf8;
+            height: 2px;
+            width: 50px;
+        }
+
+        .footer ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .footer-col ul li:not(:last-child) {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            font-size: 15px;
+            color: #e2e8f0;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: #38bdf8;
+            padding-left: 6px;
+        }
+
+        .footer-col .social-links a {
+            display: inline-block;
+            height: 40px;
+            width: 40px;
+            background-color: rgba(255, 255, 255, 0.15);
+            margin: 0 10px 10px 0;
+            text-align: center;
+            line-height: 40px;
+            border-radius: 50%;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .footer-col .social-links a:hover {
+            color: #050a14;
+            background-color: #38bdf8;
+        }
+
+        .navbar1 img {
+            justify-content: center;
+            margin-left: 100%;
+            margin-top: 30%;
+            scale: 6;
+        }
+
+        @media (max-width: 800px) {
+            .navbar1 img {
+                margin-left: 1%;
+                margin-bottom: 15%;
+                scale: 4;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .footer-col {
+                width: 45%;
+                margin-left: 0;
+                margin-bottom: 30px;
+            }
+        }
+
+        @media (max-width: 574px) {
+            .footer-col {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="index.php"><img src="img/rtxxxnew.png" alt="ReTechNox Logo"></a>
+            <span>Retechnox</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.php">Home</a>
+            <a href="all_internship.php">Internship</a>
+            <a href="all_work.php">Workshops And Events</a>
+            <a href="all_tut.php">Tuitions</a>
+            <a href="upcoming_events.php" class="active-link">Upcoming Dates</a>
+            <a href="https://wa.me/+916238795437">Contact Us</a>
+        </div>
+        <span class="nav-toggle" onclick="openNav()">☰</span>
+    </nav>
+
+    <!-- Overlay Menu -->
+    <div id="myNav" class="overlay">
+        <span class="close-btn" onclick="closeNav()">&times;</span>
+        <div class="overlay-content">
+            <a href="index.php">Home</a>
+            <a href="all_internship.php">Internship</a>
+            <a href="all_work.php">Workshops And Events</a>
+            <a href="all_tut.php">Tuitions</a>
+            <a href="upcoming_events.php">Upcoming Dates</a>
+            <a href="https://wa.me/+916238795437">Contact Us</a>
+            <div class="social-icons-mobile">
+                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
+                <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
+                <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="events-hero">
+        <div class="container">
+            <div class="hero-pill">
+                <i class="far fa-calendar-check"></i> Retechnox Official Schedule
+            </div>
+            <h1>Upcoming <span>Events, Internships</span> &amp; Workshop Dates</h1>
+            <p>
+                Stay ahead with our upcoming hands-on internships, industry-led technical workshops,
+                live tuition batches, master courses, and special career events. Explore official event
+                posters, track live countdown timers, check real-time seat availability, and share or
+                reserve your slot before registrations close.
+            </p>
+            <div class="filter-bar">
+                <button type="button" class="filter-btn active" data-filter="all">All Programs</button>
+                <button type="button" class="filter-btn" data-filter="Internship">Internships</button>
+                <button type="button" class="filter-btn" data-filter="Workshop">Workshops</button>
+                <button type="button" class="filter-btn" data-filter="Event">Events</button>
+                <button type="button" class="filter-btn" data-filter="Tuition">Tuitions</button>
+                <button type="button" class="filter-btn" data-filter="Master Course">Master Courses</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Events Grid -->
+    <main class="events-section">
+        <div class="container">
+            <?php if (empty($events)): ?>
+                <div class="empty-state">
+                    <i class="far fa-calendar-alt fa-3x text-info mb-3"></i>
+                    <h3 class="text-white mb-2">New Upcoming Event Dates Announcing Soon</h3>
+                    <p class="text-light mb-4">
+                        Our team is finalizing the next batch of internships, workshops, and live events.
+                        Reach out on WhatsApp to reserve early priority slots!
+                    </p>
+                    <a href="https://wa.me/+916238795437" class="btn-register d-inline-block px-4">
+                        <i class="fab fa-whatsapp me-2"></i> Contact Us for Updates
+                    </a>
+                </div>
+            <?php else: ?>
+                <div class="row g-4" id="eventsGrid">
+                    <?php foreach ($events as $ev): ?>
+                        <?php
+                            $eventId = (int)$ev['id'];
+                            $seats = (int)$ev['available_seats'];
+                            $isClosed = ($ev['status'] === 'closed' || $seats <= 0);
+                            if (!empty($ev['poster_image']) && is_file(__DIR__ . '/' . $ev['poster_image'])) {
+                                $posterSrc = $ev['poster_image'];
+                            } elseif (!empty($ev['poster_data'])) {
+                                $posterSrc = $ev['poster_data'];
+                            } else {
+                                $posterSrc = 'img/1.png';
+                            }
+
+                            $formattedDate = date('D, M d, Y • h:i A', strtotime($ev['event_datetime']));
+                            $isoDate = date('c', strtotime($ev['event_datetime']));
+
+                            if ($isClosed) {
+                                $seatClass = 'seats-closed';
+                                $seatLabel = $ev['status'] === 'closed' ? 'Closed' : 'Seats Full';
+                            } elseif ($seats <= 5) {
+                                $seatClass = 'seats-low';
+                                $seatLabel = "Only {$seats} Left";
+                            } else {
+                                $seatClass = 'seats-open';
+                                $seatLabel = "{$seats} Seats Open";
+                            }
+
+                            $defaultWa = 'https://wa.me/+916238795437?text=' . rawurlencode("Hi Retechnox, I want to register for: " . $ev['title'] . " (" . $formattedDate . ")");
+                            $regUrl = !empty($ev['register_link']) ? $ev['register_link'] : $defaultWa;
+                        ?>
+                        <div class="col-12 col-md-6 col-lg-4 event-item" id="event-<?php echo $eventId; ?>" data-category="<?php echo htmlspecialchars($ev['category']); ?>">
+                            <article class="event-card">
+                                <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>')">
+                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster">
+                                    <span class="event-badge-cat"><?php echo htmlspecialchars($ev['category']); ?></span>
+                                    <span class="event-badge-seats <?php echo $seatClass; ?>"><?php echo htmlspecialchars($seatLabel); ?></span>
+                                    <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> View Poster</span>
+                                </div>
+
+                                <div class="event-body">
+                                    <h2 class="event-title"><?php echo htmlspecialchars($ev['title']); ?></h2>
+
+                                    <div class="event-meta">
+                                        <div>
+                                            <i class="far fa-calendar-alt"></i>
+                                            <strong>Date &amp; Time:</strong> <?php echo htmlspecialchars($formattedDate); ?>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <strong>Mode / Venue:</strong> <?php echo htmlspecialchars($ev['venue_mode'] ?: 'Online / Offline'); ?>
+                                        </div>
+                                    </div>
+
+                                    <div class="countdown-box" data-countdown="<?php echo htmlspecialchars($isoDate); ?>">
+                                        <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
+                                        <div class="countdown-grid">
+                                            <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
+                                            <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
+                                            <div class="time-unit"><span class="num cd-mins">00</span><span class="lbl">Min</span></div>
+                                            <div class="time-unit"><span class="num cd-secs">00</span><span class="lbl">Sec</span></div>
+                                        </div>
+                                    </div>
+
+                                    <p class="event-desc"><?php echo nl2br(htmlspecialchars($ev['description'])); ?></p>
+
+                                    <div class="seats-bar-row">
+                                        <span><i class="fas fa-chair text-info me-1"></i> Available Seats</span>
+                                        <strong>
+                                            <?php echo $isClosed ? '0 Remaining' : $seats . ' Seats Available'; ?>
+                                        </strong>
+                                    </div>
+
+                                    <div class="event-actions">
+                                        <?php if ($isClosed): ?>
+                                            <a href="#" class="btn-register disabled">Registration Closed</a>
+                                        <?php else: ?>
+                                            <a href="<?php echo htmlspecialchars($regUrl); ?>" target="_blank" class="btn-register">
+                                                <i class="fas fa-ticket-alt me-1"></i> Register Now
+                                            </a>
+                                        <?php endif; ?>
+
+                                        <button type="button" class="btn-share"
+                                            onclick="shareEvent(<?php echo $eventId; ?>, '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($formattedDate, ENT_QUOTES); ?>', <?php echo $seats; ?>)">
+                                            <i class="fas fa-share-alt"></i> Share
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div id="noFilterMatch" class="empty-state d-none mt-4">
+                    <h4 class="text-white mb-2">No events found in this category</h4>
+                    <p class="text-light mb-0">Try selecting "All Programs" to view all upcoming dates.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </main>
+
+    <!-- Poster Lightbox Modal -->
+    <div class="modal fade" id="posterModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-info" id="posterModalTitle">Event Poster</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center p-2 bg-black">
+                    <img id="posterModalImg" src="" alt="Event Poster Full View" class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Fallback Modal -->
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-info"><i class="fas fa-share-alt me-2"></i> Share Event</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-light mb-3" id="shareEventSummary"></p>
+                    <div class="d-grid gap-2">
+                        <a id="shareWhatsAppLink" href="#" target="_blank" class="btn btn-success">
+                            <i class="fab fa-whatsapp me-2"></i> Share on WhatsApp
+                        </a>
+                        <a id="shareLinkedInLink" href="#" target="_blank" class="btn btn-primary">
+                            <i class="fab fa-linkedin-in me-2"></i> Share on LinkedIn
+                        </a>
+                        <button type="button" id="copyEventLinkBtn" class="btn btn-outline-info">
+                            <i class="far fa-copy me-2"></i> Copy Event Link
+                        </button>
+                    </div>
+                    <div id="copyFeedback" class="text-info small text-center mt-2 d-none">
+                        Event link copied to clipboard!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container"><br>
+            <div class="row">
+                <div class="footer-col">
+                    <div class="navbar-brand">
+                        <div class="navbar1">
+                            <img src="img/rtxxxnew.png" alt="ReTechNox Logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>SERVICES</h4>
+                    <ul>
+                        <li><a href="all_internship.php">Internships</a></li>
+                        <li><a href="all_tut.php">Tuitions</a></li>
+                        <li><a href="all_work.php">Workshops And Events</a></li>
+                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
+                        <li><a href="https://wa.me/+916238795437">Contact</a></li>
+                        <li><a href="admin/admin.php">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>FOLLOW US</h4>
+                    <div class="social-links">
+                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
+                        <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
+                        <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>CONTACT</h4>
+                    <ul>
+                        <li><a href="https://wa.me/+916238795437">Contact-us: +916238795437</a></li>
+                        <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div style="color:white; padding: 25px 0 10px; font-size: 13px; text-align:center;">
+            Copyright 2024 Retechnox Technologies LLP all rights reserved
+            <a href="https://www.instagram.com/crem.create/" style="color:#38bdf8;">crem.create</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openNav() {
+            document.getElementById("myNav").style.height = "100%";
+        }
+
+        function closeNav() {
+            document.getElementById("myNav").style.height = "0%";
+        }
+
+        // Category filter
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.getAttribute('data-filter');
+                let visibleCount = 0;
+
+                document.querySelectorAll('.event-item').forEach(item => {
+                    const cat = item.getAttribute('data-category');
+                    if (filter === 'all' || cat === filter) {
+                        item.classList.remove('d-none');
+                        visibleCount++;
+                    } else {
+                        item.classList.add('d-none');
+                    }
+                });
+
+                const noMatch = document.getElementById('noFilterMatch');
+                if (noMatch) {
+                    noMatch.classList.toggle('d-none', visibleCount > 0);
+                }
+            });
+        });
+
+        // Live countdown timers
+        function updateCountdowns() {
+            const now = Date.now();
+            document.querySelectorAll('.countdown-box').forEach(box => {
+                const targetStr = box.getAttribute('data-countdown');
+                const targetMs = Date.parse(targetStr);
+                if (isNaN(targetMs)) return;
+
+                const diff = targetMs - now;
+                if (diff <= 0) {
+                    box.innerHTML = '<div class="countdown-ended"><i class="fas fa-broadcast-tower me-1"></i> Event Started / Completed</div>';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                const pad = n => String(n).padStart(2, '0');
+                const dEl = box.querySelector('.cd-days');
+                const hEl = box.querySelector('.cd-hours');
+                const mEl = box.querySelector('.cd-mins');
+                const sEl = box.querySelector('.cd-secs');
+                if (dEl) dEl.textContent = pad(days);
+                if (hEl) hEl.textContent = pad(hours);
+                if (mEl) mEl.textContent = pad(mins);
+                if (sEl) sEl.textContent = pad(secs);
+            });
+        }
+        updateCountdowns();
+        setInterval(updateCountdowns, 1000);
+
+        // Poster Lightbox
+        function openPosterModal(src, title) {
+            document.getElementById('posterModalImg').src = src;
+            document.getElementById('posterModalTitle').textContent = title;
+            const modal = new bootstrap.Modal(document.getElementById('posterModal'));
+            modal.show();
+        }
+
+        // Share Event
+        let currentShareUrl = '';
+        function shareEvent(eventId, title, dateStr, seats) {
+            const baseUrl = window.location.href.split('#')[0];
+            currentShareUrl = baseUrl + '#event-' + eventId;
+            const seatsNote = seats > 0 ? `${seats} seats available` : 'Limited seats';
+            const shareText = `${title} — ${dateStr} (${seatsNote}). Check details & register at Retechnox:`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: title + ' | Retechnox',
+                    text: shareText,
+                    url: currentShareUrl
+                }).catch(() => {});
+                return;
+            }
+
+            document.getElementById('shareEventSummary').textContent = `${title} • ${dateStr}`;
+            document.getElementById('shareWhatsAppLink').href = 'https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + currentShareUrl);
+            document.getElementById('shareLinkedInLink').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(currentShareUrl);
+            document.getElementById('copyFeedback').classList.add('d-none');
+
+            const modal = new bootstrap.Modal(document.getElementById('shareModal'));
+            modal.show();
+        }
+
+        document.getElementById('copyEventLinkBtn').addEventListener('click', () => {
+            if (!currentShareUrl) return;
+            navigator.clipboard.writeText(currentShareUrl).then(() => {
+                document.getElementById('copyFeedback').classList.remove('d-none');
+            }).catch(() => {
+                window.prompt('Copy this event link:', currentShareUrl);
+            });
+        });
+    </script>
+</body>
+
+</html>

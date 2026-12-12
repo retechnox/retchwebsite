@@ -71,6 +71,10 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                 <a href="workshop/viewtut.php" class="btn btn-custom btn-view">View Active workshop</a>                 
                 <a href="workshop/viewanddown.php" class="btn btn-custom btn-view">View And Download workshop</a>                 
                 <a href="workshop/delete_workshop.php" class="btn btn-custom btn-delete">Close workshop</a>
+                <hr><br>
+                <h3>Upcoming Events &amp; Posters</h3>
+                <a href="admin_events.php" class="btn btn-custom btn-add">Manage Upcoming Events &amp; Posters</a>
+                <a href="../upcoming_events.php" target="_blank" class="btn btn-custom btn-home">View Public Events Page</a>
             </div>         
         </div>     
     </div>          

@@ -2394,7 +2394,7 @@
 
             <div class="col-12 col-md-4 mb-4">
 
-                <a href="all_work.php">
+                <a href="upcoming_events.php">
 
                     <div class="card">
 
@@ -3468,6 +3468,8 @@
                         <li><a href="all_tut.php">Tuitions</a></li>
 
                         <li><a href="all_work.php">Workshops And events</a></li>
+
+                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
 
                         <li><a href="https://wa.me/+916238795437">Contact</a></li>
 
