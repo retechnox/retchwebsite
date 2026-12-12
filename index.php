@@ -1291,44 +1291,6 @@
             transform: translateY(-50%) scale(1.07);
         }
 
-        .scroller-controls-bar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 18px;
-            flex-wrap: wrap;
-        }
-
-        .scroller-ctrl-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            padding: 9px 18px;
-            border-radius: 999px;
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            background: rgba(12, 29, 51, 0.88);
-            color: var(--rtx-white);
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .scroller-ctrl-btn:hover {
-            background: var(--rtx-light-blue);
-            color: var(--rtx-black);
-            border-color: var(--rtx-light-blue);
-            transform: translateY(-1px);
-        }
-
-        .scroller-ctrl-btn.scroller-toggle-btn[aria-pressed="true"] {
-            background: rgba(255, 255, 255, 0.14);
-            border-color: rgba(255, 255, 255, 0.5);
-            color: var(--rtx-light-blue);
-        }
-
         .internship-slide-card {
             width: 310px;
             flex: 0 0 auto;
@@ -1351,7 +1313,15 @@
 
         @media (max-width: 768px) {
             .marquee-edge-btn {
-                display: none;
+                width: 36px;
+                height: 36px;
+                font-size: 0.85rem;
+            }
+            .marquee-edge-btn.prev {
+                left: 8px;
+            }
+            .marquee-edge-btn.next {
+                right: 8px;
             }
             .scroll-content {
                 gap: 14px;
@@ -1360,10 +1330,6 @@
             .internship-slide-card {
                 width: 260px;
                 padding: 18px;
-            }
-            .scroller-ctrl-btn {
-                padding: 9px 15px;
-                font-size: 0.82rem;
             }
         }
 
@@ -2496,13 +2462,6 @@
                     echo '</div>';
                     echo '<button type="button" class="marquee-edge-btn next" data-marquee-next aria-label="Scroll internships forward"><i class="fas fa-chevron-right"></i></button>';
                     echo '</div>';
-                    echo '<div class="container">';
-                    echo '<div class="scroller-controls-bar">';
-                    echo '<button type="button" class="scroller-ctrl-btn" data-marquee-prev aria-label="Move internships backward"><i class="fas fa-chevron-left"></i> Back</button>';
-                    echo '<button type="button" class="scroller-ctrl-btn scroller-toggle-btn" data-marquee-toggle aria-pressed="false" aria-label="Pause or resume auto scroll"><i class="fas fa-pause"></i> <span>Auto</span></button>';
-                    echo '<button type="button" class="scroller-ctrl-btn" data-marquee-next aria-label="Move internships forward">Forward <i class="fas fa-chevron-right"></i></button>';
-                    echo '</div>';
-                    echo '</div>';
                     echo '</div>';
                     echo '<div class="container">';
                 } else {
@@ -2759,13 +2718,6 @@
                 </div>
             </div>
             <button type="button" class="marquee-edge-btn next" data-marquee-next aria-label="Scroll student photos forward"><i class="fas fa-chevron-right"></i></button>
-            </div>
-            <div class="container">
-                <div class="scroller-controls-bar">
-                    <button type="button" class="scroller-ctrl-btn" data-marquee-prev aria-label="Move student photos backward"><i class="fas fa-chevron-left"></i> Back</button>
-                    <button type="button" class="scroller-ctrl-btn scroller-toggle-btn" data-marquee-toggle aria-pressed="false" aria-label="Pause or resume auto scroll"><i class="fas fa-pause"></i> <span>Auto</span></button>
-                    <button type="button" class="scroller-ctrl-btn" data-marquee-next aria-label="Move student photos forward">Forward <i class="fas fa-chevron-right"></i></button>
-                </div>
             </div>
         </div>
     </section>
@@ -3072,18 +3024,6 @@
                 let stepAnim = null;
                 let scrollSettleTimer = null;
 
-                const toggleBtn = shell.querySelector('[data-marquee-toggle]');
-                function syncToggleUI() {
-                    if (!toggleBtn) return;
-                    toggleBtn.setAttribute('aria-pressed', isPausedByUser ? 'true' : 'false');
-                    toggleBtn.setAttribute('aria-label', isPausedByUser ? 'Resume auto scroll' : 'Pause auto scroll');
-                    const icon = toggleBtn.querySelector('i');
-                    const label = toggleBtn.querySelector('span');
-                    if (icon) icon.className = isPausedByUser ? 'fas fa-play' : 'fas fa-pause';
-                    if (label) label.textContent = isPausedByUser ? 'Paused' : 'Auto';
-                }
-                syncToggleUI();
-
                 function wrapPosition() {
                     if (loopWidth <= 0) return;
                     if (virtualScrollLeft >= loopWidth * 2) {
@@ -3139,13 +3079,6 @@
                 shell.querySelectorAll('[data-marquee-next]').forEach(btn => {
                     btn.addEventListener('click', () => stepBy(1));
                 });
-                if (toggleBtn) {
-                    toggleBtn.addEventListener('click', () => {
-                        isPausedByUser = !isPausedByUser;
-                        if (!isPausedByUser) manualCooldownUntil = 0;
-                        syncToggleUI();
-                    });
-                }
 
                 shell.addEventListener('keydown', (e) => {
                     if (e.key === 'ArrowLeft') {
