@@ -808,8 +808,6 @@
 
             <a href="all_tut.php">Tuitions</a>
 
-            <a href="https://ktumagic.retechnox.in">KTU Materials</a>
-
             <a href="https://wa.me/+916238795437">Contact Us</a>
 
             <div class="social-icons-mobile">
@@ -845,8 +843,6 @@
             <a href="all_work.php">Workshops And Events</a>
 
             <a href="all_tut.php">Tuitions</a>
-
-            <a href="https://ktumagic.retechnox.in">KTU Materials</a>
 
             <a href="https://wa.me/+916238795437">Contact Us</a>
 
@@ -1494,46 +1490,6 @@
 
 
 
-            <!-- Carousel Item 3 -->
-
-            <div class="carousel-item">
-
-                <div class="d-flex flex-md-row flex-column h-100 w-100 p-0">
-
-
-
-                    <!-- Left Container (Image) -->
-
-                    <div class="col-md-6 p-0 left-container" style="background-image: url('img/stdy.jpg');"></div>
-
-
-
-                    <!-- Right Container (Text and Button) -->
-
-                    <div class="col-md-6 right-container bg-light text-start">
-
-                        <h1 class="casstitle">KTU Study Materials</h1>
-
-                        <p class="casspara">We offer a wide range of KTU
-
-                            materials, including notifications
-
-                            and study resources. Our collection
-
-                            includes notes, presentations, and
-
-                            previous exam questions</p>
-
-                        <a href="https://ktumagic.retechnox.in" class="btn22 btn-dark">Learn More</a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
         </div>
 
 
@@ -1545,8 +1501,6 @@
             <li data-bs-target="#carouselExample" data-bs-slide-to="0" class="active"></li>
 
             <li data-bs-target="#carouselExample" data-bs-slide-to="1"></li>
-
-            <li data-bs-target="#carouselExample" data-bs-slide-to="2"></li>
 
         </ol>
 
@@ -2433,46 +2387,6 @@
                     </a>
 
                 </div>
-
-            </div>
-
-
-
-            <!-- Card 1 -->
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <a href="https://ktumagic.retechnox.in" target="_blank">
-
-                    <div class="card">
-
-                        <div
-
-                            style="background-image: url('img/stdy.jpg'); background-size: cover; background-position: center; width:100%; height:200px;">
-
-                        </div>
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">KTU Study Materials </h5>
-
-                            <p class="card-text">
-
-                                We offer a wide range of KTU
-
-                                materials, including notifications
-
-                                and study resources. Our collection
-
-                                includes notes, presentations, and
-
-                                previous exam questions
-
-                        </div>
-
-                    </div>
-
-                </a>
 
             </div>
 
@@ -3520,8 +3434,6 @@
                     <ul>
 
                         <li><a href="all_internship.php">Internships</a></li>
-
-                        <li><a href="https://ktumagic.retechnox.in">Study Materials</a></li>
 
                         <li><a href="all_tut.php">Tuitions</a></li>
 

@@ -266,7 +266,6 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
                 <a href="all_internship.php">Internship</a>
                 <a href="all_work.php">Workshops And Events</a>
                 <a href="all_tut.php">Tuitions</a>
-                <a href="https://ktumagic.retechnox.in">KTU Materials</a>
                 <a href="https://wa.me/+916238795437">Contact Us</a>
                 <div class="social-icons-mobile">
                     <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
@@ -285,7 +284,6 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
                 <a href="all_internship.php">Internship</a>
                 <a href="all_work.php">Workshops And Events</a>
                 <a href="all_tut.php">Tuitions</a>
-                <a href="https://ktumagic.retechnox.in">KTU Materials</a>
                 <a href="https://wa.me/+916238795437">Contact Us</a>
                 <div class="social-icons-mobile">
                     <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
@@ -521,7 +519,6 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
                         <h4>SERVICES</h4>
                         <ul>
                             <li><a href="all_internship.php">Internships</a></li>
-                            <li><a href="https://ktumagic.retechnox.in">Study Materials</a></li>
                             <li><a href="all_tut.php">Tuitions</a></li>
                             <li><a href="https://wa.me/+916238795437">Workshops And events</a></li>
                             <li><a href="https://wa.me/+916238795437">Contact</a></li>
