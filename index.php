@@ -1,3547 +1,1747 @@
 <?php include 'db.php'; ?>
-
 <!DOCTYPE html>
-
 <html lang="en">
 
-
-
 <head>
-
     <meta charset="UTF-8">
-
-    <title>Retechnox Homepage</title>
-
+    <title>Retechnox Technologies LLP | Internships, Workshops &amp; Tuitions</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-
-
-    <!-- Bootstrap CSS -->
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-
-    <!-- Bootstrap CSS -->
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 
-    <style>
-
-        body {
-
-            overflow-x: hidden;
-
-        }
-
-
-
-
-
-        .card1 {
-
-            display: inline-block;
-
-            background-color: white;
-
-            border-radius: 15px;
-
-            border: solid 1px #007bff;
-
-            width: 200px;
-
-            height: 100px;
-
-            /* Fixed height for the cards */
-
-            margin: 10px;
-
-            vertical-align: top;
-
-            word-wrap: break-word;
-
-            white-space: normal;
-
-            overflow: hidden;
-
-
-
-        }
-
-
-
-
-
-
-
-        .card {
-
-            position: relative;
-
-            border-radius: 15px;
-
-            box-shadow: 0px 4px 80px rgba(0, 123, 255, 0.2);
-
-            transition: box-shadow 0.3s ease-in-out;
-
-            background: white;
-
-            /* Card's background */
-
-            z-index: 1;
-
-            overflow: hidden;
-
-        }
-
-
-
-        /* Pseudo-element to create the glowing, moving gradient border */
-
-        .card::before {
-
-            content: '';
-
-            position: absolute;
-
-            top: 0;
-
-            left: 0;
-
-            right: 0;
-
-            bottom: 0;
-
-            border-radius: inherit;
-
-            /* Matches the card's rounded corners */
-
-            padding: 2px;
-
-            /* Thickness of the border */
-
-            background: linear-gradient(90deg,
-
-                    rgba(255, 255, 255, 0) 25%,
-
-                    rgba(0, 123, 255, 0.8) 50%,
-
-                    rgba(255, 0, 122, 0.8) 75%,
-
-                    rgba(255, 255, 255, 0) 100%);
-
-            /* Glowing segment */
-
-            -webkit-mask:
-
-                linear-gradient(#fff 0 0) content-box,
-
-                linear-gradient(#fff 0 0);
-
-            -webkit-mask-composite: xor;
-
-            mask-composite: exclude;
-
-            z-index: -1;
-
-            /* Places the gradient behind the card content */
-
-            background-size: 300% 300%;
-
-            /* Enlarges the background for smooth animation */
-
-            animation: glowingMove 4s linear infinite;
-
-            /* Animation settings */
-
-        }
-
-
-
-        /* Keyframes for the snake-like gradient movement */
-
-        @keyframes glowingMove {
-
-            0% {
-
-                background-position: 0% 50%;
-
-            }
-
-
-
-            100% {
-
-                background-position: 100% 50%;
-
-            }
-
-        }
-
-
-
-        .card-title {
-
-            white-space: nowrap;
-
-            overflow: hidden;
-
-            text-overflow: ellipsis;
-
-            max-width: 100%;
-
-        }
-
-
-
-        .card-text {
-
-            line-height: 1.5;
-
-            text-decoration: none;
-
-        }
-
-
-
-        .carousel-item {
-
-            height: 100vh;
-
-            /* Full viewport height */
-
-        }
-
-
-
-        .carousel-item .left-container {
-
-            background-size: cover;
-
-            background-position: center;
-
-            height: 100%;
-
-            /* Full height of the item */
-
-        }
-
-
-
-        .carousel-item .right-container {
-
-            display: flex;
-
-            flex-direction: column;
-
-            justify-content: center;
-
-            align-items: flex-start;
-
-            /* Left align content */
-
-            padding: 20px;
-
-            height: 100%;
-
-            /* Full height of the item */
-
-        }
-
-
-
-        /* Stacking for mobile */
-
-        @media (max-width: 768px) {
-
-            .carousel-item {
-
-                flex-direction: column;
-
-                height: 80vh;
-
-                /* Stack vertically */
-
-            }
-
-
-
-            .left-container {
-
-                width: 100%;
-
-                height: 80vh;
-
-            }
-
-
-
-            .right-container {
-
-                width: 100%;
-
-                height: 20vh;
-
-                align-items: flex-start;
-
-                text-align: left;
-
-            }
-
-        }
-
-
-
-        .interactive-section {
-
-            background-color: #000;
-
-            /* Black background */
-
-            color: #fff;
-
-            /* White text */
-
-            text-align: center;
-
-            padding: 50px 20px;
-
-            font-family: 'Poppins', sans-serif;
-
-        }
-
-
-
-        .interactive-section .logo {
-
-            width: 150px;
-
-            margin-bottom: 20px;
-
-            transition: transform 0.3s ease-in-out;
-
-        }
-
-
-
-        /* Hover effect on the logo */
-
-        .interactive-section .logo:hover {
-
-            transform: scale(1.1);
-
-            /* Scale up the logo */
-
-        }
-
-
-
-        .interactive-section h1 {
-
-            font-size: 2rem;
-
-            font-weight: 700;
-
-            margin-bottom: 10px;
-
-            transition: color 0.3s ease;
-
-        }
-
-
-
-        .interactive-section h3 {
-
-            font-size: 1rem;
-
-            font-weight: 300;
-
-            margin-bottom: 20px;
-
-            transition: color 0.3s ease;
-
-            max-width: 60%;
-
-            margin-left: auto;
-
-            margin-right: auto;
-
-            text-align: center;
-
-            padding: 10px;
-
-            border: 1px solid #000;
-
-            display: block;
-
-            word-wrap: break-word;
-
-            box-sizing: border-box;
-
-        }
-
-
-
-        /* For mobile view */
-
-        @media (max-width: 768px) {
-
-            .interactive-section h3 {
-
-                max-width: 90%;
-
-                font-size: .4rem;
-
-            }
-
-        }
-
-
-
-
-
-        /* Hover effect on text */
-
-        .interactive-section h1:hover,
-
-        .interactive-section h3:hover {
-
-            color: #f39c12;
-
-            /* Change text color on hover */
-
-        }
-
-
-
-        /* Make the section responsive */
-
-        @media (max-width: 768px) {
-
-            .interactive-section h1 {
-
-                font-size: 2rem;
-
-            }
-
-
-
-            .interactive-section h3 {
-
-                font-size: 1rem;
-
-                max-width: 100%;
-
-            }
-
-        }
-
-    </style>
-
-</head>
-
-
-
-<body>
-
-
+    <!-- Bootstrap 5.3 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-
-        /* Navbar styling */
-
-        .navbar {
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            padding: 15px 40px;
-
-            background-color: #fff;
-
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
+        :root {
+            --rtx-black: #050a14;
+            --rtx-dark-blue: #0c1d33;
+            --rtx-navy: #132f51;
+            --rtx-light-blue: #38bdf8;
+            --rtx-sky: #0ea5e9;
+            --rtx-ice: #e0f2fe;
+            --rtx-white: #ffffff;
+            --rtx-offwhite: #f8fafc;
         }
-
-
-
-        .navbar-brand {
-
-            font-size: 1.7em;
-
-            font-weight: bold;
-
-            color: #333;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            margin-top: auto;
-
-            margin-left: -1px;
-
-        }
-
-
-
-        .navbar-brand span {
-
-            margin-left: -13px;
-
-        }
-
-
-
-        .navbar-brand img {
-
-            width: 80px;
-
-            height: 40px;
-
-            object-fit: contain;
-
-            margin-top: 3px;
-
-            scale: 2.5;
-
-        }
-
-
-
-        /* Flex row for navigation links on desktop */
-
-        .nav-links {
-
-            display: flex;
-
-            gap: 20px;
-
-        }
-
-
-
-        .nav-links a {
-
-            text-decoration: none;
-
-            color: #333;
-
-            font-weight: 600;
-
-            transition: color 0.3s;
-
-        }
-
-
-
-        .nav-links a:hover {
-
-            color: #007bff;
-
-        }
-
-
-
-        /* Hide overlay menu and nav-toggle by default */
-
-        .nav-toggle,
-
-        .overlay {
-
-            display: none;
-
-        }
-
-
-
-        /* Responsive adjustments for mobile screens */
-
-        @media (max-width: 1090px) {
-
-            .nav-links {
-
-                display: none;
-
-                /* Hide flex links in mobile */
-
-            }
-
-
-
-            .nav-toggle {
-
-                display: block;
-
-                font-size: 1.5em;
-
-                cursor: pointer;
-
-                color: #333;
-
-            }
-
-
-
-            /* Make overlay visible and animated */
-
-            .overlay {
-
-                display: block;
-
-                position: fixed;
-
-                top: 0;
-
-                left: 0;
-
-                width: 100%;
-
-                height: 0;
-
-                background: rgba(0, 0, 0, 0.9);
-
-                overflow: hidden;
-
-                z-index: 999;
-
-                transition: height 0.4s ease;
-
-            }
-
-        }
-
-
-
-        .overlay-content {
-
-            position: relative;
-
-            top: 50%;
-
-            transform: translateY(-50%);
-
-            text-align: center;
-
-            color: white;
-
-        }
-
-
-
-        .overlay-content a {
-
-            display: block;
-
-            font-size: 2em;
-
-            color: white;
-
-            margin: 10px 0;
-
-            text-decoration: none;
-
-        }
-
-
-
-        .overlay-content a:hover {
-
-            color: #007bff;
-
-        }
-
-
-
-        .close-btn {
-
-            position: absolute;
-
-            top: 20px;
-
-            right: 30px;
-
-            font-size: 2em;
-
-            color: white;
-
-            cursor: pointer;
-
-        }
-
-
-
-        .social-icons {
-
-            display: flex;
-
-            gap: 15px;
-
-            font-size: 20px;
-
-        }
-
-
-
-        .social-icons a {
-
-            color: #333;
-
-            font-size: 1.2em;
-
-            transition: color 0.3s;
-
-        }
-
-
-
-        .social-icons a:hover {
-
-            color: #007bff;
-
-        }
-
-
-
-        /* Responsive styling: hide social icons on mobile */
-
-        @media (max-width: 1090px) {
-
-            .social-icons {
-
-                display: none;
-
-                /* Hide on smaller screens */
-
-            }
-
-        }
-
-
-
-        @media (max-width: 800px) {
-
-            .navbar-brand img {
-
-                scale: 2;
-
-            }
-
-
-
-            .navbar-brand {
-
-                margin-left: -14px;
-
-            }
-
-        }
-
-
-
-        /* Overlay content for mobile view */
-
-        .overlay-content .social-icons-mobile {
-
-            margin-top: 20px;
-
-            display: flex;
-
-            gap: 20px;
-
-            justify-content: center;
-
-        }
-
-
-
-        .overlay-content .social-icons-mobile a {
-
-            color: white;
-
-            font-size: 1.8em;
-
-        }
-
-
-
-        .overlay-content .social-icons-mobile a:hover {
-
-            color: #007bff;
-
-        }
-
-    </style>
-
-
-
-    <nav class="navbar">
-
-        <div class="navbar-brand">
-
-            <a href="/">
-
-                <img src="img/rtxxxnew.png" alt="ReTechNox Logo"> </a>
-
-            <span>Retechnox</span>
-
-        </div>
-
-        <div class="nav-links">
-
-            <a href="/">Home</a>
-
-            <a href="all_internship.php">Internship</a>
-
-            <a href="all_work.php">Workshops And Events</a>
-
-            <a href="all_tut.php">Tuitions</a>
-
-            <a href="https://wa.me/+916238795437">Contact Us</a>
-
-            <div class="social-icons-mobile">
-
-                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
-
-                <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
-
-                <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
-
-            </div>
-
-        </div>
-
-        <span class="nav-toggle" onclick="openNav()">☰</span>
-
-    </nav>
-
-
-
-    <!-- Overlay Menu -->
-
-    <div id="myNav" class="overlay">
-
-        <span class="close-btn" onclick="closeNav()">&times;</span>
-
-        <div class="overlay-content">
-
-            <a href="/">Home</a>
-
-            <a href="all_internship.php">Internship</a>
-
-            <a href="all_work.php">Workshops And Events</a>
-
-            <a href="all_tut.php">Tuitions</a>
-
-            <a href="https://wa.me/+916238795437">Contact Us</a>
-
-            <div class="social-icons-mobile">
-
-                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
-
-                <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
-
-                <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <script>
-
-        function openNav() {
-
-            document.getElementById("myNav").style.height = "100%";
-
-        }
-
-
-
-        function closeNav() {
-
-            document.getElementById("myNav").style.height = "0%";
-
-        }
-
-    </script>
-
-
-
-
-
-
-
-
-
-
-
-    <style>
-
-        .casstitle {
-
-            font-size: 6rem;
-
-        }
-
-
-
-        .casspara {
-
-            font-size: 1.5rem;
-
-            width: 75%;
-
-        }
-
-
-
-        @media (max-width: 768px) {
-
-            .casstitle {
-
-                max-width: 90%;
-
-                font-size: 2rem;
-
-            }
-
-
-
-            .casspara {
-
-                max-width: 100%;
-
-                font-size: .9rem;
-
-            }
-
-        }
-
-
-
-        .btn22 {
-
-            color: black;
-
-            background-color: transparent;
-
-            padding: 7px;
-
-            border: 2px solid black;
-
-            text-decoration: none;
-
-            text-transform: uppercase;
-
-            font-weight: 600;
-
-            font-size: .8rem;
-
-        }
-
-    </style>
-
-
-
-
-
-
-
-<style>
-
-        /* Reset and base styles */
 
         * {
-
             margin: 0;
-
             padding: 0;
-
             box-sizing: border-box;
-
-            font-family: Arial, sans-serif;
-
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
 
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--rtx-white);
+            color: var(--rtx-black);
+            overflow-x: hidden;
+        }
 
-        /* WhatsApp Chat Widget Styles */
-
-        .whatsapp-widget {
-
-            position: fixed;
-
-            bottom: 20px;
-
-            right: 20px;
-
+        /* ================= NAVBAR ================= */
+        .rtx-navbar {
+            position: sticky;
+            top: 0;
             z-index: 1000;
-
-            transition: all 0.3s ease;
-
-        }
-
-
-
-        .whatsapp-btn {
-
-            background-color:#25d366;
-
-            color: white;
-
-            border: none;
-
-            border-radius: 50%;
-
-            width: 60px;
-
-            height: 60px;
-
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(12, 29, 51, 0.08);
+            box-shadow: 0 4px 20px rgba(5, 10, 20, 0.06);
+            padding: 12px 40px;
             display: flex;
-
-            justify-content: center;
-
             align-items: center;
-
-            cursor: pointer;
-
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-
-            transition: background-color 0.3s ease;
-
-        }
-
-
-
-   
-
-
-
-        .whatsapp-chat-container {
-
-            width: 350px;
-
-            background-color: white;
-
-            border-radius: 10px;
-
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-
-            display: none;
-
-            flex-direction: column;
-
-            position: absolute;
-
-            bottom: 80px;
-
-            right: 0;
-
-            overflow: hidden;
-
-        }
-
-
-
-        .whatsapp-chat-container.active {
-
-            display: flex;
-
-        }
-
-
-
-        .chat-header {
-
-            background-color:#25d366;
-
-            color: white;
-
-            padding: 15px;
-
-            display: flex;
-
-            align-items: center;
-
             justify-content: space-between;
-
         }
 
-
-
-        .chat-header-info {
-
+        .rtx-brand {
             display: flex;
-
             align-items: center;
-
-        }
-
-
-
-        .chat-header-info img {
-
-            width: 45px;
-
-            height: 45px;
-
-            border-radius: 50%;
-
-            margin-right: 10px;
-
-        }
-
-
-
-        .chat-header-info .contact-details {
-
-            display: flex;
-
-            flex-direction: column;
-
-        }
-
-
-
-        .contact-details .contact-name {
-
-            font-weight: bold;
-
-        }
-
-
-
-        .contact-details .contact-status {
-
-            font-size: 0.8em;
-
-            color: #DCF8C6;
-
-        }
-
-
-
-        .close-btn {
-
-            background: none;
-
-            border: none;
-
-            color: white;
-
-            cursor: pointer;
-
-        }
-
-
-
-        .chat-body {
-
-            height: 100px;
-
-            background-color: #F0F0F0;
-
-            padding: 15px;
-
-            overflow-y: auto;
-
-        }
-
-
-
-        .chat-footer {
-
-            display: flex;
-
-            padding: 10px;
-
-            background-color: white;
-
-            border-top: 1px solid #e0e0e0;
-
-        }
-
-
-
-        .message-input {
-
-            flex-grow: 1;
-
-            padding: 10px;
-
-            border: 1px solid #ddd;
-
-            border-radius: 20px;
-
-            margin-right: 10px;
-
-        }
-
-
-
-        .send-btn {
-
-            background-color: #25d366;
-
-            color: white;
-
-            border: none;
-
-            border-radius: 50%;
-
-            width: 45px;
-
-            height: 45px;
-
-            display: flex;
-
-            justify-content: center;
-
-            align-items: center;
-
-            cursor: pointer;
-
-        }
-
-
-
-        .send-btn:hover {
-
-            background-color: #128C7E;
-
-        }
-
-    </style>
-
-
-
-    <div class="whatsapp-widget">
-
-        <button class="whatsapp-btn" id="toggleChatBtn">
-
-            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-
-            </svg>
-
-        </button>
-
-
-
-        <div class="whatsapp-chat-container" id="chatContainer">
-
-            <div class="chat-header">
-
-                <div class="chat-header-info">
-
-                    <img src="img/rtxxxnew.png" alt="Retechnox Logo">
-
-                    <div class="contact-details">
-
-                        <span class="contact-name">Retechnox</span>
-
-                        <span class="contact-status">Online</span>
-
-                    </div>
-
-                </div>
-
-                <button class="close-btn" id="closeChatBtn">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-
-                    </svg>
-
-                </button>
-
-            </div>
-
-
-
-            <div class="chat-body" id="chatBody">
-
-                <div style="text-align: center; color: #888; margin-top: 100px;">
-
-                    Start a conversation with Retechnox
-
-                </div>
-
-            </div>
-
-
-
-            <div class="chat-footer">
-
-                <input type="text" class="message-input" id="messageInput" placeholder="Type a message">
-
-                <button class="send-btn" id="sendMessageBtn">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-
-                    </svg>
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <script>
-
-        document.addEventListener('DOMContentLoaded', function() {
-
-            const toggleChatBtn = document.getElementById('toggleChatBtn');
-
-            const closeChatBtn = document.getElementById('closeChatBtn');
-
-            const chatContainer = document.getElementById('chatContainer');
-
-            const messageInput = document.getElementById('messageInput');
-
-            const sendMessageBtn = document.getElementById('sendMessageBtn');
-
-
-
-            // Toggle chat container
-
-            toggleChatBtn.addEventListener('click', function() {
-
-                chatContainer.classList.add('active');
-
-            });
-
-
-
-            // Close chat container
-
-            closeChatBtn.addEventListener('click', function() {
-
-                chatContainer.classList.remove('active');
-
-            });
-
-
-
-            // Send message
-
-            sendMessageBtn.addEventListener('click', function() {
-
-                const message = messageInput.value.trim();
-
-                if (message) {
-
-                    // Redirect to WhatsApp with pre-filled message
-
-                    const whatsappNumber = '+916238795437';
-
-                    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-                    window.open(whatsappUrl, '_blank');
-
-                    
-
-                    // Clear input and close chat
-
-                    messageInput.value = '';
-
-                    chatContainer.classList.remove('active');
-
-                }
-
-            });
-
-
-
-            // Allow sending message by pressing Enter
-
-            messageInput.addEventListener('keypress', function(e) {
-
-                if (e.key === 'Enter') {
-
-                    sendMessageBtn.click();
-
-                }
-
-            });
-
-        });
-
-    </script>
-
-
-
-
-
-    <!-- Carousel -->
-
-    <div id="carouselExample" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="2000">
-
-        <div class="carousel-inner">
-
-
-
-            <!-- Carousel Item 1 -->
-
-            <div class="carousel-item active">
-
-                <div class="d-flex flex-md-row flex-column h-100 w-100 p-0">
-
-
-
-                    <!-- Left Container (Image) -->
-
-                    <div class="col-md-6 p-0 left-container" style="background-image: url('img/3.jpg');"></div>
-
-
-
-                    <!-- Right Container (Text and Button) -->
-
-                    <div class="col-md-6 right-container bg-light text-start">
-
-                        <h1 class="casstitle">Internships</h1>
-
-                        <p class="casspara">Explore our internships, available both
-
-                            online and offline across all branches.
-
-                            Gain hands-on experience and skill
-
-                            development tailored to your field,
-
-                            enhancing your resume and preparing
-
-                            you for a successful career.</p>
-
-                        <a href="all_internship.php" class="btn22 btn-dark">Learn More</a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- Carousel Item 2 -->
-
-            <div class="carousel-item">
-
-                <div class="d-flex flex-md-row flex-column h-100 w-100 p-0">
-
-
-
-                    <!-- Left Container (Image) -->
-
-                    <div class="col-md-6 p-0 left-container" style="background-image: url('img/2.jpg');"></div>
-
-
-
-                    <!-- Right Container (Text and Button) -->
-
-                    <div class="col-md-6 right-container bg-light text-start">
-
-                        <h1 class="casstitle">Tuitions</h1>
-
-                        <p class="casspara">Join our comprehensive tuition
-
-                            programs featuring online, recorded,
-
-                            and live sessions tailored to your
-
-                            needs, from experienced and
-
-                            friendly faculty</p>
-
-                        <a href="all_tut.php" class="btn22 btn-dark">Learn More</a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-        </div>
-
-
-
-        <!-- Carousel Indicators (Styled Blue) -->
-
-        <ol class="carousel-indicators">
-
-            <li data-bs-target="#carouselExample" data-bs-slide-to="0" class="active"></li>
-
-            <li data-bs-target="#carouselExample" data-bs-slide-to="1"></li>
-
-        </ol>
-
-
-
-        <!-- Carousel Controls -->
-
-        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
-
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-
-            <span class="visually-hidden">Previous</span>
-
-        </button>
-
-        <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
-
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-
-            <span class="visually-hidden">Next</span>
-
-        </button>
-
-    </div>
-
-    <script>
-
-        document.addEventListener('DOMContentLoaded', function () {
-
-            var carousel = document.getElementById('carouselExample');
-
-            var bootstrapCarousel = new bootstrap.Carousel(carousel, {
-
-                interval: 2000,
-
-                wrap: true
-
-            });
-
-        });
-
-    </script>
-
-    <!-- Custom CSS -->
-
-    <style>
-
-        /* Maintain consistent height */
-
-        #carouselExample {
-
-            min-height: 400px;
-
-        }
-
-
-
-        .carousel {
-
-            background-color: #000;
-
-            /* Match your darkest slide background */
-
-        }
-
-
-
-        .carousel-inner {
-
-            overflow: hidden;
-
-        }
-
-
-
-        .carousel-item {
-
-            transition: transform 0.6s ease-in-out !important;
-
-            /* Adjust timing as needed */
-
-        }
-
-
-
-        .carousel-item.active,
-
-        .carousel-item-next,
-
-        .carousel-item-prev {
-
-            display: flex !important;
-
-        }
-
-
-
-        /* Remove default Bootstrap transition override */
-
-        .carousel-fade .carousel-item {
-
-            opacity: 0;
-
-            transition-property: opacity;
-
-            transform: none;
-
-        }
-
-
-
-        /* Image container styles */
-
-        .left-container {
-
-            min-height: 400px;
-
-            background-size: cover;
-
-            background-position: center;
-
-        }
-
-
-
-        /* Text container styles */
-
-        .right-container {
-
-            padding: 2rem;
-
-        }
-
-
-
-        /* Custom button style */
-
-        .btn22 {
-
-            padding: 0.5rem 2rem;
-
-            border-radius: 4px;
-
+            gap: 10px;
             text-decoration: none;
-
-            display: inline-block;
-
-        }
-
-
-
-        /* Custom title and paragraph styles */
-
-        .casstitle {
-
-            margin-bottom: 1.5rem;
-
-        }
-
-
-
-        .casspara {
-
-            margin-bottom: 2rem;
-
-        }
-
-
-
-        /* Enhanced Carousel Indicators */
-
-        .carousel-indicators {
-
-            margin-bottom: 1rem;
-
-        }
-
-
-
-        .carousel-indicators [data-bs-target] {
-
-            width: 10px;
-
-            height: 10px;
-
-            border-radius: 50%;
-
-            margin: 0 6px;
-
-            background-color: gray;
-
-            border: none;
-
-            opacity: 0.7;
-
-        }
-
-
-
-        .carousel-indicators .active {
-
-            background-color: black;
-
-            opacity: 1;
-
-            transform: scale(1.2);
-
-        }
-
-
-
-        /* Responsive adjustments */
-
-        @media (max-width: 768px) {
-
-            .left-container {
-
-                min-height: 250px;
-
-            }
-
-
-
-            .carousel-indicators {
-
-                scale: .5;
-
-            }
-
-
-
-        }
-
-
-
-        /* Prevent white flash */
-
-        .carousel-item {
-
-            display: none;
-
-        }
-
-
-
-        .carousel-item.active {
-
-            display: block;
-
-        }
-
-    </style>
-
-
-
-
-
-
-
-
-
-    <section class="interactive-section" style="background-color:#132f51;"><br>
-
-        <!-- Logo (you can replace the src with your logo URL) --><br>
-
-        <img src="img/rtx.png" alt="Company Logo" class="logo" style="margin-top: -60px;">
-
-        <!-- Heading -->
-
-        <h1>RETECHNOX TECHNOLOGIES LLP</h1>
-
-
-
-        <!-- Subheading -->
-
-        <h3 style="border:none;">We offer internships, workshops, and personalized tuition to meet your needs.
-
-            Looking to enhance your tech skills? Our institution provides cutting-edge courses
-
-            across various technology domains, ensuring you're always ahead in your field.</h3>
-
-    </section>
-
-
-
-    <section class="interactive-section1">
-
-        <style>
-
-            .interactive-section1 {
-
-                background-color: #132f51;
-
-                margin-top: -60px;
-
-            }
-
-
-
-            .interactive-section h1 {
-
-                margin-top: -10px;
-
-            }
-
-
-
-            .interactive-section1 h3 {
-
-                color: white;
-
-                margin-top: -80px;
-
-                font-size: 1.5rem;
-
-                font-weight: 600;
-
-                margin-bottom: 20px;
-
-                transition: color 0.3s ease;
-
-                margin-left: 10px;
-
-                text-align: left;
-
-                padding: 50px 20px;
-
-            }
-
-        </style>
-
-
-
-        <div class="container" style="background-color:#132f51; height:100%; padding-bottom:50px; overflow: hidden;">
-
-            <div class="row">
-
-                <?php
-
-                try {
-
-                    $stmt = $pdo->query("SELECT * FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
-
-
-
-                    if ($stmt->rowCount() > 0) {
-
-                        echo '<br><br><br>';
-
-                        echo '<h3 class="col-12 text-center mb-4 text-white">LATEST INTERNSHIPS</h3>';
-
-
-
-                        echo '<div class="scroll-container">';
-
-                        echo '<div class="scroll-content">';
-
-
-
-                        foreach ($stmt->fetchAll() as $row) {
-
-                            renderInternshipCard($row);
-
-                        }
-
-
-
-                        echo '</div>'; // Close scroll-content
-
-                        echo '</div>'; // Close scroll-container
-
-                    } else {
-
-                        echo '<p class="text-center text-white">No internships available at the moment.</p>';
-
-                    }
-
-                } catch (PDOException $e) {
-
-                    echo '<p class="text-danger">Error fetching internships: ' . htmlspecialchars($e->getMessage()) . '</p>';
-
-                }
-
-
-
-                function renderInternshipCard($row)
-
-                {
-
-                    echo '<div class="card-wrapper">';
-
-                    echo '<div class="card">';
-
-                    echo '<div class="card-body">';
-
-                    echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
-
-                    echo '<p class="card-text">' . htmlspecialchars($row['description']) . '</p>';
-
-                    if ($row['status'] === 'open') {
-
-                        echo '<p><strong>Status:</strong> Open</p>';
-
-                        echo '<a href="registerintern.php?id=' . $row['id'] . '" class="btn btn-primary" target="_blank">Register</a>';
-
-                    } else {
-
-                        //  HR   echo '<p><strong>Status:</strong> Closed</p>';
-
-                        //  echo '<button class="btn btn-secondary" disabled>Closed</button>';
-
-                        echo '<a href="https://wa.me/+916238795437"><button class="btn btn-secondary" style="background-color:green; margin-left:10px">Book slot</button></a>';
-
-                    }
-
-                    echo '</div>'; // Close card-body
-
-                    echo '</div>'; // Close card
-
-                    echo '</div>'; // Close card-wrapper
-
-                }
-
-                ?>
-
-            </div>
-
-        </div>
-
-
-
-        <style>
-
-            /* Scroll container */
-
-            .scroll-container {
-
-                position: relative;
-
-                overflow: hidden;
-
-                width: 100%;
-
-                height: auto;
-
-            }
-
-
-
-            /* Scroll content */
-
-            .scroll-content {
-
-                display: flex;
-
-                gap: 20px;
-
-                animation: scroll-left 20s linear infinite;
-
-            }
-
-
-
-            @media (max-width: 768px) {
-
-                .scroll-container {
-
-                    position: relative;
-
-                    overflow: hidden;
-
-                    width: 100%;
-
-                    height: auto;
-
-                }
-
-
-
-                .scroll-content {
-
-                    display: flex;
-
-                    gap: 20px;
-
-                    animation: scroll-left 3s linear infinite;
-
-                }
-
-            }
-
-
-
-            /* Individual cards */
-
-            .card-wrapper {
-
-                flex: 0 0 auto;
-
-                width: 300px;
-
-            }
-
-
-
-            .card {
-
-                border-radius: 10px;
-
-                overflow: hidden;
-
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-                transition: transform 0.3s;
-
-            }
-
-
-
-            .card:hover {
-
-                transform: scale(1.05);
-
-            }
-
-
-
-            /* Keyframes for scrolling */
-
-            @keyframes scroll-left {
-
-                0% {
-
-                    transform: translateX(0%);
-
-                }
-
-
-
-                100% {
-
-                    transform: translateX(-100%);
-
-                }
-
-            }
-
-        </style>
-
-
-
-
-
-        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-
-        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-
-        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-
-
-        <script>
-
-            function readMore(id) {
-
-                const description = document.getElementById('description-' + id);
-
-                const readMoreBtn = event.target;
-
-
-
-                if (readMoreBtn.innerHTML === 'Read More') {
-
-                    // Expand the description
-
-                    description.style.display = 'block'; // Ensure full visibility
-
-                    description.classList.remove('clamped'); // Remove clamping class
-
-                    readMoreBtn.innerHTML = 'Read Less'; // Update button text
-
-                } else {
-
-                    // Collapse the description
-
-                    description.style.display = '-webkit-box'; // Apply clamping display style
-
-                    description.classList.add('clamped'); // Reapply clamping class
-
-                    readMoreBtn.innerHTML = 'Read More'; // Update button text
-
-                }
-
-            }
-
-
-
-        </script>
-
-
-
-        <style>
-
-            /* Custom CSS for the headline */
-
-            .headline {
-
-                color: #007bff;
-
-                font-weight: 700;
-
-                text-align: center;
-
-                margin-bottom: 20px;
-
-            }
-
-
-
-            /* CSS to limit the description to 3 lines */
-
-            .card-text {
-
-                display: -webkit-box;
-
-                -webkit-line-clamp: 3;
-
-                -webkit-box-orient: vertical;
-
-                overflow: hidden;
-
-                text-overflow: ellipsis;
-
-            }
-
-
-
-            .card-text.clamped {
-
-                display: -webkit-box;
-
-                /* Apply clamping */
-
-                -webkit-line-clamp: 3;
-
-                /* Clamp to 3 lines */
-
-                overflow: hidden;
-
-                /* Ensure hidden overflow */
-
-                text-overflow: ellipsis;
-
-                /* Maintain ellipsis */
-
-            }
-
-
-
-            /* Custom Read More button style */
-
-            .read-more-btn {
-
-                color: #007bff;
-
-                background-color: transparent;
-
-                border: none;
-
-                padding: 0;
-
-                cursor: pointer;
-
-            }
-
-
-
-            /* Flexbox for side-by-side buttons */
-
-            .button-group {
-
-                display: flex;
-
-                justify-content: space-between;
-
-            }
-
-
-
-            .button-group .btn {
-
-                flex: 1;
-
-                margin: 0 5px;
-
-            }
-
-        </style>
-
-
-
-    </section>
-
-
-
-
-
-    <!-- Hardcoded 6 Cards Section -->
-
-    <div class="container mt-5">
-
-        <style>
-
-            .col-12.col-md-4 a {
-
-                text-decoration: none !important;
-
-                /* Remove underline for the entire link */
-
-                color: black !important;
-
-                ;
-
-            }
-
-
-
-            .col-12.col-md-4 a:hover {
-
-                text-decoration: none !important;
-
-                /* Ensure no underline on hover */
-
-            }
-
-
-
-            .card-body a {
-
-                color: inherit;
-
-                /* Make sure the link inherits the color of surrounding text */
-
-                text-decoration: none !important;
-
-            }
-
-        </style> <br> <br>
-
-        <div class="row" style="width:90%; dispaly:flex; justify-content:center;margin:auto;">
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <a href="all_internship.php">
-
-                    <div class="card">
-
-                        <div
-
-                            style="background-image: url('img/3.jpg'); background-size: cover; background-position: center; width:100%; height:200px;">
-
-                        </div>
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">Internships </h5>
-
-                            <p class="card-text">
-
-                                Explore our internships, available both
-
-                                online and offline across all branches.
-
-                                Gain hands-on experience and skill
-
-                                development tailored to your field,
-
-                                enhancing your resume and preparing
-
-                                you for a successful career.</p>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <a href="all_work.php">
-
-                    <div class="card">
-
-                        <div
-
-                            style="background-image: url('img/my.jpg'); background-size: cover; background-position: center; width:100%; height:200px;">
-
-                        </div>
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">Workshops & Events</h5>
-
-                            <p class="card-text">We offer 1 to 5-day workshops and a variety of events, both
-
-                                online and offline, complete with certificates. Enhance your resume and prepare
-
-                                for a successful career with our engaging programs designed to equip you with
-
-                                valuable skills and knowledge.</p>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <a href="all_tut.php">
-
-                    <div class="card">
-
-                        <div
-
-                            style="background-image: url('img/2.jpg'); background-size: cover; background-position: center; width:100%; height:200px;">
-
-                        </div>
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">Tuition </h5>
-
-                            <p class="card-text"> Join our comprehensive tuition
-
-                                programs featuring online, recorded,
-
-                                and live sessions tailored to your
-
-                                needs, from experienced and
-
-                                friendly faculty.</p>
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <div class="card">
-
-                    <a href="master.php">
-
-                        <div
-
-                            style="background-image: url('img/101.jpg'); background-size: cover; background-position: center; width:100%; height:200px;">
-
-                        </div>
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">Master Course</h5>
-
-                            <p class="card-text">Join our 1-3 month internship program, featuring a master
-
-                                course to enhance your skills. With expert mentorship and placement assistance,
-
-                                along with certificates, this is a great opportunity to boost your career!</p>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <a href="upcoming_events.php">
-
-                    <div class="card">
-
-                        <div
-
-                            style="background-image: url('img/1.png'); background-size: cover; background-position: center; width:100%; height:200px;">
-
-                        </div>
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">Upcoming Event Dates</h5>
-
-                            <p class="card-text">
-
-                                Stay updated with our upcoming workshops, bootcamps, seminars, and event schedules. Check dates, explore details, and book your slot early!</p>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-
-
-            <div class="col-12 col-md-4 mb-4">
-
-                <a href="https://forms.gle/viQvrCTnkdgmyTb48">
-
-                    <div class="card">
-
-                        <img src="img/2.png" alt="Card Image 5" style="    background-size: cover;
-
-    background-position: center;
-
-    width: 100%;
-
-    height: 200px;">
-
-                        <div class="card-body">
-
-                            <h5 class="card-title">Campus Ambassador </h5>
-
-                            <p class="card-text">
-
-                                Become our Campus Ambassador and earn up to ₹10,000, along with certificates,
-
-                                free internships, and exciting gifts for top performers. This is a great
-
-                                opportunity to gain experience, rewards, and recognition!</p>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-
-
-        </div>
-
-    </div>
-
-    <style>
-
-        /* Metrics Section Styling */
-
-        .metrics-section {
-
-            background-color: #132f51;
-
-            padding: 20px 0;
-
-            text-align: center;
-
-            display: flex;
-
-            flex-wrap: wrap;
-
-            justify-content: center;
-
-            align-items: center;
-
-            gap: 20px;
-
-            /* Space between items */
-
-        }
-
-
-
-        /* Flexbox for inline arrangement */
-
-        .metrics-section .metric {
-
-            margin: 0 20px;
-
-            /* Space between metrics */
-
+            color: var(--rtx-dark-blue);
+            font-weight: 800;
             font-size: 1.5rem;
+            letter-spacing: -0.3px;
+        }
 
-            font-weight: 700;
+        .rtx-brand img {
+            height: 44px;
+            width: auto;
+            object-fit: contain;
+        }
 
-            color: #fff;
+        .rtx-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
 
+        .rtx-nav-links a {
+            text-decoration: none;
+            color: var(--rtx-dark-blue);
+            font-weight: 600;
+            font-size: 0.94rem;
+            position: relative;
+            transition: color 0.25s ease;
+        }
+
+        .rtx-nav-links a:not(.nav-cta)::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 0;
+            height: 2px;
+            background-color: var(--rtx-sky);
+            transition: width 0.25s ease;
+        }
+
+        .rtx-nav-links a:hover {
+            color: var(--rtx-sky);
+        }
+
+        .rtx-nav-links a:not(.nav-cta):hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-navy));
+            color: var(--rtx-white) !important;
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: 1px solid var(--rtx-light-blue);
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.22);
+            transition: transform 0.25s ease, background 0.25s ease !important;
+        }
+
+        .nav-cta:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black) !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-toggle {
+            display: none;
+            font-size: 1.6rem;
+            color: var(--rtx-dark-blue);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .mobile-overlay {
+            display: block;
+            position: fixed;
+            inset: 0;
+            height: 0;
+            background: rgba(5, 10, 20, 0.97);
+            overflow: hidden;
+            z-index: 1050;
+            transition: height 0.35s ease;
+        }
+
+        .mobile-overlay-content {
+            position: relative;
+            top: 50%;
+            transform: translateY(-50%);
             text-align: center;
-
-            min-width: 150px;
-
         }
 
-
-
-        /* Count Styling (Bold, Large & Glow Effect) */
-
-        .metric .count {
-
-            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-
-            font-size: 3rem;
-
-            font-weight: 900;
-
-            color: #fff;
-
-            padding: 5px 0;
-
-            /* Glow effect */
-
+        .mobile-overlay-content a {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--rtx-white);
+            margin: 16px 0;
+            text-decoration: none;
+            transition: color 0.25s ease;
         }
 
-
-
-
-
-        .metric .count ::after {
-
-            content: '#';
-
+        .mobile-overlay-content a:hover {
+            color: var(--rtx-light-blue);
         }
 
+        .mobile-overlay .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            font-size: 2.2rem;
+            color: var(--rtx-white);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
 
+        .social-icons-mobile {
+            margin-top: 28px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
 
-        /* Responsive Adjustments */
+        .social-icons-mobile a {
+            display: inline-flex !important;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue) !important;
+            font-size: 1.15rem !important;
+            margin: 0 !important;
+        }
+
+        @media (max-width: 1050px) {
+            .rtx-navbar {
+                padding: 12px 20px;
+            }
+            .rtx-nav-links {
+                display: none;
+            }
+            .nav-toggle {
+                display: block;
+            }
+        }
+
+        /* ================= HERO CAROUSEL ================= */
+        .hero-carousel {
+            background-color: var(--rtx-black);
+            position: relative;
+        }
+
+        .hero-carousel .carousel-item {
+            min-height: 580px;
+            height: calc(100vh - 72px);
+            max-height: 760px;
+        }
+
+        .hero-split {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        .hero-media {
+            width: 52%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .hero-media::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(5, 10, 20, 0.15) 0%, rgba(12, 29, 51, 0.55) 100%);
+        }
+
+        .hero-panel {
+            width: 48%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 55%),
+                        linear-gradient(145deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 60%, var(--rtx-navy) 100%);
+            color: var(--rtx-white);
+            padding: 60px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.12;
+            margin-bottom: 18px;
+            color: var(--rtx-white);
+        }
+
+        .hero-title span {
+            color: var(--rtx-light-blue);
+        }
+
+        .hero-desc {
+            font-size: 1.04rem;
+            line-height: 1.75;
+            color: #cbd5e1;
+            max-width: 520px;
+            margin-bottom: 30px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .btn-rtx-primary {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 13px 28px;
+            border-radius: 999px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--rtx-light-blue);
+            transition: all 0.25s ease;
+        }
+
+        .btn-rtx-primary:hover {
+            background: var(--rtx-white);
+            border-color: var(--rtx-white);
+            color: var(--rtx-black);
+            transform: translateY(-2px);
+        }
+
+        .btn-rtx-outline {
+            background: transparent;
+            color: var(--rtx-white);
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 13px 26px;
+            border-radius: 999px;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-rtx-outline:hover {
+            border-color: var(--rtx-light-blue);
+            color: var(--rtx-light-blue);
+        }
+
+        .hero-carousel .carousel-indicators {
+            margin-bottom: 20px;
+        }
+
+        .hero-carousel .carousel-indicators [data-bs-target] {
+            width: 28px;
+            height: 5px;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.35);
+            border: none;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .hero-carousel .carousel-indicators .active {
+            width: 42px;
+            background-color: var(--rtx-light-blue);
+        }
+
+        @media (max-width: 900px) {
+            .hero-carousel .carousel-item {
+                height: auto;
+                min-height: 0;
+                max-height: none;
+            }
+            .hero-split {
+                flex-direction: column;
+            }
+            .hero-media {
+                width: 100%;
+                height: 260px;
+            }
+            .hero-panel {
+                width: 100%;
+                height: auto;
+                padding: 36px 24px 56px;
+            }
+        }
+
+        /* ================= ABOUT BAND ================= */
+        .about-band {
+            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-navy) 100%);
+            color: var(--rtx-white);
+            padding: 72px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .about-logo-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 22px;
+            border-radius: 28px;
+            background: var(--rtx-black);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .about-logo-ring:hover {
+            transform: scale(1.06);
+        }
+
+        .about-logo-ring img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .about-band h2 {
+            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+        }
+
+        .about-band h2 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .about-band p {
+            max-width: 780px;
+            margin: 0 auto 26px;
+            color: var(--rtx-ice);
+            font-size: 1.02rem;
+            line-height: 1.75;
+            font-weight: 300;
+        }
+
+        .about-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .about-pill {
+            background: rgba(5, 10, 20, 0.55);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--rtx-white);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .about-pill i {
+            color: var(--rtx-light-blue);
+            margin-right: 6px;
+        }
+
+        /* ================= SECTION HEADINGS ================= */
+        .section-header {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 44px;
+        }
+
+        .section-eyebrow {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: var(--rtx-sky);
+            margin-bottom: 8px;
+        }
+
+        .section-heading {
+            font-size: clamp(1.7rem, 3vw, 2.35rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-sub {
+            font-size: 0.98rem;
+            line-height: 1.65;
+        }
+
+        /* ================= LATEST INTERNSHIPS ================= */
+        .internships-showcase {
+            background-color: var(--rtx-black);
+            color: var(--rtx-white);
+            padding: 72px 0;
+        }
+
+        .internships-showcase .section-eyebrow {
+            color: var(--rtx-light-blue);
+        }
+
+        .internships-showcase .section-sub {
+            color: #cbd5e1;
+        }
+
+        .scroll-container {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            padding: 12px 0;
+            -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+        }
+
+        .scroll-content {
+            display: flex;
+            gap: 22px;
+            width: max-content;
+            animation: scroll-left 32s linear infinite;
+        }
+
+        .scroll-container:hover .scroll-content {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .internship-slide-card {
+            width: 310px;
+            flex: 0 0 auto;
+            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, #081220 100%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .internship-slide-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--rtx-light-blue);
+        }
+
+        .internship-slide-card .card-title {
+            color: var(--rtx-white);
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .internship-slide-card .card-text {
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .status-open {
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .status-closed {
+            background: rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-card-action {
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-card-register {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
+        .btn-card-register:hover {
+            background: var(--rtx-white);
+            color: var(--rtx-black);
+        }
+
+        .btn-card-book {
+            background: transparent;
+            color: var(--rtx-light-blue);
+            border: 1px solid var(--rtx-light-blue);
+        }
+
+        .btn-card-book:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
+        /* ================= 6 SERVICES CARDS ================= */
+        .programs-section {
+            background-color: var(--rtx-offwhite);
+            color: var(--rtx-black);
+            padding: 80px 0;
+        }
+
+        .programs-section .section-heading {
+            color: var(--rtx-dark-blue);
+        }
+
+        .programs-section .section-sub {
+            color: #475569;
+        }
+
+        .program-card-link {
+            text-decoration: none !important;
+            color: inherit !important;
+            display: block;
+            height: 100%;
+        }
+
+        .program-card {
+            background: var(--rtx-white);
+            border: 1px solid rgba(12, 29, 51, 0.1);
+            border-radius: 18px;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(12, 29, 51, 0.07);
+            transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+
+        .program-card:hover {
+            transform: translateY(-7px);
+            border-color: var(--rtx-sky);
+            box-shadow: 0 18px 40px rgba(14, 165, 233, 0.16);
+        }
+
+        .program-thumb {
+            width: 100%;
+            height: 210px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .program-thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(5, 10, 20, 0.45) 100%);
+        }
+
+        .program-card-body {
+            padding: 22px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .program-card-body h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--rtx-dark-blue);
+            margin-bottom: 10px;
+        }
+
+        .program-card-body p {
+            font-size: 0.91rem;
+            line-height: 1.65;
+            color: #334155;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 18px;
+            flex-grow: 1;
+        }
+
+        .program-more {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--rtx-sky);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .program-card:hover .program-more {
+            color: var(--rtx-dark-blue);
+        }
+
+        /* ================= METRICS & GALLERY ================= */
+        .metrics-gallery-section {
+            background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
+            color: var(--rtx-white);
+            padding: 72px 0 64px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 960px;
+            margin: 0 auto 52px;
+        }
+
+        .metric-card {
+            background: rgba(5, 10, 20, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .metric-card .count {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
+            line-height: 1.1;
+        }
+
+        .metric-card .count::after {
+            content: '+';
+            margin-left: 2px;
+        }
+
+        .metric-card .metric-label {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            color: var(--rtx-white);
+        }
 
         @media (max-width: 768px) {
-
-            .metrics-section {
-
-                flex-direction: column;
-
-                padding: 10px;
-
+            .metrics-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
             }
-
-
-
-            .metric {
-
-                margin: 10px 0;
-
-            }
-
-
-
-            .metric .count {
-
-                font-size: 2.5rem;
-
-            }
-
         }
-
-
-
-        /* Mobile-only style adjustments */
-
-        @media (max-width: 550px) {
-
-            .metric .count {
-
-                font-size: 2rem;
-
-            }
-
-        }
-
-
-
-        /* Additional spacing for text under count */
-
-        .metric span+br+span {
-
-            margin-top: 5px;
-
-            display: inline-block;
-
-        }
-
-
-
-        .metric .count:after {
-
-            content: "+";
-
-            font-size: inherit;
-
-            /* Matches the size of the numbers */
-
-            margin-left: 2px;
-
-            /* Adjust spacing as needed */
-
-        }
-
-    </style>
-
-
-
-    <div class="metrics-section">
-
-        <br> <br>
-
-        <div class="metric">
-
-            <span class="count" data-count="2200">0</span><br><span>CERTIFICATES ISSUED</span>
-
-        </div>
-
-        <div class="metric">
-
-            <span class="count" data-count="400">0</span><br><span>INTERNSHIPS</span>
-
-        </div>
-
-        <div class="metric">
-
-            <span class="count" data-count="150">0</span><br><span>TUITIONS</span>
-
-        </div>
-
-        <div style="height:40px;width:100%"></div>
-
-        <div class="gallery-container">
-
-            <div class="image-track" id="imageTrack">
-
-                <!-- Add your images here -->
-
-                <img src="img/f1.jpg" alt="Image 1">
-
-                <img src="img/f2.jpg" alt="Image 1">
-
-                <img src="img/f3.jpg" alt="Image 1">
-
-                <img src="img/f4.jpg" alt="Image 1">
-
-                <img src="img/f5.jpg" alt="Image 1">
-
-                <img src="img/f6.jpg" alt="Image 1">
-
-                <img src="img/f7.jpg" alt="Image 1">
-
-                <img src="img/f8.jpg" alt="Image 1">
-
-                <img src="img/f9.jpg" alt="Image 1">
-
-                <img src="img/f10.jpg" alt="Image 1">
-
-                <img src="img/f11.jpg" alt="Image 1">
-
-                <img src="img/f12.jpg" alt="Image 1">
-
-
-
-
-
-            </div>
-
-        </div>
-
-        <br>
-
-    </div>
-
-
-
-    <!-- JavaScript to animate counters -->
-
-    <script>
-
-        // Function to animate counters
-
-        function animateCounters() {
-
-            const counters = document.querySelectorAll('.count');
-
-            counters.forEach(counter => {
-
-                const target = +counter.getAttribute('data-count');
-
-                const increment = Math.ceil(target / 100);
-
-                let current = 0;
-
-
-
-                const updateCounter = () => {
-
-                    if (current < target) {
-
-                        current += increment;
-
-                        counter.textContent = current > target ? target : current;
-
-                        setTimeout(updateCounter, 10);
-
-                    } else {
-
-                        counter.textContent = target;
-
-                    }
-
-                };
-
-
-
-                updateCounter();
-
-            });
-
-        }
-
-
-
-        // Intersection Observer to trigger animation on scroll
-
-        document.addEventListener('DOMContentLoaded', () => {
-
-            const options = {
-
-                root: null,
-
-                rootMargin: '0px',
-
-                threshold: 0.5
-
-            };
-
-
-
-            const observer = new IntersectionObserver((entries, observer) => {
-
-                entries.forEach(entry => {
-
-                    if (entry.isIntersecting) {
-
-                        animateCounters();
-
-                        observer.unobserve(entry.target);
-
-                    }
-
-                });
-
-            }, options);
-
-
-
-            const metricsSection = document.querySelector('.metrics-section');
-
-            observer.observe(metricsSection);
-
-        });
-
-    </script>
-
-
-
-    <!-- footer -->
-
-    <style>
-
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
-
-
-        .container {
-
-            max-width: 3070px;
-
-            margin: auto;
-
-        }
-
-
-
-        .row {
-
-            display: flex;
-
-            flex-wrap: wrap;
-
-        }
-
-
-
-        ul {
-
-            list-style: none;
-
-            margin-left: -25px;
-
-        }
-
-
-
-        .footer {
-
-            background-color: rgb(12, 29, 51);
-
-            padding: 10px 0;
-
-        }
-
-
-
-        .footer-col {
-
-            width: 20%;
-
-            padding: 0 15px;
-
-            margin-left: 50px;
-
-        }
-
-
-
-        .footer-col h4 {
-
-            font-size: 18px;
-
-            color: #ffffff;
-
-            text-transform: capitalize;
-
-            margin-bottom: 35px;
-
-            font-weight: 500;
-
-            position: relative;
-
-        }
-
-
-
-        .footer-col h4::before {
-
-            content: '';
-
-            position: absolute;
-
-            left: 0;
-
-            bottom: -10px;
-
-            background-color: #e91e63;
-
-            height: 2px;
-
-            box-sizing: border-box;
-
-            width: 50px;
-
-        }
-
-
-
-        .footer-col ul li:not(:last-child) {
-
-            margin-bottom: 10px;
-
-        }
-
-
-
-        .footer-col ul li a {
-
-            font-size: 16px;
-
-            text-transform: capitalize;
-
-            color: #ffffff;
-
-            text-decoration: none;
-
-            font-weight: 400;
-
-            color: white;
-
-            display: block;
-
-            transition: all 0.3s ease;
-
-        }
-
-
-
-        .footer-col ul li a:hover {
-
-            color: #ffffff;
-
-            padding-left: 8px;
-
-        }
-
-
-
-        .footer-col .social-links a {
-
-            display: inline-block;
-
-            height: 40px;
-
-            width: 40px;
-
-            background-color: rgba(255, 255, 255, 0.2);
-
-            margin: 0 10px 10px 0;
-
-            text-align: center;
-
-            line-height: 40px;
-
-            border-radius: 50%;
-
-            color: #ffffff;
-
-            transition: all 0.5s ease;
-
-        }
-
-
-
-        .footer-col .social-links a:hover {
-
-            color: #24262b;
-
-            background-color: #ffffff;
-
-        }
-
-
-
-        /*responsive*/
-
-        @media(max-width: 767px) {
-
-            .footer-col {
-
-                width: 50%;
-
-                margin-bottom: 30px;
-
-            }
-
-
-
-        }
-
-
-
-        @media(max-width: 574px) {
-
-            .footer-col {
-
-                width: 70%;
-
-            }
-
-
-
-        }
-
-    </style>
-
-    <br><br><br>
-
-    <style>
 
         .gallery-container {
-
             position: relative;
-
             overflow: hidden;
-
             width: 100%;
-
-            height: 200px;
-
-            /* Adjust height as needed */
-
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
+            height: 210px;
+            -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
         }
-
-
 
         .image-track {
-
             display: flex;
-
             align-items: center;
-
             height: 100%;
-
-            animation: scroll 20s linear infinite;
-
+            width: max-content;
+            animation: gallery-scroll 30s linear infinite;
         }
 
-
-
-        @media (max-width: 768px) {
-
-            .image-track {
-
-                display: flex;
-
-                align-items: center;
-
-                height: 100%;
-
-                animation: scroll 6s linear infinite !important;
-
-            }
-
+        .gallery-container:hover .image-track {
+            animation-play-state: paused;
         }
-
-
 
         .image-track img {
-
-            height: 100%;
-
-            margin-right: 10px;
-
+            height: 195px;
+            width: 280px;
+            margin-right: 14px;
             object-fit: cover;
-
-            border-radius: 10px;
-
+            border-radius: 14px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
         }
 
-
-
-        /* Animation */
-
-        @keyframes scroll {
-
-            0% {
-
-                transform: translateX(0);
-
-            }
-
-
-
-            100% {
-
-                transform: translateX(-100%);
-
-            }
-
+        @keyframes gallery-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
         }
 
+        /* ================= WHY CHOOSE US 8-GRID ================= */
+        .features-section {
+            background-color: var(--rtx-white);
+            padding: 80px 0;
+        }
+
+        .features-section .section-heading {
+            color: var(--rtx-dark-blue);
+        }
+
+        .features-section .section-sub {
+            color: #475569;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background-color: var(--rtx-offwhite);
+            border: 1px solid rgba(12, 29, 51, 0.1);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--rtx-sky);
+            background-color: var(--rtx-white);
+            box-shadow: 0 14px 30px rgba(14, 165, 233, 0.12);
+        }
+
+        .feature-icon-bg {
+            width: 66px;
+            height: 66px;
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-navy));
+            border: 2px solid var(--rtx-light-blue);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+        }
+
+        .feature-icon-bg img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .feature-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--rtx-dark-blue);
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #475569;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 1100px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ================= ASSOCIATED INSTITUTE ================= */
+        .partner-section {
+            background-color: var(--rtx-ice);
+            padding: 46px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(14, 165, 233, 0.25);
+        }
+
+        .partner-section h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--rtx-dark-blue);
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .partner-section img {
+            max-width: 170px;
+            height: auto;
+            transition: transform 0.25s ease;
+        }
+
+        .partner-section img:hover {
+            transform: scale(1.06);
+        }
+
+        /* ================= FOOTER ================= */
+        .rtx-footer {
+            background-color: var(--rtx-dark-blue);
+            color: var(--rtx-white);
+            padding: 60px 0 0;
+            border-top: 2px solid var(--rtx-sky);
+        }
+
+        .footer-brand-logo {
+            height: 54px;
+            width: auto;
+            margin-bottom: 14px;
+        }
+
+        .footer-tagline {
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            max-width: 260px;
+        }
+
+        .rtx-footer h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--rtx-white);
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .rtx-footer h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 40px;
+            height: 2px;
+            background-color: var(--rtx-light-blue);
+        }
+
+        .footer-links {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.92rem;
+            transition: color 0.25s ease, padding-left 0.25s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--rtx-light-blue);
+            padding-left: 6px;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 10px;
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--rtx-white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .footer-social a:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            background-color: var(--rtx-black);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 18px 15px;
+            margin-top: 44px;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .footer-bottom a {
+            color: var(--rtx-light-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ================= FLOATING CHAT WIDGET ================= */
+        .whatsapp-widget {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 1040;
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-sky));
+            color: var(--rtx-white);
+            border: 2px solid var(--rtx-light-blue);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(5, 10, 20, 0.35);
+            transition: transform 0.25s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.07);
+        }
+
+        .whatsapp-chat-container {
+            width: 340px;
+            max-width: calc(100vw - 32px);
+            background-color: var(--rtx-white);
+            border: 1px solid rgba(12, 29, 51, 0.18);
+            border-radius: 16px;
+            box-shadow: 0 18px 45px rgba(5, 10, 20, 0.3);
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            bottom: 76px;
+            right: 0;
+            overflow: hidden;
+        }
+
+        .whatsapp-chat-container.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--rtx-black), var(--rtx-dark-blue));
+            color: var(--rtx-white);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--rtx-white);
+            padding: 2px;
+        }
+
+        .contact-name {
+            display: block;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .contact-status {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--rtx-light-blue);
+        }
+
+        .chat-header .close-btn {
+            background: none;
+            border: none;
+            color: var(--rtx-white);
+            cursor: pointer;
+        }
+
+        .chat-body {
+            background-color: var(--rtx-offwhite);
+            padding: 18px 16px;
+            color: var(--rtx-dark-blue);
+            font-size: 0.88rem;
+        }
+
+        .chat-bubble {
+            background: var(--rtx-white);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: var(--rtx-dark-blue);
+        }
+
+        .chat-footer {
+            display: flex;
+            padding: 10px;
+            background-color: var(--rtx-white);
+            border-top: 1px solid #e2e8f0;
+            gap: 8px;
+        }
+
+        .message-input {
+            flex-grow: 1;
+            padding: 9px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .message-input:focus {
+            border-color: var(--rtx-sky);
+        }
+
+        .send-btn {
+            background-color: var(--rtx-dark-blue);
+            color: var(--rtx-white);
+            border: 1px solid var(--rtx-light-blue);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .send-btn:hover {
+            background-color: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
     </style>
+</head>
 
-    <script>document.addEventListener('DOMContentLoaded', () => {
+<body>
+    <!-- Navbar -->
+    <nav class="rtx-navbar">
+        <a href="index.php" class="rtx-brand">
+            <img src="img/rtxxxnew.png" alt="ReTechNox Logo">
+            <span>Retechnox</span>
+        </a>
 
-            const imageTrack = document.getElementById('imageTrack');
-
-
-
-            // Clone images to create a seamless infinite scroll
-
-            const images = Array.from(imageTrack.children);
-
-            images.forEach(image => {
-
-                const clone = image.cloneNode(true);
-
-                imageTrack.appendChild(clone);
-
-            });
-
-
-
-            // Adjust the animation duration based on the total number of images
-
-            const totalImages = imageTrack.children.length;
-
-            const animationDuration = 16 * (totalImages / images.length); // 20s base duration
-
-            imageTrack.style.animationDuration = `${animationDuration}s`;
-
-        });
-
-    </script>
-
-    <div class="card-container">
-
-        <!-- Card 1 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/timer.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">Flexible Timings</h2>
-
-            <p class="card-subtitle">Our real-time professionals helps you to learn any ...</p>
-
+        <div class="rtx-nav-links">
+            <a href="index.php">Home</a>
+            <a href="all_internship.php">Internship</a>
+            <a href="all_work.php">Workshops &amp; Events</a>
+            <a href="all_tut.php">Tuitions</a>
+            <a href="upcoming_events.php">Upcoming Dates</a>
+            <a href="https://wa.me/+916238795437" class="nav-cta">Contact Us</a>
         </div>
 
+        <button class="nav-toggle" type="button" aria-label="Open menu" onclick="openNav()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
 
-
-        <!-- Card 2 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/user.png" alt="Icon" class="icon">
-
+    <!-- Mobile Overlay Menu -->
+    <div id="myNav" class="mobile-overlay">
+        <button class="close-btn" type="button" aria-label="Close menu" onclick="closeNav()">&times;</button>
+        <div class="mobile-overlay-content">
+            <a href="index.php" onclick="closeNav()">Home</a>
+            <a href="all_internship.php">Internship</a>
+            <a href="all_work.php">Workshops &amp; Events</a>
+            <a href="all_tut.php">Tuitions</a>
+            <a href="upcoming_events.php">Upcoming Dates</a>
+            <a href="https://wa.me/+916238795437">Contact Us</a>
+            <div class="social-icons-mobile">
+                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
             </div>
-
-            <h2 class="card-title">Full Hands-On-Training
-
-            </h2>
-
-            <p class="card-subtitle">Earn from from anywhere. Utilize your...</p>
-
         </div>
-
-
-
-        <!-- Card 3 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/classes.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">17000+ Students Last Year </h2>
-
-            <p class="card-subtitle">95% positive feedback. Have a look of...</p>
-
-        </div>
-
-
-
-        <!-- Card 4 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/money.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">Affordable Fees</h2>
-
-            <p class="card-subtitle">No matter what your current issue is...</p>
-
-        </div>
-
-
-
-        <!-- Card 5 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/user.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">Corporate Expert Trainer</h2>
-
-            <p class="card-subtitle">Best certified trainer & real time projects...</p>
-
-        </div>
-
-
-
-        <!-- Card 6 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/classes.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">Updated Syllabus</h2>
-
-            <p class="card-subtitle">Best curriculum designed by industrial expert...</p>
-
-        </div>
-
-
-
-        <!-- Card 7 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/degree.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">Earn Certificates</h2>
-
-            <p class="card-subtitle">Useful for palcements and add it into your CV's</p>
-
-        </div>
-
-
-
-        <!-- Card 8 -->
-
-        <div class="card11">
-
-            <div class="icon-bg">
-
-                <img src="img/timer.png" alt="Icon" class="icon">
-
-            </div>
-
-            <h2 class="card-title">Upcoming Event Dates</h2>
-
-            <p class="card-subtitle">Stay updated with our upcoming workshops, events, and schedules</p>
-
-        </div>
-
-        <br><br><br>
-
     </div>
 
-
-
-    <style>
-
-        .card-container {
-
-            display: grid;
-
-            grid-template-columns: repeat(4, 1fr);
-
-            gap: 17px;
-
-            margin: auto;
-
-        }
-
-
-
-        .card11 {
-
-            background-color: white;
-
-            border-radius: 8px;
-
-            padding: 5px;
-
-            padding-bottom: 20px;
-
-            text-align: center;
-
-            position: relative;
-
-        }
-
-
-
-        .icon-bg {
-
-            width: 70px;
-
-            height: 70px;
-
-            background-color: #132f51;
-
-            border-radius: 50%;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            margin: 0 auto;
-
-        }
-
-
-
-        .icon {
-
-            width: 35px;
-
-            height: 35px;
-
-        }
-
-
-
-        .transparent-image {
-
-            width: 100%;
-
-            height: auto;
-
-            opacity: 0.7;
-
-            margin-top: 10px;
-
-        }
-
-
-
-        .card-title {
-
-            font-size: 30px;
-
-            margin: 15px 0 10px;
-
-            color: #333;
-
-        }
-
-
-
-        .card-subtitle {
-
-            font-size: 20px;
-
-            font-weight: 500;
-
-            color: #777;
-
-        }
-
-
-
-        @media screen and (max-width: 1200px) {
-
-            .card-container {
-
-                grid-template-columns: repeat(3, 1fr);
-
-            }
-
-        }
-
-
-
-        @media screen and (max-width: 700px) {
-
-            .card-container {
-
-                grid-template-columns: 1fr;
-
-            }
-
-        }
-
-    </style>
-
-    <section class="interactive-section" style="background-color:white;">
-
-
-
-        <h3 style="font-size:18px;color:black;border:none; font-weight:500;">ASSOCIATED INSTITUTE</h3>
-
-        <img src="img/ktupori.png" alt="Company Logo" class="logo" style="margin-top:-30px;">
-
-
-
-
-
-    </section>
-
-    <footer class="footer">
-
-        <div class="container"><br><br>
-
-            <div class="row">
-
-                <div class="footer-col">
-
-                    <div class="navbar-brand">
-
-                        <div class="navbar1">
-
-                            <img src="img/rtxxxnew.png" alt="ReTechNox Logo">
-
+    <!-- Floating WhatsApp Chat Widget -->
+    <div class="whatsapp-widget">
+        <button class="whatsapp-btn" id="toggleChatBtn" aria-label="Chat with Retechnox">
+            <i class="fab fa-whatsapp fa-lg"></i>
+        </button>
+
+        <div class="whatsapp-chat-container" id="chatContainer">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <img src="img/rtxxxnew.png" alt="Retechnox Logo">
+                    <div>
+                        <span class="contact-name">Retechnox</span>
+                        <span class="contact-status">Typically replies fast</span>
+                    </div>
+                </div>
+                <button class="close-btn" id="closeChatBtn" aria-label="Close chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chat-body" id="chatBody">
+                <div class="chat-bubble">
+                    Hi there! Ask us about upcoming internships, workshops, event dates, or tuitions.
+                </div>
+            </div>
+            <div class="chat-footer">
+                <input type="text" class="message-input" id="messageInput" placeholder="Type your message...">
+                <button class="send-btn" id="sendMessageBtn" aria-label="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Carousel -->
+    <div id="carouselExample" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="3500">
+        <div class="carousel-inner">
+            <!-- Slide 1: Internships -->
+            <div class="carousel-item active">
+                <div class="hero-split">
+                    <div class="hero-media" style="background-image: url('img/3.jpg');"></div>
+                    <div class="hero-panel">
+                        <span class="hero-badge"><i class="fas fa-laptop-code"></i> Career-Ready Programs</span>
+                        <h1 class="hero-title">Industry <span>Internships</span></h1>
+                        <p class="hero-desc">
+                            Explore our internships, available both online and offline across all branches.
+                            Gain hands-on experience and practical skill development tailored to your field,
+                            enhancing your resume and preparing you for a successful career.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="all_internship.php" class="btn-rtx-primary">
+                                Explore Internships <i class="fas fa-arrow-right"></i>
+                            </a>
+                            <a href="upcoming_events.php" class="btn-rtx-outline">
+                                Upcoming Dates
+                            </a>
                         </div>
-
                     </div>
-
-                    <style>
-                        .navbar1 img {
-
-                            justify-content: center;
-
-                            margin-left: 100%;
-
-                            margin-top: 30%;
-
-                            scale: 6;
-
-                        }
-
-
-
-                        @media (max-width: 800px) {
-
-                            .navbar1 img {
-
-                                margin-left: 1%;
-
-                                margin-bottom: 15%;
-
-                                scale: 4;
-
-                            }
-
-                        }
-
-                    </style>
-
-
-
                 </div>
-
-
-
-                <div class="footer-col">
-
-                    <h4>SERVICES</h4>
-
-                    <ul>
-
-                        <li><a href="all_internship.php">Internships</a></li>
-
-                        <li><a href="all_tut.php">Tuitions</a></li>
-
-                        <li><a href="all_work.php">Workshops And events</a></li>
-
-                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
-
-                        <li><a href="https://wa.me/+916238795437">Contact</a></li>
-
-                        <li><a href="admin/admin.php">Admin</a></li>
-
-                    </ul>
-
-                </div>
-
-                <div class="footer-col">
-
-                    <h4>FOLLOW US</h4>
-
-                    <div class="social-links">
-
-                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
-
-                        <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
-
-                        <a href="http://linkedin.com/company/retechnox-technologies"><i
-
-                                class="fab fa-linkedin-in"></i></a>
-
-                    </div>
-
-
-
-                </div>
-
-                <div class="footer-col">
-
-                    <h4>CONTACT</h4>
-
-                    <ul>
-
-                        <li><a href="https://wa.me/+916238795437">Contact-us: +916238795437</a></li>
-
-                        <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
-                    </ul>
-
-                </div>
-
             </div>
 
+            <!-- Slide 2: Tuitions -->
+            <div class="carousel-item">
+                <div class="hero-split">
+                    <div class="hero-media" style="background-image: url('img/2.jpg');"></div>
+                    <div class="hero-panel">
+                        <span class="hero-badge"><i class="fas fa-chalkboard-teacher"></i> Live &amp; Recorded Sessions</span>
+                        <h1 class="hero-title">Focused <span>Tuitions</span></h1>
+                        <p class="hero-desc">
+                            Join our comprehensive tuition programs featuring online, recorded,
+                            and live sessions tailored to your needs, led by experienced and
+                            approachable faculty.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="all_tut.php" class="btn-rtx-primary">
+                                Explore Tuitions <i class="fas fa-arrow-right"></i>
+                            </a>
+                            <a href="all_work.php" class="btn-rtx-outline">
+                                Workshops &amp; Events
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div
+        <ol class="carousel-indicators">
+            <li data-bs-target="#carouselExample" data-bs-slide-to="0" class="active"></li>
+            <li data-bs-target="#carouselExample" data-bs-slide-to="1"></li>
+        </ol>
 
-            style="color:white;width:100; padding-bottom:15px;margin-top:-30px; font-size: 13px; text-align:center; margin-top:110px">
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
 
-            Copyright 2024 Retechnox Technologies LLP all rights reserved <a
+    <!-- Brand Identity Section -->
+    <section class="about-band">
+        <div class="container">
+            <div class="about-logo-ring">
+                <img src="img/rtx.png" alt="Retechnox Logo">
+            </div>
+            <h2>RETECHNOX <span>TECHNOLOGIES LLP</span></h2>
+            <p>
+                We offer internships, workshops, and personalized tuition to meet your needs.
+                Looking to enhance your tech skills? Our institution provides cutting-edge courses
+                across various technology domains, ensuring you stay ahead in your field.
+            </p>
+            <div class="about-pills">
+                <span class="about-pill"><i class="fas fa-check-circle"></i> Hands-On Projects</span>
+                <span class="about-pill"><i class="fas fa-check-circle"></i> Corporate Expert Mentors</span>
+                <span class="about-pill"><i class="fas fa-check-circle"></i> Verified Certificates</span>
+            </div>
+        </div>
+    </section>
 
-                href="https://www.instagram.com/crem.create/">crem.create</a> </div>
+    <!-- Latest Internships Marquee -->
+    <section class="internships-showcase">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">Open Batches &amp; Slots</span>
+                <h2 class="section-heading text-white">Latest Internships</h2>
+                <p class="section-sub">Browse active internship tracks and reserve your seat before batches fill up.</p>
+            </div>
 
+            <?php
+            try {
+                $stmt = $pdo->query("SELECT * FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
+                $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                if (count($internshipsList) > 0) {
+                    echo '<div class="scroll-container">';
+                    echo '<div class="scroll-content" id="internshipsTrack">';
+                    foreach ($internshipsList as $row) {
+                        renderInternshipCard($row);
+                    }
+                    // Duplicate once for seamless loop when enough cards exist
+                    if (count($internshipsList) >= 2) {
+                        foreach ($internshipsList as $row) {
+                            renderInternshipCard($row);
+                        }
+                    }
+                    echo '</div>';
+                    echo '</div>';
+                } else {
+                    echo '<p class="text-center text-light">No internships available at the moment.</p>';
+                }
+            } catch (PDOException $e) {
+                echo '<p class="text-danger text-center">Error fetching internships: ' . htmlspecialchars($e->getMessage()) . '</p>';
+            }
+
+            function renderInternshipCard($row)
+            {
+                echo '<div class="internship-slide-card">';
+                echo '<div>';
+                if ($row['status'] === 'open') {
+                    echo '<span class="status-pill status-open">Open</span>';
+                } else {
+                    echo '<span class="status-pill status-closed">Upcoming Batch</span>';
+                }
+                echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
+                echo '<p class="card-text">' . htmlspecialchars($row['description']) . '</p>';
+                echo '</div>';
+                echo '<div>';
+                if ($row['status'] === 'open') {
+                    echo '<a href="registerintern.php?id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register" target="_blank">Register Now</a>';
+                } else {
+                    echo '<a href="https://wa.me/+916238795437" class="btn-card-action btn-card-book">Book Slot</a>';
+                }
+                echo '</div>';
+                echo '</div>';
+            }
+            ?>
+
+            <div class="text-center mt-4">
+                <a href="all_internship.php" class="btn-rtx-outline">
+                    View All Internships <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6 Programs & Services Grid -->
+    <section class="programs-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">What We Offer</span>
+                <h2 class="section-heading">Explore Our Programs</h2>
+                <p class="section-sub">
+                    Structured learning paths, practical bootcamps, and live event schedules built for students and aspiring engineers.
+                </p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="all_internship.php" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb" style="background-image: url('img/3.jpg');"></div>
+                            <div class="program-card-body">
+                                <h5>Internships</h5>
+                                <p>
+                                    Explore our internships, available both online and offline across all branches.
+                                    Gain hands-on experience and skill development tailored to your field,
+                                    enhancing your resume and preparing you for a successful career.
+                                </p>
+                                <span class="program-more">Explore Internships <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="all_work.php" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb" style="background-image: url('img/my.jpg');"></div>
+                            <div class="program-card-body">
+                                <h5>Workshops &amp; Events</h5>
+                                <p>
+                                    We offer 1 to 5-day workshops and a variety of events, both online and offline,
+                                    complete with certificates. Enhance your resume and prepare for a successful career
+                                    with our engaging programs designed to equip you with valuable skills and knowledge.
+                                </p>
+                                <span class="program-more">Browse Workshops <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="all_tut.php" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb" style="background-image: url('img/2.jpg');"></div>
+                            <div class="program-card-body">
+                                <h5>Tuition</h5>
+                                <p>
+                                    Join our comprehensive tuition programs featuring online, recorded,
+                                    and live sessions tailored to your needs, from experienced and
+                                    friendly faculty.
+                                </p>
+                                <span class="program-more">View Tuitions <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="master.php" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb" style="background-image: url('img/101.jpg');"></div>
+                            <div class="program-card-body">
+                                <h5>Master Course</h5>
+                                <p>
+                                    Join our 1-3 month internship program, featuring a master course to enhance your
+                                    skills. With expert mentorship and placement assistance, along with certificates,
+                                    this is a great opportunity to boost your career!
+                                </p>
+                                <span class="program-more">Explore Master Course <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="upcoming_events.php" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb" style="background-image: url('img/1.png');"></div>
+                            <div class="program-card-body">
+                                <h5>Upcoming Event Dates</h5>
+                                <p>
+                                    Stay updated with our upcoming workshops, bootcamps, seminars, and event schedules.
+                                    Check dates, live countdowns, available seats, and book your slot early!
+                                </p>
+                                <span class="program-more">View Event Calendar <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb" style="background-image: url('img/2.png');"></div>
+                            <div class="program-card-body">
+                                <h5>Campus Ambassador</h5>
+                                <p>
+                                    Become our Campus Ambassador and earn up to ₹10,000, along with certificates,
+                                    free internships, and exciting gifts for top performers. Gain leadership experience,
+                                    rewards, and recognition!
+                                </p>
+                                <span class="program-more">Apply Now <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Metrics & Event Gallery -->
+    <section class="metrics-gallery-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow text-info">Our Impact</span>
+                <h2 class="section-heading text-white">Trusted By Thousands of Learners</h2>
+            </div>
+
+            <div class="metrics-grid metrics-section">
+                <div class="metric-card">
+                    <div class="count" data-count="2200">0</div>
+                    <div class="metric-label">CERTIFICATES ISSUED</div>
+                </div>
+                <div class="metric-card">
+                    <div class="count" data-count="400">0</div>
+                    <div class="metric-label">INTERNSHIPS</div>
+                </div>
+                <div class="metric-card">
+                    <div class="count" data-count="150">0</div>
+                    <div class="metric-label">TUITIONS</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery-container">
+            <div class="image-track" id="imageTrack">
+                <img src="img/f1.jpg" alt="Retechnox Event 1">
+                <img src="img/f2.jpg" alt="Retechnox Event 2">
+                <img src="img/f3.jpg" alt="Retechnox Event 3">
+                <img src="img/f4.jpg" alt="Retechnox Event 4">
+                <img src="img/f5.jpg" alt="Retechnox Event 5">
+                <img src="img/f6.jpg" alt="Retechnox Event 6">
+                <img src="img/f7.jpg" alt="Retechnox Event 7">
+                <img src="img/f8.jpg" alt="Retechnox Event 8">
+                <img src="img/f9.jpg" alt="Retechnox Event 9">
+                <img src="img/f10.jpg" alt="Retechnox Event 10">
+                <img src="img/f11.jpg" alt="Retechnox Event 11">
+                <img src="img/f12.jpg" alt="Retechnox Event 12">
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Retechnox (8 Feature Cards) -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">Why Retechnox</span>
+                <h2 class="section-heading">Built For Practical Learning</h2>
+                <p class="section-sub">Everything designed to give you real-world confidence, mentorship, and career momentum.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/timer.png" alt="Flexible Timings"></div>
+                    <h3>Flexible Timings</h3>
+                    <p>Learn comfortably with sessions scheduled around your college and project hours.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/user.png" alt="Full Hands-On Training"></div>
+                    <h3>Full Hands-On Training</h3>
+                    <p>Learn from anywhere with guided practical implementation and live demos.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/classes.png" alt="Students Trained"></div>
+                    <h3>17,000+ Students Last Year</h3>
+                    <p>Backed by 95% positive student feedback across workshops and internships.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/money.png" alt="Affordable Fees"></div>
+                    <h3>Affordable Fees</h3>
+                    <p>Accessible, student-friendly pricing without compromising training quality.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/user.png" alt="Corporate Expert Trainer"></div>
+                    <h3>Corporate Expert Trainers</h3>
+                    <p>Certified industry trainers guiding you through real-time engineering projects.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/classes.png" alt="Updated Syllabus"></div>
+                    <h3>Updated Syllabus</h3>
+                    <p>Modern curriculum crafted by industry experts aligned with current tech stacks.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/degree.png" alt="Earn Certificates"></div>
+                    <h3>Earn Certificates</h3>
+                    <p>Verified certificates valuable for campus placements and building your CV.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-bg"><img src="img/timer.png" alt="Upcoming Event Dates"></div>
+                    <h3>Upcoming Event Dates</h3>
+                    <p>Stay updated with our upcoming workshops, events, and schedules.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Associated Institute -->
+    <section class="partner-section">
+        <h3>Associated Institute</h3>
+        <img src="img/ktupori.png" alt="Associated Institute Logo">
+    </section>
+
+    <!-- Footer -->
+    <footer class="rtx-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <img src="img/rtxxxnew.png" alt="ReTechNox Logo" class="footer-brand-logo">
+                    <p class="footer-tagline">
+                        Empowering engineering students and professionals with hands-on internships, workshops, and tailored tuitions.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h4>Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="all_internship.php">Internships</a></li>
+                        <li><a href="all_tut.php">Tuitions</a></li>
+                        <li><a href="all_work.php">Workshops And Events</a></li>
+                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
+                        <li><a href="https://wa.me/+916238795437">Contact</a></li>
+                        <li><a href="admin/admin.php">Admin</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h4>Follow Us</h4>
+                    <div class="footer-social">
+                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://wa.me/+916238795437">Contact-us: +916238795437</a></li>
+                        <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
+            <a href="https://www.instagram.com/crem.create/">crem.create</a>
+        </div>
     </footer>
 
-
-
     <!-- Bootstrap JS -->
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openNav() {
+            document.getElementById("myNav").style.height = "100%";
+        }
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+        function closeNav() {
+            document.getElementById("myNav").style.height = "0%";
+        }
 
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
+        // WhatsApp Chat Widget
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleChatBtn = document.getElementById('toggleChatBtn');
+            const closeChatBtn = document.getElementById('closeChatBtn');
+            const chatContainer = document.getElementById('chatContainer');
+            const messageInput = document.getElementById('messageInput');
+            const sendMessageBtn = document.getElementById('sendMessageBtn');
 
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+            toggleChatBtn.addEventListener('click', function () {
+                chatContainer.classList.toggle('active');
+            });
 
+            closeChatBtn.addEventListener('click', function () {
+                chatContainer.classList.remove('active');
+            });
 
+            sendMessageBtn.addEventListener('click', function () {
+                const message = messageInput.value.trim();
+                if (message) {
+                    const whatsappNumber = '+916238795437';
+                    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+                    window.open(whatsappUrl, '_blank');
+                    messageInput.value = '';
+                    chatContainer.classList.remove('active');
+                }
+            });
 
+            messageInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendMessageBtn.click();
+                }
+            });
+
+            // Seamless photo gallery clone
+            const imageTrack = document.getElementById('imageTrack');
+            if (imageTrack) {
+                const images = Array.from(imageTrack.children);
+                images.forEach(image => {
+                    imageTrack.appendChild(image.cloneNode(true));
+                });
+            }
+
+            // Animated counters on scroll
+            function animateCounters() {
+                const counters = document.querySelectorAll('.count');
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-count');
+                    const increment = Math.ceil(target / 90);
+                    let current = 0;
+
+                    const updateCounter = () => {
+                        if (current < target) {
+                            current += increment;
+                            counter.textContent = current > target ? target : current;
+                            setTimeout(updateCounter, 14);
+                        } else {
+                            counter.textContent = target;
+                        }
+                    };
+                    updateCounter();
+                });
+            }
+
+            const metricsSection = document.querySelector('.metrics-section');
+            if (metricsSection && 'IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            animateCounters();
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.4 });
+                observer.observe(metricsSection);
+            } else {
+                animateCounters();
+            }
+        });
+    </script>
 </body>
-
-
 
 </html>
