@@ -2794,8 +2794,7 @@
             </div>
 
             <div class="footer-bottom">
-                Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
-                <a href="https://www.instagram.com/crem.create/">crem.create</a>
+                Copyright &copy; 2026 Retechnox Technologies LLP. All rights reserved.
             </div>
         </footer>
     </div>

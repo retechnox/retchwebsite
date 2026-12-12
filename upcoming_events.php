@@ -223,179 +223,16 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             to { transform: rotate(360deg); }
         }
 
+<?php include __DIR__ . '/includes/site_chrome_css.php'; ?>
+
         .events-hero,
-        .events-section,
-        .footer {
+        .events-section {
             position: relative;
             z-index: 2;
         }
 
         a, button, .btn, .filter-btn, .poster-wrap {
             touch-action: manipulation;
-        }
-
-        /* Navbar */
-        .navbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 40px;
-            background-color: #ffffff;
-            border-bottom: 1px solid rgba(12, 29, 51, 0.08);
-            box-shadow: 0 4px 18px rgba(5, 10, 20, 0.08);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .rtx-brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-        }
-
-        .rtx-brand-mark {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .rtx-brand-mark img {
-            height: 34px;
-            width: auto;
-            display: block;
-            object-fit: contain;
-        }
-
-        .rtx-brand-name {
-            color: #0c1d33;
-            font-weight: 800;
-            font-size: 1.25rem;
-            letter-spacing: 0.4px;
-            display: block;
-            line-height: 1.05;
-        }
-
-        .rtx-brand-sub {
-            color: #0ea5e9;
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            display: block;
-            margin-top: 2px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: #0c1d33;
-            font-weight: 600;
-            transition: color 0.25s;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active-link {
-            color: #0ea5e9;
-        }
-
-        .nav-toggle,
-        .overlay {
-            display: none;
-        }
-
-        .overlay-content {
-            position: relative;
-            top: 50%;
-            transform: translateY(-50%);
-            text-align: center;
-            color: #ffffff;
-        }
-
-        .overlay-content a {
-            display: block;
-            font-size: 1.8em;
-            color: #ffffff;
-            margin: 12px 0;
-            text-decoration: none;
-        }
-
-        .overlay-content a:hover {
-            color: var(--rtx-light-blue);
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            font-size: 2em;
-            color: #ffffff;
-            cursor: pointer;
-        }
-
-        .social-icons-mobile {
-            display: none;
-        }
-
-        @media (max-width: 1090px) {
-            .navbar {
-                padding: 10px 16px;
-            }
-            .nav-links {
-                display: none;
-            }
-            .nav-toggle {
-                display: block;
-                font-size: 1.5em;
-                cursor: pointer;
-                color: #0c1d33;
-            }
-            .rtx-brand {
-                gap: 6px;
-            }
-            .rtx-brand-mark img {
-                height: 26px;
-            }
-            .rtx-brand-name {
-                font-size: 1.05rem;
-            }
-            .rtx-brand-sub {
-                font-size: 0.56rem;
-            }
-            .overlay {
-                display: block;
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 0;
-                background: rgba(5, 10, 20, 0.96);
-                overflow: hidden;
-                z-index: 999;
-                transition: height 0.4s ease;
-            }
-            .overlay-content .social-icons-mobile {
-                margin-top: 20px;
-                display: flex;
-                gap: 20px;
-                justify-content: center;
-            }
-            .overlay-content .social-icons-mobile a {
-                font-size: 1.5em;
-                display: inline-block;
-            }
-        }
-
-        @media (max-width: 800px) {
-            .navbar-brand img {
-                scale: 2;
-            }
         }
 
         /* Hero Section — Heading Inside Dark Blue Check-Grid Showcase Box on White Light-Blue Pattern Page */
@@ -487,7 +324,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         /* Events Grid & Dark Blue Cards on White Light-Blue Pattern Page */
         .events-section {
-            padding: 36px 0 80px;
+            padding: 36px 0 112px;
             background: transparent;
         }
 
@@ -912,97 +749,6 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border-radius: 16px;
         }
 
-        /* Footer */
-        .footer {
-            background: linear-gradient(180deg, #0c1d33 0%, #050a14 100%);
-            padding: 48px 0 0;
-            border-top: 2px solid #0ea5e9;
-        }
-
-        .footer-logo-card {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .footer-logo-card img {
-            height: 34px;
-            width: auto;
-            display: block;
-            filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
-        }
-
-        .footer-logo-card span {
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 1.2rem;
-            letter-spacing: 0.5px;
-        }
-
-        .footer-col h4 {
-            font-size: 0.96rem;
-            color: #ffffff;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 24px;
-            font-weight: 700;
-            position: relative;
-        }
-
-        .footer-col h4::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: -8px;
-            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
-            height: 2.5px;
-            width: 40px;
-        }
-
-        .footer ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .footer-col ul li:not(:last-child) {
-            margin-bottom: 10px;
-        }
-
-        .footer-col ul li a {
-            font-size: 15px;
-            color: #cbd5e1;
-            text-decoration: none;
-            display: block;
-            transition: all 0.25s ease;
-        }
-
-        .footer-col ul li a:hover {
-            color: #38bdf8;
-            padding-left: 6px;
-        }
-
-        .footer-col .social-links a {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 42px;
-            width: 42px;
-            background-color: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            margin: 0 10px 10px 0;
-            border-radius: 12px;
-            color: #ffffff;
-            text-decoration: none;
-            transition: all 0.25s ease;
-        }
-
-        .footer-col .social-links a:hover {
-            color: #050a14;
-            background-color: #38bdf8;
-            transform: translateY(-2px);
-        }
-
         /* ================= MOBILE PHONE VIEW TUNING (ONLY <= 767px) ================= */
         @media (max-width: 767px) {
             .events-hero {
@@ -1048,7 +794,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
 
             .events-section {
-                padding: 12px 0 48px;
+                padding: 12px 0 76px;
             }
             .event-card {
                 border-radius: 15px;
@@ -1196,44 +942,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </svg>
     </div>
 
-    <nav class="navbar">
-        <a href="index.php" class="rtx-brand">
-            <div class="rtx-brand-mark">
-                <img src="img/rtx.png?v=2" alt="Retechnox RTX Logo">
-            </div>
-            <div>
-                <span class="rtx-brand-name">RETECHNOX</span>
-                <span class="rtx-brand-sub">Technologies LLP</span>
-            </div>
-        </a>
-        <div class="nav-links">
-            <a href="index.php">Home</a>
-            <a href="all_internship.php">Internship</a>
-            <a href="all_work.php">Workshops And Events</a>
-            <a href="all_tut.php">Tuitions</a>
-            <a href="upcoming_events.php" class="active-link">Upcoming Dates</a>
-            <a href="https://wa.me/+916238795437">Contact Us</a>
-        </div>
-        <span class="nav-toggle" onclick="openNav()">☰</span>
-    </nav>
-
-    <!-- Overlay Menu -->
-    <div id="myNav" class="overlay">
-        <span class="close-btn" onclick="closeNav()">&times;</span>
-        <div class="overlay-content">
-            <a href="index.php">Home</a>
-            <a href="all_internship.php">Internship</a>
-            <a href="all_work.php">Workshops And Events</a>
-            <a href="all_tut.php">Tuitions</a>
-            <a href="upcoming_events.php">Upcoming Dates</a>
-            <a href="https://wa.me/+916238795437">Contact Us</a>
-            <div class="social-icons-mobile">
-                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
-                <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
-                <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
-            </div>
-        </div>
-    </div>
+    <?php $activeNav = 'upcoming_events.php'; include __DIR__ . '/includes/site_header.php'; ?>
 
     <!-- Hero Header -->
     <header class="events-hero">
@@ -1545,52 +1254,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-12 col-md-6 col-lg-3 footer-col">
-                    <div class="footer-logo-card">
-                        <img src="img/rtx-white.png?v=2" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
-                        <span>RETECHNOX</span>
-                    </div>
-                    <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.7;">
-                        Empowering engineering students with hands-on internships, workshops, and live tech events.
-                    </p>
-                </div>
-                <div class="col-6 col-md-6 col-lg-3 footer-col">
-                    <h4>Services</h4>
-                    <ul>
-                        <li><a href="all_internship.php">Internships</a></li>
-                        <li><a href="all_tut.php">Tuitions</a></li>
-                        <li><a href="all_work.php">Workshops And Events</a></li>
-                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
-                        <li><a href="https://wa.me/+916238795437">Contact</a></li>
-                        <li><a href="admin/admin.php">Admin</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-6 col-lg-3 footer-col">
-                    <h4>Follow Us</h4>
-                    <div class="social-links">
-                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                        <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3 footer-col">
-                    <h4>Contact</h4>
-                    <ul>
-                        <li><a href="https://wa.me/+916238795437">Contact-us: +91 62387 95437</a></li>
-                        <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div style="background:#050a14; color:#cbd5e1; padding: 18px 15px; margin-top:40px; font-size: 13px; text-align:center; border-top:1px solid rgba(56,189,248,0.18);">
-            Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
-            <a href="https://www.instagram.com/crem.create/" style="color:#38bdf8; text-decoration:none; font-weight:600;">crem.create</a>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/includes/site_footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
@@ -1606,13 +1270,6 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 document.head.appendChild(l);
             }, { passive: true });
         })();
-        function openNav() {
-            document.getElementById("myNav").style.height = "100%";
-        }
-
-        function closeNav() {
-            document.getElementById("myNav").style.height = "0%";
-        }
 
         // Category filter
         document.querySelectorAll('.filter-btn').forEach(btn => {
