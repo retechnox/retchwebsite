@@ -360,57 +360,272 @@
 
         /* ================= HERO CAROUSEL ================= */
         .hero-carousel {
-            background-color: var(--rtx-black);
+            background: linear-gradient(135deg, var(--rtx-black) 0%, #09172b 52%, var(--rtx-dark-blue) 100%);
             position: relative;
             overflow: hidden;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+        }
+
+        .hero-carousel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero-carousel .carousel-inner,
+        .hero-carousel .carousel-item {
+            position: relative;
+            z-index: 1;
         }
 
         .hero-carousel .carousel-item {
-            min-height: 580px;
+            min-height: 560px;
             height: calc(100vh - 108px);
-            max-height: 760px;
+            max-height: 700px;
         }
 
         .hero-split {
             display: flex;
+            align-items: center;
             height: 100%;
             width: 100%;
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 0 56px;
+            gap: 24px;
         }
 
         .hero-media {
-            width: 52%;
+            width: 48%;
             height: 100%;
             position: relative;
-            overflow: hidden;
-            background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
             perspective: 1200px;
         }
 
-        .hero-media img.hero-3d-img {
+        .hero-visual-stage {
+            position: relative;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
+            max-width: 520px;
+            height: 460px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Organic glowing aura blob behind 3D scene */
+        .hero-aura-blob {
+            position: absolute;
+            width: 380px;
+            height: 360px;
+            background: radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.24) 0%, rgba(19, 47, 81, 0.42) 48%, rgba(5, 10, 20, 0) 76%);
+            border-radius: 58% 42% 63% 37% / 44% 56% 44% 56%;
+            filter: blur(8px);
+            animation: heroBlobMorph 9s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes heroBlobMorph {
+            0% {
+                border-radius: 58% 42% 63% 37% / 44% 56% 44% 56%;
+                transform: scale(0.96) rotate(0deg);
+            }
+            100% {
+                border-radius: 42% 58% 39% 61% / 57% 43% 57% 43%;
+                transform: scale(1.06) rotate(12deg);
+            }
+        }
+
+        /* Rotating concentric orbit rings */
+        .hero-orbit-ring {
+            position: absolute;
+            width: 370px;
+            height: 370px;
+            border-radius: 50%;
+            border: 1px dashed rgba(56, 189, 248, 0.28);
+            animation: heroOrbitSpin 26s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-orbit-ring::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--rtx-light-blue);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+        }
+
+        .hero-orbit-ring--outer {
+            width: 440px;
+            height: 440px;
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            animation: heroOrbitSpinReverse 34s linear infinite;
+        }
+
+        .hero-orbit-ring--outer::before {
+            background: var(--rtx-white);
+            width: 6px;
+            height: 6px;
+            top: auto;
+            bottom: -3px;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes heroOrbitSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes heroOrbitSpinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .hero-media img.hero-3d-img {
+            position: relative;
+            z-index: 2;
+            width: 92%;
+            max-width: 440px;
+            height: auto;
+            max-height: 430px;
+            object-fit: contain;
             display: block;
+            -webkit-mask-image: radial-gradient(ellipse 73% 73% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.65) 75%, transparent 97%);
+            mask-image: radial-gradient(ellipse 73% 73% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.65) 75%, transparent 97%);
             transform-origin: center center;
-            animation: hero3DFloat 7s ease-in-out infinite alternate;
+            animation: hero3DFloat 6.5s ease-in-out infinite alternate;
+            filter: drop-shadow(0 24px 36px rgba(5, 10, 20, 0.75));
         }
 
         @keyframes hero3DFloat {
             0% {
-                transform: scale(1.01) translateY(0px) rotateY(-1.5deg);
+                transform: translateY(4px) rotateY(-2.5deg) scale(0.99);
             }
             100% {
-                transform: scale(1.05) translateY(-6px) rotateY(1.5deg);
+                transform: translateY(-12px) rotateY(2.5deg) scale(1.03);
             }
         }
 
-        .hero-media::after {
-            content: '';
+        /* Floating animated UI badges & orbs around 3D centerpiece */
+        .hero-float-badge {
             position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent 86%, rgba(5, 10, 20, 0.35) 100%);
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: rgba(12, 29, 51, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-white);
+            font-size: 0.78rem;
+            font-weight: 600;
+            box-shadow: 0 12px 28px rgba(5, 10, 20, 0.55), 0 0 18px rgba(56, 189, 248, 0.18);
+            white-space: nowrap;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .hero-float-badge i {
+            color: var(--rtx-light-blue);
+            font-size: 0.86rem;
+        }
+
+        .hero-float-badge:hover,
+        .hero-float-orb:hover {
+            border-color: var(--rtx-white);
+            box-shadow: 0 14px 30px rgba(56, 189, 248, 0.35);
+        }
+
+        .hero-float-badge.badge-tl {
+            top: 46px;
+            left: 12px;
+            animation: floatBadgeA 4.8s ease-in-out infinite alternate;
+        }
+
+        .hero-float-badge.badge-br {
+            bottom: 44px;
+            right: 8px;
+            animation: floatBadgeB 5.4s ease-in-out infinite alternate;
+        }
+
+        .hero-float-orb {
+            position: absolute;
+            z-index: 3;
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--rtx-light-blue), var(--rtx-sky));
+            color: var(--rtx-black);
+            font-size: 1.15rem;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 14px 26px rgba(56, 189, 248, 0.35);
+            transition: transform 0.25s ease;
+        }
+
+        .hero-float-orb.orb-tr {
+            top: 58px;
+            right: 26px;
+            animation: floatBadgeB 4.4s ease-in-out infinite alternate;
+        }
+
+        .hero-float-orb.orb-bl {
+            bottom: 64px;
+            left: 24px;
+            background: linear-gradient(135deg, var(--rtx-navy), var(--rtx-dark-blue));
+            color: var(--rtx-light-blue);
+            border: 1.5px solid rgba(56, 189, 248, 0.7);
+            animation: floatBadgeA 5.1s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBadgeA {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-11px); }
+        }
+
+        @keyframes floatBadgeB {
+            0% { transform: translateY(-6px); }
+            100% { transform: translateY(9px); }
+        }
+
+        .hero-spark {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--rtx-light-blue);
+            box-shadow: 0 0 12px var(--rtx-light-blue);
             pointer-events: none;
+            z-index: 2;
+            animation: sparkPulse 3s ease-in-out infinite alternate;
+        }
+
+        .hero-spark.s1 { top: 24%; left: 16%; animation-delay: 0s; }
+        .hero-spark.s2 { top: 18%; right: 20%; background: var(--rtx-white); animation-delay: 0.9s; }
+        .hero-spark.s3 { bottom: 22%; right: 24%; animation-delay: 1.5s; }
+        .hero-spark.s4 { bottom: 30%; left: 14%; width: 4px; height: 4px; background: var(--rtx-white); animation-delay: 2.1s; }
+
+        @keyframes sparkPulse {
+            0% { opacity: 0.25; transform: scale(0.8); }
+            100% { opacity: 0.95; transform: scale(1.35); }
         }
 
         .hero-carousel .carousel-control-prev,
@@ -424,6 +639,7 @@
             transform: translateY(-50%);
             margin: 0 14px;
             opacity: 0.9;
+            z-index: 5;
             transition: background 0.25s ease, transform 0.25s ease;
         }
 
@@ -465,39 +681,28 @@
         }
 
         .hero-panel {
-            width: 48%;
-            height: 100%;
+            width: 52%;
             position: relative;
-            overflow: hidden;
-            background: linear-gradient(145deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 55%, var(--rtx-navy) 100%);
+            background: transparent;
             color: var(--rtx-white);
-            padding: 56px 52px;
+            padding: 40px 18px 40px 28px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: flex-start;
         }
 
-        /* Animated glowing orb & subtle grid inside hero panel */
+        /* Animated glowing orb inside hero */
         .hero-orb {
             position: absolute;
-            width: 340px;
-            height: 340px;
+            width: 360px;
+            height: 360px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%);
-            top: -80px;
-            right: -90px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0) 70%);
+            top: -90px;
+            left: -80px;
             pointer-events: none;
             animation: floatOrb 7s ease-in-out infinite alternate;
-        }
-
-        .hero-grid-bg {
-            position: absolute;
-            inset: 0;
-            background-image: linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
-            background-size: 36px 36px;
-            pointer-events: none;
         }
 
         @keyframes floatOrb {
@@ -505,7 +710,7 @@
             100% { transform: translate(-25px, 25px) scale(1.12); }
         }
 
-        .hero-panel > :not(.hero-orb):not(.hero-grid-bg) {
+        .hero-panel > :not(.hero-orb) {
             position: relative;
             z-index: 2;
         }
@@ -679,26 +884,71 @@
                 max-height: none;
             }
             .hero-split {
-                flex-direction: column;
+                flex-direction: column-reverse;
                 height: auto;
+                padding: 16px 16px 54px;
+                gap: 6px;
             }
             .hero-media {
                 width: 100%;
                 height: auto;
-                aspect-ratio: 16 / 9;
-                flex-shrink: 0;
+                padding: 6px 0 0;
             }
-            .hero-media::after {
-                background: none;
+            .hero-visual-stage {
+                height: 270px;
+                max-width: 340px;
+            }
+            .hero-aura-blob {
+                width: 240px;
+                height: 220px;
+            }
+            .hero-orbit-ring {
+                width: 230px;
+                height: 230px;
+            }
+            .hero-orbit-ring--outer {
+                width: 275px;
+                height: 275px;
+            }
+            .hero-media img.hero-3d-img {
+                width: 82%;
+                max-height: 245px;
+            }
+            .hero-float-badge {
+                padding: 6px 11px;
+                font-size: 0.68rem;
+                gap: 5px;
+            }
+            .hero-float-badge.badge-tl {
+                top: 14px;
+                left: 0;
+            }
+            .hero-float-badge.badge-br {
+                bottom: 14px;
+                right: 0;
+            }
+            .hero-float-orb {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+                border-radius: 12px;
+            }
+            .hero-float-orb.orb-tr {
+                top: 18px;
+                right: 10px;
+            }
+            .hero-float-orb.orb-bl {
+                bottom: 24px;
+                left: 8px;
             }
             .hero-panel {
                 width: 100%;
                 height: auto;
                 justify-content: flex-start;
-                padding: 26px 20px 54px;
+                padding: 8px 6px 0;
             }
             .hero-title {
-                font-size: 2rem;
+                font-size: 1.95rem;
                 margin-bottom: 12px;
             }
             .hero-desc {
@@ -731,10 +981,10 @@
             }
             .hero-carousel .carousel-control-prev,
             .hero-carousel .carousel-control-next {
-                top: 28vw;
+                top: 148px;
                 transform: translateY(-50%);
-                height: 38px;
-                width: 38px;
+                height: 36px;
+                width: 36px;
                 margin: 0 8px;
             }
         }
@@ -1901,12 +2151,8 @@
             <!-- Slide 1: Internships -->
             <div class="carousel-item active">
                 <div class="hero-split">
-                    <div class="hero-media">
-                        <img src="img/hero_3d_internship.jpg" class="hero-3d-img" alt="Retechnox 3D Tech Internships Illustration" fetchpriority="high" decoding="async">
-                    </div>
                     <div class="hero-panel">
                         <div class="hero-orb"></div>
-                        <div class="hero-grid-bg"></div>
                         <span class="hero-badge"><i class="fas fa-laptop-code"></i> Career-Ready Programs</span>
                         <h1 class="hero-title">Industry <span>Internships</span></h1>
                         <p class="hero-desc">
@@ -1928,18 +2174,30 @@
                             <div class="hero-stat"><strong>580+</strong><span>Events</span></div>
                         </div>
                     </div>
+                    <div class="hero-media">
+                        <div class="hero-visual-stage">
+                            <div class="hero-aura-blob"></div>
+                            <div class="hero-orbit-ring"></div>
+                            <div class="hero-orbit-ring hero-orbit-ring--outer"></div>
+                            <span class="hero-spark s1"></span>
+                            <span class="hero-spark s2"></span>
+                            <span class="hero-spark s3"></span>
+                            <span class="hero-spark s4"></span>
+                            <span class="hero-float-badge badge-tl"><i class="fas fa-code"></i> Hands-On Projects</span>
+                            <span class="hero-float-orb orb-tr"><i class="fas fa-microchip"></i></span>
+                            <span class="hero-float-orb orb-bl"><i class="fas fa-rocket"></i></span>
+                            <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> Verified Certificate</span>
+                            <img src="img/hero_3d_internship.jpg" class="hero-3d-img" alt="Retechnox 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Slide 2: Tuitions -->
             <div class="carousel-item">
                 <div class="hero-split">
-                    <div class="hero-media">
-                        <img src="img/hero_3d_tuition.jpg" class="hero-3d-img" alt="Retechnox 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
-                    </div>
                     <div class="hero-panel">
                         <div class="hero-orb"></div>
-                        <div class="hero-grid-bg"></div>
                         <span class="hero-badge"><i class="fas fa-chalkboard-teacher"></i> Live &amp; Recorded Sessions</span>
                         <h1 class="hero-title">Focused <span>Tuitions</span></h1>
                         <p class="hero-desc">
@@ -1959,6 +2217,22 @@
                             <div class="hero-stat"><strong>400+</strong><span>Tuition Programs</span></div>
                             <div class="hero-stat"><strong>95%</strong><span>Positive Feedback</span></div>
                             <div class="hero-stat"><strong>Live + Rec</strong><span>Flexible Access</span></div>
+                        </div>
+                    </div>
+                    <div class="hero-media">
+                        <div class="hero-visual-stage">
+                            <div class="hero-aura-blob"></div>
+                            <div class="hero-orbit-ring"></div>
+                            <div class="hero-orbit-ring hero-orbit-ring--outer"></div>
+                            <span class="hero-spark s1"></span>
+                            <span class="hero-spark s2"></span>
+                            <span class="hero-spark s3"></span>
+                            <span class="hero-spark s4"></span>
+                            <span class="hero-float-badge badge-tl"><i class="fas fa-video"></i> Live &amp; Recorded</span>
+                            <span class="hero-float-orb orb-tr"><i class="fas fa-graduation-cap"></i></span>
+                            <span class="hero-float-orb orb-bl"><i class="fas fa-atom"></i></span>
+                            <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs</span>
+                            <img src="img/hero_3d_tuition.jpg" class="hero-3d-img" alt="Retechnox 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
