@@ -606,7 +606,6 @@
 
         .btn-rtx-primary:active,
         .btn-rtx-outline:active,
-        .quick-chip:active,
         .program-card:active {
             transform: scale(0.97);
         }
@@ -738,64 +737,6 @@
                 width: 38px;
                 margin: 0 8px;
             }
-        }
-
-        /* ================= INTERACTIVE QUICK-EXPLORE BAR ================= */
-        .quick-explore-bar {
-            background: var(--rtx-black);
-            border-top: 1px solid rgba(56, 189, 248, 0.22);
-            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
-            padding: 16px 16px;
-        }
-
-        .quick-explore-inner {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .quick-explore-label {
-            color: var(--rtx-light-blue);
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-right: 4px;
-        }
-
-        .quick-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: var(--rtx-dark-blue);
-            color: var(--rtx-white);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 999px;
-            padding: 8px 16px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-        }
-
-        .quick-chip i {
-            color: var(--rtx-light-blue);
-            transition: color 0.22s ease, transform 0.22s ease;
-        }
-
-        .quick-chip:hover {
-            background: var(--rtx-light-blue);
-            color: var(--rtx-black);
-            border-color: var(--rtx-light-blue);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
-        }
-
-        .quick-chip:hover i {
-            color: var(--rtx-black);
-            transform: translateX(2px);
         }
 
         /* ================= SCROLL REVEAL ANIMATIONS ================= */
@@ -2037,19 +1978,6 @@
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Next</span>
         </button>
-    </div>
-
-    <!-- Interactive Quick-Explore Bar -->
-    <div class="quick-explore-bar">
-        <div class="container quick-explore-inner">
-            <span class="quick-explore-label"><i class="fas fa-bolt me-1"></i> Quick Jump:</span>
-            <a href="all_internship.php" class="quick-chip"><i class="fas fa-laptop-code"></i> Internships</a>
-            <a href="all_work.php" class="quick-chip"><i class="fas fa-tools"></i> Workshops &amp; Events</a>
-            <a href="all_tut.php" class="quick-chip"><i class="fas fa-chalkboard-teacher"></i> Live Tuitions</a>
-            <a href="upcoming_events.php" class="quick-chip"><i class="far fa-calendar-alt"></i> Upcoming Event Dates</a>
-            <a href="master.php" class="quick-chip"><i class="fas fa-award"></i> Master Course</a>
-            <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="quick-chip"><i class="fas fa-user-tie"></i> Campus Ambassador</a>
-        </div>
     </div>
 
     <!-- Brand Identity Section -->
