@@ -1951,20 +1951,54 @@
             </div>
         </div>
 
-        <div class="gallery-container">
+        <div class="gallery-container" id="studentGallery">
             <div class="image-track" id="imageTrack">
-                <img src="img/f1.jpg" alt="Retechnox Event 1" loading="lazy" decoding="async">
-                <img src="img/f2.jpg" alt="Retechnox Event 2" loading="lazy" decoding="async">
-                <img src="img/f3.jpg" alt="Retechnox Event 3" loading="lazy" decoding="async">
-                <img src="img/f4.jpg" alt="Retechnox Event 4" loading="lazy" decoding="async">
-                <img src="img/f5.jpg" alt="Retechnox Event 5" loading="lazy" decoding="async">
-                <img src="img/f6.jpg" alt="Retechnox Event 6" loading="lazy" decoding="async">
-                <img src="img/f7.jpg" alt="Retechnox Event 7" loading="lazy" decoding="async">
-                <img src="img/f8.jpg" alt="Retechnox Event 8" loading="lazy" decoding="async">
-                <img src="img/f9.jpg" alt="Retechnox Event 9" loading="lazy" decoding="async">
-                <img src="img/f10.jpg" alt="Retechnox Event 10" loading="lazy" decoding="async">
-                <img src="img/f11.jpg" alt="Retechnox Event 11" loading="lazy" decoding="async">
-                <img src="img/f12.jpg" alt="Retechnox Event 12" loading="lazy" decoding="async">
+                <?php
+                $galleryPhotos = [];
+                try {
+                    $galleryTableExists = $pdo->query("SHOW TABLES LIKE 'gallery_photos'")->fetchColumn();
+                    $pdo->exec("
+                        CREATE TABLE IF NOT EXISTS gallery_photos (
+                            id INT AUTO_INCREMENT PRIMARY KEY,
+                            caption VARCHAR(255) DEFAULT NULL,
+                            image_path VARCHAR(255) DEFAULT NULL,
+                            image_data MEDIUMTEXT DEFAULT NULL,
+                            is_active TINYINT(1) NOT NULL DEFAULT 1,
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                    ");
+
+                    if (!$galleryTableExists) {
+                        $seedStmt = $pdo->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
+                        for ($i = 1; $i <= 12; $i++) {
+                            $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
+                        }
+                    }
+
+                    $gStmt = $pdo->query("SELECT id, caption, image_path, image_data FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC");
+                    $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
+                } catch (PDOException $e) {
+                    $galleryPhotos = [];
+                }
+
+                if (!empty($galleryPhotos)) {
+                    foreach ($galleryPhotos as $gPhoto) {
+                        $src = null;
+                        if (!empty($gPhoto['image_path']) && is_file(__DIR__ . '/' . $gPhoto['image_path'])) {
+                            $src = $gPhoto['image_path'];
+                        } elseif (!empty($gPhoto['image_data'])) {
+                            $src = $gPhoto['image_data'];
+                        }
+                        if ($src !== null) {
+                            echo '<img src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($gPhoto['caption'] ?: 'Retechnox Student Photo') . '" loading="lazy" decoding="async">';
+                        }
+                    }
+                } else {
+                    for ($i = 1; $i <= 12; $i++) {
+                        echo '<img src="img/f' . $i . '.jpg" alt="Retechnox Event ' . $i . '" loading="lazy" decoding="async">';
+                    }
+                }
+                ?>
             </div>
         </div>
     </section>
@@ -2216,13 +2250,14 @@
                 }
             });
 
-            // Seamless photo gallery clone
+            // Seamless photo gallery clone & proportional scroll duration
             const imageTrack = document.getElementById('imageTrack');
-            if (imageTrack) {
+            if (imageTrack && imageTrack.children.length > 0) {
                 const images = Array.from(imageTrack.children);
                 images.forEach(image => {
                     imageTrack.appendChild(image.cloneNode(true));
                 });
+                imageTrack.style.animationDuration = Math.max(18, images.length * 2.5) + 's';
             }
 
             // Animated counters on scroll

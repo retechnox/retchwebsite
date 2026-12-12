@@ -75,6 +75,10 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                 <h3>Upcoming Events &amp; Posters</h3>
                 <a href="admin_events.php" class="btn btn-custom btn-add">Manage Upcoming Events &amp; Posters</a>
                 <a href="../upcoming_events.php" target="_blank" class="btn btn-custom btn-home">View Public Events Page</a>
+                <hr><br>
+                <h3>Student Photo Gallery</h3>
+                <a href="admin_gallery.php" class="btn btn-custom btn-add">Upload &amp; Manage Student Photos</a>
+                <a href="../index.php#studentGallery" target="_blank" class="btn btn-custom btn-home">View Scrolling Gallery</a>
             </div>         
         </div>     
     </div>          
