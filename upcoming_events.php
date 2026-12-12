@@ -94,15 +94,140 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         body {
             font-family: 'Poppins', sans-serif;
             background-color: #ffffff;
-            background-image:
-                radial-gradient(circle at 12% 16%, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0) 36%),
-                radial-gradient(circle at 88% 45%, rgba(14, 165, 233, 0.11) 0%, rgba(255, 255, 255, 0) 40%),
-                linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-            background-attachment: fixed;
             color: var(--rtx-white);
             margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Modern Web-Designer Light-Blue Shapeless & Geometric Backdrop on White */
+        .rtx-bg-decor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-blob {
+            position: absolute;
+            border-radius: 58% 42% 65% 35% / 43% 57% 43% 57%;
+            pointer-events: none;
+        }
+
+        .bg-blob-1 {
+            width: 540px;
+            height: 520px;
+            top: -120px;
+            left: -130px;
+            background: radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.34) 0%, rgba(186, 230, 253, 0.38) 55%, rgba(255, 255, 255, 0) 78%);
+            animation: bgDriftA 13s ease-in-out infinite alternate;
+        }
+
+        .bg-blob-2 {
+            width: 620px;
+            height: 580px;
+            top: 22%;
+            right: -180px;
+            background: radial-gradient(circle at 45% 45%, rgba(14, 165, 233, 0.26) 0%, rgba(186, 230, 253, 0.32) 52%, rgba(255, 255, 255, 0) 76%);
+            animation: bgDriftB 15s ease-in-out infinite alternate;
+        }
+
+        .bg-blob-3 {
+            width: 520px;
+            height: 460px;
+            bottom: -140px;
+            left: 12%;
+            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(224, 242, 254, 0.4) 55%, rgba(255, 255, 255, 0) 80%);
+            animation: bgDriftA 16s ease-in-out infinite alternate-reverse;
+        }
+
+        .bg-shape-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2.5px solid rgba(14, 165, 233, 0.22);
+        }
+
+        .bg-ring-1 {
+            width: 240px;
+            height: 240px;
+            top: 15%;
+            left: 4%;
+            border-style: dashed;
+            animation: bgSpinSlow 38s linear infinite;
+        }
+
+        .bg-ring-2 {
+            width: 310px;
+            height: 310px;
+            bottom: 14%;
+            right: 5%;
+            border-color: rgba(56, 189, 248, 0.26);
+        }
+
+        .bg-squircle {
+            position: absolute;
+            border-radius: 36px;
+            background: linear-gradient(135deg, rgba(186, 230, 253, 0.42), rgba(224, 242, 254, 0.2));
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
+            transform: rotate(22deg);
+        }
+
+        .bg-sq-1 {
+            width: 150px;
+            height: 150px;
+            top: 48%;
+            left: 6%;
+            animation: bgDriftB 11s ease-in-out infinite alternate;
+        }
+
+        .bg-sq-2 {
+            width: 190px;
+            height: 110px;
+            border-radius: 999px;
+            top: 18%;
+            right: 7%;
+            transform: rotate(-26deg);
+            animation: bgDriftA 12s ease-in-out infinite alternate;
+        }
+
+        .bg-wave-svg {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: auto;
+            opacity: 0.72;
+        }
+
+        .bg-wave-top {
+            top: 56px;
+        }
+
+        .bg-wave-bottom {
+            bottom: 0;
+            transform: rotate(180deg);
+        }
+
+        @keyframes bgDriftA {
+            0% { transform: translate(0px, 0px) scale(1); }
+            100% { transform: translate(22px, -18px) scale(1.06); }
+        }
+
+        @keyframes bgDriftB {
+            0% { transform: translate(0px, 0px) rotate(18deg); }
+            100% { transform: translate(-20px, 20px) rotate(28deg); }
+        }
+
+        @keyframes bgSpinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .events-hero,
+        .events-section,
+        .footer {
+            position: relative;
+            z-index: 2;
         }
 
         a, button, .btn, .filter-btn, .poster-wrap {
@@ -881,6 +1006,24 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </head>
 
 <body>
+    <!-- Modern Designer White + Light-Blue Shapes Backdrop -->
+    <div class="rtx-bg-decor" aria-hidden="true">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+        <div class="bg-shape-ring bg-ring-1"></div>
+        <div class="bg-shape-ring bg-ring-2"></div>
+        <div class="bg-squircle bg-sq-1"></div>
+        <div class="bg-squircle bg-sq-2"></div>
+        <svg class="bg-wave-svg bg-wave-top" viewBox="0 0 1440 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,96 C260,180 480,10 760,92 C1040,174 1240,42 1440,86 L1440,0 L0,0 Z" fill="rgba(186, 230, 253, 0.35)"/>
+            <path d="M0,128 C300,45 560,190 860,110 C1120,40 1290,150 1440,112" stroke="rgba(14, 165, 233, 0.22)" stroke-width="2" fill="none"/>
+        </svg>
+        <svg class="bg-wave-svg bg-wave-bottom" viewBox="0 0 1440 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,80 C340,165 620,10 960,95 C1200,155 1340,65 1440,95 L1440,0 L0,0 Z" fill="rgba(224, 242, 254, 0.55)"/>
+        </svg>
+    </div>
+
     <nav class="navbar">
         <a href="index.php" class="rtx-brand">
             <div class="rtx-brand-mark">
