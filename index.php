@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="img/3.jpg" fetchpriority="high">
+    <link rel="preload" as="image" href="img/hero_internship.jpg" fetchpriority="high">
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -379,21 +379,54 @@
         .hero-media {
             width: 52%;
             height: 100%;
-            background-size: cover;
-            background-position: center;
             position: relative;
+            overflow: hidden;
+            background-color: var(--rtx-dark-blue);
+        }
+
+        .hero-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
             transition: transform 6s ease;
         }
 
-        .carousel-item.active .hero-media {
-            transform: scale(1.03);
+        .carousel-item.active .hero-media img {
+            transform: scale(1.04);
         }
 
         .hero-media::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(5, 10, 20, 0.12) 0%, rgba(5, 10, 20, 0.65) 100%);
+            background: linear-gradient(90deg, transparent 78%, rgba(5, 10, 20, 0.55) 100%);
+            pointer-events: none;
+        }
+
+        .carousel-item.active .hero-badge,
+        .carousel-item.active .hero-title,
+        .carousel-item.active .hero-desc,
+        .carousel-item.active .hero-actions,
+        .carousel-item.active .hero-mini-stats {
+            animation: heroSlideUp 0.55s ease both;
+        }
+
+        .carousel-item.active .hero-title { animation-delay: 0.06s; }
+        .carousel-item.active .hero-desc { animation-delay: 0.12s; }
+        .carousel-item.active .hero-actions { animation-delay: 0.18s; }
+        .carousel-item.active .hero-mini-stats { animation-delay: 0.24s; }
+
+        @keyframes heroSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .hero-panel {
@@ -495,6 +528,8 @@
         }
 
         .btn-rtx-primary {
+            position: relative;
+            overflow: hidden;
             background: var(--rtx-light-blue);
             color: var(--rtx-black);
             font-weight: 700;
@@ -507,7 +542,24 @@
             gap: 8px;
             border: 1px solid var(--rtx-light-blue);
             box-shadow: 0 10px 25px rgba(56, 189, 248, 0.28);
-            transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.22s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-rtx-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: skewX(-20deg);
+            animation: btnShine 3.6s ease-in-out infinite;
+        }
+
+        @keyframes btnShine {
+            0%, 60% { left: -75%; }
+            100% { left: 130%; }
         }
 
         .btn-rtx-primary:hover {
@@ -515,6 +567,13 @@
             border-color: var(--rtx-white);
             color: var(--rtx-black);
             transform: translateY(-2px);
+        }
+
+        .btn-rtx-primary:active,
+        .btn-rtx-outline:active,
+        .quick-chip:active,
+        .program-card:active {
+            transform: scale(0.97);
         }
 
         .btn-rtx-outline {
@@ -591,8 +650,12 @@
             }
             .hero-media {
                 width: 100%;
-                height: 220px;
+                height: auto;
+                aspect-ratio: 16 / 9;
                 flex-shrink: 0;
+            }
+            .hero-media::after {
+                background: linear-gradient(180deg, transparent 75%, rgba(5, 10, 20, 0.45) 100%);
             }
             .hero-panel {
                 width: 100%;
@@ -636,9 +699,68 @@
             .hero-carousel .carousel-control-next {
                 top: 0;
                 bottom: auto;
-                height: 220px;
+                height: 56.25vw;
+                max-height: 280px;
                 width: 44px;
             }
+        }
+
+        /* ================= INTERACTIVE QUICK-EXPLORE BAR ================= */
+        .quick-explore-bar {
+            background: var(--rtx-black);
+            border-top: 1px solid rgba(56, 189, 248, 0.22);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+            padding: 16px 16px;
+        }
+
+        .quick-explore-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .quick-explore-label {
+            color: var(--rtx-light-blue);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-right: 4px;
+        }
+
+        .quick-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--rtx-dark-blue);
+            color: var(--rtx-white);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .quick-chip i {
+            color: var(--rtx-light-blue);
+            transition: color 0.22s ease, transform 0.22s ease;
+        }
+
+        .quick-chip:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border-color: var(--rtx-light-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .quick-chip:hover i {
+            color: var(--rtx-black);
+            transform: translateX(2px);
         }
 
         /* ================= SCROLL REVEAL ANIMATIONS ================= */
@@ -984,6 +1106,28 @@
             background: linear-gradient(180deg, transparent 50%, rgba(5, 10, 20, 0.45) 100%);
         }
 
+        .program-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            background: rgba(5, 10, 20, 0.85);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 4px 11px;
+            border-radius: 999px;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .program-card:hover .program-tag {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
         .program-card-body {
             padding: 22px 24px 24px;
             display: flex;
@@ -1011,12 +1155,18 @@
         }
 
         .program-more {
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 700;
-            color: var(--rtx-sky);
+            color: var(--rtx-dark-blue);
+            background: var(--rtx-ice);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            padding: 8px 14px;
+            border-radius: 999px;
+            width: fit-content;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
         }
 
         .program-more i {
@@ -1024,7 +1174,9 @@
         }
 
         .program-card:hover .program-more {
-            color: var(--rtx-dark-blue);
+            background: var(--rtx-dark-blue);
+            border-color: var(--rtx-dark-blue);
+            color: var(--rtx-white);
         }
 
         .program-card:hover .program-more i {
@@ -1753,7 +1905,9 @@
             <!-- Slide 1: Internships -->
             <div class="carousel-item active">
                 <div class="hero-split">
-                    <div class="hero-media" style="background-image: url('img/3.jpg');"></div>
+                    <div class="hero-media">
+                        <img src="img/hero_internship.jpg" alt="Retechnox Engineering Internships" fetchpriority="high" decoding="async">
+                    </div>
                     <div class="hero-panel">
                         <div class="hero-orb"></div>
                         <div class="hero-grid-bg"></div>
@@ -1784,7 +1938,9 @@
             <!-- Slide 2: Tuitions -->
             <div class="carousel-item">
                 <div class="hero-split">
-                    <div class="hero-media" style="background-image: url('img/2.jpg');"></div>
+                    <div class="hero-media">
+                        <img src="img/hero_tuition.jpg" alt="Retechnox Live and Recorded Tuitions" loading="lazy" decoding="async">
+                    </div>
                     <div class="hero-panel">
                         <div class="hero-orb"></div>
                         <div class="hero-grid-bg"></div>
@@ -1826,6 +1982,19 @@
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Next</span>
         </button>
+    </div>
+
+    <!-- Interactive Quick-Explore Bar -->
+    <div class="quick-explore-bar">
+        <div class="container quick-explore-inner">
+            <span class="quick-explore-label"><i class="fas fa-bolt me-1"></i> Quick Jump:</span>
+            <a href="all_internship.php" class="quick-chip"><i class="fas fa-laptop-code"></i> Internships</a>
+            <a href="all_work.php" class="quick-chip"><i class="fas fa-tools"></i> Workshops &amp; Events</a>
+            <a href="all_tut.php" class="quick-chip"><i class="fas fa-chalkboard-teacher"></i> Live Tuitions</a>
+            <a href="upcoming_events.php" class="quick-chip"><i class="far fa-calendar-alt"></i> Upcoming Event Dates</a>
+            <a href="master.php" class="quick-chip"><i class="fas fa-award"></i> Master Course</a>
+            <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="quick-chip"><i class="fas fa-user-tie"></i> Campus Ambassador</a>
+        </div>
     </div>
 
     <!-- Brand Identity Section -->
@@ -1928,7 +2097,10 @@
                 <div class="col-12 col-md-6 col-lg-4 reveal">
                     <a href="all_internship.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/3.jpg" alt="Internships" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb">
+                                <span class="program-tag">Most Popular</span>
+                                <img src="img/3.jpg" alt="Internships" loading="lazy" decoding="async">
+                            </div>
                             <div class="program-card-body">
                                 <h5>Internships</h5>
                                 <p>
@@ -1945,7 +2117,10 @@
                 <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
                     <a href="all_work.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/my.jpg" alt="Workshops and Events" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb">
+                                <span class="program-tag">Hands-On</span>
+                                <img src="img/my.jpg" alt="Workshops and Events" loading="lazy" decoding="async">
+                            </div>
                             <div class="program-card-body">
                                 <h5>Workshops &amp; Events</h5>
                                 <p>
@@ -1962,7 +2137,10 @@
                 <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-2">
                     <a href="all_tut.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/2.jpg" alt="Tuition" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb">
+                                <span class="program-tag">Live + Recorded</span>
+                                <img src="img/2.jpg" alt="Tuition" loading="lazy" decoding="async">
+                            </div>
                             <div class="program-card-body">
                                 <h5>Tuition</h5>
                                 <p>
@@ -1979,7 +2157,10 @@
                 <div class="col-12 col-md-6 col-lg-4 reveal">
                     <a href="master.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/101.jpg" alt="Master Course" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb">
+                                <span class="program-tag">1–3 Months</span>
+                                <img src="img/101.jpg" alt="Master Course" loading="lazy" decoding="async">
+                            </div>
                             <div class="program-card-body">
                                 <h5>Master Course</h5>
                                 <p>
@@ -1996,7 +2177,10 @@
                 <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
                     <a href="upcoming_events.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/card_events.jpg" alt="Upcoming Event Dates" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb">
+                                <span class="program-tag">Live Countdown</span>
+                                <img src="img/card_events.jpg" alt="Upcoming Event Dates" loading="lazy" decoding="async">
+                            </div>
                             <div class="program-card-body">
                                 <h5>Upcoming Event Dates</h5>
                                 <p>
@@ -2012,7 +2196,10 @@
                 <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-2">
                     <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/card_ambassador.jpg" alt="Campus Ambassador" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb">
+                                <span class="program-tag">Earn ₹10,000</span>
+                                <img src="img/card_ambassador.jpg" alt="Campus Ambassador" loading="lazy" decoding="async">
+                            </div>
                             <div class="program-card-body">
                                 <h5>Campus Ambassador</h5>
                                 <p>
