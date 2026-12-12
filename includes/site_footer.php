@@ -108,3 +108,4 @@
             }
         });
     </script>
+<?php include __DIR__ . '/social_modal.php'; ?>

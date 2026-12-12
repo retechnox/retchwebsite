@@ -30,11 +30,19 @@ $activeNav = $activeNav ?? '';
             <a href="https://wa.me/+916238795437" class="nav-cta">
                 <i class="fab fa-whatsapp"></i> Contact Us
             </a>
+            <button type="button" class="nav-social-btn" onclick="openRtxSocialModal()" aria-label="Official Social Media &amp; Connect" title="Follow &amp; Connect With Retechnox">
+                <i class="fas fa-share-alt"></i>
+            </button>
         </div>
 
-        <button class="nav-toggle" type="button" aria-label="Open menu" onclick="openNav()">
-            <i class="fas fa-bars"></i>
-        </button>
+        <div class="nav-mobile-actions">
+            <button type="button" class="nav-social-btn" onclick="openRtxSocialModal()" aria-label="Official Social Media &amp; Connect" title="Follow &amp; Connect With Retechnox">
+                <i class="fas fa-share-alt"></i>
+            </button>
+            <button class="nav-toggle" type="button" aria-label="Open menu" onclick="openNav()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
     </nav>
 
     <!-- Mobile Overlay Menu -->
@@ -47,6 +55,7 @@ $activeNav = $activeNav ?? '';
             <a href="all_work.php">Workshops &amp; Events</a>
             <a href="all_tut.php">Tuitions</a>
             <a href="upcoming_events.php">Upcoming Dates</a>
+            <a href="javascript:void(0)" onclick="closeNav(); openRtxSocialModal();">Social Media</a>
             <a href="https://wa.me/+916238795437">Contact Us</a>
             <div class="social-icons-mobile">
                 <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
