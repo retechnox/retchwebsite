@@ -1298,19 +1298,24 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             });
         });
 
-        // Live countdown timers
+        // Live countdown timers (hide timer box once event date passes; closing is managed from admin panel)
         function updateCountdowns() {
             const now = Date.now();
             document.querySelectorAll('.countdown-box').forEach(box => {
                 const targetStr = box.getAttribute('data-countdown');
+                if (!targetStr) {
+                    box.classList.add('d-none');
+                    return;
+                }
                 const targetMs = Date.parse(targetStr);
                 if (isNaN(targetMs)) return;
 
                 const diff = targetMs - now;
                 if (diff <= 0) {
-                    box.innerHTML = '<div class="countdown-ended"><i class="fas fa-broadcast-tower me-1"></i> Event Started / Completed</div>';
+                    box.classList.add('d-none');
                     return;
                 }
+                box.classList.remove('d-none');
 
                 const days = Math.floor(diff / (1000 * 60 * 60 * 24));
                 const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -1364,6 +1369,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Countdown inside modal
             const detCd = document.getElementById('detCountdownBox');
+            detCd.classList.remove('d-none');
             detCd.innerHTML = `
                 <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
                 <div class="countdown-grid">
