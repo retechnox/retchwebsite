@@ -140,24 +140,18 @@
         }
 
         .rtx-brand-mark {
-            background: var(--rtx-offwhite);
-            border: 1px solid rgba(14, 165, 233, 0.28);
-            border-radius: 12px;
-            padding: 6px 11px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.25s ease;
         }
 
         .rtx-brand:hover .rtx-brand-mark {
-            transform: translateY(-1px) scale(1.03);
-            border-color: var(--rtx-sky);
-            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.18);
+            transform: translateY(-1px) scale(1.04);
         }
 
         .rtx-brand-mark img {
-            height: 30px;
+            height: 38px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -616,12 +610,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: var(--rtx-white);
-            border: 2px solid var(--rtx-light-blue);
-            border-radius: 22px;
-            padding: 18px 34px;
             margin: 0 auto 24px;
-            box-shadow: 0 0 36px rgba(56, 189, 248, 0.28);
             animation: floatBadge 4.5s ease-in-out infinite;
         }
 
@@ -631,9 +620,10 @@
         }
 
         .about-logo-badge img {
-            height: 62px;
+            height: 78px;
             width: auto;
             object-fit: contain;
+            filter: drop-shadow(0 10px 26px rgba(56, 189, 248, 0.35));
         }
 
         .about-band h2 {
@@ -1237,25 +1227,21 @@
             display: inline-flex;
             align-items: center;
             gap: 12px;
-            background: var(--rtx-white);
-            border: 2px solid var(--rtx-light-blue);
-            border-radius: 16px;
-            padding: 10px 18px;
             margin-bottom: 16px;
-            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22);
         }
 
         .footer-logo-card img {
-            height: 36px;
+            height: 42px;
             width: auto;
             display: block;
+            filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
         }
 
         .footer-logo-card span {
-            color: var(--rtx-dark-blue);
+            color: var(--rtx-white);
             font-weight: 800;
-            font-size: 1.05rem;
-            letter-spacing: 0.4px;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
         }
 
         .footer-tagline {
@@ -1744,7 +1730,7 @@
     <section class="about-band">
         <div class="container reveal">
             <div class="about-logo-badge">
-                <img src="img/rtx.png" alt="Retechnox Logo">
+                <img src="img/rtx-white.png" alt="Retechnox Logo">
             </div>
             <h2>RETECHNOX <span>TECHNOLOGIES LLP</span></h2>
             <p>
@@ -2074,7 +2060,7 @@
                 <div class="row g-4">
                     <div class="col-12 col-md-6 col-lg-3">
                         <div class="footer-logo-card">
-                            <img src="img/rtx.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                            <img src="img/rtx-white.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
                             <span>RETECHNOX</span>
                         </div>
                         <p class="footer-tagline">

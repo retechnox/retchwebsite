@@ -104,17 +104,13 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .rtx-brand-mark {
-            background: #f8fafc;
-            border: 1px solid rgba(14, 165, 233, 0.3);
-            border-radius: 12px;
-            padding: 6px 11px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .rtx-brand-mark img {
-            height: 30px;
+            height: 38px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -597,24 +593,21 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             display: inline-flex;
             align-items: center;
             gap: 12px;
-            background: #ffffff;
-            border: 2px solid #38bdf8;
-            border-radius: 16px;
-            padding: 10px 18px;
             margin-bottom: 14px;
-            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22);
         }
 
         .footer-logo-card img {
-            height: 36px;
+            height: 42px;
             width: auto;
             display: block;
+            filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
         }
 
         .footer-logo-card span {
-            color: #0c1d33;
+            color: #ffffff;
             font-weight: 800;
-            font-size: 1.05rem;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
         }
 
         .footer-col h4 {
@@ -912,7 +905,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="row g-4">
                 <div class="col-12 col-md-6 col-lg-3 footer-col">
                     <div class="footer-logo-card">
-                        <img src="img/rtx.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                        <img src="img/rtx-white.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
                         <span>RETECHNOX</span>
                     </div>
                     <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.7;">
