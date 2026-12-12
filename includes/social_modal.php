@@ -255,45 +255,18 @@
                 <p>Never miss an internship slot, workshop poster, free webinar, or Campus Ambassador opening — stay connected across our official social channels.</p>
             </div>
             <div class="rtx-social-grid">
-                <a href="http://www.instagram.com/retechnox" target="_blank" rel="noopener" class="rtx-social-card">
-                    <div>
-                        <div class="rtx-social-icon"><i class="fab fa-instagram"></i></div>
-                        <h5>Instagram</h5>
-                        <div class="rtx-social-handle">@retechnox</div>
-                        <p>Daily internship calendar drops, workshop reels, student highlights &amp; quick batch announcements.</p>
-                    </div>
-                    <span class="rtx-social-link">Follow on Instagram <i class="fas fa-arrow-right"></i></span>
-                </a>
-
-                <a href="http://linkedin.com/company/retechnox-technologies" target="_blank" rel="noopener" class="rtx-social-card">
-                    <div>
-                        <div class="rtx-social-icon"><i class="fab fa-linkedin-in"></i></div>
-                        <h5>LinkedIn</h5>
-                        <div class="rtx-social-handle">Retechnox Technologies</div>
-                        <p>Tag Retechnox when sharing your verified certificates, network with mentors &amp; showcase your tech milestones.</p>
-                    </div>
-                    <span class="rtx-social-link">Connect on LinkedIn <i class="fas fa-arrow-right"></i></span>
-                </a>
-
-                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" target="_blank" rel="noopener" class="rtx-social-card">
-                    <div>
-                        <div class="rtx-social-icon"><i class="fab fa-whatsapp"></i></div>
-                        <h5>WhatsApp Community</h5>
-                        <div class="rtx-social-handle">Official Student Group</div>
-                        <p>Get instant Google Meet links, upcoming event notifications, seat alerts &amp; direct community updates.</p>
-                    </div>
-                    <span class="rtx-social-link">Join Community <i class="fas fa-arrow-right"></i></span>
-                </a>
-
-                <a href="https://wa.me/+916238795437" target="_blank" rel="noopener" class="rtx-social-card">
-                    <div>
-                        <div class="rtx-social-icon"><i class="fas fa-headset"></i></div>
-                        <h5>Student Support Desk</h5>
-                        <div class="rtx-social-handle">+91 62387 95437 &bull; Retechnox@gmail.com</div>
-                        <p>Talk directly to an advisor for batch recommendations, group discounts (10+ students), or college workshops.</p>
-                    </div>
-                    <span class="rtx-social-link">Message Advisor <i class="fas fa-arrow-right"></i></span>
-                </a>
+                <?php $modalPlatforms = require __DIR__ . '/social_platforms_data.php'; ?>
+                <?php foreach ($modalPlatforms as $plat): ?>
+                    <a href="<?php echo htmlspecialchars($plat['url']); ?>" target="_blank" rel="noopener" class="rtx-social-card">
+                        <div>
+                            <div class="rtx-social-icon"><i class="<?php echo htmlspecialchars($plat['icon']); ?>"></i></div>
+                            <h5><?php echo htmlspecialchars($plat['title']); ?></h5>
+                            <div class="rtx-social-handle"><?php echo htmlspecialchars($plat['handle']); ?></div>
+                            <p><?php echo htmlspecialchars($plat['desc']); ?></p>
+                        </div>
+                        <span class="rtx-social-link"><?php echo htmlspecialchars($plat['cta']); ?> <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>

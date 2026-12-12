@@ -2508,6 +2508,278 @@
             color: #94a3b8;
         }
 
+        /* ================= EXPANDABLE OFFICIAL PLATFORMS BOX ================= */
+        .home-connect-section {
+            background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+            padding: 24px 0;
+            border-top: 1px solid rgba(14, 165, 233, 0.16);
+        }
+
+        .connect-toggle-box {
+            background: var(--rtx-white);
+            border: 1.5px solid rgba(14, 165, 233, 0.35);
+            border-radius: 18px;
+            box-shadow: 0 10px 28px rgba(12, 29, 51, 0.06);
+            overflow: hidden;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .connect-toggle-box.is-open {
+            border-color: var(--rtx-sky);
+            box-shadow: 0 16px 36px rgba(14, 165, 233, 0.14);
+        }
+
+        .connect-toggle-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .connect-trigger-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .connect-trigger-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--rtx-ice);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px;
+            flex-shrink: 0;
+        }
+
+        .connect-trigger-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .connect-trigger-text h3 {
+            margin: 0;
+            font-size: clamp(1.05rem, 2vw, 1.38rem);
+            font-weight: 800;
+            color: var(--rtx-dark-blue);
+            line-height: 1.25;
+        }
+
+        .connect-trigger-text h3 span {
+            color: var(--rtx-sky);
+        }
+
+        .connect-trigger-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--rtx-sky);
+            margin-bottom: 2px;
+        }
+
+        .connect-trigger-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .connect-mini-icons {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .connect-mini-icons span {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #f0f9ff;
+            border: 1px solid rgba(14, 165, 233, 0.28);
+            color: var(--rtx-dark-blue);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+        }
+
+        .connect-chevron {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-sky));
+            color: var(--rtx-white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: transform 0.28s ease;
+        }
+
+        .connect-toggle-box.is-open .connect-chevron {
+            transform: rotate(180deg);
+        }
+
+        .connect-expand-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.34s ease;
+        }
+
+        .connect-toggle-box.is-open .connect-expand-wrap {
+            grid-template-rows: 1fr;
+        }
+
+        .connect-expand-inner {
+            overflow: hidden;
+        }
+
+        .connect-expand-content {
+            padding: 4px 22px 22px;
+            border-top: 1px solid rgba(14, 165, 233, 0.14);
+        }
+
+        .connect-expand-sub {
+            text-align: center;
+            font-size: 0.86rem;
+            color: #475569;
+            margin: 14px auto 18px;
+            max-width: 620px;
+        }
+
+        .home-connect-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .home-connect-card {
+            background: #ffffff;
+            border: 1.5px solid rgba(12, 29, 51, 0.1);
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-decoration: none;
+            color: var(--rtx-dark-blue);
+            box-shadow: 0 8px 22px rgba(12, 29, 51, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .home-connect-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--rtx-sky);
+            box-shadow: 0 14px 30px rgba(14, 165, 233, 0.15);
+            color: var(--rtx-dark-blue);
+        }
+
+        .home-connect-card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-sky));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+        }
+
+        .home-connect-card h5 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: var(--rtx-dark-blue);
+        }
+
+        .home-connect-handle {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--rtx-sky);
+            margin-bottom: 7px;
+            word-break: break-word;
+        }
+
+        .home-connect-card p {
+            font-size: 0.77rem;
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .home-connect-cta {
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: var(--rtx-sky);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @media (max-width: 992px) {
+            .home-connect-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .home-connect-section {
+                padding: 18px 0;
+            }
+            .connect-toggle-trigger {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .connect-trigger-logo {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                padding: 5px;
+            }
+            .connect-trigger-text h3 {
+                font-size: 0.96rem;
+            }
+            .connect-mini-icons {
+                display: none;
+            }
+            .connect-chevron {
+                width: 30px;
+                height: 30px;
+                font-size: 0.78rem;
+            }
+            .connect-expand-content {
+                padding: 4px 14px 16px;
+            }
+            .connect-expand-sub {
+                font-size: 0.76rem;
+                margin: 10px auto 12px;
+            }
+            .home-connect-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .home-connect-card {
+                padding: 14px;
+            }
+        }
+
         /* ================= MODERN PRE-FOOTER CTA + FOOTER ================= */
         .rtx-footer-wrap {
             background: linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
@@ -3740,6 +4012,58 @@
         <img src="img/ktupori.png" alt="Associated Institute Logo" loading="lazy" decoding="async">
     </section>
 
+    <!-- Expandable Follow & Connect Box -->
+    <?php $homePlatforms = require __DIR__ . '/includes/social_platforms_data.php'; ?>
+    <section class="home-connect-section">
+        <div class="container">
+            <div class="connect-toggle-box" id="homeConnectBox">
+                <button type="button" class="connect-toggle-trigger" id="homeConnectTrigger" aria-expanded="false" aria-controls="homeConnectBody">
+                    <div class="connect-trigger-left">
+                        <div class="connect-trigger-logo">
+                            <img src="img/rtx.png?v=2" alt="Retechnox Logo">
+                        </div>
+                        <div class="connect-trigger-text">
+                            <div class="connect-trigger-badge"><i class="fas fa-share-alt"></i> Official Platforms</div>
+                            <h3>Follow &amp; Connect With <span>Retechnox</span></h3>
+                        </div>
+                    </div>
+                    <div class="connect-trigger-right">
+                        <div class="connect-mini-icons" aria-hidden="true">
+                            <span><i class="fab fa-instagram"></i></span>
+                            <span><i class="fab fa-linkedin-in"></i></span>
+                            <span><i class="fab fa-whatsapp"></i></span>
+                            <span><i class="fas fa-headset"></i></span>
+                        </div>
+                        <span class="connect-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                </button>
+
+                <div class="connect-expand-wrap" id="homeConnectBody">
+                    <div class="connect-expand-inner">
+                        <div class="connect-expand-content">
+                            <p class="connect-expand-sub">
+                                Never miss an internship slot, workshop poster, free webinar, or Campus Ambassador opening — stay connected across our official social channels.
+                            </p>
+                            <div class="home-connect-grid">
+                                <?php foreach ($homePlatforms as $plat): ?>
+                                    <a href="<?php echo htmlspecialchars($plat['url']); ?>" target="_blank" rel="noopener" class="home-connect-card">
+                                        <div>
+                                            <div class="home-connect-card-icon"><i class="<?php echo htmlspecialchars($plat['icon']); ?>"></i></div>
+                                            <h5><?php echo htmlspecialchars($plat['title']); ?></h5>
+                                            <div class="home-connect-handle"><?php echo htmlspecialchars($plat['handle']); ?></div>
+                                            <p><?php echo htmlspecialchars($plat['desc']); ?></p>
+                                        </div>
+                                        <span class="home-connect-cta"><?php echo htmlspecialchars($plat['cta']); ?> <i class="fas fa-arrow-right"></i></span>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Compact Google & Student Reviews Strip -->
     <?php $homeReviews = require __DIR__ . '/includes/reviews_data.php'; ?>
     <section class="home-reviews-section">
@@ -4314,6 +4638,16 @@
                 trackId: 'homeReviewsTrack',
                 speedPxPerSec: 44
             });
+
+            // Expandable Follow & Connect Official Platforms box
+            const homeConnectBox = document.getElementById('homeConnectBox');
+            const homeConnectTrigger = document.getElementById('homeConnectTrigger');
+            if (homeConnectBox && homeConnectTrigger) {
+                homeConnectTrigger.addEventListener('click', function () {
+                    const isOpen = homeConnectBox.classList.toggle('is-open');
+                    homeConnectTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
 
             // Animated counters on scroll
             function animateCounters() {
