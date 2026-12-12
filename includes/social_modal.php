@@ -1,4 +1,15 @@
     <style>
+        button.nav-cta {
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+
         .nav-social-btn {
             display: inline-flex;
             align-items: center;
