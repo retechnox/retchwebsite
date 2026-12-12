@@ -1192,9 +1192,9 @@
 
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            max-width: 960px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1120px;
             margin: 0 auto 52px;
         }
 
@@ -1202,7 +1202,7 @@
             background: rgba(5, 10, 20, 0.65);
             border: 1px solid rgba(56, 189, 248, 0.3);
             border-radius: 16px;
-            padding: 28px 20px;
+            padding: 28px 18px;
             text-align: center;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
             transition: transform 0.25s ease, border-color 0.25s ease;
@@ -1214,10 +1214,11 @@
         }
 
         .metric-card .count {
-            font-size: 2.8rem;
+            font-size: clamp(2rem, 2.8vw, 2.45rem);
             font-weight: 800;
             color: var(--rtx-light-blue);
             line-height: 1.1;
+            white-space: nowrap;
         }
 
         .metric-card .count::after {
@@ -1233,10 +1234,17 @@
             color: var(--rtx-white);
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 992px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 520px) {
             .metrics-grid {
                 grid-template-columns: 1fr;
-                gap: 16px;
+                gap: 14px;
             }
         }
 
@@ -1927,7 +1935,7 @@
                             </a>
                         </div>
                         <div class="hero-mini-stats">
-                            <div class="hero-stat"><strong>25K+</strong><span>Students Trained</span></div>
+                            <div class="hero-stat"><strong>25,000+</strong><span>Students Trained</span></div>
                             <div class="hero-stat"><strong>20,500+</strong><span>Certificates Issued</span></div>
                             <div class="hero-stat"><strong>580+</strong><span>Events</span></div>
                         </div>
@@ -1960,7 +1968,7 @@
                             </a>
                         </div>
                         <div class="hero-mini-stats">
-                            <div class="hero-stat"><strong>150+</strong><span>Tuition Programs</span></div>
+                            <div class="hero-stat"><strong>400+</strong><span>Tuition Programs</span></div>
                             <div class="hero-stat"><strong>95%</strong><span>Positive Feedback</span></div>
                             <div class="hero-stat"><strong>Live + Rec</strong><span>Flexible Access</span></div>
                         </div>
@@ -2226,7 +2234,7 @@
 
             <div class="metrics-grid metrics-section reveal">
                 <div class="metric-card">
-                    <div class="count" data-count="25000" data-display="25K">0</div>
+                    <div class="count" data-count="25000" data-display="25,000">0</div>
                     <div class="metric-label">STUDENTS TRAINED</div>
                 </div>
                 <div class="metric-card">
@@ -2236,6 +2244,10 @@
                 <div class="metric-card">
                     <div class="count" data-count="580" data-display="580">0</div>
                     <div class="metric-label">EVENTS</div>
+                </div>
+                <div class="metric-card">
+                    <div class="count" data-count="400" data-display="400">0</div>
+                    <div class="metric-label">TUITIONS</div>
                 </div>
             </div>
         </div>
@@ -2316,7 +2328,7 @@
 
                 <div class="feature-card">
                     <div class="feature-icon-bg"><img src="img/classes.png" alt="Students Trained" loading="lazy" decoding="async"></div>
-                    <h3>25K+ Students Trained</h3>
+                    <h3>25,000+ Students Trained</h3>
                     <p>Backed by 95% positive student feedback across workshops and internships.</p>
                 </div>
 
