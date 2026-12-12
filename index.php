@@ -2524,7 +2524,51 @@
 
         @media (max-width: 768px) {
             .programs-section {
-                padding: 52px 12px;
+                padding: 36px 8px;
+            }
+            .programs-section .section-header {
+                margin-bottom: 20px;
+            }
+            .programs-section .row {
+                --bs-gutter-x: 10px;
+                --bs-gutter-y: 12px;
+            }
+            .programs-section .row > [class*="col-"] {
+                width: 50%;
+                flex: 0 0 auto;
+            }
+            .program-card {
+                border-radius: 14px;
+            }
+            .program-thumb {
+                height: 108px;
+            }
+            .program-tag {
+                top: 7px;
+                left: 7px;
+                font-size: 0.56rem;
+                padding: 3px 7px;
+            }
+            .program-card-body {
+                padding: 11px 10px 12px;
+            }
+            .program-card-body h5 {
+                font-size: 0.88rem;
+                line-height: 1.25;
+                margin-bottom: 4px;
+            }
+            .program-card-body p {
+                font-size: 0.71rem;
+                line-height: 1.42;
+                -webkit-line-clamp: 2;
+                margin-bottom: 9px;
+            }
+            .program-more {
+                font-size: 0.69rem;
+                padding: 5px 9px;
+                gap: 5px;
+                width: 100%;
+                justify-content: center;
             }
             .features-section {
                 padding: 40px 10px;
