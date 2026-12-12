@@ -99,7 +99,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .rtx-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             text-decoration: none;
         }
 
@@ -110,7 +110,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .rtx-brand-mark img {
-            height: 38px;
+            height: 34px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -205,10 +205,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 color: #0c1d33;
             }
             .rtx-brand {
-                gap: 8px;
+                gap: 6px;
             }
             .rtx-brand-mark img {
-                height: 28px;
+                height: 26px;
             }
             .rtx-brand-name {
                 font-size: 1.05rem;
@@ -604,12 +604,12 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .footer-logo-card {
             display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             margin-bottom: 14px;
         }
 
         .footer-logo-card img {
-            height: 42px;
+            height: 34px;
             width: auto;
             display: block;
             filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
@@ -691,7 +691,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <nav class="navbar">
         <a href="index.php" class="rtx-brand">
             <div class="rtx-brand-mark">
-                <img src="img/rtx.png" alt="Retechnox RTX Logo">
+                <img src="img/rtx.png?v=2" alt="Retechnox RTX Logo">
             </div>
             <div>
                 <span class="rtx-brand-name">RETECHNOX</span>
@@ -917,7 +917,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="row g-4">
                 <div class="col-12 col-md-6 col-lg-3 footer-col">
                     <div class="footer-logo-card">
-                        <img src="img/rtx-white.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                        <img src="img/rtx-white.png?v=2" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
                         <span>RETECHNOX</span>
                     </div>
                     <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.7;">

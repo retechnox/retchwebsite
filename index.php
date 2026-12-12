@@ -134,7 +134,7 @@
         .rtx-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             text-decoration: none;
         }
 
@@ -150,7 +150,7 @@
         }
 
         .rtx-brand-mark img {
-            height: 38px;
+            height: 34px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -159,6 +159,7 @@
         .rtx-brand-text {
             display: flex;
             flex-direction: column;
+            justify-content: center;
             line-height: 1.05;
         }
 
@@ -342,10 +343,10 @@
                 line-height: 1.4;
             }
             .rtx-brand {
-                gap: 8px;
+                gap: 6px;
             }
             .rtx-brand-mark img {
-                height: 28px;
+                height: 26px;
             }
             .rtx-brand-name {
                 font-size: 1.05rem;
@@ -1699,12 +1700,12 @@
         .footer-logo-card {
             display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             margin-bottom: 16px;
         }
 
         .footer-logo-card img {
-            height: 42px;
+            height: 34px;
             width: auto;
             display: block;
             filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
@@ -2084,7 +2085,7 @@
     <nav class="rtx-navbar" id="mainNavbar">
         <a href="index.php" class="rtx-brand">
             <div class="rtx-brand-mark">
-                <img src="img/rtx.png" alt="Retechnox RTX Logo">
+                <img src="img/rtx.png?v=2" alt="Retechnox RTX Logo">
             </div>
             <div class="rtx-brand-text">
                 <span class="rtx-brand-name">RETECHNOX</span>
@@ -2342,7 +2343,7 @@
     <section class="about-band">
         <div class="container reveal">
             <div class="about-logo-badge">
-                <img src="img/rtx-white.png" alt="Retechnox Logo">
+                <img src="img/rtx-white.png?v=2" alt="Retechnox Logo">
             </div>
             <h2>RETECHNOX <span>TECHNOLOGIES LLP</span></h2>
             <p>
@@ -2730,7 +2731,7 @@
                 <div class="row g-4">
                     <div class="col-12 col-md-6 col-lg-3">
                         <div class="footer-logo-card">
-                            <img src="img/rtx-white.png" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                            <img src="img/rtx-white.png?v=2" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
                             <span>RETECHNOX</span>
                         </div>
                         <p class="footer-tagline">
