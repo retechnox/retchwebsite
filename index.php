@@ -1922,13 +1922,13 @@
             overflow: hidden;
             background-color: var(--rtx-dark-blue);
             background-image:
-                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.2) 0%, transparent 34%),
-                radial-gradient(circle at 88% 42%, rgba(14, 165, 233, 0.16) 0%, transparent 36%),
-                radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                radial-gradient(circle at 10% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 36%),
+                radial-gradient(circle at 90% 34%, rgba(14, 165, 233, 0.2) 0%, transparent 38%),
+                radial-gradient(rgba(255, 255, 255, 0.17) 1.15px, transparent 1.15px),
+                linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px),
                 linear-gradient(180deg, var(--rtx-dark-blue) 0%, var(--rtx-black) 100%);
-            background-size: 100% 100%, 100% 100%, 28px 28px, 56px 56px, 56px 56px, 100% 100%;
+            background-size: 100% 100%, 100% 100%, 26px 26px, 52px 52px, 52px 52px, 100% 100%;
             color: var(--rtx-white);
             padding: 76px 0 64px;
         }
@@ -1943,21 +1943,21 @@
         }
 
         .metrics-gallery-section::before {
-            width: 360px;
-            height: 360px;
-            top: -140px;
+            width: 420px;
+            height: 420px;
+            top: -150px;
             right: -110px;
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            box-shadow: inset 0 0 50px rgba(56, 189, 248, 0.1);
+            border: 1.5px solid rgba(56, 189, 248, 0.34);
+            box-shadow: inset 0 0 65px rgba(56, 189, 248, 0.16);
         }
 
         .metrics-gallery-section::after {
-            width: 320px;
-            height: 320px;
-            bottom: 40px;
+            width: 380px;
+            height: 380px;
+            bottom: 24px;
             left: -120px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: inset 0 0 40px rgba(14, 165, 233, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 0 55px rgba(14, 165, 233, 0.15);
         }
 
         .metrics-gallery-section > .container,
@@ -2077,7 +2077,8 @@
             margin-right: 14px;
             object-fit: cover;
             border-radius: 14px;
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
             -webkit-user-drag: none;
             user-select: none;
             flex-shrink: 0;
