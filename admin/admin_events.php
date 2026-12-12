@@ -367,8 +367,8 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label for="event_datetime" class="form-label">Event Date & Time *</label>
-                        <input type="datetime-local" class="form-control" id="event_datetime" name="event_datetime" required>
+                        <label for="event_datetime" class="form-label">Event Date *</label>
+                        <input type="date" class="form-control" id="event_datetime" name="event_datetime" required>
                     </div>
                     <div class="col-md-4">
                         <label for="venue_mode" class="form-label">Mode / Venue</label>
@@ -416,7 +416,7 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         } else {
                             $posterSrc = '../img/card_events.jpg';
                         }
-                        $dtValue = date('Y-m-d\TH:i', strtotime($ev['event_datetime']));
+                        $dtValue = date('Y-m-d', strtotime($ev['event_datetime']));
                     ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="panel-card h-100 d-flex flex-column">
@@ -431,7 +431,7 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                 <h5 class="fw-semibold text-white mb-2"><?php echo htmlspecialchars($ev['title']); ?></h5>
                                 <p class="small text-info mb-1">
                                     <i class="far fa-calendar-alt me-1"></i>
-                                    <?php echo date('M d, Y • h:i A', strtotime($ev['event_datetime'])); ?>
+                                    <?php echo date('M d, Y', strtotime($ev['event_datetime'])); ?>
                                 </p>
                                 <p class="small text-light mb-1">
                                     <i class="fas fa-map-marker-alt me-1 text-info"></i>
@@ -492,8 +492,8 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                                 </select>
                                             </div>
                                             <div class="col-md-4">
-                                                <label class="form-label">Event Date & Time</label>
-                                                <input type="datetime-local" class="form-control" name="event_datetime" value="<?php echo htmlspecialchars($dtValue); ?>" required>
+                                                <label class="form-label">Event Date</label>
+                                                <input type="date" class="form-control" name="event_datetime" value="<?php echo htmlspecialchars($dtValue); ?>" required>
                                             </div>
                                             <div class="col-md-4">
                                                 <label class="form-label">Mode / Venue</label>

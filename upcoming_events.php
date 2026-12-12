@@ -782,8 +782,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 $posterSrc = 'img/card_events.jpg';
                             }
 
-                            $formattedDate = date('D, M d, Y • h:i A', strtotime($ev['event_datetime']));
-                            $isoDate = date('c', strtotime($ev['event_datetime']));
+                            $evTs = strtotime($ev['event_datetime']);
+                            $hasTime = (date('H:i:s', $evTs) !== '00:00:00');
+                            $formattedDate = $hasTime ? date('D, M d, Y • h:i A', $evTs) : date('D, M d, Y', $evTs);
+                            $isoDate = date('c', $evTs);
 
                             if ($isClosed) {
                                 $seatClass = 'seats-closed';
@@ -814,7 +816,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <div class="event-meta">
                                         <div>
                                             <i class="far fa-calendar-alt"></i>
-                                            <strong>Date &amp; Time:</strong> <?php echo htmlspecialchars($formattedDate); ?>
+                                            <strong><?php echo $hasTime ? 'Date &amp; Time:' : 'Date:'; ?></strong> <?php echo htmlspecialchars($formattedDate); ?>
                                         </div>
                                         <div>
                                             <i class="fas fa-map-marker-alt"></i>
