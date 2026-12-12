@@ -16,6 +16,9 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 # Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath gd
 
+# Allow larger poster & gallery image uploads
+RUN printf "upload_max_filesize = 16M\npost_max_size = 20M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 # Enable Apache modules and allow .htaccess cache headers
 RUN a2enmod rewrite expires headers \
     && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf

@@ -83,7 +83,8 @@ function handlePosterUpload(string $fieldName, string &$errorMsg): ?string
 }
 
 /**
- * Build a base64 data URI fallback for posters <= 1.5MB so images survive ephemeral container restarts.
+ * Build a persistent base64 data URI fallback so uploaded posters never vanish across container deploys.
+ * Compresses large posters with GD when needed so even multi-MB uploads fit cleanly into MySQL MEDIUMTEXT.
  */
 function buildPosterDataUri(?string $relativePath): ?string
 {
@@ -91,18 +92,57 @@ function buildPosterDataUri(?string $relativePath): ?string
         return null;
     }
     $fullPath = dirname(__DIR__) . '/' . $relativePath;
-    if (!is_file($fullPath) || filesize($fullPath) > 1500000) {
+    if (!is_file($fullPath)) {
         return null;
     }
     $info = @getimagesize($fullPath);
     if ($info === false || empty($info['mime'])) {
         return null;
     }
-    $raw = @file_get_contents($fullPath);
-    if ($raw === false) {
-        return null;
+
+    $size = filesize($fullPath);
+    if ($size <= 900000) {
+        $raw = @file_get_contents($fullPath);
+        if ($raw !== false) {
+            return 'data:' . $info['mime'] . ';base64,' . base64_encode($raw);
+        }
     }
-    return 'data:' . $info['mime'] . ';base64,' . base64_encode($raw);
+
+    if (function_exists('imagecreatefromstring')) {
+        $raw = @file_get_contents($fullPath);
+        $img = $raw !== false ? @imagecreatefromstring($raw) : false;
+        if ($img !== false) {
+            $w = imagesx($img);
+            $h = imagesy($img);
+            $maxDim = 1400;
+            if ($w > $maxDim || $h > $maxDim) {
+                $scale = min($maxDim / $w, $maxDim / $h);
+                $nw = max(1, (int)round($w * $scale));
+                $nh = max(1, (int)round($h * $scale));
+                $resized = imagecreatetruecolor($nw, $nh);
+                $white = imagecolorallocate($resized, 255, 255, 255);
+                imagefill($resized, 0, 0, $white);
+                imagecopyresampled($resized, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                imagedestroy($img);
+                $img = $resized;
+            }
+            ob_start();
+            imagejpeg($img, null, 84);
+            $compressed = ob_get_clean();
+            imagedestroy($img);
+            if ($compressed !== false && strlen($compressed) > 0) {
+                return 'data:image/jpeg;base64,' . base64_encode($compressed);
+            }
+        }
+    }
+
+    if ($size <= 8000000) {
+        $raw = @file_get_contents($fullPath);
+        if ($raw !== false) {
+            return 'data:' . $info['mime'] . ';base64,' . base64_encode($raw);
+        }
+    }
+    return null;
 }
 
 function normalizeEventDateTime(string $raw): string
@@ -239,24 +279,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $id
             ]);
         } else {
-            $stmt = $pdo->prepare("
-                UPDATE upcoming_events
-                SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                    available_seats = ?, payment_plans = ?, register_link = ?, status = ?
-                WHERE id = ?
-            ");
-            $stmt->execute([
-                $title,
-                $category,
-                $description,
-                $eventDatetime,
-                $venueMode,
-                $availableSeats,
-                $paymentPlansJson,
-                $registerLink !== '' ? $registerLink : null,
-                $status,
-                $id
-            ]);
+            // Preserve existing poster permanently; backfill poster_data if missing while local file exists
+            $curStmt = $pdo->prepare("SELECT poster_image, poster_data FROM upcoming_events WHERE id = ?");
+            $curStmt->execute([$id]);
+            $curRow = $curStmt->fetch(PDO::FETCH_ASSOC);
+            $backfillData = null;
+            if ($curRow && empty($curRow['poster_data']) && !empty($curRow['poster_image'])) {
+                $backfillData = buildPosterDataUri($curRow['poster_image']);
+            }
+
+            if ($backfillData !== null) {
+                $stmt = $pdo->prepare("
+                    UPDATE upcoming_events
+                    SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
+                        available_seats = ?, payment_plans = ?, poster_data = ?, register_link = ?, status = ?
+                    WHERE id = ?
+                ");
+                $stmt->execute([
+                    $title,
+                    $category,
+                    $description,
+                    $eventDatetime,
+                    $venueMode,
+                    $availableSeats,
+                    $paymentPlansJson,
+                    $backfillData,
+                    $registerLink !== '' ? $registerLink : null,
+                    $status,
+                    $id
+                ]);
+            } else {
+                $stmt = $pdo->prepare("
+                    UPDATE upcoming_events
+                    SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
+                        available_seats = ?, payment_plans = ?, register_link = ?, status = ?
+                    WHERE id = ?
+                ");
+                $stmt->execute([
+                    $title,
+                    $category,
+                    $description,
+                    $eventDatetime,
+                    $venueMode,
+                    $availableSeats,
+                    $paymentPlansJson,
+                    $registerLink !== '' ? $registerLink : null,
+                    $status,
+                    $id
+                ]);
+            }
         }
         $successMsg = 'Event updated successfully!';
     } elseif ($errorMsg === '') {
@@ -609,8 +680,11 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                                 <input type="number" min="0" class="form-control" name="available_seats" value="<?php echo (int)$ev['available_seats']; ?>" required>
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label">Replace Poster (Optional)</label>
-                                                <input type="file" class="form-control" name="poster" accept="image/*">
+                                                <label class="form-label">Poster Image (Optional — current poster is kept automatically)</label>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="Current Poster" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid rgba(56,189,248,0.4);flex-shrink:0;">
+                                                    <input type="file" class="form-control" name="poster" accept="image/*">
+                                                </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Registration Link</label>

@@ -128,8 +128,9 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
         .intern-poster-wrap {
             position: relative;
             background: #071222;
-            padding: 10px 12px 4px;
+            padding: 10px 12px 6px;
             cursor: pointer;
+            text-align: right;
         }
 
         .intern-poster-wrap img {
@@ -143,12 +144,11 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
         }
 
         .intern-poster-zoom {
-            position: absolute;
-            bottom: 10px;
-            right: 18px;
+            margin-top: 6px;
+            display: inline-block;
             background: rgba(5, 10, 20, 0.85);
-            color: #ffffff;
-            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
             border-radius: 999px;
             padding: 2px 9px;
             font-size: 0.68rem;
@@ -181,33 +181,38 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
         }
 
         .payment-mini-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
             margin-bottom: 14px;
         }
 
         .payment-mini-box {
             background: rgba(5, 10, 20, 0.72);
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.32);
             border-radius: 10px;
-            padding: 7px 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
         .payment-mini-label {
-            display: block;
-            font-size: 0.72rem;
-            color: #cbd5e1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            line-height: 1.35;
+            white-space: normal;
+            word-break: break-word;
+            flex: 1;
         }
 
         .payment-mini-price {
-            display: block;
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             font-weight: 800;
             color: #38bdf8;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .intern-actions {

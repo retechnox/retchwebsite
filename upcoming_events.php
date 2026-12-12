@@ -380,6 +380,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             padding: 10px 12px 6px;
             overflow: hidden;
             cursor: pointer;
+            text-align: right;
         }
 
         .poster-wrap img {
@@ -398,12 +399,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .poster-zoom-hint {
-            position: absolute;
-            bottom: 12px;
-            right: 18px;
+            margin-top: 6px;
             background: rgba(5, 10, 20, 0.86);
-            color: var(--rtx-white);
-            border: 1px solid rgba(56, 189, 248, 0.55);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.4);
             border-radius: 999px;
             padding: 3px 10px;
             font-size: 0.7rem;
@@ -546,38 +545,40 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             overflow: hidden;
         }
 
-        /* Compact Payment Boxes on Card */
+        /* Full-Text Payment Boxes on Card */
         .payment-mini-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
             margin-bottom: 12px;
         }
 
         .payment-mini-box {
             background: rgba(5, 10, 20, 0.72);
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.32);
             border-radius: 10px;
-            padding: 7px 10px;
+            padding: 8px 12px;
             display: flex;
-            flex-direction: column;
-            gap: 2px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
         .payment-mini-label {
-            font-size: 0.72rem;
-            color: #cbd5e1;
-            line-height: 1.25;
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            line-height: 1.35;
+            white-space: normal;
+            word-break: break-word;
+            flex: 1;
         }
 
         .payment-mini-price {
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             font-weight: 800;
             color: var(--rtx-light-blue);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .seats-bar-row {
