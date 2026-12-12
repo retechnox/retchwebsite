@@ -42,21 +42,4 @@ $activeNav = $activeNav ?? '';
         </div>
     </nav>
 
-    <!-- Mobile Overlay Menu -->
-    <div id="myNav" class="mobile-overlay">
-        <button class="close-btn" type="button" aria-label="Close menu" onclick="closeNav()">&times;</button>
-        <div class="mobile-overlay-content">
-            <a href="index.php" onclick="closeNav()">Home</a>
-            <a href="about.php" onclick="closeNav()">About Us</a>
-            <a href="all_internship.php">Internship</a>
-            <a href="all_work.php">Workshops &amp; Events</a>
-            <a href="all_tut.php">Tuitions</a>
-            <a href="upcoming_events.php">Upcoming Dates</a>
-            <a href="javascript:void(0)" onclick="closeNav(); openRtxSocialModal();">Social Media</a>
-            <div class="social-icons-mobile">
-                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            </div>
-        </div>
-    </div>
+<?php include __DIR__ . '/mobile_nav.php'; ?>

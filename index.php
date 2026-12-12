@@ -260,71 +260,6 @@
             padding: 6px 12px;
         }
 
-        .mobile-overlay {
-            display: block;
-            position: fixed;
-            inset: 0;
-            height: 0;
-            background: linear-gradient(180deg, var(--rtx-black) 0%, var(--rtx-dark-blue) 100%);
-            overflow: hidden;
-            z-index: 1050;
-            transition: height 0.35s ease;
-        }
-
-        .mobile-overlay-content {
-            position: relative;
-            top: 50%;
-            transform: translateY(-50%);
-            text-align: center;
-            padding: 0 24px;
-        }
-
-        .mobile-overlay-content a {
-            display: block;
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: var(--rtx-white);
-            margin: 16px 0;
-            text-decoration: none;
-            transition: color 0.25s ease, transform 0.25s ease;
-        }
-
-        .mobile-overlay-content a:hover {
-            color: var(--rtx-light-blue);
-            transform: translateX(4px);
-        }
-
-        .mobile-overlay .close-btn {
-            position: absolute;
-            top: 20px;
-            right: 24px;
-            font-size: 2.2rem;
-            color: var(--rtx-white);
-            background: none;
-            border: none;
-            cursor: pointer;
-        }
-
-        .social-icons-mobile {
-            margin-top: 28px;
-            display: flex;
-            justify-content: center;
-            gap: 18px;
-        }
-
-        .social-icons-mobile a {
-            display: inline-flex !important;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            color: var(--rtx-light-blue) !important;
-            font-size: 1.15rem !important;
-            margin: 0 !important;
-        }
-
         @media (max-width: 1120px) {
             .rtx-navbar,
             .rtx-navbar.scrolled {
@@ -2551,24 +2486,7 @@
         </div>
     </nav>
 
-    <!-- Mobile Overlay Menu -->
-    <div id="myNav" class="mobile-overlay">
-        <button class="close-btn" type="button" aria-label="Close menu" onclick="closeNav()">&times;</button>
-        <div class="mobile-overlay-content">
-            <a href="index.php" onclick="closeNav()">Home</a>
-            <a href="about.php" onclick="closeNav()">About Us</a>
-            <a href="all_internship.php">Internship</a>
-            <a href="all_work.php">Workshops &amp; Events</a>
-            <a href="all_tut.php">Tuitions</a>
-            <a href="upcoming_events.php">Upcoming Dates</a>
-            <a href="javascript:void(0)" onclick="closeNav(); openRtxSocialModal();">Social Media</a>
-            <div class="social-icons-mobile">
-                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            </div>
-        </div>
-    </div>
+<?php include __DIR__ . '/includes/mobile_nav.php'; ?>
 
     <!-- Floating WhatsApp Chat Widget -->
     <div class="whatsapp-widget">
