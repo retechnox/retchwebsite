@@ -326,13 +326,34 @@
         @media (max-width: 1120px) {
             .rtx-navbar,
             .rtx-navbar.scrolled {
-                padding: 11px 18px;
+                padding: 10px 16px;
             }
             .rtx-nav-links {
                 display: none;
             }
             .nav-toggle {
                 display: block;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .rtx-announcement {
+                font-size: 0.74rem;
+                padding: 7px 10px;
+                line-height: 1.4;
+            }
+            .rtx-brand {
+                gap: 8px;
+            }
+            .rtx-brand-mark img {
+                height: 28px;
+            }
+            .rtx-brand-name {
+                font-size: 1.05rem;
+            }
+            .rtx-brand-sub {
+                font-size: 0.56rem;
+                letter-spacing: 1px;
             }
         }
 
@@ -416,7 +437,7 @@
             100% { transform: translate(-25px, 25px) scale(1.12); }
         }
 
-        .hero-panel > * {
+        .hero-panel > :not(.hero-orb):not(.hero-grid-bg) {
             position: relative;
             z-index: 2;
         }
@@ -566,15 +587,57 @@
             }
             .hero-split {
                 flex-direction: column;
+                height: auto;
             }
             .hero-media {
                 width: 100%;
-                height: 250px;
+                height: 220px;
+                flex-shrink: 0;
             }
             .hero-panel {
                 width: 100%;
                 height: auto;
-                padding: 36px 24px 56px;
+                justify-content: flex-start;
+                padding: 26px 20px 54px;
+            }
+            .hero-title {
+                font-size: 2rem;
+                margin-bottom: 12px;
+            }
+            .hero-desc {
+                font-size: 0.92rem;
+                margin-bottom: 20px;
+            }
+            .hero-actions {
+                width: 100%;
+                gap: 10px;
+                margin-bottom: 22px;
+            }
+            .hero-actions .btn-rtx-primary,
+            .hero-actions .btn-rtx-outline {
+                flex: 1 1 auto;
+                justify-content: center;
+                padding: 11px 18px;
+                font-size: 0.86rem;
+            }
+            .hero-mini-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                padding-top: 14px;
+            }
+            .hero-stat strong {
+                font-size: 1.05rem;
+            }
+            .hero-stat span {
+                font-size: 0.7rem;
+            }
+            .hero-carousel .carousel-control-prev,
+            .hero-carousel .carousel-control-next {
+                top: 0;
+                bottom: auto;
+                height: 220px;
+                width: 44px;
             }
         }
 
@@ -1412,6 +1475,45 @@
             font-weight: 600;
         }
 
+        @media (max-width: 768px) {
+            .about-band,
+            .internships-showcase,
+            .programs-section,
+            .features-section {
+                padding: 52px 12px;
+            }
+            .metrics-gallery-section {
+                padding: 52px 0 46px;
+            }
+            .partner-section {
+                padding: 40px 16px 70px;
+            }
+            .pre-footer-cta {
+                margin-top: -40px;
+                margin-bottom: 34px;
+                padding: 24px 20px;
+                text-align: center;
+                justify-content: center;
+            }
+            .pre-footer-btns {
+                width: 100%;
+                justify-content: center;
+            }
+            .pre-footer-btns .btn-rtx-primary,
+            .pre-footer-btns .btn-rtx-outline {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+            .whatsapp-widget {
+                bottom: 14px;
+                right: 14px;
+            }
+            .whatsapp-btn {
+                width: 52px;
+                height: 52px;
+            }
+        }
+
         /* ================= FLOATING CHAT WIDGET ================= */
         .whatsapp-widget {
             position: fixed;
@@ -1646,7 +1748,7 @@
     </div>
 
     <!-- Hero Carousel -->
-    <div id="carouselExample" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="4000">
+    <div id="carouselExample" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="4000">
         <div class="carousel-inner">
             <!-- Slide 1: Internships -->
             <div class="carousel-item active">

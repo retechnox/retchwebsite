@@ -193,16 +193,28 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         @media (max-width: 1090px) {
             .navbar {
-                padding: 15px 20px;
+                padding: 10px 16px;
             }
             .nav-links {
                 display: none;
             }
             .nav-toggle {
                 display: block;
-                font-size: 1.6em;
+                font-size: 1.5em;
                 cursor: pointer;
                 color: #0c1d33;
+            }
+            .rtx-brand {
+                gap: 8px;
+            }
+            .rtx-brand-mark img {
+                height: 28px;
+            }
+            .rtx-brand-name {
+                font-size: 1.05rem;
+            }
+            .rtx-brand-sub {
+                font-size: 0.56rem;
             }
             .overlay {
                 display: block;
