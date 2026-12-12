@@ -1737,9 +1737,9 @@
 
         @media (max-width: 768px) {
             .marquee-edge-btn {
-                width: 34px;
-                height: 34px;
-                font-size: 0.8rem;
+                width: 32px;
+                height: 32px;
+                font-size: 0.76rem;
             }
             .marquee-edge-btn.prev {
                 left: 6px;
@@ -1748,70 +1748,86 @@
                 right: 6px;
             }
             .internships-header-row {
+                align-items: stretch;
                 gap: 8px;
-                margin-bottom: 12px;
+                margin-bottom: 10px;
+            }
+            .internships-showcase .section-eyebrow {
+                font-size: 0.68rem;
+                margin-bottom: 4px;
             }
             .internships-showcase .section-heading {
-                font-size: 1.38rem;
+                font-size: 1.32rem;
                 margin-bottom: 4px;
             }
             .internships-showcase .section-sub {
-                font-size: 0.78rem;
-                line-height: 1.45;
+                font-size: 0.74rem;
+                line-height: 1.42;
             }
             .internships-highlight-box {
-                padding: 9px 10px;
+                height: 100%;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 9px 8px;
                 border-radius: 11px;
-                gap: 8px;
+                gap: 5px;
             }
             .internships-hl-icon {
-                width: 28px;
-                height: 28px;
-                font-size: 0.78rem;
+                width: 26px;
+                height: 26px;
+                font-size: 0.74rem;
                 border-radius: 8px;
             }
             .internships-highlight-box strong {
-                font-size: 0.72rem;
+                font-size: 0.71rem;
+                line-height: 1.2;
             }
             .internships-highlight-box span {
-                font-size: 0.63rem;
+                font-size: 0.62rem;
+                line-height: 1.28;
             }
             .scroll-content {
-                gap: 12px;
-                padding: 0 12px;
+                gap: 10px;
+                padding: 0 10px;
             }
             .internship-slide-card {
-                width: 228px;
-                padding: 13px 13px;
+                width: 212px;
+                padding: 12px;
                 border-radius: 13px;
             }
             .internship-card-head {
-                margin-bottom: 8px;
+                margin-bottom: 7px;
             }
             .internship-card-icon {
-                width: 29px;
-                height: 29px;
-                font-size: 0.8rem;
+                width: 27px;
+                height: 27px;
+                font-size: 0.76rem;
                 border-radius: 8px;
             }
             .status-pill {
-                padding: 2px 8px;
-                font-size: 0.64rem;
+                padding: 2px 7px;
+                font-size: 0.62rem;
             }
             .internship-slide-card .card-title {
-                font-size: 0.9rem;
+                font-size: 0.86rem;
                 margin-bottom: 4px;
             }
             .internship-slide-card .card-text {
-                font-size: 0.74rem;
-                line-height: 1.42;
+                font-size: 0.72rem;
+                line-height: 1.38;
                 -webkit-line-clamp: 2;
-                margin-bottom: 10px;
+                margin-bottom: 9px;
             }
             .btn-card-action {
-                padding: 7px 10px;
-                font-size: 0.76rem;
+                padding: 6px 10px;
+                font-size: 0.74rem;
                 border-radius: 8px;
+            }
+            .internships-showcase .btn-rtx-outline {
+                padding: 9px 18px;
+                font-size: 0.78rem;
             }
         }
 
@@ -2617,7 +2633,7 @@
                 white-space: nowrap;
             }
             .internships-showcase {
-                padding: 30px 0 32px;
+                padding: 26px 0 28px;
             }
             .metrics-gallery-section {
                 padding: 36px 0 32px;
@@ -3066,8 +3082,8 @@
                 <div class="internships-highlight-box">
                     <div class="internships-hl-icon"><i class="fas fa-chalkboard-teacher"></i></div>
                     <div>
-                        <strong>Hands-On Practical Learning</strong>
-                        <span>Live Google Meet &amp; Campus Labs • Evening Slots</span>
+                        <strong>Live Practical Learning</strong>
+                        <span>Google Meet &amp; Campus Labs</span>
                     </div>
                 </div>
 
@@ -3083,7 +3099,7 @@
                     <div class="internships-hl-icon"><i class="fas fa-certificate"></i></div>
                     <div>
                         <strong>ISO &amp; MSME Certified</strong>
-                        <span>Verified Certificates • Activity Points Eligible</span>
+                        <span>Verified Certs • Activity Points</span>
                     </div>
                 </div>
             </div>
