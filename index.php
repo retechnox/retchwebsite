@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="img/hero_anim_internships.jpg" fetchpriority="high">
+    <link rel="preload" as="image" href="img/hero_clear_internships.jpg" fetchpriority="high">
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -360,18 +360,18 @@
 
         /* ================= HERO CAROUSEL ================= */
         .hero-carousel {
-            background: linear-gradient(135deg, var(--rtx-black) 0%, #09172b 52%, var(--rtx-dark-blue) 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 56%, #e0f2fe 100%);
             position: relative;
             overflow: hidden;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.2);
         }
 
         .hero-carousel::before {
             content: '';
             position: absolute;
             inset: 0;
-            background-image: linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+            background-image: linear-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
             background-size: 40px 40px;
             pointer-events: none;
             z-index: 0;
@@ -421,14 +421,13 @@
             justify-content: center;
         }
 
-        /* Organic glowing aura blob behind 3D scene */
+        /* Soft airy sky-blue organic blob behind crisp 3D art (no black box) */
         .hero-aura-blob {
             position: absolute;
-            width: 380px;
-            height: 360px;
-            background: radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.24) 0%, rgba(19, 47, 81, 0.42) 48%, rgba(5, 10, 20, 0) 76%);
+            width: 390px;
+            height: 365px;
+            background: radial-gradient(circle at 46% 44%, rgba(186, 230, 253, 0.72) 0%, rgba(224, 242, 254, 0.78) 54%, rgba(255, 255, 255, 0) 80%);
             border-radius: 58% 42% 63% 37% / 44% 56% 44% 56%;
-            filter: blur(8px);
             animation: heroBlobMorph 9s ease-in-out infinite alternate;
             pointer-events: none;
             z-index: 1;
@@ -445,13 +444,13 @@
             }
         }
 
-        /* Rotating concentric orbit rings */
+        /* Rotating concentric sky-blue orbit rings */
         .hero-orbit-ring {
             position: absolute;
-            width: 370px;
-            height: 370px;
+            width: 375px;
+            height: 375px;
             border-radius: 50%;
-            border: 1px dashed rgba(56, 189, 248, 0.28);
+            border: 1.5px dashed rgba(14, 165, 233, 0.28);
             animation: heroOrbitSpin 26s linear infinite;
             pointer-events: none;
             z-index: 1;
@@ -460,29 +459,29 @@
         .hero-orbit-ring::before {
             content: '';
             position: absolute;
-            top: -4px;
+            top: -5px;
             left: 50%;
-            width: 8px;
-            height: 8px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            background: var(--rtx-light-blue);
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+            background: var(--rtx-sky);
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.75);
         }
 
         .hero-orbit-ring--outer {
-            width: 440px;
-            height: 440px;
-            border: 1px solid rgba(56, 189, 248, 0.12);
+            width: 448px;
+            height: 448px;
+            border: 1px solid rgba(12, 29, 51, 0.12);
             animation: heroOrbitSpinReverse 34s linear infinite;
         }
 
         .hero-orbit-ring--outer::before {
-            background: var(--rtx-white);
-            width: 6px;
-            height: 6px;
+            background: var(--rtx-dark-blue);
+            width: 7px;
+            height: 7px;
             top: auto;
-            bottom: -3px;
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+            bottom: -4px;
+            box-shadow: 0 0 10px rgba(12, 29, 51, 0.45);
         }
 
         @keyframes heroOrbitSpin {
@@ -498,17 +497,16 @@
         .hero-media img.hero-3d-img {
             position: relative;
             z-index: 2;
-            width: 92%;
-            max-width: 440px;
+            width: 90%;
+            max-width: 430px;
             height: auto;
-            max-height: 430px;
+            max-height: 420px;
             object-fit: contain;
             display: block;
-            -webkit-mask-image: radial-gradient(ellipse 73% 73% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.65) 75%, transparent 97%);
-            mask-image: radial-gradient(ellipse 73% 73% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.65) 75%, transparent 97%);
+            mix-blend-mode: multiply;
+            filter: contrast(1.04) saturate(1.08);
             transform-origin: center center;
             animation: hero3DFloat 6.5s ease-in-out infinite alternate;
-            filter: drop-shadow(0 24px 36px rgba(5, 10, 20, 0.75));
         }
 
         @keyframes hero3DFloat {
@@ -516,52 +514,74 @@
                 transform: translateY(4px) rotateY(-2.5deg) scale(0.99);
             }
             100% {
-                transform: translateY(-12px) rotateY(2.5deg) scale(1.03);
+                transform: translateY(-11px) rotateY(2.5deg) scale(1.03);
             }
         }
 
-        /* Floating animated UI badges & orbs around 3D centerpiece */
+        /* Floating animated UI cards & icon orbs around crisp 3D centerpiece */
         .hero-float-badge {
             position: absolute;
             z-index: 3;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 9px 15px;
-            border-radius: 999px;
-            background: rgba(12, 29, 51, 0.88);
+            gap: 9px;
+            padding: 10px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            color: var(--rtx-white);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            color: var(--rtx-dark-blue);
             font-size: 0.78rem;
-            font-weight: 600;
-            box-shadow: 0 12px 28px rgba(5, 10, 20, 0.55), 0 0 18px rgba(56, 189, 248, 0.18);
+            font-weight: 700;
+            box-shadow: 0 14px 30px rgba(12, 29, 51, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.8);
             white-space: nowrap;
             transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
         .hero-float-badge i {
-            color: var(--rtx-light-blue);
-            font-size: 0.86rem;
+            color: var(--rtx-sky);
+            font-size: 0.92rem;
+        }
+
+        .hero-pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+            animation: livePulseDot 1.8s ease-out infinite;
+        }
+
+        @keyframes livePulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
 
         .hero-float-badge:hover,
         .hero-float-orb:hover {
-            border-color: var(--rtx-white);
-            box-shadow: 0 14px 30px rgba(56, 189, 248, 0.35);
+            border-color: var(--rtx-sky);
+            box-shadow: 0 16px 34px rgba(14, 165, 233, 0.24);
         }
 
         .hero-float-badge.badge-tl {
-            top: 46px;
-            left: 12px;
+            top: 38px;
+            left: 8px;
             animation: floatBadgeA 4.8s ease-in-out infinite alternate;
         }
 
         .hero-float-badge.badge-br {
-            bottom: 44px;
-            right: 8px;
+            bottom: 36px;
+            right: 4px;
+            background: var(--rtx-dark-blue);
+            color: var(--rtx-white);
+            border-color: rgba(56, 189, 248, 0.45);
             animation: floatBadgeB 5.4s ease-in-out infinite alternate;
+        }
+
+        .hero-float-badge.badge-br i {
+            color: var(--rtx-light-blue);
         }
 
         .hero-float-orb {
@@ -573,67 +593,66 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--rtx-light-blue), var(--rtx-sky));
-            color: var(--rtx-black);
+            background: linear-gradient(135deg, var(--rtx-sky), var(--rtx-light-blue));
+            color: var(--rtx-white);
             font-size: 1.15rem;
-            border: 2px solid rgba(255, 255, 255, 0.75);
-            box-shadow: 0 14px 26px rgba(56, 189, 248, 0.35);
+            border: 2px solid var(--rtx-white);
+            box-shadow: 0 14px 26px rgba(14, 165, 233, 0.3);
             transition: transform 0.25s ease;
         }
 
         .hero-float-orb.orb-tr {
-            top: 58px;
-            right: 26px;
+            top: 50px;
+            right: 22px;
             animation: floatBadgeB 4.4s ease-in-out infinite alternate;
         }
 
         .hero-float-orb.orb-bl {
-            bottom: 64px;
-            left: 24px;
-            background: linear-gradient(135deg, var(--rtx-navy), var(--rtx-dark-blue));
+            bottom: 58px;
+            left: 20px;
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-navy));
             color: var(--rtx-light-blue);
-            border: 1.5px solid rgba(56, 189, 248, 0.7);
+            border: 2px solid var(--rtx-white);
+            box-shadow: 0 14px 26px rgba(12, 29, 51, 0.24);
             animation: floatBadgeA 5.1s ease-in-out infinite alternate;
         }
 
         .hero-float-orb.orb-top {
-            top: 14px;
-            left: 56%;
+            top: 10px;
+            left: 55%;
             width: 44px;
             height: 44px;
             border-radius: 50%;
             background: var(--rtx-white);
             color: var(--rtx-dark-blue);
             border: 2px solid var(--rtx-light-blue);
-            box-shadow: 0 12px 26px rgba(56, 189, 248, 0.35);
+            box-shadow: 0 12px 24px rgba(12, 29, 51, 0.14);
             animation: floatBadgeC 4.9s ease-in-out infinite alternate;
         }
 
         .hero-float-orb.orb-mr {
-            top: 52%;
+            top: 50%;
             right: -6px;
             width: 46px;
             height: 46px;
             border-radius: 50%;
-            background: rgba(56, 189, 248, 0.22);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            color: var(--rtx-white);
-            border: 1.5px solid rgba(56, 189, 248, 0.85);
-            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+            background: var(--rtx-ice);
+            color: var(--rtx-dark-blue);
+            border: 2px solid var(--rtx-white);
+            box-shadow: 0 10px 24px rgba(14, 165, 233, 0.24);
             animation: floatBadgeA 5.6s ease-in-out infinite alternate;
         }
 
         .hero-float-orb.orb-ml {
-            top: 48%;
+            top: 46%;
             left: -4px;
             width: 42px;
             height: 42px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-black));
+            background: var(--rtx-dark-blue);
             color: var(--rtx-light-blue);
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            box-shadow: 0 12px 24px rgba(5, 10, 20, 0.65);
+            border: 2px solid var(--rtx-white);
+            box-shadow: 0 12px 24px rgba(12, 29, 51, 0.22);
             animation: floatBadgeC 4.2s ease-in-out infinite alternate-reverse;
         }
 
@@ -654,20 +673,20 @@
 
         .hero-spark {
             position: absolute;
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: var(--rtx-light-blue);
-            box-shadow: 0 0 12px var(--rtx-light-blue);
+            background: var(--rtx-sky);
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.55);
             pointer-events: none;
             z-index: 2;
             animation: sparkPulse 3s ease-in-out infinite alternate;
         }
 
         .hero-spark.s1 { top: 24%; left: 16%; animation-delay: 0s; }
-        .hero-spark.s2 { top: 18%; right: 20%; background: var(--rtx-white); animation-delay: 0.9s; }
+        .hero-spark.s2 { top: 18%; right: 20%; background: var(--rtx-dark-blue); animation-delay: 0.9s; }
         .hero-spark.s3 { bottom: 22%; right: 24%; animation-delay: 1.5s; }
-        .hero-spark.s4 { bottom: 30%; left: 14%; width: 4px; height: 4px; background: var(--rtx-white); animation-delay: 2.1s; }
+        .hero-spark.s4 { bottom: 30%; left: 14%; width: 5px; height: 5px; background: var(--rtx-dark-blue); animation-delay: 2.1s; }
 
         @keyframes sparkPulse {
             0% { opacity: 0.25; transform: scale(0.8); }
@@ -679,7 +698,7 @@
             width: 42px;
             height: 42px;
             border-radius: 50%;
-            background: rgba(12, 29, 51, 0.78);
+            background: rgba(12, 29, 51, 0.85);
             border: 1px solid rgba(56, 189, 248, 0.55);
             top: 50%;
             transform: translateY(-50%);
@@ -691,7 +710,7 @@
 
         .hero-carousel .carousel-control-prev:hover,
         .hero-carousel .carousel-control-next:hover {
-            background: var(--rtx-light-blue);
+            background: var(--rtx-sky);
             opacity: 1;
             transform: translateY(-50%) scale(1.08);
         }
@@ -730,21 +749,21 @@
             width: 52%;
             position: relative;
             background: transparent;
-            color: var(--rtx-white);
-            padding: 40px 18px 40px 28px;
+            color: var(--rtx-black);
+            padding: 40px 18px 46px 28px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: flex-start;
         }
 
-        /* Animated glowing orb inside hero */
+        /* Animated soft sky-blue orb inside hero */
         .hero-orb {
             position: absolute;
             width: 360px;
             height: 360px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0) 70%);
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, rgba(56, 189, 248, 0) 70%);
             top: -90px;
             left: -80px;
             pointer-events: none;
@@ -765,11 +784,11 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            color: var(--rtx-light-blue);
+            background: var(--rtx-ice);
+            border: 1px solid rgba(14, 165, 233, 0.38);
+            color: var(--rtx-dark-blue);
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
             padding: 6px 14px;
@@ -777,16 +796,20 @@
             margin-bottom: 18px;
         }
 
+        .hero-badge i {
+            color: var(--rtx-sky);
+        }
+
         .hero-title {
             font-size: clamp(2.2rem, 4.3vw, 3.7rem);
             font-weight: 800;
             line-height: 1.12;
             margin-bottom: 16px;
-            color: var(--rtx-white);
+            color: var(--rtx-black);
         }
 
         .hero-title span {
-            background: linear-gradient(90deg, var(--rtx-light-blue), #bae6fd, var(--rtx-light-blue));
+            background: linear-gradient(90deg, var(--rtx-dark-blue), var(--rtx-sky), var(--rtx-light-blue), var(--rtx-dark-blue));
             background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -801,7 +824,7 @@
         .hero-desc {
             font-size: 1rem;
             line-height: 1.75;
-            color: #cbd5e1;
+            color: #334155;
             max-width: 520px;
             margin-bottom: 26px;
         }
@@ -816,8 +839,8 @@
         .btn-rtx-primary {
             position: relative;
             overflow: hidden;
-            background: var(--rtx-light-blue);
-            color: var(--rtx-black);
+            background: var(--rtx-dark-blue);
+            color: var(--rtx-white);
             font-weight: 700;
             font-size: 0.92rem;
             padding: 13px 28px;
@@ -826,9 +849,9 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            border: 1px solid var(--rtx-light-blue);
-            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.28);
-            transition: transform 0.22s ease, background 0.25s ease, box-shadow 0.25s ease;
+            border: 1px solid var(--rtx-dark-blue);
+            box-shadow: 0 12px 26px rgba(12, 29, 51, 0.24);
+            transition: transform 0.22s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .btn-rtx-primary::after {
@@ -838,7 +861,7 @@
             left: -75%;
             width: 50%;
             height: 100%;
-            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
             transform: skewX(-20deg);
             animation: btnShine 3.6s ease-in-out infinite;
         }
@@ -849,9 +872,10 @@
         }
 
         .btn-rtx-primary:hover {
-            background: var(--rtx-white);
-            border-color: var(--rtx-white);
-            color: var(--rtx-black);
+            background: var(--rtx-sky);
+            border-color: var(--rtx-sky);
+            color: var(--rtx-white);
+            box-shadow: 0 14px 28px rgba(14, 165, 233, 0.34);
             transform: translateY(-2px);
         }
 
@@ -862,14 +886,15 @@
         }
 
         .btn-rtx-outline {
-            background: rgba(5, 10, 20, 0.4);
-            color: var(--rtx-white);
+            background: var(--rtx-white);
+            color: var(--rtx-dark-blue);
             font-weight: 600;
             font-size: 0.92rem;
             padding: 13px 26px;
             border-radius: 999px;
             text-decoration: none;
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            border: 1.5px solid rgba(12, 29, 51, 0.24);
+            box-shadow: 0 6px 16px rgba(12, 29, 51, 0.06);
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -877,8 +902,8 @@
         }
 
         .btn-rtx-outline:hover {
-            border-color: var(--rtx-light-blue);
-            color: var(--rtx-light-blue);
+            border-color: var(--rtx-sky);
+            color: var(--rtx-sky);
             transform: translateY(-2px);
         }
 
@@ -887,7 +912,7 @@
             flex-wrap: wrap;
             gap: 24px;
             padding-top: 18px;
-            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            border-top: 1px solid rgba(14, 165, 233, 0.25);
             width: 100%;
             max-width: 500px;
         }
@@ -896,12 +921,12 @@
             display: block;
             font-size: 1.2rem;
             font-weight: 800;
-            color: var(--rtx-light-blue);
+            color: var(--rtx-dark-blue);
         }
 
         .hero-stat span {
             font-size: 0.78rem;
-            color: #cbd5e1;
+            color: #475569;
         }
 
         .hero-carousel .carousel-indicators {
@@ -912,7 +937,7 @@
             width: 28px;
             height: 5px;
             border-radius: 999px;
-            background-color: rgba(255, 255, 255, 0.35);
+            background-color: rgba(12, 29, 51, 0.25);
             border: none;
             margin: 0 5px;
             transition: all 0.3s ease;
@@ -920,7 +945,7 @@
 
         .hero-carousel .carousel-indicators .active {
             width: 44px;
-            background-color: var(--rtx-light-blue);
+            background-color: var(--rtx-sky);
         }
 
         @media (max-width: 900px) {
@@ -2250,14 +2275,14 @@
                             <span class="hero-spark s2"></span>
                             <span class="hero-spark s3"></span>
                             <span class="hero-spark s4"></span>
-                            <span class="hero-float-badge badge-tl"><i class="fas fa-code"></i> Hands-On Projects</span>
+                            <span class="hero-float-badge badge-tl"><span class="hero-pulse-dot"></span> Batches Open &bull; Online/Offline</span>
                             <span class="hero-float-orb orb-top"><i class="fas fa-thumbs-up"></i></span>
                             <span class="hero-float-orb orb-tr"><i class="fas fa-microchip"></i></span>
-                            <span class="hero-float-orb orb-mr"><i class="fas fa-laptop-code"></i></span>
+                            <span class="hero-float-orb orb-mr"><i class="fas fa-code"></i></span>
                             <span class="hero-float-orb orb-ml"><i class="fas fa-users"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-rocket"></i></span>
-                            <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> Verified Certificate</span>
-                            <img src="img/hero_anim_internships.jpg" class="hero-3d-img" alt="Retechnox 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
+                            <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> 20,500+ Verified Certs</span>
+                            <img src="img/hero_clear_internships.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -2298,14 +2323,14 @@
                             <span class="hero-spark s2"></span>
                             <span class="hero-spark s3"></span>
                             <span class="hero-spark s4"></span>
-                            <span class="hero-float-badge badge-tl"><i class="fas fa-video"></i> Live &amp; Recorded</span>
+                            <span class="hero-float-badge badge-tl"><span class="hero-pulse-dot"></span> Live + Recorded Access</span>
                             <span class="hero-float-orb orb-top"><i class="fas fa-award"></i></span>
                             <span class="hero-float-orb orb-tr"><i class="fas fa-graduation-cap"></i></span>
                             <span class="hero-float-orb orb-mr"><i class="fas fa-play"></i></span>
                             <span class="hero-float-orb orb-ml"><i class="fas fa-lightbulb"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-atom"></i></span>
-                            <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs</span>
-                            <img src="img/hero_anim_tuitions.jpg" class="hero-3d-img" alt="Retechnox 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
+                            <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs &bull; 95%</span>
+                            <img src="img/hero_clear_tuitions.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
