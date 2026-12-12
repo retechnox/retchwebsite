@@ -2008,9 +2008,36 @@
             }
         }
 
-        @media (max-width: 576px) {
+        @media (max-width: 768px) {
+            .features-section .section-header {
+                margin-bottom: 24px;
+            }
             .features-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .feature-card {
+                padding: 15px 10px;
+                border-radius: 13px;
+            }
+            .feature-icon-bg {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                margin-bottom: 10px;
+            }
+            .feature-icon-bg img {
+                width: 22px;
+                height: 22px;
+            }
+            .feature-card h3 {
+                font-size: 0.84rem;
+                line-height: 1.25;
+                margin-bottom: 5px;
+            }
+            .feature-card p {
+                font-size: 0.72rem;
+                line-height: 1.45;
             }
         }
 
@@ -2280,9 +2307,11 @@
         }
 
         @media (max-width: 768px) {
-            .programs-section,
-            .features-section {
+            .programs-section {
                 padding: 52px 12px;
+            }
+            .features-section {
+                padding: 40px 10px;
             }
             .about-band {
                 padding: 30px 14px;
