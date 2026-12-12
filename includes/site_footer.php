@@ -36,6 +36,7 @@
                     <div class="col-6 col-md-6 col-lg-3">
                         <h4>Programs &amp; Links</h4>
                         <ul class="footer-links">
+                            <li><a href="about.php"><i class="fas fa-chevron-right"></i> About Us</a></li>
                             <li><a href="all_internship.php"><i class="fas fa-chevron-right"></i> Internships</a></li>
                             <li><a href="all_tut.php"><i class="fas fa-chevron-right"></i> Tuitions</a></li>
                             <li><a href="all_work.php"><i class="fas fa-chevron-right"></i> Workshops &amp; Events</a></li>

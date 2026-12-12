@@ -22,6 +22,7 @@ $activeNav = $activeNav ?? '';
 
         <div class="rtx-nav-links">
             <a href="index.php" class="<?php echo $activeNav === 'index.php' ? 'active-link' : ''; ?>">Home</a>
+            <a href="about.php" class="<?php echo $activeNav === 'about.php' ? 'active-link' : ''; ?>">About Us</a>
             <a href="all_internship.php" class="<?php echo $activeNav === 'all_internship.php' ? 'active-link' : ''; ?>">Internship</a>
             <a href="all_work.php" class="<?php echo $activeNav === 'all_work.php' ? 'active-link' : ''; ?>">Workshops &amp; Events</a>
             <a href="all_tut.php" class="<?php echo $activeNav === 'all_tut.php' ? 'active-link' : ''; ?>">Tuitions</a>
@@ -41,6 +42,7 @@ $activeNav = $activeNav ?? '';
         <button class="close-btn" type="button" aria-label="Close menu" onclick="closeNav()">&times;</button>
         <div class="mobile-overlay-content">
             <a href="index.php" onclick="closeNav()">Home</a>
+            <a href="about.php" onclick="closeNav()">About Us</a>
             <a href="all_internship.php">Internship</a>
             <a href="all_work.php">Workshops &amp; Events</a>
             <a href="all_tut.php">Tuitions</a>

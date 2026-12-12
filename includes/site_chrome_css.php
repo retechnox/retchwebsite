@@ -112,14 +112,15 @@
         .rtx-nav-links {
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: 18px;
         }
 
         .rtx-nav-links a {
             text-decoration: none;
             color: var(--rtx-dark-blue);
             font-weight: 600;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
+            white-space: nowrap;
             position: relative;
             transition: color 0.25s ease;
             display: inline-flex;
