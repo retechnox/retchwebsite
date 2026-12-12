@@ -753,7 +753,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             } elseif (!empty($ev['poster_data'])) {
                                 $posterSrc = $ev['poster_data'];
                             } else {
-                                $posterSrc = 'img/1.png';
+                                $posterSrc = 'img/card_events.jpg';
                             }
 
                             $formattedDate = date('D, M d, Y • h:i A', strtotime($ev['event_datetime']));

@@ -413,7 +413,7 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         } elseif (!empty($ev['poster_data'])) {
                             $posterSrc = $ev['poster_data'];
                         } else {
-                            $posterSrc = '../img/1.png';
+                            $posterSrc = '../img/card_events.jpg';
                         }
                         $dtValue = date('Y-m-d\TH:i', strtotime($ev['event_datetime']));
                     ?>

@@ -16,8 +16,9 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 # Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath gd
 
-# Enable Apache modules
-RUN a2enmod rewrite
+# Enable Apache modules and allow .htaccess cache headers
+RUN a2enmod rewrite expires headers \
+    && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 # Set working directory
 WORKDIR /var/www/html

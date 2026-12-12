@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="image" href="img/3.jpg" fetchpriority="high">
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -1497,7 +1498,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="upcoming_events.php" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/1.png" alt="Upcoming Event Dates" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb"><img src="img/card_events.jpg" alt="Upcoming Event Dates" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Upcoming Event Dates</h5>
                                 <p>
@@ -1513,7 +1514,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="https://forms.gle/viQvrCTnkdgmyTb48" class="program-card-link">
                         <div class="program-card">
-                            <div class="program-thumb"><img src="img/2.png" alt="Campus Ambassador" loading="lazy" decoding="async"></div>
+                            <div class="program-thumb"><img src="img/card_ambassador.jpg" alt="Campus Ambassador" loading="lazy" decoding="async"></div>
                             <div class="program-card-body">
                                 <h5>Campus Ambassador</h5>
                                 <p>
@@ -1636,7 +1637,7 @@
     <!-- Associated Institute -->
     <section class="partner-section">
         <h3>Associated Institute</h3>
-        <img src="img/ktupori.png" alt="Associated Institute Logo">
+        <img src="img/ktupori.png" alt="Associated Institute Logo" loading="lazy" decoding="async">
     </section>
 
     <!-- Footer -->
@@ -1644,7 +1645,7 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-12 col-md-6 col-lg-3">
-                    <img src="img/rtxxxnew.png" alt="ReTechNox Logo" class="footer-brand-logo">
+                    <img src="img/rtxxxnew.png" alt="ReTechNox Logo" class="footer-brand-logo" loading="lazy" decoding="async">
                     <p class="footer-tagline">
                         Empowering engineering students and professionals with hands-on internships, workshops, and tailored tuitions.
                     </p>
