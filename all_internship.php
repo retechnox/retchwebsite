@@ -1,7 +1,38 @@
 <?php
 include 'db.php'; // Include your database connection file
 
-// Fetch all tuitions ordered by creation date (latest first)
+// Ensure payment_plans column exists for dynamic package boxes
+$hasInternPlans = $pdo->query("SHOW COLUMNS FROM internships LIKE 'payment_plans'")->fetch();
+if (!$hasInternPlans) {
+    $pdo->exec("ALTER TABLE internships ADD COLUMN payment_plans TEXT DEFAULT NULL");
+}
+
+function decodeInternCardPlans(?string $raw, $fallbackAmount): array
+{
+    $plans = [];
+    if ($raw) {
+        $decoded = json_decode($raw, true);
+        if (is_array($decoded)) {
+            foreach ($decoded as $item) {
+                if (is_array($item) && (trim((string)($item['label'] ?? '')) !== '' || trim((string)($item['amount'] ?? '')) !== '')) {
+                    $plans[] = [
+                        'label' => trim((string)($item['label'] ?? 'Program Fee')),
+                        'amount' => trim((string)($item['amount'] ?? ''))
+                    ];
+                }
+            }
+        }
+    }
+    if (empty($plans) && is_numeric($fallbackAmount) && (float)$fallbackAmount > 0) {
+        $plans[] = [
+            'label' => 'Internship Fee',
+            'amount' => (string)$fallbackAmount
+        ];
+    }
+    return $plans;
+}
+
+// Fetch all internships ordered by creation date (latest first)
 $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
 ?>
 
@@ -22,10 +53,10 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <style>
-        /* Custom CSS for the headline */
         body {
-            background-color: #000; /* Black background */
-            color: #fff; /* White text by default */
+            background: linear-gradient(180deg, #050a14 0%, #091526 100%);
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
         }
 
         a, button, .btn {
@@ -36,27 +67,229 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
             color: #38bdf8;
             font-weight: 700;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 28px;
         }
 
         .card {
             position: relative;
-            border-radius: 15px;
-            border: 2px solid rgba(56, 189, 248, 0.45);
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-            background: white;
+            border-radius: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            background: linear-gradient(180deg, #0c1d33 0%, #081220 100%);
             z-index: 1;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         .card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-4px);
             border-color: #38bdf8;
-            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.2);
+            box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
+        }
+
+        .intern-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #071222;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+        }
+
+        .intern-badge-type {
+            background: rgba(56, 189, 248, 0.14);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .intern-badge-status {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .intern-badge-status.is-open {
+            background: #e0f2fe;
+            color: #0c1d33;
+        }
+
+        .intern-badge-status.is-closed {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        .intern-poster-wrap {
+            position: relative;
+            background: #071222;
+            padding: 10px 12px 4px;
+            cursor: pointer;
+        }
+
+        .intern-poster-wrap img {
+            width: 100%;
+            height: auto;
+            max-height: 340px;
+            object-fit: contain;
+            display: block;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .intern-poster-zoom {
+            position: absolute;
+            bottom: 10px;
+            right: 18px;
+            background: rgba(5, 10, 20, 0.85);
+            color: #ffffff;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 0.68rem;
         }
 
         .card-body {
-            color: black; /* Ensure text is readable on white background */
+            color: #ffffff;
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.06rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .intern-desc-preview {
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .payment-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .payment-mini-box {
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 7px 10px;
+        }
+
+        .payment-mini-label {
+            display: block;
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .payment-mini-price {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+
+        .intern-actions {
+            margin-top: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-intern-details {
+            flex: 1 1 100%;
+            background: #ffffff;
+            color: #050a14;
+            border: 1px solid #ffffff;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 9px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .btn-intern-details:hover {
+            background: #38bdf8;
+            border-color: #38bdf8;
+        }
+
+        .btn-intern-reg {
+            flex: 1;
+            background: linear-gradient(135deg, #0ea5e9, #132f51);
+            border: 1px solid #38bdf8;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 9px 12px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-intern-reg:hover {
+            background: #38bdf8;
+            color: #050a14;
+            text-decoration: none;
+        }
+
+        .modal-fullscreen-custom {
+            max-width: 100%;
+            width: 100%;
+            margin: 0;
+        }
+
+        .modal-fullscreen-custom .modal-content {
+            background: linear-gradient(180deg, #071222 0%, #050a14 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 0;
+            min-height: 100vh;
+        }
+
+        .details-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .details-plan-card {
+            background: #050a14;
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 12px 15px;
+        }
+
+        .details-plan-card .plan-title {
+            font-size: 0.84rem;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+        }
+
+        .details-plan-card .plan-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #38bdf8;
         }
     </style>
 </head>
@@ -276,78 +509,196 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
 
 
 
-<div class="container mt-5">
+<div class="container mt-5 mb-5" id="internGridContainer">
     <!-- Headline for All Internships -->
     <h2 class="headline">ALL INTERNSHIPS</h2>
     <div class="row">
         <?php
         while ($row = $stmt->fetch()) {
-            $status = $row['status'] === 'open' ? 'Open' : 'Closed';
+            $isOpen = $row['status'] === 'open';
+            $status = $isOpen ? 'Open' : 'Closed';
+            $posterSrc = 'admin/intern/' . $row['display_image'];
+            $plans = decodeInternCardPlans($row['payment_plans'] ?? null, $row['amount'] ?? null);
+            $regHref = $isOpen ? ('/register.php?id=' . (int)$row['id']) : 'https://api.whatsapp.com/send/?phone=%2B917907552296';
+            $regText = $isOpen ? 'Register Now' : 'Book Slots';
 
-            echo '<div class="col-16 col-md-3 mb-3">';
-            echo '<div class="card h-100">';
+            $payload = htmlspecialchars(json_encode([
+                'id' => (int)$row['id'],
+                'title' => $row['title'],
+                'description' => $row['description'],
+                'status' => $status,
+                'isOpen' => $isOpen,
+                'poster' => $posterSrc,
+                'regHref' => $regHref,
+                'regText' => $regText,
+                'plans' => $plans
+            ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
+            ?>
+            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="intern-card-top">
+                        <span class="intern-badge-type">Internship</span>
+                        <span class="intern-badge-status <?php echo $isOpen ? 'is-open' : 'is-closed'; ?>">
+                            <?php echo htmlspecialchars($status); ?>
+                        </span>
+                    </div>
 
-            echo '<img src="admin/intern/' . htmlspecialchars($row['display_image']) . '" class="card-img-top" alt="Internship Image" loading="lazy" decoding="async" style="height: 150px; object-fit: contain">';
+                    <div class="intern-poster-wrap" onclick="openInternPoster('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
+                        <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="lazy" decoding="async">
+                        <span class="intern-poster-zoom"><i class="fas fa-expand-alt"></i> Full Poster</span>
+                    </div>
 
-            echo '<div class="card-body">';
-            echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
+                    <div class="card-body">
+                        <h5 class="card-title"><?php echo htmlspecialchars($row['title']); ?></h5>
+                        <p class="intern-desc-preview"><?php echo htmlspecialchars($row['description']); ?></p>
 
-            echo '<p class="card-text">';
-            echo '<span id="desc-short-' . $row['id'] . '">' . htmlspecialchars(substr($row['description'], 0, 100)) . '</span>';
-            echo '<span id="desc-full-' . $row['id'] . '" style="display: none;">' . htmlspecialchars($row['description']) . '</span>';
-            echo '<button style="Text=decoration:none;border:none; color:black; font-size:10px" class="read-more-btn" data-id="' . $row['id'] . '">...Read More</button>';
-            echo '</p>';
+                        <?php if (!empty($plans)): ?>
+                            <div class="payment-mini-grid">
+                                <?php foreach ($plans as $plan): ?>
+                                    <div class="payment-mini-box">
+                                        <span class="payment-mini-label"><?php echo htmlspecialchars($plan['label']); ?></span>
+                                        <span class="payment-mini-price">₹<?php echo htmlspecialchars(ltrim($plan['amount'], '₹Rs. ')); ?></span>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
 
-            echo '<p class="card-text"><strong>Status:</strong> ' . $status . '</p>';
-
-            if ($row['status'] === 'open') {
-                echo '<a href="/register.php?id=' . $row['id'] . '" class="btn btn-primary btn-block" target="_blank">Register</a>';
-            } else {
-                echo '<div class="button-group">';
-                echo '<a href="https://api.whatsapp.com/send/?phone=%2B917907552296" class="btn btn-success" target="_blank">Book Slots</a>';
-                echo '<button class="btn btn-secondary" disabled style="margin-left:10px;">Closed</button>';
-                echo '</div>';
-            }
-
-            echo '</div>';
-            echo '</div>';
-            echo '</div>';
+                        <div class="intern-actions">
+                            <button type="button" class="btn-intern-details" onclick="openInternDetails(this)" data-intern="<?php echo $payload; ?>">
+                                <i class="fas fa-info-circle mr-1"></i> More Details
+                            </button>
+                            <a href="<?php echo htmlspecialchars($regHref); ?>" target="_blank" class="btn-intern-reg">
+                                <?php echo htmlspecialchars($regText); ?>
+                            </a>
+                            <?php if (!$isOpen): ?>
+                                <button class="btn btn-secondary btn-sm" disabled>Closed</button>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php
         }
         ?>
     </div>
 </div>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.read-more-btn').forEach(button => {
-            button.addEventListener('click', function () {
-                const id = this.getAttribute('data-id');
-                const shortText = document.getElementById(`desc-short-${id}`);
-                const fullText = document.getElementById(`desc-full-${id}`);
-                
-                if (shortText.style.display === 'none') {
-                    shortText.style.display = 'inline';
-                    fullText.style.display = 'none';
-                    this.textContent = 'Read More';
-                } else {
-                    shortText.style.display = 'none';
-                    fullText.style.display = 'inline';
-                    this.textContent = 'Read Less';
-                }
-            });
-        });
-    });
-</script>
-<style>
-    .read-more-btn {
-    cursor: pointer;
-    color: #007bff;
-    text-decoration: underline;
-}
-.read-more-btn:hover {
-    color: #0056b3;
-}
 
-</style>
+<!-- Big Full-Page Internship Details Modal -->
+<div class="modal fade" id="internDetailsModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-custom" role="document">
+        <div class="modal-content">
+            <div class="d-flex justify-content-between align-items-center px-4 py-3" style="background:#0c1d33; border-bottom:1px solid rgba(56,189,248,0.28); position:sticky; top:0; z-index:20;">
+                <div class="d-flex align-items-center">
+                    <span class="intern-badge-type mr-2">Internship</span>
+                    <span class="intern-badge-status is-open" id="iDetStatusBadge">Open</span>
+                </div>
+                <button type="button" class="btn btn-light btn-sm font-weight-bold px-3" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i> Close
+                </button>
+            </div>
+            <div class="modal-body py-4">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-5 mb-4">
+                            <div class="p-3 rounded text-center" style="background:#0c1d33; border:1px solid rgba(56,189,248,0.3);">
+                                <img id="iDetPosterImg" src="" alt="Full Internship Poster" style="width:100%; height:auto; max-height:540px; object-fit:contain; background:#ffffff; border-radius:10px; cursor:pointer;" onclick="openInternPoster(this.src, document.getElementById('iDetTitle').textContent)">
+                                <div class="small text-info mt-2"><i class="fas fa-search-plus mr-1"></i> Click poster to zoom</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="p-4 rounded" style="background:rgba(12,29,51,0.75); border:1px solid rgba(56,189,248,0.25);">
+                                <h2 class="text-white font-weight-bold mb-3" id="iDetTitle">Internship Title</h2>
+
+                                <div id="iDetPlansSection" class="mb-4 d-none">
+                                    <h5 class="text-info font-weight-bold mb-2"><i class="fas fa-rupee-sign mr-1"></i> Payment &amp; Package Options</h5>
+                                    <div class="details-plan-grid" id="iDetPlansGrid"></div>
+                                </div>
+
+                                <h5 class="text-info font-weight-bold mb-2"><i class="fas fa-align-left mr-1"></i> Full Program Details</h5>
+                                <div id="iDetDescription" class="mb-4" style="color:#e2e8f0; font-size:0.95rem; line-height:1.8;"></div>
+
+                                <div class="d-flex flex-wrap pt-3" style="border-top:1px solid rgba(56,189,248,0.22); gap:10px;">
+                                    <a id="iDetRegBtn" href="#" target="_blank" class="btn-intern-reg px-4 py-2" style="flex:0 1 auto;">Register Now</a>
+                                    <button type="button" class="btn btn-outline-light px-4 py-2" data-dismiss="modal">
+                                        <i class="fas fa-times mr-1"></i> Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Poster Lightbox Modal -->
+<div class="modal fade" id="internPosterModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content" style="background:#0c1d33; color:#fff; border:1px solid rgba(56,189,248,0.35);">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-info" id="internPosterTitle">Poster</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center p-2 bg-dark">
+                <img id="internPosterImg" src="" alt="Poster Full View" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function escapeInternHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function openInternPoster(src, title) {
+        document.getElementById('internPosterImg').src = src;
+        document.getElementById('internPosterTitle').textContent = title;
+        $('#internPosterModal').modal('show');
+    }
+
+    function openInternDetails(btn) {
+        const data = JSON.parse(btn.getAttribute('data-intern'));
+        document.getElementById('iDetTitle').textContent = data.title;
+        const badge = document.getElementById('iDetStatusBadge');
+        badge.textContent = data.status;
+        badge.className = 'intern-badge-status ' + (data.isOpen ? 'is-open' : 'is-closed');
+        document.getElementById('iDetPosterImg').src = data.poster;
+        document.getElementById('iDetDescription').innerHTML = escapeInternHtml(data.description).replace(/\r?\n/g, '<br>');
+
+        const regBtn = document.getElementById('iDetRegBtn');
+        regBtn.href = data.regHref;
+        regBtn.textContent = data.regText;
+
+        const plansSection = document.getElementById('iDetPlansSection');
+        const plansGrid = document.getElementById('iDetPlansGrid');
+        plansGrid.innerHTML = '';
+        if (Array.isArray(data.plans) && data.plans.length > 0) {
+            plansSection.classList.remove('d-none');
+            data.plans.forEach(p => {
+                const cleanAmount = String(p.amount || '').replace(/^[₹Rs.\s]+/i, '');
+                const card = document.createElement('div');
+                card.className = 'details-plan-card';
+                card.innerHTML = `
+                    <div class="plan-title">${escapeInternHtml(p.label)}</div>
+                    <div class="plan-price">₹${escapeInternHtml(cleanAmount)}</div>
+                `;
+                plansGrid.appendChild(card);
+            });
+        } else {
+            plansSection.classList.add('d-none');
+        }
+
+        $('#internDetailsModal').modal('show');
+    }
+</script>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
@@ -359,6 +710,10 @@ $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
             .container {
                 max-width: 3070px;
                 margin: auto;
+            }
+            #internGridContainer,
+            #internDetailsModal .container {
+                max-width: 1220px;
             }
 
             .row {

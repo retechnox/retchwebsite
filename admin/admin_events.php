@@ -19,6 +19,7 @@ $pdo->exec("
         event_datetime DATETIME NOT NULL,
         venue_mode VARCHAR(150) DEFAULT 'Online / Offline',
         available_seats INT NOT NULL DEFAULT 0,
+        payment_plans TEXT DEFAULT NULL,
         poster_image VARCHAR(255) DEFAULT NULL,
         poster_data MEDIUMTEXT DEFAULT NULL,
         register_link VARCHAR(500) DEFAULT NULL,
@@ -26,6 +27,12 @@ $pdo->exec("
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 ");
+
+// Safe migration for existing tables missing payment_plans
+$hasPaymentPlansCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'payment_plans'")->fetch();
+if (!$hasPaymentPlansCol) {
+    $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN payment_plans TEXT DEFAULT NULL AFTER available_seats");
+}
 
 $successMsg = '';
 $errorMsg = '';
@@ -104,6 +111,44 @@ function normalizeEventDateTime(string $raw): string
     return $dt ? $dt->format('Y-m-d H:i:s') : date('Y-m-d H:i:s');
 }
 
+function parsePaymentPlansFromPost(array $post): ?string
+{
+    $labels = $post['plan_label'] ?? [];
+    $amounts = $post['plan_amount'] ?? [];
+    if (!is_array($labels) || !is_array($amounts)) {
+        return null;
+    }
+
+    $plans = [];
+    $count = max(count($labels), count($amounts));
+    for ($i = 0; $i < $count; $i++) {
+        $label = trim((string)($labels[$i] ?? ''));
+        $amount = trim((string)($amounts[$i] ?? ''));
+        if ($label !== '' || $amount !== '') {
+            $plans[] = [
+                'label' => $label !== '' ? $label : 'Standard Plan',
+                'amount' => $amount
+            ];
+        }
+    }
+
+    return !empty($plans) ? json_encode($plans, JSON_UNESCAPED_UNICODE) : null;
+}
+
+function decodePaymentPlans(?string $raw): array
+{
+    if (!$raw) {
+        return [];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+    return array_values(array_filter($decoded, function ($item) {
+        return is_array($item) && (trim((string)($item['label'] ?? '')) !== '' || trim((string)($item['amount'] ?? '')) !== '');
+    }));
+}
+
 // Handle Add Event
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     $title = trim($_POST['title'] ?? '');
@@ -112,6 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     $eventDatetime = normalizeEventDateTime($_POST['event_datetime'] ?? '');
     $venueMode = trim($_POST['venue_mode'] ?? 'Online / Offline');
     $availableSeats = max(0, (int)($_POST['available_seats'] ?? 0));
+    $paymentPlansJson = parsePaymentPlansFromPost($_POST);
     $registerLink = trim($_POST['register_link'] ?? '');
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
 
@@ -121,8 +167,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     if ($errorMsg === '' && $title !== '' && $description !== '') {
         $stmt = $pdo->prepare("
             INSERT INTO upcoming_events
-                (title, category, description, event_datetime, venue_mode, available_seats, poster_image, poster_data, register_link, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $stmt->execute([
             $title,
@@ -131,6 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
             $eventDatetime,
             $venueMode,
             $availableSeats,
+            $paymentPlansJson,
             $posterPath,
             $posterData,
             $registerLink !== '' ? $registerLink : null,
@@ -151,6 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
     $eventDatetime = normalizeEventDateTime($_POST['event_datetime'] ?? '');
     $venueMode = trim($_POST['venue_mode'] ?? 'Online / Offline');
     $availableSeats = max(0, (int)($_POST['available_seats'] ?? 0));
+    $paymentPlansJson = parsePaymentPlansFromPost($_POST);
     $registerLink = trim($_POST['register_link'] ?? '');
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
 
@@ -173,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
             $stmt = $pdo->prepare("
                 UPDATE upcoming_events
                 SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                    available_seats = ?, poster_image = ?, poster_data = ?, register_link = ?, status = ?
+                    available_seats = ?, payment_plans = ?, poster_image = ?, poster_data = ?, register_link = ?, status = ?
                 WHERE id = ?
             ");
             $stmt->execute([
@@ -183,6 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $eventDatetime,
                 $venueMode,
                 $availableSeats,
+                $paymentPlansJson,
                 $newPosterPath,
                 $newPosterData,
                 $registerLink !== '' ? $registerLink : null,
@@ -193,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
             $stmt = $pdo->prepare("
                 UPDATE upcoming_events
                 SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                    available_seats = ?, register_link = ?, status = ?
+                    available_seats = ?, payment_plans = ?, register_link = ?, status = ?
                 WHERE id = ?
             ");
             $stmt->execute([
@@ -203,6 +252,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $eventDatetime,
                 $venueMode,
                 $availableSeats,
+                $paymentPlansJson,
                 $registerLink !== '' ? $registerLink : null,
                 $status,
                 $id
@@ -289,10 +339,34 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
         }
         .event-thumb {
             width: 100%;
-            height: 180px;
-            object-fit: cover;
+            height: auto;
+            max-height: 240px;
+            object-fit: contain;
             border-radius: 10px 10px 0 0;
             background-color: #05080f;
+            padding: 8px;
+        }
+        .payment-plan-builder {
+            background-color: #071222;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .payment-plan-row {
+            background-color: #0d1f38;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .fee-chip {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #e0f2fe;
+            border-radius: 8px;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            margin: 2px 4px 2px 0;
         }
         .badge-light-blue {
             background-color: rgba(56, 189, 248, 0.16);
@@ -387,6 +461,27 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         <input type="text" class="form-control" id="register_link" name="register_link" placeholder="e.g. all_internship.php or https://...">
                     </div>
                     <div class="col-12">
+                        <label class="form-label d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span><i class="fas fa-rupee-sign text-info me-1"></i> Payment / Package Boxes (Optional — Add 1, 2, 3, 4+ boxes)</span>
+                            <button type="button" class="btn btn-sm btn-outline-info" onclick="addPaymentRow('addPlansContainer')">
+                                <i class="fas fa-plus me-1"></i> Add Payment Box
+                            </button>
+                        </label>
+                        <div class="payment-plan-builder" id="addPlansContainer">
+                            <div class="row g-2 align-items-center payment-plan-row mb-2">
+                                <div class="col-md-7">
+                                    <input type="text" class="form-control form-control-sm" name="plan_label[]" placeholder="For What (e.g. Online 1 Week / Internship + Workshop)">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control form-control-sm" name="plan_amount[]" placeholder="Amount ₹ (e.g. 799)">
+                                </div>
+                                <div class="col-md-1 text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removePaymentRow(this)" title="Remove"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
                         <label for="description" class="form-label">Event Details & Highlights *</label>
                         <textarea class="form-control" id="description" name="description" rows="3" placeholder="Mention topics covered, eligibility, certification, and schedule..." required></textarea>
                     </div>
@@ -417,6 +512,7 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                             $posterSrc = '../img/card_events.jpg';
                         }
                         $dtValue = date('Y-m-d', strtotime($ev['event_datetime']));
+                        $evPlans = decodePaymentPlans($ev['payment_plans'] ?? null);
                     ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="panel-card h-100 d-flex flex-column">
@@ -441,7 +537,16 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                     <i class="fas fa-chair me-1"></i>
                                     Available Seats: <strong><?php echo (int)$ev['available_seats']; ?></strong>
                                 </p>
-                                <p class="small text-secondary flex-grow-1"><?php echo nl2br(htmlspecialchars($ev['description'])); ?></p>
+                                <?php if (!empty($evPlans)): ?>
+                                    <div class="mb-2">
+                                        <?php foreach ($evPlans as $p): ?>
+                                            <span class="fee-chip">
+                                                <?php echo htmlspecialchars($p['label']); ?>: <strong>₹<?php echo htmlspecialchars(ltrim($p['amount'], '₹Rs. ')); ?></strong>
+                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                                <p class="small text-secondary flex-grow-1" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"><?php echo htmlspecialchars($ev['description']); ?></p>
                                 <div class="d-flex gap-2 mt-2">
                                     <button type="button" class="btn btn-outline-info btn-sm flex-grow-1"
                                         data-bs-toggle="modal" data-bs-target="#editEventModal<?php echo (int)$ev['id']; ?>">
@@ -512,6 +617,32 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                                 <input type="text" class="form-control" name="register_link" value="<?php echo htmlspecialchars($ev['register_link'] ?? ''); ?>">
                                             </div>
                                             <div class="col-12">
+                                                <label class="form-label d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                    <span><i class="fas fa-rupee-sign text-info me-1"></i> Payment / Package Boxes</span>
+                                                    <button type="button" class="btn btn-sm btn-outline-info" onclick="addPaymentRow('editPlansContainer<?php echo (int)$ev['id']; ?>')">
+                                                        <i class="fas fa-plus me-1"></i> Add Payment Box
+                                                    </button>
+                                                </label>
+                                                <div class="payment-plan-builder" id="editPlansContainer<?php echo (int)$ev['id']; ?>">
+                                                    <?php
+                                                        $modalPlans = !empty($evPlans) ? $evPlans : [['label' => '', 'amount' => '']];
+                                                        foreach ($modalPlans as $mp):
+                                                    ?>
+                                                        <div class="row g-2 align-items-center payment-plan-row mb-2">
+                                                            <div class="col-md-7">
+                                                                <input type="text" class="form-control form-control-sm" name="plan_label[]" value="<?php echo htmlspecialchars($mp['label'] ?? ''); ?>" placeholder="For What (e.g. Online 1 Week)">
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <input type="text" class="form-control form-control-sm" name="plan_amount[]" value="<?php echo htmlspecialchars($mp['amount'] ?? ''); ?>" placeholder="Amount ₹ (e.g. 799)">
+                                                            </div>
+                                                            <div class="col-md-1 text-end">
+                                                                <button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removePaymentRow(this)" title="Remove"><i class="fas fa-times"></i></button>
+                                                            </div>
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
                                                 <label class="form-label">Details</label>
                                                 <textarea class="form-control" name="description" rows="3" required><?php echo htmlspecialchars($ev['description']); ?></textarea>
                                             </div>
@@ -531,6 +662,36 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addPaymentRow(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const row = document.createElement('div');
+            row.className = 'row g-2 align-items-center payment-plan-row mb-2';
+            row.innerHTML = `
+                <div class="col-md-7">
+                    <input type="text" class="form-control form-control-sm" name="plan_label[]" placeholder="For What (e.g. 2 Weeks Internship + Workshop)">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm" name="plan_amount[]" placeholder="Amount ₹ (e.g. 999)">
+                </div>
+                <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removePaymentRow(this)" title="Remove"><i class="fas fa-times"></i></button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function removePaymentRow(btn) {
+            const container = btn.closest('.payment-plan-builder');
+            const rows = container.querySelectorAll('.payment-plan-row');
+            if (rows.length > 1) {
+                btn.closest('.payment-plan-row').remove();
+            } else {
+                btn.closest('.payment-plan-row').querySelectorAll('input').forEach(i => i.value = '');
+            }
+        }
+    </script>
 </body>
 
 </html>

@@ -12,6 +12,7 @@ $pdo->exec("
         event_datetime DATETIME NOT NULL,
         venue_mode VARCHAR(150) DEFAULT 'Online / Offline',
         available_seats INT NOT NULL DEFAULT 0,
+        payment_plans TEXT DEFAULT NULL,
         poster_image VARCHAR(255) DEFAULT NULL,
         poster_data MEDIUMTEXT DEFAULT NULL,
         register_link VARCHAR(500) DEFAULT NULL,
@@ -19,6 +20,25 @@ $pdo->exec("
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 ");
+
+$hasPaymentPlansCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'payment_plans'")->fetch();
+if (!$hasPaymentPlansCol) {
+    $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN payment_plans TEXT DEFAULT NULL AFTER available_seats");
+}
+
+function decodeEventPlans(?string $raw): array
+{
+    if (!$raw) {
+        return [];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+    return array_values(array_filter($decoded, function ($item) {
+        return is_array($item) && (trim((string)($item['label'] ?? '')) !== '' || trim((string)($item['amount'] ?? '')) !== '');
+    }));
+}
 
 $stmt = $pdo->query("
     SELECT * FROM upcoming_events
@@ -344,63 +364,73 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             box-shadow: 0 20px 45px rgba(14, 165, 233, 0.2);
         }
 
+        .event-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px 8px;
+            background: #071222;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+        }
+
         .poster-wrap {
             position: relative;
-            background-color: #04070e;
+            background-color: #071222;
+            padding: 10px 12px 6px;
             overflow: hidden;
             cursor: pointer;
         }
 
         .poster-wrap img {
             width: 100%;
-            height: 240px;
-            object-fit: cover;
+            height: auto;
+            max-height: 360px;
+            object-fit: contain;
             display: block;
-            transition: transform 0.35s ease;
+            border-radius: 10px;
+            background: #ffffff;
+            transition: transform 0.3s ease;
         }
 
         .poster-wrap:hover img {
-            transform: scale(1.04);
+            transform: scale(1.02);
         }
 
         .poster-zoom-hint {
             position: absolute;
-            bottom: 10px;
-            right: 10px;
-            background: rgba(5, 10, 20, 0.8);
+            bottom: 12px;
+            right: 18px;
+            background: rgba(5, 10, 20, 0.86);
             color: var(--rtx-white);
-            border: 1px solid rgba(56, 189, 248, 0.4);
+            border: 1px solid rgba(56, 189, 248, 0.55);
             border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 0.72rem;
+            padding: 3px 10px;
+            font-size: 0.7rem;
             display: inline-flex;
             align-items: center;
             gap: 5px;
         }
 
         .event-badge-cat {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            background: rgba(5, 10, 20, 0.85);
+            background: rgba(56, 189, 248, 0.14);
             color: var(--rtx-light-blue);
-            border: 1px solid var(--rtx-light-blue);
-            padding: 4px 12px;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            padding: 4px 11px;
             border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
+            font-size: 0.7rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
         }
 
         .event-badge-seats {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            padding: 4px 12px;
+            padding: 4px 11px;
             border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
         .seats-open {
@@ -420,96 +450,134 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         .event-body {
-            padding: 22px;
+            padding: 16px 18px 18px;
             display: flex;
             flex-direction: column;
             flex-grow: 1;
         }
 
         .event-title {
-            font-size: 1.25rem;
+            font-size: 1.06rem;
             font-weight: 700;
             color: var(--rtx-white);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+            line-height: 1.35;
         }
 
         .event-meta {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 14px;
-            font-size: 0.88rem;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin-bottom: 12px;
+            font-size: 0.82rem;
             color: #cbd5e1;
         }
 
         .event-meta i {
             color: var(--rtx-light-blue);
-            width: 18px;
+            width: 16px;
         }
 
-        /* Countdown Timer */
+        /* Compact Countdown Timer */
         .countdown-box {
             background-color: #050a14;
             border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 12px;
-            padding: 12px 10px;
-            margin-bottom: 15px;
+            border-radius: 10px;
+            padding: 9px 8px;
+            margin-bottom: 12px;
         }
 
         .countdown-label {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.9px;
             color: var(--rtx-light-blue);
             text-align: center;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 600;
         }
 
         .countdown-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
+            gap: 6px;
             text-align: center;
         }
 
         .time-unit {
             background-color: var(--rtx-navy);
             border: 1px solid rgba(56, 189, 248, 0.2);
-            border-radius: 8px;
-            padding: 6px 4px;
+            border-radius: 7px;
+            padding: 5px 3px;
         }
 
         .time-unit .num {
             display: block;
-            font-size: 1.15rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--rtx-white);
-            line-height: 1.2;
+            line-height: 1.15;
         }
 
         .time-unit .lbl {
             display: block;
-            font-size: 0.65rem;
+            font-size: 0.6rem;
             color: #93c5fd;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
 
         .countdown-ended {
             text-align: center;
             color: #93c5fd;
-            font-size: 0.88rem;
+            font-size: 0.82rem;
             font-weight: 600;
-            padding: 8px 0;
+            padding: 6px 0;
         }
 
-        .event-desc {
+        .event-desc-preview {
             color: #cbd5e1;
-            font-size: 0.9rem;
-            line-height: 1.65;
-            margin-bottom: 18px;
-            flex-grow: 1;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Compact Payment Boxes on Card */
+        .payment-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .payment-mini-box {
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 7px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .payment-mini-label {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            line-height: 1.25;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .payment-mini-price {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
         }
 
         .seats-bar-row {
@@ -519,9 +587,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background: rgba(19, 47, 81, 0.6);
             border: 1px solid rgba(56, 189, 248, 0.25);
             border-radius: 10px;
-            padding: 9px 14px;
-            margin-bottom: 16px;
-            font-size: 0.88rem;
+            padding: 7px 12px;
+            margin-top: auto;
+            margin-bottom: 12px;
+            font-size: 0.82rem;
         }
 
         .seats-bar-row strong {
@@ -530,8 +599,29 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .event-actions {
             display: flex;
-            gap: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
             align-items: center;
+        }
+
+        .btn-details {
+            flex: 1 1 100%;
+            background: #ffffff;
+            border: 1px solid #ffffff;
+            color: #050a14;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 9px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.22s ease;
+        }
+
+        .btn-details:hover {
+            background: var(--rtx-light-blue);
+            border-color: var(--rtx-light-blue);
+            color: #050a14;
         }
 
         .btn-register {
@@ -540,7 +630,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border: 1px solid #38bdf8;
             color: #ffffff;
             font-weight: 600;
-            padding: 10px 14px;
+            font-size: 0.86rem;
+            padding: 9px 12px;
             border-radius: 10px;
             text-align: center;
             text-decoration: none;
@@ -564,7 +655,8 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border: 1px solid rgba(56, 189, 248, 0.45);
             color: var(--rtx-light-blue);
             font-weight: 600;
-            padding: 10px 14px;
+            font-size: 0.86rem;
+            padding: 9px 13px;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.25s ease;
@@ -576,6 +668,91 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .btn-share:hover {
             background-color: var(--rtx-light-blue);
             color: var(--rtx-black);
+        }
+
+        /* Big Full-Page Details Modal */
+        .details-fullscreen-modal .modal-content {
+            background: linear-gradient(180deg, #071222 0%, #050a14 100%);
+            border: none;
+            border-radius: 0;
+            min-height: 100vh;
+        }
+
+        .details-topbar {
+            background: rgba(12, 29, 51, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .details-poster-box {
+            background: #0c1d33;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .details-poster-box img {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .details-info-panel {
+            background: rgba(12, 29, 51, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .details-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .details-plan-card {
+            background: #050a14;
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .details-plan-card:hover,
+        .details-plan-card.selected {
+            border-color: var(--rtx-light-blue);
+            background: rgba(14, 165, 233, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .details-plan-card .plan-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+        }
+
+        .details-plan-card .plan-price {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
+        }
+
+        .details-full-desc {
+            color: #e2e8f0;
+            font-size: 0.96rem;
+            line-height: 1.8;
+            white-space: normal;
         }
 
         .empty-state {
@@ -800,14 +977,37 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                             $defaultWa = 'https://wa.me/+916238795437?text=' . rawurlencode("Hi Retechnox, I want to register for: " . $ev['title'] . " (" . $formattedDate . ")");
                             $regUrl = !empty($ev['register_link']) ? $ev['register_link'] : $defaultWa;
+                            $evPlans = decodeEventPlans($ev['payment_plans'] ?? null);
+                            $eventPayload = [
+                                'id' => $eventId,
+                                'title' => $ev['title'],
+                                'category' => $ev['category'],
+                                'date' => $formattedDate,
+                                'dateLabel' => $hasTime ? 'Date & Time' : 'Date',
+                                'isoDate' => $isoDate,
+                                'venue' => $ev['venue_mode'] ?: 'Online / Offline',
+                                'seats' => $seats,
+                                'seatLabel' => $seatLabel,
+                                'seatClass' => $seatClass,
+                                'isClosed' => $isClosed,
+                                'poster' => $posterSrc,
+                                'description' => $ev['description'],
+                                'regUrl' => $regUrl,
+                                'isDefaultWa' => empty($ev['register_link']),
+                                'plans' => $evPlans
+                            ];
+                            $payloadJson = htmlspecialchars(json_encode($eventPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
                         ?>
                         <div class="col-12 col-md-6 col-lg-4 event-item" id="event-<?php echo $eventId; ?>" data-category="<?php echo htmlspecialchars($ev['category']); ?>">
                             <article class="event-card">
-                                <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>')">
-                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster" loading="lazy" decoding="async">
+                                <div class="event-card-top">
                                     <span class="event-badge-cat"><?php echo htmlspecialchars($ev['category']); ?></span>
                                     <span class="event-badge-seats <?php echo $seatClass; ?>"><?php echo htmlspecialchars($seatLabel); ?></span>
-                                    <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> View Poster</span>
+                                </div>
+
+                                <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>')">
+                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster" loading="lazy" decoding="async">
+                                    <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
                                 </div>
 
                                 <div class="event-body">
@@ -820,12 +1020,12 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <div>
                                             <i class="fas fa-map-marker-alt"></i>
-                                            <strong>Mode / Venue:</strong> <?php echo htmlspecialchars($ev['venue_mode'] ?: 'Online / Offline'); ?>
+                                            <strong>Mode:</strong> <?php echo htmlspecialchars($ev['venue_mode'] ?: 'Online / Offline'); ?>
                                         </div>
                                     </div>
 
                                     <div class="countdown-box" data-countdown="<?php echo htmlspecialchars($isoDate); ?>">
-                                        <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
+                                        <div class="countdown-label"><i class="far fa-clock me-1"></i> Starts In</div>
                                         <div class="countdown-grid">
                                             <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
                                             <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
@@ -834,7 +1034,18 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                     </div>
 
-                                    <p class="event-desc"><?php echo nl2br(htmlspecialchars($ev['description'])); ?></p>
+                                    <p class="event-desc-preview"><?php echo htmlspecialchars($ev['description']); ?></p>
+
+                                    <?php if (!empty($evPlans)): ?>
+                                        <div class="payment-mini-grid">
+                                            <?php foreach ($evPlans as $p): ?>
+                                                <div class="payment-mini-box">
+                                                    <span class="payment-mini-label"><?php echo htmlspecialchars($p['label']); ?></span>
+                                                    <span class="payment-mini-price">₹<?php echo htmlspecialchars(ltrim($p['amount'], '₹Rs. ')); ?></span>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <div class="seats-bar-row">
                                         <span><i class="fas fa-chair text-info me-1"></i> Available Seats</span>
@@ -844,6 +1055,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </div>
 
                                     <div class="event-actions">
+                                        <button type="button" class="btn-details" onclick="openDetailsModal(this)" data-event="<?php echo $payloadJson; ?>">
+                                            <i class="fas fa-info-circle me-1"></i> More Details
+                                        </button>
+
                                         <?php if ($isClosed): ?>
                                             <a href="#" class="btn-register disabled">Registration Closed</a>
                                         <?php else: ?>
@@ -869,6 +1084,80 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <?php endif; ?>
         </div>
     </main>
+
+    <!-- Big Full-Page Event Details Modal -->
+    <div class="modal fade details-fullscreen-modal" id="eventDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content">
+                <div class="details-topbar">
+                    <div class="container d-flex justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="event-badge-cat" id="detCategoryBadge">Category</span>
+                            <span class="event-badge-seats seats-open" id="detSeatsBadge">Seats Open</span>
+                        </div>
+                        <button type="button" class="btn btn-light btn-sm fw-bold px-3 py-2" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Close
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="container">
+                        <div class="row g-4 align-items-start">
+                            <div class="col-lg-5">
+                                <div class="details-poster-box mb-3">
+                                    <img id="detPosterImg" src="" alt="Full Event Poster" onclick="openPosterModal(this.src, document.getElementById('detTitle').textContent)">
+                                    <div class="small text-info mt-2"><i class="fas fa-search-plus me-1"></i> Click poster to zoom</div>
+                                </div>
+                                <div class="countdown-box" id="detCountdownBox" data-countdown="">
+                                    <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
+                                    <div class="countdown-grid">
+                                        <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
+                                        <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
+                                        <div class="time-unit"><span class="num cd-mins">00</span><span class="lbl">Min</span></div>
+                                        <div class="time-unit"><span class="num cd-secs">00</span><span class="lbl">Sec</span></div>
+                                    </div>
+                                </div>
+                                <div class="seats-bar-row">
+                                    <span><i class="fas fa-chair text-info me-1"></i> Available Seats</span>
+                                    <strong id="detSeatsText">0</strong>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="details-info-panel">
+                                    <h2 class="text-white fw-bold mb-3" id="detTitle">Event Title</h2>
+                                    <div class="event-meta mb-3">
+                                        <div><i class="far fa-calendar-alt"></i> <strong id="detDateLabel">Date:</strong> <span id="detDateValue"></span></div>
+                                        <div><i class="fas fa-map-marker-alt"></i> <strong>Mode / Venue:</strong> <span id="detVenue"></span></div>
+                                    </div>
+
+                                    <div id="detPlansSection" class="mb-4 d-none">
+                                        <h5 class="text-info fw-bold mb-2"><i class="fas fa-rupee-sign me-1"></i> Payment &amp; Package Options</h5>
+                                        <p class="small text-light opacity-75 mb-2">Select a package box below or register directly:</p>
+                                        <div class="details-plan-grid" id="detPlansGrid"></div>
+                                    </div>
+
+                                    <h5 class="text-info fw-bold mb-2"><i class="fas fa-align-left me-1"></i> Complete Program Details</h5>
+                                    <div class="details-full-desc mb-4" id="detDescription"></div>
+
+                                    <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary">
+                                        <a id="detRegisterBtn" href="#" target="_blank" class="btn-register px-4 py-2">
+                                            <i class="fas fa-ticket-alt me-1"></i> Register Now
+                                        </a>
+                                        <button type="button" id="detShareBtn" class="btn-share px-4 py-2">
+                                            <i class="fas fa-share-alt"></i> Share
+                                        </button>
+                                        <button type="button" class="btn btn-outline-light px-4 py-2" data-bs-dismiss="modal">
+                                            <i class="fas fa-times me-1"></i> Close
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Poster Lightbox Modal -->
     <div class="modal fade" id="posterModal" tabindex="-1" aria-hidden="true">
@@ -1047,6 +1336,96 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             document.getElementById('posterModalImg').src = src;
             document.getElementById('posterModalTitle').textContent = title;
             const modal = new bootstrap.Modal(document.getElementById('posterModal'));
+            modal.show();
+        }
+
+        // Big Full-Page Details Modal
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function openDetailsModal(btn) {
+            const data = JSON.parse(btn.getAttribute('data-event'));
+            document.getElementById('detCategoryBadge').textContent = data.category;
+            const seatsBadge = document.getElementById('detSeatsBadge');
+            seatsBadge.textContent = data.seatLabel;
+            seatsBadge.className = 'event-badge-seats ' + data.seatClass;
+            document.getElementById('detPosterImg').src = data.poster;
+            document.getElementById('detTitle').textContent = data.title;
+            document.getElementById('detDateLabel').textContent = data.dateLabel + ':';
+            document.getElementById('detDateValue').textContent = data.date;
+            document.getElementById('detVenue').textContent = data.venue;
+            document.getElementById('detSeatsText').textContent = data.isClosed ? '0 Remaining' : (data.seats + ' Seats Available');
+            document.getElementById('detDescription').innerHTML = escapeHtmlText(data.description).replace(/\r?\n/g, '<br>');
+
+            // Countdown inside modal
+            const detCd = document.getElementById('detCountdownBox');
+            detCd.innerHTML = `
+                <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
+                <div class="countdown-grid">
+                    <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
+                    <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
+                    <div class="time-unit"><span class="num cd-mins">00</span><span class="lbl">Min</span></div>
+                    <div class="time-unit"><span class="num cd-secs">00</span><span class="lbl">Sec</span></div>
+                </div>
+            `;
+            detCd.setAttribute('data-countdown', data.isoDate);
+            updateCountdowns();
+
+            // Register & Share buttons
+            const regBtn = document.getElementById('detRegisterBtn');
+            if (data.isClosed) {
+                regBtn.className = 'btn-register disabled px-4 py-2';
+                regBtn.removeAttribute('href');
+                regBtn.textContent = 'Registration Closed';
+            } else {
+                regBtn.className = 'btn-register px-4 py-2';
+                regBtn.href = data.regUrl;
+                regBtn.innerHTML = '<i class="fas fa-ticket-alt me-1"></i> Register Now';
+            }
+
+            // Payment Plan Boxes
+            const plansSection = document.getElementById('detPlansSection');
+            const plansGrid = document.getElementById('detPlansGrid');
+            plansGrid.innerHTML = '';
+            if (Array.isArray(data.plans) && data.plans.length > 0) {
+                plansSection.classList.remove('d-none');
+                data.plans.forEach((plan, idx) => {
+                    const cleanAmount = String(plan.amount || '').replace(/^[₹Rs.\s]+/i, '');
+                    const card = document.createElement('div');
+                    card.className = 'details-plan-card' + (idx === 0 ? ' selected' : '');
+                    card.innerHTML = `
+                        <div class="plan-title">${escapeHtmlText(plan.label)}</div>
+                        <div class="plan-price">₹${escapeHtmlText(cleanAmount)}</div>
+                    `;
+                    card.addEventListener('click', () => {
+                        plansGrid.querySelectorAll('.details-plan-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        if (!data.isClosed && data.isDefaultWa) {
+                            const waMsg = `Hi Retechnox, I want to register for: ${data.title} (${data.date}) - Package: ${plan.label} (₹${cleanAmount})`;
+                            regBtn.href = 'https://wa.me/+916238795437?text=' + encodeURIComponent(waMsg);
+                        }
+                    });
+                    plansGrid.appendChild(card);
+                });
+                if (!data.isClosed && data.isDefaultWa) {
+                    const first = data.plans[0];
+                    const cleanFirst = String(first.amount || '').replace(/^[₹Rs.\s]+/i, '');
+                    regBtn.href = 'https://wa.me/+916238795437?text=' + encodeURIComponent(`Hi Retechnox, I want to register for: ${data.title} (${data.date}) - Package: ${first.label} (₹${cleanFirst})`);
+                }
+            } else {
+                plansSection.classList.add('d-none');
+            }
+
+            document.getElementById('detShareBtn').onclick = () => {
+                shareEvent(data.id, data.title, data.date, data.seats);
+            };
+
+            const modal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
             modal.show();
         }
 
