@@ -94,6 +94,13 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
         body {
             font-family: 'Poppins', sans-serif;
             background-color: #ffffff;
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0) 36%),
+                radial-gradient(circle at 88% 45%, rgba(14, 165, 233, 0.11) 0%, rgba(255, 255, 255, 0) 40%),
+                linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+            background-attachment: fixed;
             color: var(--rtx-white);
             margin: 0;
         }
@@ -266,9 +273,9 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
         }
 
-        /* Hero Section — Heading Inside Dark Blue Check-Grid Showcase Box on White Page */
+        /* Hero Section — Heading Inside Dark Blue Check-Grid Showcase Box on White Light-Blue Pattern Page */
         .events-hero {
-            background: #ffffff;
+            background: transparent;
             padding: 36px 16px 24px;
             text-align: center;
         }
@@ -353,10 +360,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             font-weight: 700;
         }
 
-        /* Events Grid & Dark Blue Cards on White Page */
+        /* Events Grid & Dark Blue Cards on White Light-Blue Pattern Page */
         .events-section {
             padding: 36px 0 80px;
-            background: #ffffff;
+            background: transparent;
         }
 
         .event-card {
