@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="img/hero_3d_internship.jpg" fetchpriority="high">
+    <link rel="preload" as="image" href="img/hero_anim_internships.jpg" fetchpriority="high">
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -596,6 +596,47 @@
             animation: floatBadgeA 5.1s ease-in-out infinite alternate;
         }
 
+        .hero-float-orb.orb-top {
+            top: 14px;
+            left: 56%;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--rtx-white);
+            color: var(--rtx-dark-blue);
+            border: 2px solid var(--rtx-light-blue);
+            box-shadow: 0 12px 26px rgba(56, 189, 248, 0.35);
+            animation: floatBadgeC 4.9s ease-in-out infinite alternate;
+        }
+
+        .hero-float-orb.orb-mr {
+            top: 52%;
+            right: -6px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.22);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: var(--rtx-white);
+            border: 1.5px solid rgba(56, 189, 248, 0.85);
+            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+            animation: floatBadgeA 5.6s ease-in-out infinite alternate;
+        }
+
+        .hero-float-orb.orb-ml {
+            top: 48%;
+            left: -4px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rtx-dark-blue), var(--rtx-black));
+            color: var(--rtx-light-blue);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 12px 24px rgba(5, 10, 20, 0.65);
+            animation: floatBadgeC 4.2s ease-in-out infinite alternate-reverse;
+        }
+
         @keyframes floatBadgeA {
             0% { transform: translateY(0px); }
             100% { transform: translateY(-11px); }
@@ -604,6 +645,11 @@
         @keyframes floatBadgeB {
             0% { transform: translateY(-6px); }
             100% { transform: translateY(9px); }
+        }
+
+        @keyframes floatBadgeC {
+            0% { transform: translate(0px, 4px) scale(0.97); }
+            100% { transform: translate(6px, -9px) scale(1.05); }
         }
 
         .hero-spark {
@@ -940,6 +986,27 @@
             .hero-float-orb.orb-bl {
                 bottom: 24px;
                 left: 8px;
+            }
+            .hero-float-orb.orb-top {
+                top: 4px;
+                left: 54%;
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            .hero-float-orb.orb-mr {
+                top: 48%;
+                right: 4px;
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            .hero-float-orb.orb-ml {
+                top: 46%;
+                left: 4px;
+                width: 30px;
+                height: 30px;
+                font-size: 0.78rem;
             }
             .hero-panel {
                 width: 100%;
@@ -2184,10 +2251,13 @@
                             <span class="hero-spark s3"></span>
                             <span class="hero-spark s4"></span>
                             <span class="hero-float-badge badge-tl"><i class="fas fa-code"></i> Hands-On Projects</span>
+                            <span class="hero-float-orb orb-top"><i class="fas fa-thumbs-up"></i></span>
                             <span class="hero-float-orb orb-tr"><i class="fas fa-microchip"></i></span>
+                            <span class="hero-float-orb orb-mr"><i class="fas fa-laptop-code"></i></span>
+                            <span class="hero-float-orb orb-ml"><i class="fas fa-users"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-rocket"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> Verified Certificate</span>
-                            <img src="img/hero_3d_internship.jpg" class="hero-3d-img" alt="Retechnox 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
+                            <img src="img/hero_anim_internships.jpg" class="hero-3d-img" alt="Retechnox 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -2229,10 +2299,13 @@
                             <span class="hero-spark s3"></span>
                             <span class="hero-spark s4"></span>
                             <span class="hero-float-badge badge-tl"><i class="fas fa-video"></i> Live &amp; Recorded</span>
+                            <span class="hero-float-orb orb-top"><i class="fas fa-award"></i></span>
                             <span class="hero-float-orb orb-tr"><i class="fas fa-graduation-cap"></i></span>
+                            <span class="hero-float-orb orb-mr"><i class="fas fa-play"></i></span>
+                            <span class="hero-float-orb orb-ml"><i class="fas fa-lightbulb"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-atom"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs</span>
-                            <img src="img/hero_3d_tuition.jpg" class="hero-3d-img" alt="Retechnox 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
+                            <img src="img/hero_anim_tuitions.jpg" class="hero-3d-img" alt="Retechnox 3D Smart Tuitions Illustration" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
