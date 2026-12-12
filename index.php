@@ -1411,7 +1411,7 @@
                 linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 28px 28px, 56px 56px, 56px 56px;
             color: var(--rtx-white);
-            padding: 76px 0;
+            padding: 50px 0 46px;
         }
 
         .internships-showcase::before,
@@ -1457,6 +1457,76 @@
 
         .internships-showcase .section-sub {
             color: #cbd5e1;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            margin-bottom: 0;
+        }
+
+        .internships-header-row {
+            display: grid;
+            grid-template-columns: 270px minmax(0, 1fr) 270px;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .internships-header-row .section-header {
+            margin: 0 auto;
+            max-width: 560px;
+        }
+
+        .internships-highlight-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            border-radius: 15px;
+            background: linear-gradient(150deg, rgba(16, 39, 68, 0.88) 0%, rgba(5, 11, 22, 0.92) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+            text-align: left;
+        }
+
+        .internships-hl-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .internships-highlight-box strong {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--rtx-white);
+            line-height: 1.2;
+        }
+
+        .internships-highlight-box span {
+            display: block;
+            font-size: 0.72rem;
+            color: #bae6fd;
+            margin-top: 2px;
+            line-height: 1.35;
+        }
+
+        @media (max-width: 1120px) {
+            .internships-header-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .internships-header-center {
+                grid-column: 1 / -1;
+                order: -1;
+                margin-bottom: 4px;
+            }
         }
 
         .marquee-shell,
@@ -1532,16 +1602,16 @@
         .internship-slide-card {
             position: relative;
             overflow: hidden;
-            width: 312px;
+            width: 300px;
             flex: 0 0 auto;
             background: linear-gradient(155deg, #102744 0%, #091629 58%, #050b16 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.85);
-            border-radius: 18px;
-            padding: 22px 20px 20px;
+            border-radius: 16px;
+            padding: 17px 18px 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
@@ -1557,9 +1627,9 @@
         }
 
         .internship-slide-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-4px);
             border-color: var(--rtx-light-blue);
-            box-shadow: 0 16px 36px rgba(56, 189, 248, 0.28);
+            box-shadow: 0 14px 32px rgba(56, 189, 248, 0.28);
         }
 
         .internship-card-head {
@@ -1567,28 +1637,28 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
 
         .internship-card-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
             background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.1));
             border: 1px solid rgba(56, 189, 248, 0.45);
             color: var(--rtx-light-blue);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: 0.92rem;
             flex-shrink: 0;
         }
 
         .internship-slide-card .card-title {
             color: var(--rtx-white);
-            font-size: 1.08rem;
+            font-size: 1.02rem;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1596,45 +1666,22 @@
 
         .internship-slide-card .card-text {
             color: #cbd5e1;
-            font-size: 0.85rem;
-            line-height: 1.58;
+            font-size: 0.82rem;
+            line-height: 1.5;
             display: -webkit-box;
-            -webkit-line-clamp: 3;
+            -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            margin-bottom: 14px;
-        }
-
-        .internship-card-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding-top: 10px;
-            margin-bottom: 12px;
-            border-top: 1px solid rgba(56, 189, 248, 0.18);
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #bae6fd;
-        }
-
-        .internship-card-meta span {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .internship-card-meta i {
-            color: var(--rtx-light-blue);
+            margin-bottom: 13px;
         }
 
         .status-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 4px 11px;
+            padding: 3px 10px;
             border-radius: 999px;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             letter-spacing: 0.2px;
             margin-bottom: 0;
@@ -1659,9 +1706,9 @@
             gap: 7px;
             width: 100%;
             text-align: center;
-            padding: 10px 14px;
-            border-radius: 11px;
-            font-size: 0.86rem;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
             font-weight: 700;
             text-decoration: none;
             transition: all 0.25s ease;
@@ -1700,58 +1747,71 @@
             .marquee-edge-btn.next {
                 right: 6px;
             }
-            .internships-showcase .section-header {
-                margin-bottom: 18px;
+            .internships-header-row {
+                gap: 8px;
+                margin-bottom: 12px;
             }
             .internships-showcase .section-heading {
-                font-size: 1.42rem;
-                margin-bottom: 6px;
+                font-size: 1.38rem;
+                margin-bottom: 4px;
             }
             .internships-showcase .section-sub {
-                font-size: 0.82rem;
-                line-height: 1.5;
+                font-size: 0.78rem;
+                line-height: 1.45;
+            }
+            .internships-highlight-box {
+                padding: 9px 10px;
+                border-radius: 11px;
+                gap: 8px;
+            }
+            .internships-hl-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 0.78rem;
+                border-radius: 8px;
+            }
+            .internships-highlight-box strong {
+                font-size: 0.72rem;
+            }
+            .internships-highlight-box span {
+                font-size: 0.63rem;
             }
             .scroll-content {
                 gap: 12px;
                 padding: 0 12px;
             }
             .internship-slide-card {
-                width: 235px;
-                padding: 14px 14px;
-                border-radius: 14px;
+                width: 228px;
+                padding: 13px 13px;
+                border-radius: 13px;
             }
             .internship-card-head {
-                margin-bottom: 10px;
+                margin-bottom: 8px;
             }
             .internship-card-icon {
-                width: 31px;
-                height: 31px;
-                font-size: 0.85rem;
-                border-radius: 9px;
+                width: 29px;
+                height: 29px;
+                font-size: 0.8rem;
+                border-radius: 8px;
             }
             .status-pill {
-                padding: 3px 9px;
-                font-size: 0.66rem;
+                padding: 2px 8px;
+                font-size: 0.64rem;
             }
             .internship-slide-card .card-title {
-                font-size: 0.94rem;
-                margin-bottom: 5px;
+                font-size: 0.9rem;
+                margin-bottom: 4px;
             }
             .internship-slide-card .card-text {
-                font-size: 0.76rem;
-                line-height: 1.45;
+                font-size: 0.74rem;
+                line-height: 1.42;
                 -webkit-line-clamp: 2;
                 margin-bottom: 10px;
             }
-            .internship-card-meta {
-                padding-top: 8px;
-                margin-bottom: 10px;
-                font-size: 0.66rem;
-            }
             .btn-card-action {
-                padding: 8px 10px;
-                font-size: 0.78rem;
-                border-radius: 9px;
+                padding: 7px 10px;
+                font-size: 0.76rem;
+                border-radius: 8px;
             }
         }
 
@@ -2513,7 +2573,7 @@
                 white-space: nowrap;
             }
             .internships-showcase {
-                padding: 36px 0 38px;
+                padding: 30px 0 32px;
             }
             .metrics-gallery-section {
                 padding: 36px 0 32px;
@@ -2958,10 +3018,30 @@
     <!-- Latest Internships Marquee -->
     <section class="internships-showcase">
         <div class="container">
-            <div class="section-header reveal">
-                <span class="section-eyebrow">Open Batches &amp; Slots</span>
-                <h2 class="section-heading text-white">Latest <span>Internships</span></h2>
-                <p class="section-sub">Browse active internship tracks and reserve your seat before batches fill up.</p>
+            <div class="internships-header-row reveal">
+                <div class="internships-highlight-box">
+                    <div class="internships-hl-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div>
+                        <strong>Hands-On Practical Learning</strong>
+                        <span>Live Google Meet &amp; Campus Labs • Evening Slots</span>
+                    </div>
+                </div>
+
+                <div class="section-header internships-header-center">
+                    <span class="section-eyebrow">Open Batches &amp; Slots</span>
+                    <h2 class="section-heading text-white">Latest <span>Internships</span></h2>
+                    <p class="section-sub">
+                        Learn hands-on through live practical sessions and earn verified ISO &amp; MSME certificates eligible for university activity points.
+                    </p>
+                </div>
+
+                <div class="internships-highlight-box">
+                    <div class="internships-hl-icon"><i class="fas fa-certificate"></i></div>
+                    <div>
+                        <strong>ISO &amp; MSME Certified</strong>
+                        <span>Verified Certificates • Activity Points Eligible</span>
+                    </div>
+                </div>
             </div>
 
             <?php
@@ -2992,23 +3072,45 @@
                 echo '<p class="text-danger text-center">Error fetching internships: ' . htmlspecialchars($e->getMessage()) . '</p>';
             }
 
-            function pickInternshipIcon($title)
+            function getInternshipMeta($title, $fallbackDesc)
             {
                 $t = strtolower((string)$title);
-                if (strpos($t, 'iot') !== false || strpos($t, 'embedded') !== false) return 'fas fa-microchip';
-                if (strpos($t, 'web') !== false || strpos($t, 'full stack') !== false) return 'fas fa-code';
-                if (strpos($t, 'autocad') !== false || strpos($t, 'cad') !== false) return 'fas fa-drafting-compass';
-                if (strpos($t, 'cyber') !== false || strpos($t, 'hack') !== false) return 'fas fa-shield-alt';
-                if (strpos($t, 'ai') !== false || strpos($t, 'ml') !== false || strpos($t, 'data') !== false) return 'fas fa-brain';
-                if (strpos($t, 'robot') !== false) return 'fas fa-robot';
-                if (strpos($t, 'python') !== false) return 'fas fa-terminal';
-                if (strpos($t, 'game') !== false || strpos($t, '3d') !== false) return 'fas fa-gamepad';
-                return 'fas fa-laptop-code';
+                if (strpos($t, 'iot') !== false || strpos($t, 'embedded') !== false) {
+                    return ['fas fa-microchip', 'Work with ESP32 & Arduino sensors, live hardware circuits, and real-time telemetry demos.'];
+                }
+                if (strpos($t, 'web') !== false || strpos($t, 'full stack') !== false) {
+                    return ['fas fa-code', 'Build responsive interfaces with HTML, CSS, JavaScript, and live website deployment.'];
+                }
+                if (strpos($t, 'autocad') !== false || strpos($t, 'cad') !== false) {
+                    return ['fas fa-drafting-compass', 'Master 2D engineering drafting, 3D modeling tools, layers, and technical blueprints.'];
+                }
+                if (strpos($t, 'cyber') !== false || strpos($t, 'hack') !== false) {
+                    return ['fas fa-shield-alt', 'Explore network scanning, ethical security testing, and live system defense workflows.'];
+                }
+                if (strpos($t, 'ai') !== false || strpos($t, 'ml') !== false || strpos($t, 'data') !== false) {
+                    return ['fas fa-brain', 'Train predictive Python models, clean real datasets, and apply practical ML workflows.'];
+                }
+                if (strpos($t, 'robot') !== false) {
+                    return ['fas fa-robot', 'Design, wire, and program smart robotic builds with live sensor integration.'];
+                }
+                if (strpos($t, 'python') !== false || strpos($t, 'c programming') !== false) {
+                    return ['fas fa-terminal', 'Practice core coding syntax to working mini-projects with live debugging walkthroughs.'];
+                }
+                if (strpos($t, 'game') !== false || strpos($t, '3d') !== false) {
+                    return ['fas fa-gamepad', 'Create interactive 3D scenes, physics logic, and playable game environments step by step.'];
+                }
+                if (strpos($t, 'ui/ux') !== false || strpos($t, 'ui / ux') !== false) {
+                    return ['fas fa-pencil-ruler', 'Craft clean wireframes, design systems, and interactive Figma prototypes from scratch.'];
+                }
+                if (strpos($t, 'may') !== false || strpos($t, 'june') !== false || strpos($t, 'schedule') !== false) {
+                    return ['fas fa-calendar-alt', 'Multi-domain summer batches covering trending tech tracks with live evening demos.'];
+                }
+                return ['fas fa-laptop-code', (string)$fallbackDesc];
             }
 
             function renderInternshipCard($row)
             {
-                $iconClass = pickInternshipIcon($row['title'] ?? '');
+                list($iconClass, $topicDesc) = getInternshipMeta($row['title'] ?? '', $row['description'] ?? '');
                 echo '<div class="internship-slide-card">';
                 echo '<div>';
                 echo '<div class="internship-card-head">';
@@ -3020,13 +3122,9 @@
                 }
                 echo '</div>';
                 echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
-                echo '<p class="card-text">' . htmlspecialchars($row['description']) . '</p>';
+                echo '<p class="card-text">' . htmlspecialchars($topicDesc) . '</p>';
                 echo '</div>';
                 echo '<div>';
-                echo '<div class="internship-card-meta">';
-                echo '<span><i class="fas fa-laptop"></i> Online &amp; Offline</span>';
-                echo '<span><i class="fas fa-certificate"></i> Certified</span>';
-                echo '</div>';
                 if ($row['status'] === 'open') {
                     echo '<a href="registerintern.php?id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register" target="_blank">Register Now <i class="fas fa-arrow-right"></i></a>';
                 } else {
