@@ -1,0 +1,1390 @@
+<?php
+/**
+ * Shared layout renderer matching upcoming_events.php design, colors,
+ * Light-Blue designer shapes backdrop, Dark-Blue check-grid header box,
+ * Dark-Blue compact cards, full uncropped posters, More Details fullscreen modal,
+ * sticky white navbar, 4-column footer, and mobile tuning.
+ *
+ * Expected $pageConfig keys:
+ *  - pageTitle (string)
+ *  - heroPill (string)
+ *  - heroTitleHtml (string)
+ *  - heroDesc (string)
+ *  - typeLabel (string)
+ *  - imagePrefix (string)
+ *  - activeNav (string)
+ *  - regUrlBuilder (callable(array): string)
+ *  - closedHref (string)
+ *  - closedText (string)
+ *  - emptyTitle (string)
+ *  - emptyDesc (string)
+ *  - items (array)
+ */
+
+if (!function_exists('decodeProgramPlans')) {
+    function decodeProgramPlans(array $row): array
+    {
+        $plans = [];
+        if (!empty($row['payment_plans'])) {
+            $decoded = json_decode((string)$row['payment_plans'], true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $item) {
+                    if (is_array($item) && (trim((string)($item['label'] ?? '')) !== '' || trim((string)($item['amount'] ?? '')) !== '')) {
+                        $plans[] = [
+                            'label' => trim((string)($item['label'] ?? 'Program Fee')),
+                            'amount' => trim((string)($item['amount'] ?? ''))
+                        ];
+                    }
+                }
+            }
+        }
+        if (empty($plans) && isset($row['amount']) && is_numeric($row['amount']) && (float)$row['amount'] > 0) {
+            $plans[] = [
+                'label' => 'Program Fee',
+                'amount' => (string)$row['amount']
+            ];
+        }
+        return $plans;
+    }
+}
+
+$cfg = $pageConfig;
+$items = $cfg['items'] ?? [];
+$activeNav = $cfg['activeNav'] ?? '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo htmlspecialchars($cfg['pageTitle']); ?> | Retechnox</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="speculationrules">
+    {
+        "prerender": [
+            {
+                "where": {
+                    "and": [
+                        { "href_matches": "/*.php*" },
+                        { "not": { "href_matches": "/admin/*" } }
+                    ]
+                },
+                "eagerness": "moderate"
+            }
+        ]
+    }
+    </script>
+    <style>
+        :root {
+            --rtx-black: #050a14;
+            --rtx-dark-blue: #0c1d33;
+            --rtx-navy: #132f51;
+            --rtx-light-blue: #38bdf8;
+            --rtx-sky: #0ea5e9;
+            --rtx-ice: #e0f2fe;
+            --rtx-white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #ffffff;
+            color: var(--rtx-white);
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Modern Designer White + Light-Blue Shapes Backdrop */
+        .rtx-bg-decor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-blob {
+            position: absolute;
+            border-radius: 58% 42% 65% 35% / 43% 57% 43% 57%;
+            pointer-events: none;
+        }
+
+        .bg-blob-1 {
+            width: 540px;
+            height: 520px;
+            top: -120px;
+            left: -130px;
+            background: radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.34) 0%, rgba(186, 230, 253, 0.38) 55%, rgba(255, 255, 255, 0) 78%);
+            animation: bgDriftA 13s ease-in-out infinite alternate;
+        }
+
+        .bg-blob-2 {
+            width: 620px;
+            height: 580px;
+            top: 22%;
+            right: -180px;
+            background: radial-gradient(circle at 45% 45%, rgba(14, 165, 233, 0.26) 0%, rgba(186, 230, 253, 0.32) 52%, rgba(255, 255, 255, 0) 76%);
+            animation: bgDriftB 15s ease-in-out infinite alternate;
+        }
+
+        .bg-blob-3 {
+            width: 520px;
+            height: 460px;
+            bottom: -140px;
+            left: 12%;
+            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(224, 242, 254, 0.4) 55%, rgba(255, 255, 255, 0) 80%);
+            animation: bgDriftA 16s ease-in-out infinite alternate-reverse;
+        }
+
+        .bg-shape-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2.5px solid rgba(14, 165, 233, 0.22);
+        }
+
+        .bg-ring-1 {
+            width: 240px;
+            height: 240px;
+            top: 15%;
+            left: 4%;
+            border-style: dashed;
+            animation: bgSpinSlow 38s linear infinite;
+        }
+
+        .bg-ring-2 {
+            width: 310px;
+            height: 310px;
+            bottom: 14%;
+            right: 5%;
+            border-color: rgba(56, 189, 248, 0.26);
+        }
+
+        .bg-squircle {
+            position: absolute;
+            border-radius: 36px;
+            background: linear-gradient(135deg, rgba(186, 230, 253, 0.42), rgba(224, 242, 254, 0.2));
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
+            transform: rotate(22deg);
+        }
+
+        .bg-sq-1 {
+            width: 150px;
+            height: 150px;
+            top: 48%;
+            left: 6%;
+            animation: bgDriftB 11s ease-in-out infinite alternate;
+        }
+
+        .bg-sq-2 {
+            width: 190px;
+            height: 110px;
+            border-radius: 999px;
+            top: 18%;
+            right: 7%;
+            transform: rotate(-26deg);
+            animation: bgDriftA 12s ease-in-out infinite alternate;
+        }
+
+        .bg-wave-svg {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: auto;
+            opacity: 0.72;
+        }
+
+        .bg-wave-top { top: 56px; }
+        .bg-wave-bottom { bottom: 0; transform: rotate(180deg); }
+
+        @keyframes bgDriftA {
+            0% { transform: translate(0px, 0px) scale(1); }
+            100% { transform: translate(22px, -18px) scale(1.06); }
+        }
+
+        @keyframes bgDriftB {
+            0% { transform: translate(0px, 0px) rotate(18deg); }
+            100% { transform: translate(-20px, 20px) rotate(28deg); }
+        }
+
+        @keyframes bgSpinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .events-hero,
+        .events-section,
+        .footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        a, button, .btn, .filter-btn, .poster-wrap {
+            touch-action: manipulation;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 40px;
+            background-color: #ffffff;
+            border-bottom: 1px solid rgba(12, 29, 51, 0.08);
+            box-shadow: 0 4px 18px rgba(5, 10, 20, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .rtx-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .rtx-brand-mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rtx-brand-mark img {
+            height: 34px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .rtx-brand-name {
+            color: #0c1d33;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
+            display: block;
+            line-height: 1.05;
+        }
+
+        .rtx-brand-sub {
+            color: #0ea5e9;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #0c1d33;
+            font-weight: 600;
+            transition: color 0.25s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: #0ea5e9;
+        }
+
+        .nav-toggle,
+        .overlay {
+            display: none;
+        }
+
+        .overlay-content {
+            position: relative;
+            top: 50%;
+            transform: translateY(-50%);
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .overlay-content a {
+            display: block;
+            font-size: 1.8em;
+            color: #ffffff;
+            margin: 12px 0;
+            text-decoration: none;
+        }
+
+        .overlay-content a:hover {
+            color: var(--rtx-light-blue);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2em;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .social-icons-mobile {
+            display: none;
+        }
+
+        @media (max-width: 1090px) {
+            .navbar { padding: 10px 16px; }
+            .nav-links { display: none; }
+            .nav-toggle {
+                display: block;
+                font-size: 1.5em;
+                cursor: pointer;
+                color: #0c1d33;
+            }
+            .rtx-brand { gap: 6px; }
+            .rtx-brand-mark img { height: 26px; }
+            .rtx-brand-name { font-size: 1.05rem; }
+            .rtx-brand-sub { font-size: 0.56rem; }
+            .overlay {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 0;
+                background: rgba(5, 10, 20, 0.96);
+                overflow: hidden;
+                z-index: 999;
+                transition: height 0.4s ease;
+            }
+            .overlay-content .social-icons-mobile {
+                margin-top: 20px;
+                display: flex;
+                gap: 20px;
+                justify-content: center;
+            }
+            .overlay-content .social-icons-mobile a {
+                font-size: 1.5em;
+                display: inline-block;
+            }
+        }
+
+        /* Hero Section — Heading Inside Dark Blue Check-Grid Showcase Box */
+        .events-hero {
+            background: transparent;
+            padding: 36px 16px 24px;
+            text-align: center;
+        }
+
+        .events-hero-box {
+            position: relative;
+            background-color: #0c1d33;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.2), transparent 52%);
+            background-size: 32px 32px, 32px 32px, 100% 100%;
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 22px;
+            padding: 46px 28px 40px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(5, 10, 20, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .events-hero h1 {
+            font-size: clamp(1.9rem, 4vw, 3rem);
+            font-weight: 800;
+            color: var(--rtx-white);
+            margin-bottom: 14px;
+            line-height: 1.2;
+        }
+
+        .events-hero h1 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .events-hero p {
+            max-width: 780px;
+            margin: 0 auto 26px;
+            color: #cbd5e1;
+            font-size: 1rem;
+            line-height: 1.75;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .filter-btn {
+            background-color: rgba(5, 10, 20, 0.72);
+            color: #e2e8f0;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 999px;
+            padding: 8px 20px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: var(--rtx-light-blue);
+            color: var(--rtx-black);
+            border-color: var(--rtx-light-blue);
+            font-weight: 700;
+        }
+
+        /* Programs Grid & Dark Blue Cards */
+        .events-section {
+            padding: 36px 0 80px;
+            background: transparent;
+        }
+
+        .event-card {
+            background: linear-gradient(180deg, #0c1d33 0%, #081220 100%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 18px;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--rtx-light-blue);
+            box-shadow: 0 20px 45px rgba(14, 165, 233, 0.22);
+        }
+
+        .event-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px 10px;
+            background: #071222;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+        }
+
+        .poster-wrap {
+            position: relative;
+            background-color: #071222;
+            padding: 10px 12px 6px;
+            overflow: hidden;
+            cursor: pointer;
+            text-align: right;
+        }
+
+        .poster-wrap img {
+            width: 100%;
+            height: auto;
+            max-height: 360px;
+            object-fit: contain;
+            display: block;
+            border-radius: 10px;
+            background: #ffffff;
+            transition: transform 0.3s ease;
+        }
+
+        .poster-wrap:hover img {
+            transform: scale(1.02);
+        }
+
+        .poster-zoom-hint {
+            margin-top: 6px;
+            background: rgba(5, 10, 20, 0.86);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .event-badge-cat {
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--rtx-light-blue);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .event-badge-seats {
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .seats-open {
+            background: #e0f2fe;
+            color: #0c1d33;
+        }
+
+        .seats-closed {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .event-body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .event-title {
+            font-size: 1.06rem;
+            font-weight: 700;
+            color: var(--rtx-white);
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+
+        .event-desc-preview {
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .payment-mini-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+
+        .payment-mini-box {
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .payment-mini-label {
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            line-height: 1.35;
+            white-space: normal;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .payment-mini-price {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .event-actions {
+            margin-top: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-details {
+            flex: 1 1 100%;
+            background: #ffffff;
+            border: 1px solid #ffffff;
+            color: #050a14;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 9px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.22s ease;
+        }
+
+        .btn-details:hover {
+            background: var(--rtx-light-blue);
+            border-color: var(--rtx-light-blue);
+            color: #050a14;
+        }
+
+        .btn-register {
+            flex: 1;
+            background: linear-gradient(135deg, #0ea5e9, #132f51);
+            border: 1px solid #38bdf8;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 9px 12px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-register:hover {
+            background: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
+        .btn-share {
+            background-color: #050a14;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--rtx-light-blue);
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 9px 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-share:hover {
+            background-color: var(--rtx-light-blue);
+            color: var(--rtx-black);
+        }
+
+        /* Big Full-Page Details Modal */
+        .details-fullscreen-modal .modal-content {
+            background: linear-gradient(180deg, #071222 0%, #050a14 100%);
+            color: var(--rtx-white);
+            border: none;
+            border-radius: 0;
+            min-height: 100vh;
+        }
+
+        .details-topbar {
+            background: rgba(12, 29, 51, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .details-poster-box {
+            background: #0c1d33;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .details-poster-box img {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .details-info-panel {
+            background: rgba(12, 29, 51, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.26);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .details-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .details-plan-card {
+            background: #050a14;
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .details-plan-card:hover,
+        .details-plan-card.selected {
+            border-color: var(--rtx-light-blue);
+            background: rgba(14, 165, 233, 0.16);
+            transform: translateY(-2px);
+        }
+
+        .details-plan-card .plan-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+        }
+
+        .details-plan-card .plan-price {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--rtx-light-blue);
+        }
+
+        .details-full-desc {
+            color: #e2e8f0;
+            font-size: 0.96rem;
+            line-height: 1.85;
+            white-space: normal;
+        }
+
+        .empty-state {
+            background: var(--rtx-dark-blue);
+            border: 1px dashed rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 50px 20px;
+            text-align: center;
+            color: var(--rtx-white);
+        }
+
+        .modal-content {
+            background-color: var(--rtx-dark-blue);
+            color: var(--rtx-white);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(180deg, #0c1d33 0%, #050a14 100%);
+            padding: 48px 0 0;
+            border-top: 2px solid #0ea5e9;
+        }
+
+        .footer-logo-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .footer-logo-card img {
+            height: 34px;
+            width: auto;
+            display: block;
+            filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
+        }
+
+        .footer-logo-card span {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-col h4 {
+            font-size: 0.96rem;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .footer-col h4::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+            height: 2.5px;
+            width: 40px;
+        }
+
+        .footer ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .footer-col ul li:not(:last-child) {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            font-size: 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            display: block;
+            transition: all 0.25s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: #38bdf8;
+            padding-left: 6px;
+        }
+
+        .footer-col .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            width: 42px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            margin: 0 10px 10px 0;
+            border-radius: 12px;
+            color: #ffffff;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .footer-col .social-links a:hover {
+            color: #050a14;
+            background-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Phone View Tuning (<= 767px) */
+        @media (max-width: 767px) {
+            .events-hero { padding: 14px 8px 10px; }
+            .events-hero-box { padding: 18px 14px 16px; border-radius: 16px; }
+            .hero-pill { font-size: 0.65rem; padding: 4px 11px; margin-bottom: 10px; letter-spacing: 0.6px; }
+            .events-hero h1 { font-size: 1.38rem; line-height: 1.25; margin-bottom: 8px; }
+            .events-hero p { font-size: 0.8rem; line-height: 1.5; margin-bottom: 14px; }
+            .filter-bar {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                justify-content: flex-start;
+                gap: 7px;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .filter-bar::-webkit-scrollbar { display: none; }
+            .filter-btn { padding: 6px 13px; font-size: 0.76rem; white-space: nowrap; flex-shrink: 0; }
+
+            .events-section { padding: 12px 0 48px; }
+            .event-card { border-radius: 15px; }
+            .event-card-top { padding: 8px 12px; }
+            .event-badge-cat, .event-badge-seats { font-size: 0.64rem; padding: 3px 9px; }
+            .poster-wrap { padding: 8px 10px 4px; }
+            .poster-wrap img { max-height: 240px; border-radius: 8px; }
+            .poster-zoom-hint { font-size: 0.64rem; padding: 2px 8px; margin-top: 4px; }
+            .event-body { padding: 12px 14px 14px; }
+            .event-title { font-size: 0.94rem; line-height: 1.32; margin-bottom: 6px; }
+            .event-desc-preview { font-size: 0.78rem; line-height: 1.45; margin-bottom: 9px; }
+            .payment-mini-grid { gap: 5px; margin-bottom: 9px; }
+            .payment-mini-box { padding: 6px 10px; border-radius: 8px; gap: 8px; }
+            .payment-mini-label { font-size: 0.72rem; line-height: 1.3; }
+            .payment-mini-price { font-size: 0.86rem; }
+            .event-actions { gap: 6px; }
+            .btn-details, .btn-register, .btn-share { padding: 8px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+            .details-topbar { padding: 10px 14px; }
+            .details-poster-box { padding: 10px; }
+            .details-poster-box img { max-height: 320px; }
+            .details-info-panel { padding: 16px; }
+            .details-info-panel h2 { font-size: 1.15rem; }
+            .details-plan-grid { grid-template-columns: 1fr; gap: 8px; }
+            .details-plan-card { padding: 10px 12px; }
+            .details-plan-card .plan-price { font-size: 1.12rem; }
+            .details-full-desc { font-size: 0.86rem; line-height: 1.65; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Modern Designer White + Light-Blue Shapes Backdrop -->
+    <div class="rtx-bg-decor" aria-hidden="true">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+        <div class="bg-shape-ring bg-ring-1"></div>
+        <div class="bg-shape-ring bg-ring-2"></div>
+        <div class="bg-squircle bg-sq-1"></div>
+        <div class="bg-squircle bg-sq-2"></div>
+        <svg class="bg-wave-svg bg-wave-top" viewBox="0 0 1440 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,96 C260,180 480,10 760,92 C1040,174 1240,42 1440,86 L1440,0 L0,0 Z" fill="rgba(186, 230, 253, 0.35)"/>
+            <path d="M0,128 C300,45 560,190 860,110 C1120,40 1290,150 1440,112" stroke="rgba(14, 165, 233, 0.22)" stroke-width="2" fill="none"/>
+        </svg>
+        <svg class="bg-wave-svg bg-wave-bottom" viewBox="0 0 1440 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,80 C340,165 620,10 960,95 C1200,155 1340,65 1440,95 L1440,0 L0,0 Z" fill="rgba(224, 242, 254, 0.55)"/>
+        </svg>
+    </div>
+
+    <nav class="navbar">
+        <a href="index.php" class="rtx-brand">
+            <div class="rtx-brand-mark">
+                <img src="img/rtx.png?v=2" alt="Retechnox RTX Logo">
+            </div>
+            <div>
+                <span class="rtx-brand-name">RETECHNOX</span>
+                <span class="rtx-brand-sub">Technologies LLP</span>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="index.php" class="<?php echo $activeNav === 'index.php' ? 'active-link' : ''; ?>">Home</a>
+            <a href="all_internship.php" class="<?php echo $activeNav === 'all_internship.php' ? 'active-link' : ''; ?>">Internship</a>
+            <a href="all_work.php" class="<?php echo $activeNav === 'all_work.php' ? 'active-link' : ''; ?>">Workshops And Events</a>
+            <a href="all_tut.php" class="<?php echo $activeNav === 'all_tut.php' ? 'active-link' : ''; ?>">Tuitions</a>
+            <a href="upcoming_events.php" class="<?php echo $activeNav === 'upcoming_events.php' ? 'active-link' : ''; ?>">Upcoming Dates</a>
+            <a href="https://wa.me/+916238795437">Contact Us</a>
+        </div>
+        <span class="nav-toggle" onclick="openNav()">☰</span>
+    </nav>
+
+    <!-- Overlay Menu -->
+    <div id="myNav" class="overlay">
+        <span class="close-btn" onclick="closeNav()">&times;</span>
+        <div class="overlay-content">
+            <a href="index.php">Home</a>
+            <a href="all_internship.php">Internship</a>
+            <a href="all_work.php">Workshops And Events</a>
+            <a href="all_tut.php">Tuitions</a>
+            <a href="upcoming_events.php">Upcoming Dates</a>
+            <a href="https://wa.me/+916238795437">Contact Us</a>
+            <div class="social-icons-mobile">
+                <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT"><i class="fab fa-whatsapp"></i></a>
+                <a href="http://www.instagram.com/retechnox"><i class="fab fa-instagram"></i></a>
+                <a href="http://linkedin.com/company/retechnox-technologies"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="events-hero">
+        <div class="container">
+            <div class="events-hero-box">
+                <div class="hero-pill">
+                    <i class="fas fa-graduation-cap"></i> <?php echo htmlspecialchars($cfg['heroPill']); ?>
+                </div>
+                <h1><?php echo $cfg['heroTitleHtml']; ?></h1>
+                <p><?php echo htmlspecialchars($cfg['heroDesc']); ?></p>
+                <div class="filter-bar">
+                    <button type="button" class="filter-btn active" data-filter="all">All Programs</button>
+                    <button type="button" class="filter-btn" data-filter="open">Open Registrations</button>
+                    <button type="button" class="filter-btn" data-filter="closed">Upcoming / Closed</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Programs Grid -->
+    <main class="events-section">
+        <div class="container">
+            <?php if (empty($items)): ?>
+                <div class="empty-state">
+                    <i class="fas fa-folder-open fa-3x text-info mb-3"></i>
+                    <h3 class="text-white mb-2"><?php echo htmlspecialchars($cfg['emptyTitle']); ?></h3>
+                    <p class="text-light mb-4"><?php echo htmlspecialchars($cfg['emptyDesc']); ?></p>
+                    <a href="https://wa.me/+916238795437" class="btn-register d-inline-block px-4">
+                        <i class="fab fa-whatsapp me-2"></i> Contact Us for Updates
+                    </a>
+                </div>
+            <?php else: ?>
+                <div class="row g-4" id="programsGrid">
+                    <?php foreach ($items as $row): ?>
+                        <?php
+                            $itemId = (int)$row['id'];
+                            $isOpen = ($row['status'] ?? 'open') === 'open';
+                            $statusLabel = $isOpen ? 'Open' : 'Closed';
+                            $statusSlug = $isOpen ? 'open' : 'closed';
+                            $posterSrc = ($cfg['imagePrefix'] ?? '') . ltrim((string)($row['display_image'] ?? ''), '/');
+                            $plans = decodeProgramPlans($row);
+                            $regHref = $isOpen ? call_user_func($cfg['regUrlBuilder'], $row) : $cfg['closedHref'];
+                            $regText = $isOpen ? 'Register Now' : $cfg['closedText'];
+                            $anchorSlug = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($cfg['typeLabel']))) . '-' . $itemId;
+
+                            $payload = htmlspecialchars(json_encode([
+                                'id' => $itemId,
+                                'anchor' => $anchorSlug,
+                                'type' => $cfg['typeLabel'],
+                                'title' => $row['title'],
+                                'description' => $row['description'] ?? '',
+                                'status' => $statusLabel,
+                                'isOpen' => $isOpen,
+                                'poster' => $posterSrc,
+                                'regHref' => $regHref,
+                                'regText' => $regText,
+                                'plans' => $plans
+                            ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
+                        ?>
+                        <div class="col-12 col-md-6 col-lg-4 program-item" id="<?php echo htmlspecialchars($anchorSlug); ?>" data-status="<?php echo $statusSlug; ?>">
+                            <article class="event-card">
+                                <div class="event-card-top">
+                                    <span class="event-badge-cat"><?php echo htmlspecialchars($cfg['typeLabel']); ?></span>
+                                    <span class="event-badge-seats <?php echo $isOpen ? 'seats-open' : 'seats-closed'; ?>">
+                                        <?php echo htmlspecialchars($statusLabel); ?>
+                                    </span>
+                                </div>
+
+                                <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
+                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="lazy" decoding="async">
+                                    <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
+                                </div>
+
+                                <div class="event-body">
+                                    <h2 class="event-title"><?php echo htmlspecialchars($row['title']); ?></h2>
+                                    <p class="event-desc-preview"><?php echo htmlspecialchars($row['description'] ?? ''); ?></p>
+
+                                    <?php if (!empty($plans)): ?>
+                                        <div class="payment-mini-grid">
+                                            <?php foreach ($plans as $plan): ?>
+                                                <div class="payment-mini-box">
+                                                    <span class="payment-mini-label"><?php echo htmlspecialchars($plan['label']); ?></span>
+                                                    <span class="payment-mini-price">₹<?php echo htmlspecialchars(ltrim($plan['amount'], '₹Rs. ')); ?></span>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <div class="event-actions">
+                                        <button type="button" class="btn-details" onclick="openDetailsModal(this)" data-program="<?php echo $payload; ?>">
+                                            <i class="fas fa-info-circle me-1"></i> More Details
+                                        </button>
+
+                                        <a href="<?php echo htmlspecialchars($regHref); ?>" target="_blank" class="btn-register">
+                                            <i class="fas fa-ticket-alt me-1"></i> <?php echo htmlspecialchars($regText); ?>
+                                        </a>
+
+                                        <button type="button" class="btn-share"
+                                            onclick="shareProgram('<?php echo htmlspecialchars($anchorSlug, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($statusLabel, ENT_QUOTES); ?>')">
+                                            <i class="fas fa-share-alt"></i> Share
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div id="noFilterMatch" class="empty-state d-none mt-4">
+                    <h4 class="text-white mb-2">No programs found in this filter</h4>
+                    <p class="text-light mb-0">Try selecting "All Programs" to view everything available.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </main>
+
+    <!-- Big Full-Page Details Modal -->
+    <div class="modal fade details-fullscreen-modal" id="programDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content">
+                <div class="details-topbar">
+                    <div class="container d-flex justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="event-badge-cat" id="pDetTypeBadge"><?php echo htmlspecialchars($cfg['typeLabel']); ?></span>
+                            <span class="event-badge-seats seats-open" id="pDetStatusBadge">Open</span>
+                        </div>
+                        <button type="button" class="btn btn-light btn-sm fw-bold px-3 py-2" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Close
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="container">
+                        <div class="row g-4 align-items-start">
+                            <div class="col-lg-5">
+                                <div class="details-poster-box mb-3">
+                                    <img id="pDetPosterImg" src="" alt="Full Poster" onclick="openPosterModal(this.src, document.getElementById('pDetTitle').textContent)">
+                                    <div class="small text-info mt-2"><i class="fas fa-search-plus me-1"></i> Click poster to zoom</div>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="details-info-panel">
+                                    <h2 class="text-white fw-bold mb-3" id="pDetTitle">Program Title</h2>
+
+                                    <div id="pDetPlansSection" class="mb-4 d-none">
+                                        <h5 class="text-info fw-bold mb-2"><i class="fas fa-rupee-sign me-1"></i> Payment &amp; Package Options</h5>
+                                        <div class="details-plan-grid" id="pDetPlansGrid"></div>
+                                    </div>
+
+                                    <h5 class="text-info fw-bold mb-2"><i class="fas fa-align-left me-1"></i> Complete Program Details</h5>
+                                    <div class="details-full-desc mb-4" id="pDetDescription"></div>
+
+                                    <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary">
+                                        <a id="pDetRegBtn" href="#" target="_blank" class="btn-register px-4 py-2">
+                                            <i class="fas fa-ticket-alt me-1"></i> Register Now
+                                        </a>
+                                        <button type="button" id="pDetShareBtn" class="btn-share px-4 py-2">
+                                            <i class="fas fa-share-alt"></i> Share
+                                        </button>
+                                        <button type="button" class="btn btn-outline-light px-4 py-2 fw-semibold" data-bs-dismiss="modal">
+                                            <i class="fas fa-times me-1"></i> Close
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Poster Lightbox Modal -->
+    <div class="modal fade" id="posterModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-info" id="posterModalTitle">Poster</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center p-2 bg-black">
+                    <img id="posterModalImg" src="" alt="Poster Full View" class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Fallback Modal -->
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-info"><i class="fas fa-share-alt me-2"></i> Share Program</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-light mb-3" id="shareProgramSummary"></p>
+                    <div class="d-grid gap-2">
+                        <a id="shareWhatsAppLink" href="#" target="_blank" class="btn btn-success">
+                            <i class="fab fa-whatsapp me-2"></i> Share on WhatsApp
+                        </a>
+                        <a id="shareLinkedInLink" href="#" target="_blank" class="btn btn-primary">
+                            <i class="fab fa-linkedin-in me-2"></i> Share on LinkedIn
+                        </a>
+                        <button type="button" id="copyProgramLinkBtn" class="btn btn-outline-info">
+                            <i class="far fa-copy me-2"></i> Copy Program Link
+                        </button>
+                    </div>
+                    <div id="copyFeedback" class="text-info small text-center mt-2 d-none">
+                        Program link copied to clipboard!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-3 footer-col">
+                    <div class="footer-logo-card">
+                        <img src="img/rtx-white.png?v=2" alt="Retechnox RTX Logo" loading="lazy" decoding="async">
+                        <span>RETECHNOX</span>
+                    </div>
+                    <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.7;">
+                        Empowering engineering students with hands-on internships, workshops, and live tech events.
+                    </p>
+                </div>
+                <div class="col-6 col-md-6 col-lg-3 footer-col">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="all_internship.php">Internships</a></li>
+                        <li><a href="all_tut.php">Tuitions</a></li>
+                        <li><a href="all_work.php">Workshops And Events</a></li>
+                        <li><a href="upcoming_events.php">Upcoming Event Dates</a></li>
+                        <li><a href="https://wa.me/+916238795437">Contact</a></li>
+                        <li><a href="admin/admin.php">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-6 col-lg-3 footer-col">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="https://chat.whatsapp.com/FD814OHDdKtD0sqhte3KRT" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="http://www.instagram.com/retechnox" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="http://linkedin.com/company/retechnox-technologies" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3 footer-col">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="https://wa.me/+916238795437">Contact-us: +91 62387 95437</a></li>
+                        <li><a href="mailto:Retechnox@gmail.com">Email-us: Retechnox@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div style="background:#050a14; color:#cbd5e1; padding: 18px 15px; margin-top:40px; font-size: 13px; text-align:center; border-top:1px solid rgba(56,189,248,0.18);">
+            Copyright 2024 Retechnox Technologies LLP all rights reserved &bull;
+            <a href="https://www.instagram.com/crem.create/" style="color:#38bdf8; text-decoration:none; font-weight:600;">crem.create</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script>
+        (function () {
+            const prefetched = new Set();
+            document.addEventListener('pointerover', function (e) {
+                const a = e.target.closest('a[href]');
+                if (!a || a.origin !== window.location.origin || a.href.indexOf('/admin/') !== -1 || prefetched.has(a.href)) return;
+                prefetched.add(a.href);
+                const l = document.createElement('link');
+                l.rel = 'prefetch';
+                l.href = a.href;
+                document.head.appendChild(l);
+            }, { passive: true });
+        })();
+        function openNav() { document.getElementById("myNav").style.height = "100%"; }
+        function closeNav() { document.getElementById("myNav").style.height = "0%"; }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.getAttribute('data-filter');
+                let visibleCount = 0;
+
+                document.querySelectorAll('.program-item').forEach(item => {
+                    const st = item.getAttribute('data-status');
+                    if (filter === 'all' || st === filter) {
+                        item.classList.remove('d-none');
+                        visibleCount++;
+                    } else {
+                        item.classList.add('d-none');
+                    }
+                });
+
+                const noMatch = document.getElementById('noFilterMatch');
+                if (noMatch) noMatch.classList.toggle('d-none', visibleCount > 0);
+            });
+        });
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function openPosterModal(src, title) {
+            document.getElementById('posterModalImg').src = src;
+            document.getElementById('posterModalTitle').textContent = title;
+            new bootstrap.Modal(document.getElementById('posterModal')).show();
+        }
+
+        function openDetailsModal(btn) {
+            const data = JSON.parse(btn.getAttribute('data-program'));
+            document.getElementById('pDetTypeBadge').textContent = data.type;
+            const statusBadge = document.getElementById('pDetStatusBadge');
+            statusBadge.textContent = data.status;
+            statusBadge.className = 'event-badge-seats ' + (data.isOpen ? 'seats-open' : 'seats-closed');
+            document.getElementById('pDetPosterImg').src = data.poster;
+            document.getElementById('pDetTitle').textContent = data.title;
+            document.getElementById('pDetDescription').innerHTML = escapeHtmlText(data.description).replace(/\r?\n/g, '<br>');
+
+            const regBtn = document.getElementById('pDetRegBtn');
+            regBtn.href = data.regHref;
+            regBtn.innerHTML = '<i class="fas fa-ticket-alt me-1"></i> ' + escapeHtmlText(data.regText);
+
+            const plansSection = document.getElementById('pDetPlansSection');
+            const plansGrid = document.getElementById('pDetPlansGrid');
+            plansGrid.innerHTML = '';
+            if (Array.isArray(data.plans) && data.plans.length > 0) {
+                plansSection.classList.remove('d-none');
+                data.plans.forEach((plan, idx) => {
+                    const cleanAmount = String(plan.amount || '').replace(/^[₹Rs.\s]+/i, '');
+                    const card = document.createElement('div');
+                    card.className = 'details-plan-card' + (idx === 0 ? ' selected' : '');
+                    card.innerHTML = `
+                        <div class="plan-title">${escapeHtmlText(plan.label)}</div>
+                        <div class="plan-price">₹${escapeHtmlText(cleanAmount)}</div>
+                    `;
+                    plansGrid.appendChild(card);
+                });
+            } else {
+                plansSection.classList.add('d-none');
+            }
+
+            document.getElementById('pDetShareBtn').onclick = () => {
+                shareProgram(data.anchor, data.title, data.status);
+            };
+
+            new bootstrap.Modal(document.getElementById('programDetailsModal')).show();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash ? window.location.hash.slice(1) : '';
+            if (!hash) return;
+            const target = document.getElementById(hash);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        let currentShareUrl = '';
+        function shareProgram(anchorSlug, title, statusStr) {
+            const baseUrl = window.location.href.split('#')[0];
+            currentShareUrl = baseUrl + '#' + anchorSlug;
+            const shareText = `${title} (${statusStr}). Check details & register at Retechnox:`;
+
+            if (navigator.share) {
+                navigator.share({ title: title + ' | Retechnox', text: shareText, url: currentShareUrl }).catch(() => {});
+                return;
+            }
+
+            document.getElementById('shareProgramSummary').textContent = `${title} • ${statusStr}`;
+            document.getElementById('shareWhatsAppLink').href = 'https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + currentShareUrl);
+            document.getElementById('shareLinkedInLink').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(currentShareUrl);
+            document.getElementById('copyFeedback').classList.add('d-none');
+            new bootstrap.Modal(document.getElementById('shareModal')).show();
+        }
+
+        document.getElementById('copyProgramLinkBtn').addEventListener('click', () => {
+            if (!currentShareUrl) return;
+            navigator.clipboard.writeText(currentShareUrl).then(() => {
+                document.getElementById('copyFeedback').classList.remove('d-none');
+            }).catch(() => {
+                window.prompt('Copy this link:', currentShareUrl);
+            });
+        });
+    </script>
+</body>
+
+</html>
