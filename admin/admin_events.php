@@ -23,15 +23,20 @@ $pdo->exec("
         poster_image VARCHAR(255) DEFAULT NULL,
         poster_data MEDIUMTEXT DEFAULT NULL,
         register_link VARCHAR(500) DEFAULT NULL,
+        url_slug VARCHAR(150) DEFAULT NULL,
         status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 ");
 
-// Safe migration for existing tables missing payment_plans
+// Safe migration for existing tables missing payment_plans or url_slug
 $hasPaymentPlansCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'payment_plans'")->fetch();
 if (!$hasPaymentPlansCol) {
     $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN payment_plans TEXT DEFAULT NULL AFTER available_seats");
+}
+$hasUrlSlugCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'url_slug'")->fetch();
+if (!$hasUrlSlugCol) {
+    $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN url_slug VARCHAR(150) DEFAULT NULL AFTER register_link");
 }
 
 $successMsg = '';
@@ -157,6 +162,21 @@ function normalizeEventDateTime(string $raw): string
     return $dt ? $dt->format('Y-m-d H:i:s') : date('Y-m-d H:i:s');
 }
 
+function normalizeEventSlug(?string $raw): ?string
+{
+    $clean = trim((string)$raw);
+    if (strpos($clean, '#') !== false) {
+        $clean = substr($clean, strrpos($clean, '#') + 1);
+    }
+    $clean = trim($clean);
+    if ($clean === '') {
+        return null;
+    }
+    $clean = preg_replace('/[^A-Za-z0-9_-]+/', '-', $clean);
+    $clean = trim((string)$clean, '-_');
+    return $clean !== '' ? substr($clean, 0, 140) : null;
+}
+
 function parsePaymentPlansFromPost(array $post): ?string
 {
     $labels = $post['plan_label'] ?? [];
@@ -205,6 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     $availableSeats = max(0, (int)($_POST['available_seats'] ?? 0));
     $paymentPlansJson = parsePaymentPlansFromPost($_POST);
     $registerLink = trim($_POST['register_link'] ?? '');
+    $urlSlug = normalizeEventSlug($_POST['url_slug'] ?? '');
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
 
     $posterPath = handlePosterUpload('poster', $errorMsg);
@@ -213,8 +234,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     if ($errorMsg === '' && $title !== '' && $description !== '') {
         $stmt = $pdo->prepare("
             INSERT INTO upcoming_events
-                (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, url_slug, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $stmt->execute([
             $title,
@@ -227,6 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
             $posterPath,
             $posterData,
             $registerLink !== '' ? $registerLink : null,
+            $urlSlug,
             $status
         ]);
         $successMsg = 'Upcoming event added successfully!';
@@ -246,6 +268,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
     $availableSeats = max(0, (int)($_POST['available_seats'] ?? 0));
     $paymentPlansJson = parsePaymentPlansFromPost($_POST);
     $registerLink = trim($_POST['register_link'] ?? '');
+    $urlSlug = normalizeEventSlug($_POST['url_slug'] ?? '');
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
 
     $newPosterPath = handlePosterUpload('poster', $errorMsg);
@@ -267,7 +290,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
             $stmt = $pdo->prepare("
                 UPDATE upcoming_events
                 SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                    available_seats = ?, payment_plans = ?, poster_image = ?, poster_data = ?, register_link = ?, status = ?
+                    available_seats = ?, payment_plans = ?, poster_image = ?, poster_data = ?, register_link = ?, url_slug = ?, status = ?
                 WHERE id = ?
             ");
             $stmt->execute([
@@ -281,6 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $newPosterPath,
                 $newPosterData,
                 $registerLink !== '' ? $registerLink : null,
+                $urlSlug,
                 $status,
                 $id
             ]);
@@ -298,7 +322,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $stmt = $pdo->prepare("
                     UPDATE upcoming_events
                     SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                        available_seats = ?, payment_plans = ?, poster_data = ?, register_link = ?, status = ?
+                        available_seats = ?, payment_plans = ?, poster_data = ?, register_link = ?, url_slug = ?, status = ?
                     WHERE id = ?
                 ");
                 $stmt->execute([
@@ -311,6 +335,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                     $paymentPlansJson,
                     $backfillData,
                     $registerLink !== '' ? $registerLink : null,
+                    $urlSlug,
                     $status,
                     $id
                 ]);
@@ -318,7 +343,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $stmt = $pdo->prepare("
                     UPDATE upcoming_events
                     SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                        available_seats = ?, payment_plans = ?, register_link = ?, status = ?
+                        available_seats = ?, payment_plans = ?, register_link = ?, url_slug = ?, status = ?
                     WHERE id = ?
                 ");
                 $stmt->execute([
@@ -330,6 +355,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                     $availableSeats,
                     $paymentPlansJson,
                     $registerLink !== '' ? $registerLink : null,
+                    $urlSlug,
                     $status,
                     $id
                 ]);
@@ -394,6 +420,12 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
             background-color: #071222;
             border: 1px solid rgba(56, 189, 248, 0.3);
             color: #ffffff;
+        }
+        .input-group-text {
+            background-color: #0c1d33;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #7dd3fc;
+            font-size: 0.85rem;
         }
         .form-control:focus, .form-select:focus {
             background-color: #09172b;
@@ -538,6 +570,13 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         <input type="text" class="form-control" id="register_link" name="register_link" placeholder="e.g. all_internship.php or https://...">
                     </div>
                     <div class="col-12">
+                        <label for="url_slug" class="form-label">Link Final Name / URL Hash (optional)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">https://retechnox.in/upcoming_events.php#</span>
+                            <input type="text" class="form-control" id="url_slug" name="url_slug" placeholder="e.g. OFFLINE-DEC2026 (leave blank to auto-generate)">
+                        </div>
+                    </div>
+                    <div class="col-12">
                         <label class="form-label d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <span><i class="fas fa-rupee-sign text-info me-1"></i> Payment / Package Boxes (Optional — Add 1, 2, 3, 4+ boxes)</span>
                             <button type="button" class="btn btn-sm btn-outline-info" onclick="addPaymentRow('addPlansContainer')">
@@ -610,10 +649,18 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                     <i class="fas fa-map-marker-alt me-1 text-info"></i>
                                     <?php echo htmlspecialchars($ev['venue_mode'] ?: 'Online / Offline'); ?>
                                 </p>
-                                <p class="small text-warning mb-2">
+                                <p class="small text-warning mb-1">
                                     <i class="fas fa-chair me-1"></i>
                                     Available Seats: <strong><?php echo (int)$ev['available_seats']; ?></strong>
                                 </p>
+                                <?php if (!empty($ev['url_slug'])): ?>
+                                    <p class="small text-info mb-2">
+                                        <i class="fas fa-link me-1"></i>
+                                        Hash: <code>#<?php echo htmlspecialchars($ev['url_slug']); ?></code>
+                                    </p>
+                                <?php else: ?>
+                                    <div class="mb-2"></div>
+                                <?php endif; ?>
                                 <?php if (!empty($evPlans)): ?>
                                     <div class="mb-2">
                                         <?php foreach ($evPlans as $p): ?>
@@ -695,6 +742,13 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                             <div class="col-md-6">
                                                 <label class="form-label">Registration Link</label>
                                                 <input type="text" class="form-control" name="register_link" value="<?php echo htmlspecialchars($ev['register_link'] ?? ''); ?>">
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Link Final Name / URL Hash (optional)</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">https://retechnox.in/upcoming_events.php#</span>
+                                                    <input type="text" class="form-control" name="url_slug" value="<?php echo htmlspecialchars($ev['url_slug'] ?? ''); ?>" placeholder="e.g. OFFLINE-DEC2026 (leave blank to auto-generate)">
+                                                </div>
                                             </div>
                                             <div class="col-12">
                                                 <label class="form-label d-flex justify-content-between align-items-center flex-wrap gap-2">

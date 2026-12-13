@@ -1,11 +1,14 @@
 <?php include 'db.php'; ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <title>Retechnox Technologies LLP | Internships, Workshops &amp; Tuitions</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <meta name="theme-color" content="#ffffff">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 
     <!-- Preconnect for faster CDN & font loading -->
@@ -20,25 +23,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Prerender internal pages on hover/pointerdown in Chromium browsers -->
-    <script type="speculationrules">
-    {
-        "prerender": [
-            {
-                "where": {
-                    "and": [
-                        { "href_matches": "/*.php*" },
-                        { "not": { "href_matches": "/admin/*" } }
-                    ]
-                },
-                "eagerness": "moderate"
-            }
-        ]
-    }
-    </script>
-
     <style>
         :root {
+            color-scheme: light only;
             --rtx-black: #050a14;
             --rtx-dark-blue: #0c1d33;
             --rtx-navy: #132f51;
@@ -57,6 +44,8 @@
 
         html {
             scroll-behavior: smooth;
+            color-scheme: light only;
+            background-color: #ffffff;
         }
 
         body {
@@ -3628,7 +3617,7 @@
 
             <?php
             try {
-                $stmt = $pdo->query("SELECT * FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
+                $stmt = $pdo->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
                 $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 if (count($internshipsList) > 0) {
@@ -3894,30 +3883,34 @@
                 <div class="image-track" id="imageTrack">
                     <?php
                     $galleryPhotos = [];
+                    $gallerySql = "SELECT id, caption, image_path, LENGTH(image_data) AS image_len FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC";
                     try {
-                        $galleryTableExists = $pdo->query("SHOW TABLES LIKE 'gallery_photos'")->fetchColumn();
-                        $pdo->exec("
-                            CREATE TABLE IF NOT EXISTS gallery_photos (
-                                id INT AUTO_INCREMENT PRIMARY KEY,
-                                caption VARCHAR(255) DEFAULT NULL,
-                                image_path VARCHAR(255) DEFAULT NULL,
-                                image_data MEDIUMTEXT DEFAULT NULL,
-                                is_active TINYINT(1) NOT NULL DEFAULT 1,
-                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-                        ");
-
-                        if (!$galleryTableExists) {
-                            $seedStmt = $pdo->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
-                            for ($i = 1; $i <= 12; $i++) {
-                                $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
-                            }
-                        }
-
-                        $gStmt = $pdo->query("SELECT id, caption, image_path, image_data FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC");
+                        $gStmt = $pdo->query($gallerySql);
                         $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
                     } catch (PDOException $e) {
-                        $galleryPhotos = [];
+                        try {
+                            $pdo->exec("
+                                CREATE TABLE IF NOT EXISTS gallery_photos (
+                                    id INT AUTO_INCREMENT PRIMARY KEY,
+                                    caption VARCHAR(255) DEFAULT NULL,
+                                    image_path VARCHAR(255) DEFAULT NULL,
+                                    image_data MEDIUMTEXT DEFAULT NULL,
+                                    is_active TINYINT(1) NOT NULL DEFAULT 1,
+                                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                            ");
+                            $existingCount = (int)$pdo->query("SELECT COUNT(*) FROM gallery_photos")->fetchColumn();
+                            if ($existingCount === 0) {
+                                $seedStmt = $pdo->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
+                                for ($i = 1; $i <= 12; $i++) {
+                                    $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
+                                }
+                            }
+                            $gStmt = $pdo->query($gallerySql);
+                            $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
+                        } catch (PDOException $innerEx) {
+                            $galleryPhotos = [];
+                        }
                     }
 
                     if (!empty($galleryPhotos)) {
@@ -3925,8 +3918,8 @@
                             $src = null;
                             if (!empty($gPhoto['image_path']) && is_file(__DIR__ . '/' . $gPhoto['image_path'])) {
                                 $src = $gPhoto['image_path'];
-                            } elseif (!empty($gPhoto['image_data'])) {
-                                $src = $gPhoto['image_data'];
+                            } elseif (!empty($gPhoto['image_len'])) {
+                                $src = 'poster.php?type=gallery&id=' . (int)$gPhoto['id'] . '&v=' . (int)$gPhoto['image_len'];
                             }
                             if ($src !== null) {
                                 echo '<img src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($gPhoto['caption'] ?: 'Retechnox Student Photo') . '" loading="lazy" decoding="async" draggable="false">';
@@ -4214,28 +4207,6 @@
             const msg = 'Hi Retechnox, I would like details about: ' + val;
             window.open('https://wa.me/+916238795437?text=' + encodeURIComponent(msg), '_blank');
         }
-
-        // Instant prefetch on hover/touchstart for near-zero click latency
-        (function () {
-            const prefetched = new Set();
-            function prefetchUrl(url) {
-                if (!url || prefetched.has(url)) return;
-                if (url.indexOf('/admin/') !== -1) return;
-                prefetched.add(url);
-                const link = document.createElement('link');
-                link.rel = 'prefetch';
-                link.href = url;
-                document.head.appendChild(link);
-            }
-            function handleIntent(e) {
-                const anchor = e.target.closest('a[href]');
-                if (!anchor) return;
-                if (anchor.origin !== window.location.origin) return;
-                prefetchUrl(anchor.href);
-            }
-            document.addEventListener('pointerover', handleIntent, { passive: true });
-            document.addEventListener('touchstart', handleIntent, { passive: true });
-        })();
 
         document.addEventListener('DOMContentLoaded', function () {
             // Lock mobile hero carousel height to tallest slide so slide changes never jump the page
@@ -4592,8 +4563,13 @@
                     wrapPosition();
                 });
 
+                let isVisibleInViewport = true;
+                let rafId = null;
                 let lastTs = performance.now();
+
                 function tick(now) {
+                    rafId = null;
+                    if (!isVisibleInViewport || document.hidden) return;
                     const dt = Math.min(0.05, (now - lastTs) / 1000);
                     lastTs = now;
 
@@ -4612,10 +4588,39 @@
                         wrapPosition();
                     }
 
-                    requestAnimationFrame(tick);
+                    rafId = requestAnimationFrame(tick);
                 }
 
-                requestAnimationFrame(tick);
+                function ensureMarqueeRunning() {
+                    if (rafId === null && isVisibleInViewport && !document.hidden) {
+                        lastTs = performance.now();
+                        rafId = requestAnimationFrame(tick);
+                    }
+                }
+
+                if ('IntersectionObserver' in window) {
+                    const io = new IntersectionObserver((entries) => {
+                        isVisibleInViewport = entries.some(entry => entry.isIntersecting);
+                        if (isVisibleInViewport) {
+                            ensureMarqueeRunning();
+                        } else if (rafId !== null) {
+                            cancelAnimationFrame(rafId);
+                            rafId = null;
+                        }
+                    }, { rootMargin: '120px 0px' });
+                    io.observe(shell);
+                }
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && isVisibleInViewport) {
+                        ensureMarqueeRunning();
+                    } else if (document.hidden && rafId !== null) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                    }
+                });
+
+                ensureMarqueeRunning();
             }
 
             initInteractiveMarquee({

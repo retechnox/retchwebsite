@@ -2,28 +2,50 @@
 date_default_timezone_set('Asia/Kolkata');
 include 'db.php';
 
-// Ensure upcoming_events table exists so the page renders cleanly even before first admin post
-$pdo->exec("
-    CREATE TABLE IF NOT EXISTS upcoming_events (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        title VARCHAR(255) NOT NULL,
-        category VARCHAR(100) NOT NULL DEFAULT 'Workshop',
-        description TEXT NOT NULL,
-        event_datetime DATETIME NOT NULL,
-        venue_mode VARCHAR(150) DEFAULT 'Online / Offline',
-        available_seats INT NOT NULL DEFAULT 0,
-        payment_plans TEXT DEFAULT NULL,
-        poster_image VARCHAR(255) DEFAULT NULL,
-        poster_data MEDIUMTEXT DEFAULT NULL,
-        register_link VARCHAR(500) DEFAULT NULL,
-        status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-");
+function ensureUpcomingEventsSchema(PDO $pdo): void
+{
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS upcoming_events (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(255) NOT NULL,
+            category VARCHAR(100) NOT NULL DEFAULT 'Workshop',
+            description TEXT NOT NULL,
+            event_datetime DATETIME NOT NULL,
+            venue_mode VARCHAR(150) DEFAULT 'Online / Offline',
+            available_seats INT NOT NULL DEFAULT 0,
+            payment_plans TEXT DEFAULT NULL,
+            poster_image VARCHAR(255) DEFAULT NULL,
+            poster_data MEDIUMTEXT DEFAULT NULL,
+            register_link VARCHAR(500) DEFAULT NULL,
+            url_slug VARCHAR(150) DEFAULT NULL,
+            status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
 
-$hasPaymentPlansCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'payment_plans'")->fetch();
-if (!$hasPaymentPlansCol) {
-    $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN payment_plans TEXT DEFAULT NULL AFTER available_seats");
+    $hasPaymentPlansCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'payment_plans'")->fetch();
+    if (!$hasPaymentPlansCol) {
+        $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN payment_plans TEXT DEFAULT NULL AFTER available_seats");
+    }
+    $hasUrlSlugCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'url_slug'")->fetch();
+    if (!$hasUrlSlugCol) {
+        $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN url_slug VARCHAR(150) DEFAULT NULL AFTER register_link");
+    }
+}
+
+function normalizeEventSlug(?string $raw): ?string
+{
+    $clean = trim((string)$raw);
+    if (strpos($clean, '#') !== false) {
+        $clean = substr($clean, strrpos($clean, '#') + 1);
+    }
+    $clean = trim($clean);
+    if ($clean === '') {
+        return null;
+    }
+    $clean = preg_replace('/[^A-Za-z0-9_-]+/', '-', $clean);
+    $clean = trim((string)$clean, '-_');
+    return $clean !== '' ? substr($clean, 0, 140) : null;
 }
 
 function decodeEventPlans(?string $raw): array
@@ -40,18 +62,31 @@ function decodeEventPlans(?string $raw): array
     }));
 }
 
-$stmt = $pdo->query("
-    SELECT * FROM upcoming_events
+$eventsQuerySql = "
+    SELECT id, title, category, description, event_datetime, venue_mode, available_seats,
+           payment_plans, poster_image, LENGTH(poster_data) AS poster_len, register_link, url_slug, status
+    FROM upcoming_events
     ORDER BY FIELD(status, 'open', 'closed'), event_datetime ASC
-");
-$events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+";
+
+try {
+    $stmt = $pdo->query($eventsQuerySql);
+    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    ensureUpcomingEventsSchema($pdo);
+    $stmt = $pdo->query($eventsQuerySql);
+    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <meta name="theme-color" content="#ffffff">
     <title>Upcoming Events &amp; Program Dates | Retechnox</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -61,21 +96,6 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="speculationrules">
-    {
-        "prerender": [
-            {
-                "where": {
-                    "and": [
-                        { "href_matches": "/*.php*" },
-                        { "not": { "href_matches": "/admin/*" } }
-                    ]
-                },
-                "eagerness": "moderate"
-            }
-        ]
-    }
-    </script>
     <style>
         :root {
             --rtx-black: #050a14;
@@ -991,6 +1011,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <?php
                         $usedEventSlugs = [];
                         $usedLegacySlugs = [];
+                        $evIndex = 0;
                     ?>
                     <?php foreach ($events as $ev): ?>
                         <?php
@@ -999,11 +1020,13 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             $isClosed = ($ev['status'] === 'closed' || $seats <= 0);
                             if (!empty($ev['poster_image']) && is_file(__DIR__ . '/' . $ev['poster_image'])) {
                                 $posterSrc = $ev['poster_image'];
-                            } elseif (!empty($ev['poster_data'])) {
-                                $posterSrc = $ev['poster_data'];
+                            } elseif (!empty($ev['poster_len'])) {
+                                $posterSrc = 'poster.php?type=event&id=' . $eventId . '&v=' . (int)$ev['poster_len'];
                             } else {
                                 $posterSrc = 'img/card_events.jpg';
                             }
+                            $isFirstPoster = ($evIndex === 0);
+                            $evIndex++;
 
                             $evTs = strtotime($ev['event_datetime']);
                             $hasTime = (date('H:i:s', $evTs) !== '00:00:00');
@@ -1032,7 +1055,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             ));
                             $modeSlug = implode('-', $modeParts);
                             $dateSlug = strtoupper(date('MY', $evTs));
-                            $baseSlug = $modeSlug !== '' ? ($modeSlug . '-' . $dateSlug) : $dateSlug;
+                            $autoBaseSlug = $modeSlug !== '' ? ($modeSlug . '-' . $dateSlug) : $dateSlug;
+
+                            $customSlug = normalizeEventSlug($ev['url_slug'] ?? '');
+                            $baseSlug = $customSlug !== null ? $customSlug : $autoBaseSlug;
                             $usedEventSlugs[$baseSlug] = ($usedEventSlugs[$baseSlug] ?? 0) + 1;
                             $eventAnchor = $usedEventSlugs[$baseSlug] > 1 ? ($baseSlug . '-' . $usedEventSlugs[$baseSlug]) : $baseSlug;
 
@@ -1069,7 +1095,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
 
                                 <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>')">
-                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster" loading="lazy" decoding="async">
+                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
                                     <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
                                 </div>
 
@@ -1270,19 +1296,6 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
-        (function () {
-            const prefetched = new Set();
-            document.addEventListener('pointerover', function (e) {
-                const a = e.target.closest('a[href]');
-                if (!a || a.origin !== window.location.origin || a.href.indexOf('/admin/') !== -1 || prefetched.has(a.href)) return;
-                prefetched.add(a.href);
-                const l = document.createElement('link');
-                l.rel = 'prefetch';
-                l.href = a.href;
-                document.head.appendChild(l);
-            }, { passive: true });
-        })();
-
         // Category filter
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1309,18 +1322,29 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             });
         });
 
-        // Live countdown timers (hide timer box once event date passes; closing is managed from admin panel)
+        // Live countdown timers (pre-cached DOM references & timestamps for low CPU)
+        const countdownEntries = Array.from(document.querySelectorAll('.countdown-box')).map(box => {
+            const targetStr = box.getAttribute('data-countdown');
+            const targetMs = targetStr ? Date.parse(targetStr) : NaN;
+            return {
+                box,
+                targetMs,
+                dEl: box.querySelector('.cd-days'),
+                hEl: box.querySelector('.cd-hours'),
+                mEl: box.querySelector('.cd-mins'),
+                sEl: box.querySelector('.cd-secs')
+            };
+        });
+
         function updateCountdowns() {
             const now = Date.now();
-            document.querySelectorAll('.countdown-box').forEach(box => {
-                const targetStr = box.getAttribute('data-countdown');
-                if (!targetStr) {
+            const pad = n => String(n).padStart(2, '0');
+            countdownEntries.forEach(entry => {
+                const { box, targetMs, dEl, hEl, mEl, sEl } = entry;
+                if (isNaN(targetMs)) {
                     box.classList.add('d-none');
                     return;
                 }
-                const targetMs = Date.parse(targetStr);
-                if (isNaN(targetMs)) return;
-
                 const diff = targetMs - now;
                 if (diff <= 0) {
                     box.classList.add('d-none');
@@ -1328,16 +1352,11 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 }
                 box.classList.remove('d-none');
 
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const days = Math.floor(diff / 86400000);
+                const hours = Math.floor((diff / 3600000) % 24);
+                const mins = Math.floor((diff / 60000) % 60);
                 const secs = Math.floor((diff / 1000) % 60);
 
-                const pad = n => String(n).padStart(2, '0');
-                const dEl = box.querySelector('.cd-days');
-                const hEl = box.querySelector('.cd-hours');
-                const mEl = box.querySelector('.cd-mins');
-                const sEl = box.querySelector('.cd-secs');
                 if (dEl) dEl.textContent = pad(days);
                 if (hEl) hEl.textContent = pad(hours);
                 if (mEl) mEl.textContent = pad(mins);

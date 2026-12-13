@@ -1,14 +1,18 @@
 <?php
 include 'db.php';
 
-// Ensure payment_plans column exists for dynamic package boxes
-$hasInternPlans = $pdo->query("SHOW COLUMNS FROM internships LIKE 'payment_plans'")->fetch();
-if (!$hasInternPlans) {
-    $pdo->exec("ALTER TABLE internships ADD COLUMN payment_plans TEXT DEFAULT NULL");
+// Fetch internships; run column migration only if payment_plans column is missing
+try {
+    $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
+    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $hasInternPlans = $pdo->query("SHOW COLUMNS FROM internships LIKE 'payment_plans'")->fetch();
+    if (!$hasInternPlans) {
+        $pdo->exec("ALTER TABLE internships ADD COLUMN payment_plans TEXT DEFAULT NULL");
+    }
+    $stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
+    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
-
-$stmt = $pdo->query('SELECT * FROM internships ORDER BY created_at DESC');
-$items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $pageConfig = [
     'pageTitle' => 'All Internships',

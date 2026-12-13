@@ -53,11 +53,14 @@ $items = $cfg['items'] ?? [];
 $activeNav = $cfg['activeNav'] ?? '';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <meta name="theme-color" content="#ffffff">
     <title><?php echo htmlspecialchars($cfg['pageTitle']); ?> | Retechnox</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -67,21 +70,6 @@ $activeNav = $cfg['activeNav'] ?? '';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="speculationrules">
-    {
-        "prerender": [
-            {
-                "where": {
-                    "and": [
-                        { "href_matches": "/*.php*" },
-                        { "not": { "href_matches": "/admin/*" } }
-                    ]
-                },
-                "eagerness": "moderate"
-            }
-        ]
-    }
-    </script>
     <style>
         :root {
             --rtx-black: #050a14;
@@ -756,8 +744,11 @@ $activeNav = $cfg['activeNav'] ?? '';
                 </div>
             <?php else: ?>
                 <div class="row g-4" id="programsGrid">
+                    <?php $progIndex = 0; ?>
                     <?php foreach ($items as $row): ?>
                         <?php
+                            $isFirstPoster = ($progIndex === 0);
+                            $progIndex++;
                             $itemId = (int)$row['id'];
                             $isOpen = ($row['status'] ?? 'open') === 'open';
                             $statusLabel = $isOpen ? 'Open' : 'Closed';
@@ -792,7 +783,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                 </div>
 
                                 <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
-                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="lazy" decoding="async">
+                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
                                     <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
                                 </div>
 
@@ -942,19 +933,6 @@ $activeNav = $cfg['activeNav'] ?? '';
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
-        (function () {
-            const prefetched = new Set();
-            document.addEventListener('pointerover', function (e) {
-                const a = e.target.closest('a[href]');
-                if (!a || a.origin !== window.location.origin || a.href.indexOf('/admin/') !== -1 || prefetched.has(a.href)) return;
-                prefetched.add(a.href);
-                const l = document.createElement('link');
-                l.rel = 'prefetch';
-                l.href = a.href;
-                document.head.appendChild(l);
-            }, { passive: true });
-        })();
-
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));

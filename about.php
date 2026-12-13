@@ -30,11 +30,14 @@ $valueCards = [
 $studentReviews = require __DIR__ . '/includes/reviews_data.php';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <meta name="theme-color" content="#ffffff">
     <title>About Us | Retechnox Technologies LLP</title>
     <meta name="description" content="Learn who Retechnox Technologies LLP is — 22,000+ students trained across hands-on internships, 1-5 day workshops, live tuitions, and career master courses.">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
@@ -45,21 +48,6 @@ $studentReviews = require __DIR__ . '/includes/reviews_data.php';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="speculationrules">
-    {
-        "prerender": [
-            {
-                "where": {
-                    "and": [
-                        { "href_matches": "/*.php*" },
-                        { "not": { "href_matches": "/admin/*" } }
-                    ]
-                },
-                "eagerness": "moderate"
-            }
-        ]
-    }
-    </script>
     <style>
         :root {
             --rtx-black: #050a14;
@@ -1545,28 +1533,6 @@ include __DIR__ . '/includes/site_header.php';
 <?php include __DIR__ . '/includes/site_footer.php'; ?>
 
     <script>
-        (function () {
-            const prefetched = new Set();
-            function prefetchUrl(url) {
-                if (!url || prefetched.has(url) || url.indexOf('#') === 0) return;
-                try {
-                    const resolved = new URL(url, window.location.href);
-                    if (resolved.origin !== window.location.origin || resolved.pathname.indexOf('/admin/') !== -1) return;
-                    prefetched.add(url);
-                    const link = document.createElement('link');
-                    link.rel = 'prefetch';
-                    link.href = resolved.href;
-                    document.head.appendChild(link);
-                } catch (e) {}
-            }
-            const handleIntent = (e) => {
-                const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-                if (a) prefetchUrl(a.getAttribute('href'));
-            };
-            document.addEventListener('mouseover', handleIntent, { passive: true });
-            document.addEventListener('touchstart', handleIntent, { passive: true });
-        })();
-
         document.addEventListener('DOMContentLoaded', function () {
             const shell = document.querySelector('[data-reviews-shell]');
             const viewport = document.getElementById('reviewsViewport');
@@ -1718,8 +1684,12 @@ include __DIR__ . '/includes/site_header.php';
 
             window.addEventListener('resize', () => { loopWidth = getLoopWidth(); wrapPosition(); });
 
+            let isVisibleInViewport = true;
+            let rafId = null;
             let lastTs = performance.now();
             function tick(now) {
+                rafId = null;
+                if (!isVisibleInViewport || document.hidden) return;
                 const dt = Math.min(0.05, (now - lastTs) / 1000);
                 lastTs = now;
                 if (stepAnim) {
@@ -1733,9 +1703,35 @@ include __DIR__ . '/includes/site_header.php';
                     viewport.scrollLeft = virtualScrollLeft;
                     wrapPosition();
                 }
-                requestAnimationFrame(tick);
+                rafId = requestAnimationFrame(tick);
             }
-            requestAnimationFrame(tick);
+            function ensureRunning() {
+                if (rafId === null && isVisibleInViewport && !document.hidden) {
+                    lastTs = performance.now();
+                    rafId = requestAnimationFrame(tick);
+                }
+            }
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    isVisibleInViewport = entries.some(entry => entry.isIntersecting);
+                    if (isVisibleInViewport) {
+                        ensureRunning();
+                    } else if (rafId !== null) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                    }
+                }, { rootMargin: '120px 0px' });
+                io.observe(shell);
+            }
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && isVisibleInViewport) {
+                    ensureRunning();
+                } else if (document.hidden && rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            });
+            ensureRunning();
         });
     </script>
 </body>

@@ -1,4 +1,14 @@
         /* ================= SHARED TOP ANNOUNCEMENT, HEADER & FOOTER ================= */
+        :root,
+        html,
+        body {
+            color-scheme: light only;
+        }
+
+        html {
+            background-color: #ffffff;
+        }
+
         .rtx-announcement {
             position: relative;
             z-index: 1001;
@@ -504,5 +514,16 @@
             .pre-footer-btns .btn-cta-white {
                 flex: 1 1 auto;
                 justify-content: center;
+            }
+            .rtx-bg-decor *,
+            .live-dot {
+                animation: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rtx-bg-decor *,
+            .live-dot {
+                animation: none !important;
             }
         }
