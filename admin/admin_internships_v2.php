@@ -606,6 +606,9 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
                                     <span class="badge bg-primary"><?php echo htmlspecialchars($r['mode']); ?></span>
                                     <div class="fw-semibold small mt-1"><?php echo htmlspecialchars($r['topic_name']); ?></div>
                                     <div class="small text-secondary"><?php echo htmlspecialchars($r['selected_dates']); ?> | <?php echo htmlspecialchars($r['offline_batch']); ?> | Team: <?php echo htmlspecialchars($r['team_size']); ?></div>
+                                    <?php if (!empty($r['team_name']) && $r['team_name'] !== 'Individual'): ?>
+                                        <div class="small text-primary mt-1"><strong>Team:</strong> <?php echo htmlspecialchars($r['team_name']); ?> <?php if (!empty($r['team_role'])): ?><span class="text-secondary">(<?php echo htmlspecialchars($r['team_role']); ?>)</span><?php endif; ?></div>
+                                    <?php endif; ?>
                                     <?php if (!empty($r['team_members_details']) && (int)$r['team_size'] >= 2): ?>
                                         <div class="small text-muted mt-1"><strong>Members:</strong> <?php echo htmlspecialchars($r['team_members_details']); ?></div>
                                     <?php endif; ?>

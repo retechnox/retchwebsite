@@ -550,8 +550,12 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                     </button>
                 </div>
                 <p class="small text-secondary mb-2" style="font-size:0.78rem;">
-                    Please enter the exact <strong>Full Name</strong> and <strong>College Name</strong> of all selected members. These details are required for generating each student's <strong>Certificate</strong> and providing <strong>Live Class / Joining Access</strong>.
+                    Please enter your <strong>Team Name</strong> plus the exact <strong>Full Name</strong> and <strong>College Name</strong> of all selected members. These details are required for generating each student's <strong>Certificate</strong>, listing every member in the Excel sheet, and providing <strong>Live Class / Joining Access</strong>.
                 </p>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold small mb-1">Team Name <span class="text-danger">*</span></label>
+                    <input type="text" id="team_name" class="form-control form-control-sm" placeholder="e.g., MEC Techies / Alpha Innovators (groups all team members together in Excel)">
+                </div>
                 <div class="small bg-white border rounded px-3 py-2 mb-2 text-dark" id="member1PreviewBox">
                     <strong>Member 1 (Team Lead):</strong> Uses the Student Name &amp; College Name entered at the top.
                 </div>
@@ -637,6 +641,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 <tr id="sum_batch_row"><td class="text-secondary">Offline Batch</td><td class="fw-semibold" id="sum_batch">-</td></tr>
                 <tr><td class="text-secondary">Package</td><td class="fw-semibold" id="sum_package">-</td></tr>
                 <tr><td class="text-secondary">Team Members</td><td class="fw-semibold" id="sum_team">1</td></tr>
+                <tr id="sum_team_name_row" class="d-none"><td class="text-secondary">Team Name</td><td class="fw-semibold" id="sum_team_name"></td></tr>
                 <tr id="sum_members_row" class="d-none"><td class="text-secondary">Member List<br><small class="text-muted">(Certificate &amp; Class Access)</small></td><td class="small" id="sum_members"></td></tr>
                 <tr><td class="text-secondary">Fee Per Student</td><td class="fw-semibold" id="sum_unit_fee">₹0</td></tr>
                 <tr><td class="fw-bold text-primary fs-6">Total Payable Amount</td><td class="fw-bold text-primary fs-5" id="sum_total_fee">₹0</td></tr>
@@ -1035,6 +1040,10 @@ function collectTeamMembers() {
 
 function validateTeamMembers() {
     if (state.teamSize < 2) return '';
+    const tName = (document.getElementById('team_name')?.value || '').trim();
+    if (!tName) {
+        return 'Please enter your Team Name so all team members are grouped together cleanly.';
+    }
     const rows = document.querySelectorAll('.rtx-member-row');
     for (let i = 0; i < rows.length; i++) {
         const idx = rows[i].getAttribute('data-idx');
@@ -1173,14 +1182,21 @@ function populateStep2() {
     document.getElementById('sum_batch').textContent = state.offlineBatch || 'N/A';
     document.getElementById('sum_package').textContent = p.label;
     document.getElementById('sum_team').textContent = state.teamSize;
+    const tNameRow = document.getElementById('sum_team_name_row');
+    const tNameCell = document.getElementById('sum_team_name');
     const memRow = document.getElementById('sum_members_row');
     const memCell = document.getElementById('sum_members');
     if (state.teamSize >= 2 && memRow && memCell) {
+        if (tNameRow && tNameCell) {
+            tNameCell.textContent = (document.getElementById('team_name')?.value || '').trim();
+            tNameRow.classList.remove('d-none');
+        }
         const members = collectTeamMembers();
         memCell.innerHTML = members.map((m, idx) => `<div><strong>${idx + 1}.</strong> ${esc(m.name)} <span class="text-secondary">(${esc(m.college)})</span></div>`).join('');
         memRow.classList.remove('d-none');
-    } else if (memRow) {
-        memRow.classList.add('d-none');
+    } else {
+        if (tNameRow) tNameRow.classList.add('d-none');
+        if (memRow) memRow.classList.add('d-none');
     }
     document.getElementById('sum_unit_fee').textContent = '₹' + p.amount;
     document.getElementById('sum_total_fee').textContent = '₹' + total;
@@ -1281,6 +1297,7 @@ async function submitFinalRegistration() {
         offline_batch: state.offlineBatch,
         package_id: state.packageId,
         team_size: state.teamSize,
+        team_name: (document.getElementById('team_name')?.value || '').trim(),
         team_members: collectTeamMembers(),
         transaction_id: document.getElementById('transaction_id').value.trim(),
         screenshot_base64: state.screenshotBase64,
@@ -1349,6 +1366,7 @@ async function submitGroupEnquiry() {
         branch: document.getElementById('branch').value.trim(),
         mode: 'offline',
         team_size: state.teamSize,
+        team_name: (document.getElementById('team_name')?.value || '').trim(),
         team_members: collectTeamMembers(),
         custom_group_batch_type: document.getElementById('custom_group_batch_type').value,
         custom_group_topic: document.getElementById('custom_group_topic').value.trim(),

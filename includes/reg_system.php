@@ -380,15 +380,16 @@ function rtxRegSyncQueueRow(PDO $pdo, array $queueRow): array
     if (!empty($res['ok'])) {
         // Save minimal Topic -> Google Sheet mapping (0 student rows!)
         if (!empty($res['topicSheetId']) && !empty($res['topicSheetUrl']) && !empty($payload['topic_name'])) {
+            $memberCount = max(1, (int)($payload['team_size'] ?? 1));
             $up = $pdo->prepare("
                 INSERT INTO reg_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
-                VALUES (?, ?, ?, 1)
+                VALUES (?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                     sheet_id = VALUES(sheet_id),
                     sheet_url = VALUES(sheet_url),
-                    reg_count = reg_count + 1
+                    reg_count = reg_count + VALUES(reg_count)
             ");
-            $up->execute([$payload['topic_name'], $res['topicSheetId'], $res['topicSheetUrl']]);
+            $up->execute([$payload['topic_name'], $res['topicSheetId'], $res['topicSheetUrl'], $memberCount]);
         }
 
         // Save Master workbook & tab GIDs if returned

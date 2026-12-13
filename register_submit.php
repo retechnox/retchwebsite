@@ -31,6 +31,7 @@ $topicId = (int)($input['topic_id'] ?? 0);
 $offlineBatch = trim((string)($input['offline_batch'] ?? ''));
 $packageId = (int)($input['package_id'] ?? 0);
 $teamSize = max(1, min(100, (int)($input['team_size'] ?? 1)));
+$teamName = trim((string)($input['team_name'] ?? ''));
 $rawMembers = is_array($input['team_members'] ?? null) ? $input['team_members'] : [];
 
 $transactionId = trim((string)($input['transaction_id'] ?? ''));
@@ -94,6 +95,9 @@ $cleanMembers = [
     ['name' => $studentName, 'college' => $collegeName]
 ];
 if ($teamSize >= 2) {
+    if ($teamName === '') {
+        $teamName = $studentName . ' Team';
+    }
     if (count($rawMembers) < $teamSize) {
         echo json_encode(['ok' => false, 'error' => 'Please enter Full Name and College Name for all ' . $teamSize . ' selected members (for certificate & class access).']);
         exit;
@@ -264,7 +268,7 @@ try {
             $customTopic !== '' ? $customTopic : $topicDisplayName,
             $customDates !== '' ? $customDates : $selectedDates,
             $customBatchType,
-            trim($comments . ($teamSize >= 2 ? "\nMembers: " . $teamMembersDetails : ''))
+            trim($comments . ($teamSize >= 2 ? "\nTeam Name: " . $teamName . "\nMembers: " . $teamMembersDetails : ''))
         ]);
     }
 
@@ -293,6 +297,8 @@ try {
         'offline_batch' => $offlineBatch,
         'package_label' => $packageLabel,
         'team_size' => $teamSize,
+        'team_name' => $teamSize >= 2 ? $teamName : 'Individual',
+        'team_members' => $cleanMembers,
         'team_members_details' => $teamMembersDetails,
         'fee_per_student' => $feePerStudent,
         'total_payable' => $totalPayable,

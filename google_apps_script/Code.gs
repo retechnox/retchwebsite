@@ -45,7 +45,9 @@ const HEADERS = [
   'Comments',
   'Group Enquiry Details',
   'Status',
-  'Team Members (Names & Colleges for Certificate & Class Access)'
+  'Team Members (Names & Colleges for Certificate & Class Access)',
+  'Team Name',
+  'Team / Group ID & Role'
 ];
 
 function jsonOut(obj) {
@@ -115,7 +117,9 @@ function doGet(e) {
           comments: String(r[20] || ''),
           group_enquiry: String(r[21] || ''),
           status: String(r[22] || 'Pending Verification'),
-          team_members_details: String(r[23] || '')
+          team_members_details: String(r[23] || ''),
+          team_name: String(r[24] || ''),
+          team_role: String(r[25] || '')
         };
 
         if (modeFilter && rowObj.mode.toLowerCase() !== modeFilter) continue;
@@ -211,64 +215,84 @@ function doPost(e) {
         screenshotUrl = saveScreenshotToDrive(ctx.screenshotFolder, regId, reg.student_name || 'Student', reg.screenshot_base64);
       }
 
-      // 2. Build row array
-      const rowData = [
-        regId,
-        String(reg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss')),
-        String(reg.student_name || ''),
-        String(reg.college_name || ''),
-        String(reg.whatsapp_number || ''),
-        String(reg.email || ''),
-        String(reg.semester || ''),
-        String(reg.branch || ''),
-        String(reg.mode_label || reg.mode || ''),
-        String(reg.topic_name || ''),
-        String(reg.selected_dates || ''),
-        String(reg.offline_batch || 'N/A'),
-        String(reg.package_label || ''),
-        Number(reg.team_size || 1),
-        Number(reg.fee_per_student || 0),
-        Number(reg.total_payable || 0),
-        String(reg.transaction_id || ''),
-        screenshotUrl,
-        reg.insta_discount ? 'Yes (Rs.40)' : 'No',
-        String(reg.referral_code || ''),
-        String(reg.comments || ''),
-        String(reg.group_enquiry_summary || ''),
-        String(reg.status || 'Pending Verification'),
-        String(reg.team_members_details || '')
-      ];
+      // 2. Build one row per student so every team member appears in Excel with Name, College, Topic & Team link
+      const teamSizeNum = Math.max(1, Number(reg.team_size || 1));
+      const membersArr = (Array.isArray(reg.team_members) && reg.team_members.length > 0)
+        ? reg.team_members
+        : [{ name: String(reg.student_name || ''), college: String(reg.college_name || '') }];
+      const teamNameStr = String(reg.team_name || (teamSizeNum >= 2 ? (String(reg.student_name || 'Lead') + ' Team') : 'Individual'));
+      const leadNameStr = String(reg.student_name || '');
+      const tsStr = String(reg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss'));
 
-      // 3. Append to Master Workbook tabs
-      allSheet.appendRow(rowData);
+      const rowsToAppend = membersArr.map(function (m, idx) {
+        const isLead = idx === 0;
+        const memberNum = idx + 1;
+        const subRegId = isLead ? regId : (regId + '-M' + memberNum);
+        const roleLabel = teamSizeNum <= 1
+          ? ('Individual | Group: ' + regId)
+          : (isLead
+              ? ('Team Lead (' + memberNum + '/' + teamSizeNum + ') | Group: ' + regId)
+              : ('Sub-Member ' + memberNum + '/' + teamSizeNum + ' (under ' + leadNameStr + ') | Group: ' + regId));
+
+        return [
+          subRegId,
+          tsStr,
+          String((m && m.name) ? m.name : leadNameStr),
+          String((m && m.college) ? m.college : (reg.college_name || '')),
+          isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
+          isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
+          String(reg.semester || ''),
+          String(reg.branch || ''),
+          String(reg.mode_label || reg.mode || ''),
+          String(reg.topic_name || ''),
+          String(reg.selected_dates || ''),
+          String(reg.offline_batch || 'N/A'),
+          String(reg.package_label || ''),
+          teamSizeNum,
+          Number(reg.fee_per_student || 0),
+          isLead ? Number(reg.total_payable || 0) : 0,
+          isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
+          screenshotUrl,
+          reg.insta_discount ? 'Yes (Rs.40)' : 'No',
+          String(reg.referral_code || ''),
+          String(reg.comments || ''),
+          String(reg.group_enquiry_summary || ''),
+          String(reg.status || 'Pending Verification'),
+          isLead ? String(reg.team_members_details || '') : ('Sub of ' + leadNameStr + ' (' + regId + ')'),
+          teamNameStr,
+          roleLabel
+        ];
+      });
+
+      // 3. Append all team member rows in batch to Master Workbook tabs
+      appendRowsBatch(allSheet, rowsToAppend);
 
       const modeLower = String(reg.mode || '').toLowerCase();
       if (modeLower === 'online') {
-        ensureTab(ctx.masterSs, 'Online', HEADERS).appendRow(rowData);
+        appendRowsBatch(ensureTab(ctx.masterSs, 'Online', HEADERS), rowsToAppend);
       } else if (modeLower === 'offline') {
-        ensureTab(ctx.masterSs, 'Offline', HEADERS).appendRow(rowData);
+        appendRowsBatch(ensureTab(ctx.masterSs, 'Offline', HEADERS), rowsToAppend);
         const batchLower = String(reg.offline_batch || '').toLowerCase();
         if (batchLower === 'batch 1') {
-          ensureTab(ctx.masterSs, 'Batch 1', HEADERS).appendRow(rowData);
+          appendRowsBatch(ensureTab(ctx.masterSs, 'Batch 1', HEADERS), rowsToAppend);
         } else if (batchLower === 'batch 2') {
-          ensureTab(ctx.masterSs, 'Batch 2', HEADERS).appendRow(rowData);
+          appendRowsBatch(ensureTab(ctx.masterSs, 'Batch 2', HEADERS), rowsToAppend);
         }
       }
 
       if (reg.is_group_enquiry) {
-        ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS).appendRow(rowData);
+        appendRowsBatch(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowsToAppend);
       }
 
-      // 4. Append to Dedicated Topic-Wise Google Sheet file in Topic Folder
+      // 4. Append all team member rows to Dedicated Topic-Wise Google Sheet file
       const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General');
       const topicSs = SpreadsheetApp.openById(topicInfo.id);
       const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
-      // Remove default empty Sheet1 if present and we just added Registrations
       const defaultSheet = topicSs.getSheetByName('Sheet1');
       if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
         topicSs.deleteSheet(defaultSheet);
       }
-      topicSheet.appendRow(rowData);
+      appendRowsBatch(topicSheet, rowsToAppend);
 
       SpreadsheetApp.flush();
       const gids = getTabGids(ctx.masterSs);
@@ -465,6 +489,12 @@ function hasRegId(sheet, regId) {
   return false;
 }
 
+function appendRowsBatch(sheet, rows) {
+  if (!rows || rows.length === 0) return;
+  const startRow = sheet.getLastRow() + 1;
+  sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
+}
+
 function updateStatusInSheet(sheet, regId, newStatus) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) return false;
@@ -472,11 +502,14 @@ function updateStatusInSheet(sheet, regId, newStatus) {
   const headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   const idx = headerRow.indexOf('Status');
   const statusCol = idx !== -1 ? (idx + 1) : 23;
+  const basePrefix = regId.replace(/-M\d+$/, '');
+  let updated = false;
   for (let i = 0; i < ids.length; i++) {
-    if (String(ids[i][0]).trim() === regId) {
+    const cellId = String(ids[i][0]).trim();
+    if (cellId === basePrefix || cellId.indexOf(basePrefix + '-M') === 0) {
       sheet.getRange(i + 2, statusCol).setValue(newStatus);
-      return true;
+      updated = true;
     }
   }
-  return false;
+  return updated;
 }
