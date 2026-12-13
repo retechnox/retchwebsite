@@ -1786,6 +1786,32 @@ function getHomePdo(): PDO
             border: 1px solid rgba(255, 255, 255, 0.24);
         }
 
+        .status-live-red {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            border: 1px solid rgba(254, 202, 202, 0.55);
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.42);
+        }
+
+        .live-dot-pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: inline-block;
+            animation: pulseDot 1.5s infinite;
+        }
+
+        .card-live-meta {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #7dd3fc;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .btn-card-action {
             display: inline-flex;
             align-items: center;
@@ -3754,10 +3780,10 @@ function getHomePdo(): PDO
                 </div>
 
                 <div class="section-header internships-header-center">
-                    <span class="section-eyebrow">Open Batches &amp; Slots</span>
-                    <h2 class="section-heading text-white">Latest <span>Internships</span></h2>
+                    <span class="section-eyebrow">Live Events &amp; Open Slots</span>
+                    <h2 class="section-heading text-white">Live Events &amp; <span>Internships</span></h2>
                     <p class="section-sub">
-                        Learn hands-on through live practical sessions and earn verified ISO &amp; MSME certificates eligible for university activity points.
+                        Explore currently open events, live online &amp; offline internship tracks, and register directly with instant topic seat access.
                     </p>
                 </div>
 
@@ -3772,13 +3798,131 @@ function getHomePdo(): PDO
 
             <?php
             try {
+                require_once __DIR__ . '/includes/reg_topic_cards.php';
                 $internshipsList = rtxCacheGet('index_internships', 120);
                 if ($internshipsList === null) {
                     $homeDb = getHomePdo();
                     require_once __DIR__ . '/includes/seed_catalog_topics.php';
                     ensureProgramTablesAndSeed($homeDb);
-                    $stmt = $homeDb->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC");
-                    $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    $liveShowcase = [];
+
+                    // 1. Live Open Upcoming Events (posters/schedules)
+                    try {
+                        $evRows = $homeDb->query("
+                            SELECT id, title, category, description, event_datetime, venue_mode, available_seats, register_link, status
+                            FROM upcoming_events
+                            WHERE status = 'open' AND available_seats > 0
+                            ORDER BY event_datetime ASC
+                        ")->fetchAll(PDO::FETCH_ASSOC);
+
+                        foreach ($evRows as $ev) {
+                            $rl = trim((string)($ev['register_link'] ?? ''));
+                            if (preg_match('/^internship_register\.php\?intern_id=\d+/', $rl)) {
+                                continue; // Shown cleanly via open internships below
+                            }
+                            $venueLower = strtolower((string)($ev['venue_mode'] ?? ''));
+                            $detMode = (strpos($venueLower, 'offline') !== false && strpos($venueLower, 'online') === false) ? 'offline' : 'online';
+                            $isLegacyGform = (stripos($rl, 'docs.google.com/forms') !== false || stripos($rl, 'forms.gle') !== false);
+                            $regHref = ($rl === '' || $isLegacyGform)
+                                ? ('internship_register.php?event_id=' . (int)$ev['id'] . '&mode=' . $detMode)
+                                : $rl;
+                            $evTs = strtotime((string)$ev['event_datetime']);
+                            $dateLbl = $evTs ? date('M d', $evTs) : 'Live';
+                            $seatsLbl = (int)$ev['available_seats'] . ' Seats Open';
+                            $metaLine = $dateLbl . ' • ' . ($ev['venue_mode'] ?: 'Online / Offline') . ' • ' . $seatsLbl;
+                            [$evIcon, ] = getProgramTopicVisual((string)$ev['title']);
+
+                            $liveShowcase[] = [
+                                'id' => (int)$ev['id'],
+                                'title' => (string)$ev['title'],
+                                'description' => (string)($ev['description'] ?? ''),
+                                'metaLine' => $metaLine,
+                                'badgeLabel' => 'Live Event',
+                                'iconClass' => $evIcon,
+                                'href' => $regHref,
+                                'isInternal' => (strpos($regHref, 'internship_register.php') === 0),
+                                'status' => 'open',
+                            ];
+                        }
+                    } catch (PDOException $e) {}
+
+                    // 2. Live Open Internships
+                    try {
+                        $openInterns = $homeDb->query("
+                            SELECT id, title, description, event_datetime, status
+                            FROM internships
+                            WHERE status = 'open'
+                            ORDER BY created_at DESC
+                        ")->fetchAll(PDO::FETCH_ASSOC);
+
+                        foreach ($openInterns as $inRow) {
+                            [$inIcon, ] = getProgramTopicVisual((string)$inRow['title']);
+                            $inTs = !empty($inRow['event_datetime']) ? strtotime((string)$inRow['event_datetime']) : false;
+                            $inMeta = ($inTs ? date('M d', $inTs) . ' • ' : '') . 'Online & Offline • Live Internship';
+                            $liveShowcase[] = [
+                                'id' => (int)$inRow['id'],
+                                'title' => (string)$inRow['title'],
+                                'description' => (string)($inRow['description'] ?? ''),
+                                'metaLine' => $inMeta,
+                                'badgeLabel' => 'Live Open',
+                                'iconClass' => $inIcon,
+                                'href' => 'internship_register.php?intern_id=' . (int)$inRow['id'],
+                                'isInternal' => true,
+                                'status' => 'open',
+                            ];
+                        }
+                    } catch (PDOException $e) {}
+
+                    // 3. Live Open Topics from Registration Form (`reg_topics`)
+                    try {
+                        $regTopicCards = rtxBuildRegTopicCards($homeDb);
+                        foreach ($regTopicCards as $tc) {
+                            if (empty($tc['isOpen'])) {
+                                continue;
+                            }
+                            $startPrice = !empty($tc['plans'][0]['amount'])
+                                ? 'From ₹' . ltrim((string)$tc['plans'][0]['amount'], '₹Rs. ')
+                                : '';
+                            $metaParts = array_filter([
+                                (string)($tc['dateSummary'] ?? ''),
+                                (string)($tc['modeLabel'] ?? ''),
+                                $startPrice,
+                            ]);
+                            $liveShowcase[] = [
+                                'id' => 200000 + (int)$tc['topic_id'],
+                                'title' => (string)$tc['title'],
+                                'description' => (string)($tc['description'] ?? ''),
+                                'metaLine' => implode(' • ', $metaParts),
+                                'badgeLabel' => 'Live Open',
+                                'iconClass' => (string)$tc['iconClass'],
+                                'href' => (string)$tc['regHref'],
+                                'isInternal' => true,
+                                'status' => 'open',
+                            ];
+                        }
+                    } catch (Throwable $e) {}
+
+                    // Fallback only if zero live events/topics exist
+                    if (empty($liveShowcase)) {
+                        $stmt = $homeDb->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC LIMIT 12");
+                        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fbRow) {
+                            [$fbIcon, $fbDesc] = getInternshipMeta($fbRow['title'] ?? '', $fbRow['description'] ?? '');
+                            $liveShowcase[] = [
+                                'id' => (int)$fbRow['id'],
+                                'title' => (string)$fbRow['title'],
+                                'description' => $fbDesc,
+                                'metaLine' => '1 Week – 1 Month • Offline & Online',
+                                'badgeLabel' => 'Upcoming Batch',
+                                'iconClass' => $fbIcon,
+                                'href' => 'https://wa.me/+916238795437',
+                                'isInternal' => false,
+                                'status' => 'upcoming',
+                            ];
+                        }
+                    }
+
+                    $internshipsList = $liveShowcase;
                     rtxCacheSet('index_internships', $internshipsList);
                 }
 
@@ -3787,7 +3931,7 @@ function getHomePdo(): PDO
                     echo '<div class="marquee-shell" data-marquee-shell="internships">';
                     echo '<div class="marquee-stage">';
                     echo '<button type="button" class="marquee-edge-btn prev" data-marquee-prev aria-label="Scroll internships backward"><i class="fas fa-chevron-left"></i></button>';
-                    echo '<div class="scroll-container" id="internshipsViewport" tabindex="0" aria-label="Latest internships horizontal scroller">';
+                    echo '<div class="scroll-container" id="internshipsViewport" tabindex="0" aria-label="Latest live events and internships horizontal scroller">';
                     echo '<div class="scroll-content" id="internshipsTrack">';
                     foreach ($internshipsList as $row) {
                         renderInternshipCard($row);
@@ -3799,10 +3943,10 @@ function getHomePdo(): PDO
                     echo '</div>';
                     echo '<div class="container">';
                 } else {
-                    echo '<p class="text-center text-light">No internships available at the moment.</p>';
+                    echo '<p class="text-center text-light">No live events available at the moment.</p>';
                 }
             } catch (PDOException $e) {
-                echo '<p class="text-danger text-center">Error fetching internships: ' . htmlspecialchars($e->getMessage()) . '</p>';
+                echo '<p class="text-danger text-center">Error fetching live events: ' . htmlspecialchars($e->getMessage()) . '</p>';
             }
 
             function getInternshipMeta($title, $fallbackDesc)
@@ -3861,23 +4005,37 @@ function getHomePdo(): PDO
 
             function renderInternshipCard($row)
             {
-                list($iconClass, $topicDesc) = getInternshipMeta($row['title'] ?? '', $row['description'] ?? '');
+                $iconClass = $row['iconClass'] ?? null;
+                $topicDesc = (string)($row['description'] ?? '');
+                if (!$iconClass) {
+                    list($iconClass, $topicDesc) = getInternshipMeta($row['title'] ?? '', $topicDesc);
+                }
+                $isOpen = (($row['status'] ?? '') === 'open');
+                $badgeLabel = (string)($row['badgeLabel'] ?? ($isOpen ? 'Live Open' : 'Upcoming Batch'));
+                $metaLine = trim((string)($row['metaLine'] ?? ''));
+                $href = (string)($row['href'] ?? ('internship_register.php?intern_id=' . (int)($row['id'] ?? 0)));
+                $isInternal = !empty($row['isInternal']) || strpos($href, 'internship_register.php') === 0 || strpos($href, 'upcoming_events.php') === 0;
+
                 echo '<div class="internship-slide-card">';
                 echo '<div>';
                 echo '<div class="internship-card-head">';
-                echo '<div class="internship-card-icon"><i class="' . $iconClass . '"></i></div>';
-                if ($row['status'] === 'open') {
-                    echo '<span class="status-pill status-open">Open</span>';
+                echo '<div class="internship-card-icon"><i class="' . htmlspecialchars($iconClass) . '"></i></div>';
+                if ($isOpen) {
+                    echo '<span class="status-pill status-live-red"><span class="live-dot-pulse"></span> ' . htmlspecialchars($badgeLabel) . '</span>';
                 } else {
-                    echo '<span class="status-pill status-closed">Upcoming Batch</span>';
+                    echo '<span class="status-pill status-closed">' . htmlspecialchars($badgeLabel) . '</span>';
                 }
                 echo '</div>';
-                echo '<h5 class="card-title">' . htmlspecialchars($row['title']) . '</h5>';
-                echo '<p class="card-text">' . htmlspecialchars($topicDesc) . '</p>';
+                echo '<h5 class="card-title">' . htmlspecialchars((string)($row['title'] ?? '')) . '</h5>';
+                if ($metaLine !== '') {
+                    echo '<div class="card-live-meta" title="' . htmlspecialchars($metaLine) . '">' . htmlspecialchars($metaLine) . '</div>';
+                }
+                echo '<p class="card-text">' . htmlspecialchars(str_replace(["\r\n", "\n"], ' • ', trim($topicDesc))) . '</p>';
                 echo '</div>';
                 echo '<div>';
-                if ($row['status'] === 'open') {
-                    echo '<a href="internship_register.php?intern_id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register">Register Now <i class="fas fa-arrow-right"></i></a>';
+                if ($isOpen) {
+                    $targetAttr = $isInternal ? '' : ' target="_blank"';
+                    echo '<a href="' . htmlspecialchars($href) . '"' . $targetAttr . ' class="btn-card-action btn-card-register">Register Now <i class="fas fa-arrow-right"></i></a>';
                 } else {
                     echo '<a href="https://wa.me/+916238795437" class="btn-card-action btn-card-book">Book Slot <i class="fas fa-arrow-right"></i></a>';
                 }
@@ -3886,7 +4044,10 @@ function getHomePdo(): PDO
             }
             ?>
 
-            <div class="text-center mt-4">
+            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                <a href="upcoming_events.php" class="btn-rtx-primary">
+                    View Live Events <i class="fas fa-arrow-right"></i>
+                </a>
                 <a href="all_internship.php" class="btn-rtx-outline">
                     View All Internships <i class="fas fa-arrow-right"></i>
                 </a>

@@ -242,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $flashSuccess = 'Group enquiry status updated.';
             $tab = 'enquiries';
         }
-        rtxCacheInvalidate('reg_public_bundle', 'admin_reg_snapshot');
+        rtxCacheInvalidate('reg_public_bundle', 'admin_reg_snapshot', 'index_internships');
     } catch (Throwable $e) {
         $flashError = $e->getMessage();
     }

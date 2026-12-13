@@ -419,7 +419,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_event'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
-    rtxCacheInvalidate('upcoming_events');
+    rtxCacheInvalidate('upcoming_events', 'index_internships');
 }
 
 // Fetch all events ordered by upcoming date
