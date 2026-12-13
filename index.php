@@ -3885,6 +3885,25 @@ function getHomePdo(): PDO
 
             <div class="row g-4 justify-content-center">
                 <div class="col-12 col-md-6 col-lg-4 reveal">
+                    <a href="upcoming_events.php" class="program-card-link">
+                        <div class="program-card">
+                            <div class="program-thumb">
+                                <span class="program-tag">Live Countdown</span>
+                                <img src="img/card_events.jpg" alt="Upcoming Event Dates" loading="lazy" decoding="async">
+                            </div>
+                            <div class="program-card-body">
+                                <h5>Upcoming Event Dates</h5>
+                                <p>
+                                    Stay updated with our upcoming workshops, bootcamps, seminars, and event schedules.
+                                    Check dates, live countdowns, available seats, and book your slot early!
+                                </p>
+                                <span class="program-more">View Event Calendar <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
                     <a href="all_internship.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb">
@@ -3904,7 +3923,7 @@ function getHomePdo(): PDO
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-2">
                     <a href="all_work.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb">
@@ -3924,7 +3943,7 @@ function getHomePdo(): PDO
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-2">
+                <div class="col-12 col-md-6 col-lg-4 reveal">
                     <a href="all_tut.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb">
@@ -3944,7 +3963,7 @@ function getHomePdo(): PDO
                     </a>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4 reveal">
+                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
                     <a href="master.php" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb">
@@ -3959,25 +3978,6 @@ function getHomePdo(): PDO
                                     this is a great opportunity to boost your career!
                                 </p>
                                 <span class="program-more">Explore Master Course <i class="fas fa-arrow-right"></i></span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-4 reveal reveal-delay-1">
-                    <a href="upcoming_events.php" class="program-card-link">
-                        <div class="program-card">
-                            <div class="program-thumb">
-                                <span class="program-tag">Live Countdown</span>
-                                <img src="img/card_events.jpg" alt="Upcoming Event Dates" loading="lazy" decoding="async">
-                            </div>
-                            <div class="program-card-body">
-                                <h5>Upcoming Event Dates</h5>
-                                <p>
-                                    Stay updated with our upcoming workshops, bootcamps, seminars, and event schedules.
-                                    Check dates, live countdowns, available seats, and book your slot early!
-                                </p>
-                                <span class="program-more">View Event Calendar <i class="fas fa-arrow-right"></i></span>
                             </div>
                         </div>
                     </a>
