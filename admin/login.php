@@ -67,11 +67,8 @@ ob_end_flush();
         <style>
             body {
                 font-family: 'Poppins', sans-serif;
-                background-color: #070d18;
-                background-image:
-                    radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 40%),
-                    radial-gradient(circle at 82% 82%, rgba(14, 165, 233, 0.14) 0%, transparent 42%);
-                color: #ffffff;
+                background-color: #f4f8fc;
+                color: #0c1d33;
                 min-height: 100vh;
                 display: flex;
                 align-items: center;
@@ -80,44 +77,45 @@ ob_end_flush();
             }
             .login-card {
                 width: 100%;
-                max-width: 410px;
-                background: #0d1f38;
-                border: 1px solid rgba(56, 189, 248, 0.28);
-                border-radius: 18px;
-                padding: 32px 28px;
-                box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+                max-width: 400px;
+                background: #ffffff;
+                border: 1px solid #dbe7f3;
+                border-radius: 16px;
+                padding: 32px 26px;
+                box-shadow: 0 10px 30px rgba(12, 29, 51, 0.08);
             }
             .form-control {
-                background-color: #071222;
-                border: 1px solid rgba(56, 189, 248, 0.3);
-                color: #ffffff;
+                background-color: #ffffff;
+                border: 1px solid #cbd5e1;
+                color: #0c1d33;
                 padding: 10px 14px;
             }
             .form-control:focus {
-                background-color: #09172b;
-                border-color: #38bdf8;
-                color: #ffffff;
-                box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
+                background-color: #ffffff;
+                border-color: #0ea5e9;
+                color: #0c1d33;
+                box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.18);
             }
             .btn-login {
-                background: linear-gradient(135deg, #0ea5e9, #132f51);
-                border: 1px solid #38bdf8;
+                background: #0ea5e9;
+                border: 1px solid #0ea5e9;
                 color: #ffffff;
                 font-weight: 600;
                 padding: 10px 16px;
             }
             .btn-login:hover {
-                background: linear-gradient(135deg, #38bdf8, #0284c7);
-                color: #050a14;
+                background: #0284c7;
+                border-color: #0284c7;
+                color: #ffffff;
             }
         </style>
     </head>
     <body>
     <div class="login-card">
         <div class="text-center mb-4">
-            <img src="../img/rtx-white.png?v=2" alt="Retechnox Logo" style="height:36px;width:auto;" class="mb-2">
+            <img src="../img/rtx.png?v=2" alt="Retechnox Logo" style="height:36px;width:auto;" class="mb-2">
             <h4 class="fw-bold mb-1">Retechnox Admin</h4>
-            <p class="small text-info mb-0">Sign in to manage events, logos &amp; programs</p>
+            <p class="small text-secondary mb-0">Sign in to manage events, logos &amp; programs</p>
         </div>
         <?php if (isset($error)) { echo "<div class='alert alert-danger py-2 small'>" . htmlspecialchars($error) . "</div>"; } ?>
         <form method="post">

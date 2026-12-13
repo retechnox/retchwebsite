@@ -406,92 +406,107 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root { color-scheme: light; }
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #070d18;
-            color: #ffffff;
+            background-color: #f4f8fc;
+            color: #0c1d33;
         }
         .topbar {
-            background-color: #0c1d33;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(12, 29, 51, 0.04);
         }
+        .topbar .navbar-brand { color: #0c1d33 !important; }
+        .text-white { color: #0c1d33 !important; }
+        .text-light { color: #475569 !important; }
+        .text-info { color: #0284c7 !important; }
+        .text-secondary { color: #64748b !important; }
+        .btn-outline-light { color: #0c1d33; border-color: #cbd5e1; background: #ffffff; }
+        .btn-outline-light:hover { background: #f1f5f9; color: #0c1d33; border-color: #94a3b8; }
+        .btn-outline-info { color: #0284c7; border-color: #0284c7; }
+        .btn-outline-info:hover { background: #0284c7; color: #ffffff; }
+        .btn-close-white { filter: none; }
         .panel-card {
-            background-color: #0d1f38;
-            border: 1px solid rgba(56, 189, 248, 0.22);
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 14px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 20px rgba(12, 29, 51, 0.05);
         }
         .form-control, .form-select {
-            background-color: #071222;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: #ffffff;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0c1d33;
         }
         .input-group-text {
-            background-color: #0c1d33;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: #7dd3fc;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #475569;
             font-size: 0.85rem;
         }
         .form-control:focus, .form-select:focus {
-            background-color: #09172b;
-            border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
+            background-color: #ffffff;
+            border-color: #0ea5e9;
+            color: #0c1d33;
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.18);
         }
         .form-control::placeholder {
             color: #94a3b8;
         }
         .btn-accent {
-            background: linear-gradient(135deg, #0ea5e9, #132f51);
-            border: 1px solid #38bdf8;
+            background: #0ea5e9;
+            border: 1px solid #0ea5e9;
             color: #ffffff;
             font-weight: 600;
         }
         .btn-accent:hover {
-            background: linear-gradient(135deg, #38bdf8, #0284c7);
-            color: #05080f;
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
         }
         .event-thumb {
             width: 100%;
             height: auto;
             max-height: 240px;
             object-fit: contain;
-            border-radius: 10px 10px 0 0;
-            background-color: #05080f;
+            border-radius: 14px 14px 0 0;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
             padding: 8px;
         }
         .payment-plan-builder {
-            background-color: #071222;
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 10px;
             padding: 14px;
         }
         .payment-plan-row {
-            background-color: #0d1f38;
-            border: 1px solid rgba(56, 189, 248, 0.2);
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
             padding: 10px;
         }
         .fee-chip {
             display: inline-block;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            color: #e0f2fe;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
             border-radius: 8px;
             padding: 3px 9px;
             font-size: 0.75rem;
             margin: 2px 4px 2px 0;
         }
         .badge-light-blue {
-            background-color: rgba(56, 189, 248, 0.16);
-            color: #38bdf8;
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
         }
         .modal-content {
-            background-color: #0d1f38;
-            color: #ffffff;
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            background-color: #ffffff;
+            color: #0c1d33;
+            border: 1px solid #e2e8f0;
         }
+        .modal-header { border-bottom-color: #e2e8f0 !important; }
     </style>
 </head>
 

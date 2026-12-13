@@ -204,51 +204,62 @@ $photos = $pdo->query("SELECT * FROM gallery_photos ORDER BY id DESC")->fetchAll
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root { color-scheme: light; }
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #050a14;
-            color: #ffffff;
+            background-color: #f4f8fc;
+            color: #0c1d33;
         }
         .topbar {
-            background-color: #0c1d33;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(12, 29, 51, 0.04);
         }
+        .topbar .navbar-brand { color: #0c1d33 !important; }
+        .text-white { color: #0c1d33 !important; }
+        .text-info { color: #0284c7 !important; }
+        .text-secondary { color: #64748b !important; }
+        .btn-outline-light { color: #0c1d33; border-color: #cbd5e1; background: #ffffff; }
+        .btn-outline-light:hover { background: #f1f5f9; color: #0c1d33; border-color: #94a3b8; }
+        .btn-outline-info { color: #0284c7; border-color: #0284c7; }
+        .btn-outline-info:hover { background: #0284c7; color: #ffffff; }
         .panel-card {
-            background-color: #0c1d33;
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(12, 29, 51, 0.05);
         }
         .form-control {
-            background-color: #071222;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: #ffffff;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0c1d33;
         }
         .form-control:focus {
-            background-color: #09172b;
-            border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
+            background-color: #ffffff;
+            border-color: #0ea5e9;
+            color: #0c1d33;
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.18);
         }
         .form-control::placeholder {
             color: #94a3b8;
         }
         .btn-accent {
-            background: linear-gradient(135deg, #0ea5e9, #132f51);
-            border: 1px solid #38bdf8;
+            background: #0ea5e9;
+            border: 1px solid #0ea5e9;
             color: #ffffff;
             font-weight: 600;
         }
         .btn-accent:hover {
-            background: #38bdf8;
-            color: #050a14;
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
         }
         .photo-thumb {
             width: 100%;
             height: 190px;
             object-fit: cover;
             border-radius: 14px 14px 0 0;
-            background-color: #050a14;
+            background-color: #e2e8f0;
         }
     </style>
 </head>
