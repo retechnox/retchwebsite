@@ -152,8 +152,8 @@ if (empty($leftInstitutes)) {
 
     .partner-logo-tile {
         flex: 0 0 auto;
-        width: 140px;
-        height: 98px;
+        width: 142px;
+        height: 84px;
         background: transparent;
         border: none;
         box-shadow: none;
@@ -171,8 +171,8 @@ if (empty($leftInstitutes)) {
     }
 
     .partner-logo-img-wrap {
-        width: 130px;
-        height: 68px;
+        width: 132px;
+        height: 74px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -254,13 +254,13 @@ if (empty($leftInstitutes)) {
             gap: 14px;
         }
         .partner-logo-tile {
-            width: 116px;
-            height: 84px;
+            width: 118px;
+            height: 70px;
             padding: 2px;
         }
         .partner-logo-img-wrap {
-            width: 108px;
-            height: 56px;
+            width: 110px;
+            height: 60px;
         }
         .partner-nav-btn.prev { left: -4px; }
         .partner-nav-btn.next { right: -4px; }
@@ -299,9 +299,6 @@ if (empty($leftInstitutes)) {
                                             <div class="partner-logo-img-wrap">
                                                 <img src="<?php echo htmlspecialchars($item['src']); ?>" alt="<?php echo htmlspecialchars($item['title'] ?: 'Associated Institute Logo'); ?>" loading="lazy" decoding="async" draggable="false">
                                             </div>
-                                            <?php if ($item['title'] !== ''): ?>
-                                                <div class="partner-logo-name"><?php echo htmlspecialchars($item['title']); ?></div>
-                                            <?php endif; ?>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -329,9 +326,6 @@ if (empty($leftInstitutes)) {
                                                 <div class="partner-logo-img-wrap">
                                                     <img src="<?php echo htmlspecialchars($item['src']); ?>" alt="<?php echo htmlspecialchars($item['title'] ?: 'Certification Logo'); ?>" loading="lazy" decoding="async" draggable="false">
                                                 </div>
-                                                <?php if ($item['title'] !== ''): ?>
-                                                    <div class="partner-logo-name"><?php echo htmlspecialchars($item['title']); ?></div>
-                                                <?php endif; ?>
                                             </div>
                                         <?php endforeach; ?>
                                     <?php else: ?>
