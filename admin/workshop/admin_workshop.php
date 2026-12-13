@@ -1,80 +1,197 @@
 <?php
 session_start();
-include 'db.php';
+date_default_timezone_set('Asia/Kolkata');
 
-$pdo->exec("
-    CREATE TABLE IF NOT EXISTS workshops (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        title VARCHAR(255) NOT NULL,
-        description TEXT NOT NULL,
-        gpay_link VARCHAR(500) DEFAULT NULL,
-        qr_code VARCHAR(255) DEFAULT NULL,
-        amount DECIMAL(10,2) DEFAULT 0.00,
-        payment_plans TEXT DEFAULT NULL,
-        whatsapp_message TEXT DEFAULT NULL,
-        display_image VARCHAR(255) DEFAULT NULL,
-        status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-");
+if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
+    header("Location: ../login.php");
+    exit();
+}
 
-// Handle Workshop Form Submission
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_workshop'])) {
-    $title = $_POST['title'];
-    $description = $_POST['description'];
-    $gpay_link = $_POST['gpay_link'];
-    $amount = $_POST['amount'];
-    $whatsapp_message = $_POST['whatsapp_message'];
+$pdo = include 'db.php';
+require_once dirname(__DIR__, 2) . '/includes/data_cache.php';
+require_once dirname(__DIR__, 2) . '/includes/seed_catalog_topics.php';
 
-    // Handle Image Upload for Workshop Display
+ensureProgramTablesAndSeed($pdo);
+
+$successMsg = '';
+$errorMsg = '';
+
+function parseWorkshopPlans(array $post): ?string
+{
+    $labels = $post['plan_label'] ?? [];
+    $amounts = $post['plan_amount'] ?? [];
+    if (!is_array($labels) || !is_array($amounts)) {
+        return null;
+    }
+    $plans = [];
+    $count = max(count($labels), count($amounts));
+    for ($i = 0; $i < $count; $i++) {
+        $label = trim((string)($labels[$i] ?? ''));
+        $amount = trim((string)($amounts[$i] ?? ''));
+        if ($label !== '' || $amount !== '') {
+            $plans[] = [
+                'label' => $label !== '' ? $label : 'Workshop Fee',
+                'amount' => $amount
+            ];
+        }
+    }
+    return !empty($plans) ? json_encode($plans, JSON_UNESCAPED_UNICODE) : null;
+}
+
+function decodeWorkshopPlans(?string $raw): array
+{
+    if (!$raw) {
+        return [];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+    return array_values(array_filter($decoded, function ($item) {
+        return is_array($item) && (trim((string)($item['label'] ?? '')) !== '' || trim((string)($item['amount'] ?? '')) !== '');
+    }));
+}
+
+function uploadWorkshopAsset(string $fieldName, string $prefix, string &$errorMsg): ?string
+{
+    if (!isset($_FILES[$fieldName]) || $_FILES[$fieldName]['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($_FILES[$fieldName]['error'] !== UPLOAD_ERR_OK) {
+        $errorMsg = 'Upload failed for ' . $fieldName . '.';
+        return null;
+    }
+    $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    $ext = strtolower(pathinfo((string)$_FILES[$fieldName]['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, $allowed, true)) {
+        $errorMsg = 'Invalid image format. Allowed: JPG, JPEG, PNG, WEBP, GIF.';
+        return null;
+    }
     $uploadDir = __DIR__ . '/uploads/';
-    if (!file_exists($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+        $errorMsg = 'Failed to create uploads directory.';
+        return null;
+    }
+    $fileName = uniqid($prefix . '_', true) . '.' . $ext;
+    $targetPath = $uploadDir . $fileName;
+    if (!move_uploaded_file($_FILES[$fieldName]['tmp_name'], $targetPath)) {
+        $errorMsg = 'Failed to save uploaded file.';
+        return null;
+    }
+    return 'uploads/' . $fileName;
+}
+
+// Add New Workshop
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_workshop'])) {
+    $title = trim((string)($_POST['title'] ?? ''));
+    $description = trim((string)($_POST['description'] ?? ''));
+    $gpayLink = trim((string)($_POST['gpay_link'] ?? ''));
+    $amount = trim((string)($_POST['amount'] ?? ''));
+    $whatsappMessage = trim((string)($_POST['whatsapp_message'] ?? ''));
+    $rawStatus = strtolower(trim((string)($_POST['status'] ?? 'upcoming')));
+    $status = in_array($rawStatus, ['open', 'upcoming', 'closed'], true) ? $rawStatus : 'upcoming';
+    $paymentPlansJson = parseWorkshopPlans($_POST);
+    if ($amount === '' && $paymentPlansJson !== null) {
+        $decodedFirst = json_decode($paymentPlansJson, true);
+        $amount = preg_replace('/[^0-9.]/', '', (string)($decodedFirst[0]['amount'] ?? '0')) ?: '0';
+    }
+    if ($amount === '') {
+        $amount = '0';
     }
 
-    // Upload Display Image
-    $displayImageName = basename($_FILES['display_image']['name']);
-    $displayImagePath = $uploadDir . $displayImageName;
+    $displayImagePath = uploadWorkshopAsset('display_image', 'work_poster', $errorMsg) ?? '';
+    $qrCodePath = uploadWorkshopAsset('qr_code', 'work_qr', $errorMsg) ?? '';
 
-    if (move_uploaded_file($_FILES['display_image']['tmp_name'], $displayImagePath)) {
-        $displayImageUploaded = true;
-        $displayImagePathForDB = 'uploads/' . $displayImageName;
-    } else {
-        $displayImageUploaded = false;
-    }
-
-    // Upload QR Code
-    $qrCodeName = basename($_FILES['qr_code']['name']);
-    $qrCodePath = $uploadDir . $qrCodeName;
-
-    if (move_uploaded_file($_FILES['qr_code']['tmp_name'], $qrCodePath)) {
-        $qrCodePathForDB = 'uploads/' . $qrCodeName;
-
-        // Insert into the database
-        $stmt = $pdo->prepare("INSERT INTO workshops (title, description, gpay_link, qr_code, amount, whatsapp_message, display_image) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$title, $description, $gpay_link, $qrCodePathForDB, $amount, $whatsapp_message, $displayImagePathForDB]);
-        echo "<div class='alert alert-success'>Workshop added successfully!</div>";
-    } else {
-        echo "<div class='alert alert-danger'>Failed to upload QR Code.</div>";
+    if ($errorMsg === '' && $title !== '' && $description !== '') {
+        $stmt = $pdo->prepare("
+            INSERT INTO workshops (title, description, gpay_link, qr_code, amount, payment_plans, whatsapp_message, display_image, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $status]);
+        $successMsg = 'Workshop & Event added successfully!';
+    } elseif ($errorMsg === '') {
+        $errorMsg = 'Please fill in Title and Description.';
     }
 }
 
-// Handle Registration Approval
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['approve'])) {
-    $registration_id = $_POST['registration_id'];
+// Edit Existing Workshop
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_workshop'])) {
+    $workId = (int)($_POST['workshop_id'] ?? 0);
+    $title = trim((string)($_POST['title'] ?? ''));
+    $description = trim((string)($_POST['description'] ?? ''));
+    $gpayLink = trim((string)($_POST['gpay_link'] ?? ''));
+    $amount = trim((string)($_POST['amount'] ?? '0'));
+    $whatsappMessage = trim((string)($_POST['whatsapp_message'] ?? ''));
+    $rawStatus = strtolower(trim((string)($_POST['status'] ?? 'upcoming')));
+    $status = in_array($rawStatus, ['open', 'upcoming', 'closed'], true) ? $rawStatus : 'upcoming';
+    $paymentPlansJson = parseWorkshopPlans($_POST);
+    if ($amount === '' && $paymentPlansJson !== null) {
+        $decodedFirst = json_decode($paymentPlansJson, true);
+        $amount = preg_replace('/[^0-9.]/', '', (string)($decodedFirst[0]['amount'] ?? '0')) ?: '0';
+    }
+    if ($amount === '') {
+        $amount = '0';
+    }
+
+    $newDisplayImg = uploadWorkshopAsset('display_image', 'work_poster', $errorMsg);
+    $newQrImg = uploadWorkshopAsset('qr_code', 'work_qr', $errorMsg);
+
+    if ($errorMsg === '' && $workId > 0 && $title !== '' && $description !== '') {
+        $curStmt = $pdo->prepare("SELECT display_image, qr_code FROM workshops WHERE id = ?");
+        $curStmt->execute([$workId]);
+        $cur = $curStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $finalDisplayImg = $newDisplayImg !== null ? $newDisplayImg : (string)($cur['display_image'] ?? '');
+        $finalQrImg = $newQrImg !== null ? $newQrImg : (string)($cur['qr_code'] ?? '');
+
+        $stmt = $pdo->prepare("
+            UPDATE workshops
+            SET title = ?, description = ?, gpay_link = ?, qr_code = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, status = ?
+            WHERE id = ?
+        ");
+        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $status, $workId]);
+        $successMsg = 'Workshop & Event updated successfully!';
+    } elseif ($errorMsg === '') {
+        $errorMsg = 'Please fill in all required fields.';
+    }
+}
+
+// Delete Workshop
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_workshop'])) {
+    $workId = (int)($_POST['workshop_id'] ?? 0);
+    if ($workId > 0) {
+        $stmt = $pdo->prepare("DELETE FROM workshops WHERE id = ?");
+        $stmt->execute([$workId]);
+        $successMsg = 'Workshop & Event deleted.';
+    }
+}
+
+// Approve / Delete Pending Registration
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['approve'])) {
+    $regId = (int)($_POST['registration_id'] ?? 0);
     $stmt = $pdo->prepare("UPDATE workshop_registrations SET status = 'approved' WHERE id = ?");
-    $stmt->execute([$registration_id]);
-    echo "<div class='alert alert-success'>Registration approved successfully!</div>";
+    $stmt->execute([$regId]);
+    $successMsg = 'Registration approved successfully!';
 }
-
-// Handle Registration Deletion
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
-    $registration_id = $_POST['registration_id'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete'])) {
+    $regId = (int)($_POST['registration_id'] ?? 0);
     $stmt = $pdo->prepare("DELETE FROM workshop_registrations WHERE id = ? AND status = 'pending'");
-    $stmt->execute([$registration_id]);
-    echo "<div class='alert alert-danger'>Registration deleted successfully!</div>";
+    $stmt->execute([$regId]);
+    $successMsg = 'Pending registration removed.';
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
+    rtxCacheInvalidate('all_workshops');
+}
+
+$workshops = $pdo->query("SELECT * FROM workshops ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+
+$registrations = [];
+try {
+    $registrations = $pdo->query("SELECT r.*, w.title, w.whatsapp_message FROM workshop_registrations r JOIN workshops w ON r.workshop_id = w.id WHERE r.status = 'pending'")->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $registrations = [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -82,88 +199,292 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Manage Workshops</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <title>Admin - Manage Workshops &amp; Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #070d18; color: #ffffff; }
+        .topbar { background-color: #0c1d33; border-bottom: 1px solid rgba(56, 189, 248, 0.25); }
+        .panel-card { background-color: #0d1f38; border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+        .form-control, .form-select { background-color: #071222; border: 1px solid rgba(56, 189, 248, 0.3); color: #ffffff; }
+        .form-control:focus, .form-select:focus { background-color: #09172b; border-color: #38bdf8; color: #ffffff; box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2); }
+        .form-control::placeholder { color: #94a3b8; }
+        .btn-accent { background: linear-gradient(135deg, #0ea5e9, #132f51); border: 1px solid #38bdf8; color: #ffffff; font-weight: 600; }
+        .btn-accent:hover { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #050a14; }
+        .plan-box { background-color: #071222; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px; }
+        .modal-content { background-color: #0d1f38; color: #ffffff; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .fee-chip { display: inline-block; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #e0f2fe; border-radius: 8px; padding: 3px 9px; font-size: 0.74rem; margin: 2px 4px 2px 0; }
+    </style>
 </head>
 
 <body>
-    <div class="container mt-5">
-        <h2>Add New Workshop</h2>
-        <form action="admin_workshop.php" method="post" enctype="multipart/form-data">
-            <!-- Display Image Upload -->
-            <div class="form-group">
-                <label for="display_image">Workshop Display Image</label>
-                <input type="file" class="form-control-file" id="display_image" name="display_image" required>
+    <nav class="navbar topbar px-4 py-3 mb-4">
+        <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="navbar-brand text-white fw-bold mb-0">
+                <i class="fas fa-tools text-info me-2"></i> Workshops &amp; Events Manager
+            </span>
+            <div class="d-flex gap-2">
+                <a href="../../all_work.php" target="_blank" class="btn btn-outline-info btn-sm">
+                    <i class="fas fa-external-link-alt me-1"></i> View Public Workshops
+                </a>
+                <a href="../admin.php" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                </a>
             </div>
-            <div class="form-group">
-                <label for="title">Title</label>
-                <input type="text" class="form-control" id="title" name="title" required>
-            </div>
-            <div class="form-group">
-                <label for="description">Description</label>
-                <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
-            </div>
-            <div class="form-group">
-                <label for="gpay_link">GPay Link</label>
-                <input type="text" class="form-control" id="gpay_link" name="gpay_link" required>
-            </div>
-            <div class="form-group">
-                <label for="amount">Amount</label>
-                <input type="number" class="form-control" id="amount" name="amount" step="0.01" required>
-            </div>
-            <div class="form-group">
-                <label for="qr_code">QR Code</label>
-                <input type="file" class="form-control-file" id="qr_code" name="qr_code" required>
-            </div>
-            <div class="form-group">
-                <label for="whatsapp_message">WhatsApp Message</label>
-                <textarea class="form-control" id="whatsapp_message" name="whatsapp_message" rows="2" required></textarea>
-            </div>
-            <button type="submit" name="add_workshop" class="btn btn-primary">Add Workshop</button>
-        </form>
+        </div>
+    </nav>
 
-        <hr>
+    <div class="container pb-5">
+        <?php if ($successMsg !== ''): ?>
+            <div class="alert alert-success alert-dismissible fade show"><?php echo htmlspecialchars($successMsg); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <?php endif; ?>
+        <?php if ($errorMsg !== ''): ?>
+            <div class="alert alert-danger alert-dismissible fade show"><?php echo htmlspecialchars($errorMsg); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <?php endif; ?>
 
-        <h3>Pending Registrations</h3>
-        <?php if (count($registrations) > 0): ?>
-            <ul class="list-group">
+        <!-- Add Workshop Form -->
+        <div class="panel-card p-4 mb-5">
+            <h4 class="mb-3 text-info fw-semibold"><i class="fas fa-plus-circle me-2"></i> Add New Workshop &amp; Event</h4>
+            <form action="admin_workshop.php" method="post" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Workshop / Event Title *</label>
+                        <input type="text" class="form-control" name="title" placeholder="e.g. Artificial Intelligence" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Status *</label>
+                        <select class="form-select" name="status">
+                            <option value="upcoming" selected>Upcoming</option>
+                            <option value="open">Open</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Default Amount (₹)</label>
+                        <input type="number" step="0.01" class="form-control" name="amount" placeholder="e.g. 499">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Display Poster Image (optional)</label>
+                        <input type="file" class="form-control" name="display_image" accept="image/*">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">QR Code Image (optional)</label>
+                        <input type="file" class="form-control" name="qr_code" accept="image/*">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">GPay / UPI Link (optional)</label>
+                        <input type="text" class="form-control" name="gpay_link" placeholder="upi://pay?pa=...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">WhatsApp Enquiry / Reply Message</label>
+                        <input type="text" class="form-control" name="whatsapp_message" placeholder="e.g. Hi Retechnox, I want details about...">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label d-flex justify-content-between align-items-center">
+                            <span>Payment / Package Boxes (optional)</span>
+                            <button type="button" class="btn btn-sm btn-outline-info" onclick="addWorkPlanRow('addWorkPlans')">+ Add Package Box</button>
+                        </label>
+                        <div id="addWorkPlans" class="plan-box">
+                            <div class="row g-2 align-items-center mb-2 work-plan-row">
+                                <div class="col-md-7"><input type="text" class="form-control form-control-sm" name="plan_label[]" placeholder="e.g. 1-Day Workshop / Online & Offline"></div>
+                                <div class="col-md-4"><input type="text" class="form-control form-control-sm" name="plan_amount[]" placeholder="Amount ₹ (e.g. 499)"></div>
+                                <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeWorkPlanRow(this)">&times;</button></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control" name="description" rows="3" placeholder="Workshop highlights, mode, and certification details..." required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" name="add_workshop" class="btn btn-accent px-4 py-2">
+                            <i class="fas fa-upload me-2"></i> Save Workshop &amp; Event
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- All Workshops (Editable) -->
+        <h4 class="mb-3 fw-semibold"><i class="fas fa-list me-2 text-info"></i> All Workshops &amp; Events (<?php echo count($workshops); ?>)</h4>
+        <div class="row g-4 mb-5">
+            <?php foreach ($workshops as $workItem): ?>
+                <?php
+                    $itemPlans = decodeWorkshopPlans($workItem['payment_plans'] ?? null);
+                    $st = strtolower((string)($workItem['status'] ?? 'open'));
+                    $stBadge = $st === 'open' ? 'bg-success' : ($st === 'upcoming' ? 'bg-info text-dark' : 'bg-secondary');
+                    $hasImg = !empty($workItem['display_image']) && is_file(__DIR__ . '/' . ltrim((string)$workItem['display_image'], '/'));
+                    $thumbSrc = $hasImg ? ltrim((string)$workItem['display_image'], '/') : '../../img/my.jpg';
+                ?>
+                <div class="col-md-6 col-lg-4">
+                    <div class="panel-card h-100 d-flex flex-column overflow-hidden">
+                        <img src="<?php echo htmlspecialchars($thumbSrc); ?>" alt="Poster" style="width:100%;height:150px;object-fit:cover;background:#050a14;">
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge <?php echo $stBadge; ?>"><?php echo strtoupper(htmlspecialchars($st)); ?></span>
+                                <?php if (!empty($workItem['amount']) && (float)$workItem['amount'] > 0): ?>
+                                    <span class="small text-info fw-semibold">₹<?php echo htmlspecialchars((string)$workItem['amount']); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <h5 class="fw-semibold text-white mb-2"><?php echo htmlspecialchars($workItem['title']); ?></h5>
+                            <p class="small text-secondary flex-grow-1" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
+                                <?php echo htmlspecialchars($workItem['description']); ?>
+                            </p>
+                            <?php if (!empty($itemPlans)): ?>
+                                <div class="mb-2">
+                                    <?php foreach ($itemPlans as $p): ?>
+                                        <span class="fee-chip"><?php echo htmlspecialchars($p['label']); ?>: <strong>₹<?php echo htmlspecialchars(ltrim($p['amount'], '₹Rs. ')); ?></strong></span>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                            <div class="d-flex gap-2 mt-2">
+                                <button type="button" class="btn btn-outline-info btn-sm flex-grow-1" data-bs-toggle="modal" data-bs-target="#editWorkModal<?php echo (int)$workItem['id']; ?>">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </button>
+                                <form action="admin_workshop.php" method="post" onsubmit="return confirm('Delete this workshop?');">
+                                    <input type="hidden" name="workshop_id" value="<?php echo (int)$workItem['id']; ?>">
+                                    <button type="submit" name="delete_workshop" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash-alt"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Workshop Modal -->
+                <div class="modal fade" id="editWorkModal<?php echo (int)$workItem['id']; ?>" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header border-secondary">
+                                <h5 class="modal-title text-info">Edit Workshop &amp; Event</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form action="admin_workshop.php" method="post" enctype="multipart/form-data">
+                                <div class="modal-body">
+                                    <input type="hidden" name="workshop_id" value="<?php echo (int)$workItem['id']; ?>">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Title *</label>
+                                            <input type="text" class="form-control" name="title" value="<?php echo htmlspecialchars($workItem['title']); ?>" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Status</label>
+                                            <select class="form-select" name="status">
+                                                <option value="upcoming" <?php echo $st === 'upcoming' ? 'selected' : ''; ?>>Upcoming</option>
+                                                <option value="open" <?php echo $st === 'open' ? 'selected' : ''; ?>>Open</option>
+                                                <option value="closed" <?php echo $st === 'closed' ? 'selected' : ''; ?>>Closed</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Amount (₹)</label>
+                                            <input type="number" step="0.01" class="form-control" name="amount" value="<?php echo htmlspecialchars((string)($workItem['amount'] ?? '0')); ?>">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Replace Poster Image (optional)</label>
+                                            <input type="file" class="form-control" name="display_image" accept="image/*">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Replace QR Code (optional)</label>
+                                            <input type="file" class="form-control" name="qr_code" accept="image/*">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">GPay / UPI Link</label>
+                                            <input type="text" class="form-control" name="gpay_link" value="<?php echo htmlspecialchars((string)($workItem['gpay_link'] ?? '')); ?>">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">WhatsApp Message</label>
+                                            <input type="text" class="form-control" name="whatsapp_message" value="<?php echo htmlspecialchars((string)($workItem['whatsapp_message'] ?? '')); ?>">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label d-flex justify-content-between align-items-center">
+                                                <span>Payment / Package Boxes</span>
+                                                <button type="button" class="btn btn-sm btn-outline-info" onclick="addWorkPlanRow('editWorkPlans<?php echo (int)$workItem['id']; ?>')">+ Add Box</button>
+                                            </label>
+                                            <div id="editWorkPlans<?php echo (int)$workItem['id']; ?>" class="plan-box">
+                                                <?php $editRows = !empty($itemPlans) ? $itemPlans : [['label' => '', 'amount' => '']]; ?>
+                                                <?php foreach ($editRows as $er): ?>
+                                                    <div class="row g-2 align-items-center mb-2 work-plan-row">
+                                                        <div class="col-md-7"><input type="text" class="form-control form-control-sm" name="plan_label[]" value="<?php echo htmlspecialchars($er['label'] ?? ''); ?>" placeholder="For What"></div>
+                                                        <div class="col-md-4"><input type="text" class="form-control form-control-sm" name="plan_amount[]" value="<?php echo htmlspecialchars($er['amount'] ?? ''); ?>" placeholder="Amount ₹"></div>
+                                                        <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeWorkPlanRow(this)">&times;</button></div>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Description *</label>
+                                            <textarea class="form-control" name="description" rows="4" required><?php echo htmlspecialchars($workItem['description']); ?></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-secondary">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" name="edit_workshop" class="btn btn-accent">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Pending Registrations -->
+        <h4 class="mb-3 fw-semibold"><i class="fas fa-user-check me-2 text-info"></i> Pending Registrations (<?php echo count($registrations); ?>)</h4>
+        <?php if (!empty($registrations)): ?>
+            <div class="row g-3">
                 <?php foreach ($registrations as $registration): ?>
-                    <li class="list-group-item">
-                        <strong>Workshop:</strong> <?php echo htmlspecialchars($registration['title']); ?><br>
-                        <strong>Name:</strong> <?php echo htmlspecialchars($registration['student_name']); ?><br>
-                        <strong>Phone:</strong> <?php echo htmlspecialchars($registration['phone_number']); ?><br>
-                        <strong>Email:</strong> <?php echo htmlspecialchars($registration['email']); ?><br>
-                        <strong>College:</strong> <?php echo htmlspecialchars($registration['college_name']); ?><br>
-                        <strong>Department & Year:</strong>
-                        <?php echo htmlspecialchars($registration['department']) . ', ' . htmlspecialchars($registration['year']); ?><br>
-                        <strong>Referral Code:</strong> <?php echo htmlspecialchars($registration['referral_code']); ?><br>
-                        <strong>Remarks:</strong> <?php echo htmlspecialchars($registration['remarks']); ?><br>
-
-                        <!-- Approve -->
-                        <form action="admin_workshop.php" method="post" style="display:inline-block;">
-                            <input type="hidden" name="registration_id" value="<?php echo $registration['id']; ?>">
-                            <button type="submit" name="approve" class="btn btn-success btn-sm">Approve</button>
-                        </form>
-
-                        <!-- Delete -->
-                        <form action="admin_workshop.php" method="post" style="display:inline-block;">
-                            <input type="hidden" name="registration_id" value="<?php echo $registration['id']; ?>">
-                            <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
-                        </form>
-                    </li>
+                    <div class="col-md-6">
+                        <div class="panel-card p-3">
+                            <p class="mb-1"><strong>Workshop:</strong> <?php echo htmlspecialchars($registration['title']); ?></p>
+                            <p class="mb-1 small"><strong>Name:</strong> <?php echo htmlspecialchars($registration['student_name']); ?> | <strong>Phone:</strong> <?php echo htmlspecialchars($registration['phone_number']); ?></p>
+                            <p class="mb-1 small"><strong>Email:</strong> <?php echo htmlspecialchars($registration['email']); ?></p>
+                            <p class="mb-2 small"><strong>College:</strong> <?php echo htmlspecialchars($registration['college_name']); ?> (<?php echo htmlspecialchars($registration['department'] . ', ' . $registration['year']); ?>)</p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <form action="admin_workshop.php" method="post">
+                                    <input type="hidden" name="registration_id" value="<?php echo (int)$registration['id']; ?>">
+                                    <button type="submit" name="approve" class="btn btn-success btn-sm">Approve</button>
+                                </form>
+                                <form action="admin_workshop.php" method="post">
+                                    <input type="hidden" name="registration_id" value="<?php echo (int)$registration['id']; ?>">
+                                    <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                                <?php if (!empty($registration['phone_number'])): ?>
+                                    <a href="https://wa.me/<?php echo htmlspecialchars($registration['phone_number']); ?>?text=<?php echo urlencode((string)$registration['whatsapp_message']); ?>" target="_blank" class="btn btn-info btn-sm">WhatsApp</a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
-            </ul>
+            </div>
         <?php else: ?>
-            <p>No pending registrations.</p>
+            <div class="panel-card p-4 text-center text-secondary">No pending registrations.</div>
         <?php endif; ?>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addWorkPlanRow(containerId) {
+            const c = document.getElementById(containerId);
+            if (!c) return;
+            const row = document.createElement('div');
+            row.className = 'row g-2 align-items-center mb-2 work-plan-row';
+            row.innerHTML = `
+                <div class="col-md-7"><input type="text" class="form-control form-control-sm" name="plan_label[]" placeholder="For What (e.g. Workshop Fee)"></div>
+                <div class="col-md-4"><input type="text" class="form-control form-control-sm" name="plan_amount[]" placeholder="Amount ₹ (e.g. 499)"></div>
+                <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeWorkPlanRow(this)">&times;</button></div>
+            `;
+            c.appendChild(row);
+        }
+        function removeWorkPlanRow(btn) {
+            const row = btn.closest('.work-plan-row');
+            const parent = row.parentElement;
+            if (parent.querySelectorAll('.work-plan-row').length > 1) {
+                row.remove();
+            } else {
+                row.querySelectorAll('input').forEach(i => i.value = '');
+            }
+        }
+    </script>
 </body>
 
 </html>
-
-$workshops = $pdo->query("SELECT * FROM workshops")->fetchAll();
-
-// Fetch All Pending Registrations
-$registrations = $pdo->query("SELECT r.*, w.title, w.whatsapp_message FROM workshop_registrations r JOIN workshops w ON r.workshop_id = w.id WHERE r.status = 'pending'")->fetchAll();
-?>
-

@@ -412,6 +412,12 @@ $activeNav = $cfg['activeNav'] ?? '';
             color: #0c1d33;
         }
 
+        .seats-upcoming {
+            background: rgba(56, 189, 248, 0.22);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
         .seats-closed {
             background: #1e293b;
             color: #cbd5e1;
@@ -756,12 +762,26 @@ $activeNav = $cfg['activeNav'] ?? '';
                             $isFirstPoster = ($progIndex === 0);
                             $progIndex++;
                             $itemId = (int)$row['id'];
-                            $isOpen = ($row['status'] ?? 'open') === 'open';
-                            $statusLabel = $isOpen ? 'Open' : 'Closed';
-                            $statusSlug = $isOpen ? 'open' : 'closed';
-                            $posterSrc = ($cfg['imagePrefix'] ?? '') . ltrim((string)($row['display_image'] ?? ''), '/');
+                            $rawStatus = strtolower(trim((string)($row['status'] ?? 'open')));
+                            $isOpen = ($rawStatus === 'open');
+                            $isUpcoming = ($rawStatus === 'upcoming');
+                            $statusLabel = $isOpen ? 'Open' : ($isUpcoming ? 'Upcoming' : 'Closed');
+                            $statusSlug = $isOpen ? 'open' : ($isUpcoming ? 'upcoming' : 'closed');
+                            $statusBadgeClass = $isOpen ? 'seats-open' : ($isUpcoming ? 'seats-upcoming' : 'seats-closed');
+
+                            $relImg = ltrim((string)($row['display_image'] ?? ''), '/');
+                            $fullImgRel = ($relImg !== '') ? (($cfg['imagePrefix'] ?? '') . $relImg) : '';
+                            if ($fullImgRel !== '' && is_file(dirname(__DIR__) . '/' . $fullImgRel)) {
+                                $posterSrc = $fullImgRel;
+                            } else {
+                                $posterSrc = $cfg['fallbackPoster'] ?? 'img/3.jpg';
+                            }
+
                             $plans = decodeProgramPlans($row);
-                            $regHref = $isOpen ? call_user_func($cfg['regUrlBuilder'], $row) : $cfg['closedHref'];
+                            $topicWaHref = !empty($row['whatsapp_message'])
+                                ? ('https://wa.me/+916238795437?text=' . rawurlencode((string)$row['whatsapp_message']))
+                                : $cfg['closedHref'];
+                            $regHref = $isOpen ? call_user_func($cfg['regUrlBuilder'], $row) : $topicWaHref;
                             $regText = $isOpen ? 'Register Now' : $cfg['closedText'];
                             $anchorSlug = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($cfg['typeLabel']))) . '-' . $itemId;
 
@@ -772,6 +792,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                 'title' => $row['title'],
                                 'description' => $row['description'] ?? '',
                                 'status' => $statusLabel,
+                                'statusClass' => $statusBadgeClass,
                                 'isOpen' => $isOpen,
                                 'poster' => $posterSrc,
                                 'regHref' => $regHref,
@@ -783,7 +804,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                             <article class="event-card">
                                 <div class="event-card-top">
                                     <span class="event-badge-cat"><?php echo htmlspecialchars($cfg['typeLabel']); ?></span>
-                                    <span class="event-badge-seats <?php echo $isOpen ? 'seats-open' : 'seats-closed'; ?>">
+                                    <span class="event-badge-seats <?php echo $statusBadgeClass; ?>">
                                         <?php echo htmlspecialchars($statusLabel); ?>
                                     </span>
                                 </div>
@@ -948,7 +969,7 @@ $activeNav = $cfg['activeNav'] ?? '';
 
                 document.querySelectorAll('.program-item').forEach(item => {
                     const st = item.getAttribute('data-status');
-                    if (filter === 'all' || st === filter) {
+                    if (filter === 'all' || st === filter || (filter === 'closed' && st === 'upcoming')) {
                         item.classList.remove('d-none');
                         visibleCount++;
                     } else {
@@ -980,7 +1001,7 @@ $activeNav = $cfg['activeNav'] ?? '';
             document.getElementById('pDetTypeBadge').textContent = data.type;
             const statusBadge = document.getElementById('pDetStatusBadge');
             statusBadge.textContent = data.status;
-            statusBadge.className = 'event-badge-seats ' + (data.isOpen ? 'seats-open' : 'seats-closed');
+            statusBadge.className = 'event-badge-seats ' + (data.statusClass || (data.isOpen ? 'seats-open' : 'seats-closed'));
             document.getElementById('pDetPosterImg').src = data.poster;
             document.getElementById('pDetTitle').textContent = data.title;
             document.getElementById('pDetDescription').innerHTML = escapeHtmlText(data.description).replace(/\r?\n/g, '<br>');

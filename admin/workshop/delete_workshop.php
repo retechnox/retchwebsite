@@ -1,5 +1,6 @@
 <?php
 include 'db.php'; // Include your database connection file
+require_once dirname(__DIR__, 2) . '/includes/data_cache.php';
 
 // Handle closing a workshop if a request is received
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['close'])) {
@@ -52,6 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
 }
 
 // Fetch all workshops for display
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    rtxCacheInvalidate('all_workshops');
+}
 $workshops = $pdo->query("SELECT * FROM workshops")->fetchAll();
 ?>
 

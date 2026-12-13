@@ -16,6 +16,7 @@ $pageConfig = [
     'heroDesc' => 'Join our comprehensive academic and technical tuition programs featuring live interactive sessions, recorded classes, and approachable faculty support.',
     'typeLabel' => 'Live Tuition',
     'imagePrefix' => 'admin/tut/',
+    'fallbackPoster' => 'img/2.jpg',
     'activeNav' => 'all_tut.php',
     'regUrlBuilder' => static fn(array $row): string => 'registertut.php?id=' . (int)$row['id'],
     'closedHref' => 'https://api.whatsapp.com/send/?phone=%2B917907552296',

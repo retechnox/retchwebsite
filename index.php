@@ -3773,7 +3773,10 @@ function getHomePdo(): PDO
             try {
                 $internshipsList = rtxCacheGet('index_internships', 120);
                 if ($internshipsList === null) {
-                    $stmt = getHomePdo()->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
+                    $homeDb = getHomePdo();
+                    require_once __DIR__ . '/includes/seed_catalog_topics.php';
+                    ensureProgramTablesAndSeed($homeDb);
+                    $stmt = $homeDb->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC");
                     $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     rtxCacheSet('index_internships', $internshipsList);
                 }
@@ -3807,29 +3810,47 @@ function getHomePdo(): PDO
                 if (strpos($t, 'iot') !== false || strpos($t, 'embedded') !== false) {
                     return ['fas fa-microchip', 'Work with ESP32 & Arduino sensors, live hardware circuits, and real-time telemetry demos.'];
                 }
-                if (strpos($t, 'web') !== false || strpos($t, 'full stack') !== false) {
-                    return ['fas fa-code', 'Build responsive interfaces with HTML, CSS, JavaScript, and live website deployment.'];
+                if (strpos($t, 'flutter') !== false || strpos($t, 'app') !== false) {
+                    return ['fas fa-mobile-alt', 'Build cross-platform Android & iOS apps with Dart and Flutter. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
-                if (strpos($t, 'autocad') !== false || strpos($t, 'cad') !== false) {
-                    return ['fas fa-drafting-compass', 'Master 2D engineering drafting, 3D modeling tools, layers, and technical blueprints.'];
+                if (strpos($t, 'mern') !== false || strpos($t, 'full stack') !== false) {
+                    return ['fas fa-layer-group', 'Build complete MongoDB, Express, React & Node.js applications. Duration: 1 Week–1 Month (Offline & Online).'];
+                }
+                if (strpos($t, 'web') !== false) {
+                    return ['fas fa-code', 'Build responsive interfaces with HTML, CSS, JavaScript, and live deployment. Duration: 1 Week–1 Month (Offline & Online).'];
+                }
+                if (strpos($t, 'autocad') !== false || strpos($t, 'bim') !== false || strpos($t, 'cad') !== false) {
+                    return ['fas fa-drafting-compass', 'Master 2D engineering drafting, 3D BIM modeling, and technical blueprints. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
                 if (strpos($t, 'cyber') !== false || strpos($t, 'hack') !== false) {
-                    return ['fas fa-shield-alt', 'Explore network scanning, ethical security testing, and live system defense workflows.'];
+                    return ['fas fa-shield-alt', 'Explore network scanning, ethical security testing, and defense labs. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
-                if (strpos($t, 'ai') !== false || strpos($t, 'ml') !== false || strpos($t, 'data') !== false) {
-                    return ['fas fa-brain', 'Train predictive Python models, clean real datasets, and apply practical ML workflows.'];
+                if (strpos($t, 'ai') !== false || strpos($t, 'artificial intelligence') !== false) {
+                    return ['fas fa-brain', 'Explore AI fundamentals, prompt workflows, and practical smart systems. Duration: 1 Week–1 Month (Offline & Online).'];
+                }
+                if (strpos($t, 'ml') !== false || strpos($t, 'machine learning') !== false || strpos($t, 'data') !== false) {
+                    return ['fas fa-chart-bar', 'Train predictive Python models, analyze datasets, and apply ML workflows. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
                 if (strpos($t, 'robot') !== false) {
-                    return ['fas fa-robot', 'Design, wire, and program smart robotic builds with live sensor integration.'];
+                    return ['fas fa-robot', 'Design, wire, and program smart robotic builds with sensor integration. Duration: 1 Week–1 Month (Offline & Online).'];
+                }
+                if (strpos($t, 'vr') !== false || strpos($t, 'virtual reality') !== false) {
+                    return ['fas fa-vr-cardboard', 'Create immersive 3D virtual reality scenes and spatial interactions. Duration: 1 Week–1 Month (Offline & Online).'];
+                }
+                if (strpos($t, 'ar') !== false || strpos($t, 'augmented reality') !== false) {
+                    return ['fas fa-cube', 'Build interactive augmented reality overlays and 3D tracking apps. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
                 if (strpos($t, 'python') !== false || strpos($t, 'c programming') !== false) {
-                    return ['fas fa-terminal', 'Practice core coding syntax to working mini-projects with live debugging walkthroughs.'];
+                    return ['fas fa-terminal', 'Practice core coding syntax to working mini-projects with live demos. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
                 if (strpos($t, 'game') !== false || strpos($t, '3d') !== false) {
-                    return ['fas fa-gamepad', 'Create interactive 3D scenes, physics logic, and playable game environments step by step.'];
+                    return ['fas fa-gamepad', 'Create interactive 3D scenes, physics logic, and playable games. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
                 if (strpos($t, 'ui/ux') !== false || strpos($t, 'ui / ux') !== false) {
-                    return ['fas fa-pencil-ruler', 'Craft clean wireframes, design systems, and interactive Figma prototypes from scratch.'];
+                    return ['fas fa-pencil-ruler', 'Craft clean wireframes, design systems, and interactive Figma prototypes. Duration: 1 Week–1 Month (Offline & Online).'];
+                }
+                if (strpos($t, 'graphic') !== false) {
+                    return ['fas fa-palette', 'Design modern brand creatives, posters, typography, and digital layouts. Duration: 1 Week–1 Month (Offline & Online).'];
                 }
                 if (strpos($t, 'may') !== false || strpos($t, 'june') !== false || strpos($t, 'schedule') !== false) {
                     return ['fas fa-calendar-alt', 'Multi-domain summer batches covering trending tech tracks with live evening demos.'];

@@ -1,5 +1,6 @@
 <?php
 include 'db.php'; // Include your database connection file
+require_once dirname(__DIR__, 2) . '/includes/data_cache.php';
 
 // Handle closing an internship if a request is received
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['close'])) {
@@ -52,6 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
 }
 
 // Fetch all internships for display
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    rtxCacheInvalidate('all_internships', 'index_internships');
+}
 $internships = $pdo->query("SELECT * FROM internships")->fetchAll();
 ?>
 
