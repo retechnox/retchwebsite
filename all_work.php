@@ -7,7 +7,12 @@ if ($items === null) {
     require_once __DIR__ . '/includes/seed_catalog_topics.php';
     ensureProgramTablesAndSeed($pdo);
     try {
-        $stmt = $pdo->query("SELECT * FROM workshops ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC");
+        $stmt = $pdo->query("
+            SELECT id, title, description, gpay_link, qr_code, amount, payment_plans,
+                   whatsapp_message, display_image, LENGTH(poster_data) AS poster_len, status, created_at
+            FROM workshops
+            ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC
+        ");
         $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         $items = [];
@@ -22,6 +27,7 @@ $pageConfig = [
     'heroDesc' => 'Join our 1 to 5-day practical workshops and technical events conducted both online and offline with verified certificates to sharpen your engineering resume.',
     'typeLabel' => 'Workshop & Event',
     'imagePrefix' => 'admin/workshop/',
+    'posterType' => 'workshop',
     'fallbackPoster' => 'img/my.jpg',
     'activeNav' => 'all_work.php',
     'regUrlBuilder' => static fn(array $row): string => 'registerworkshop.php?id=' . (int)$row['id'],

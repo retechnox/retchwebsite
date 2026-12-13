@@ -109,6 +109,21 @@ function ensureProgramTablesAndSeed(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
 
+    $hasPosterColFlag = $pdo->query("SELECT 1 FROM rtx_seed_flags WHERE seed_key = 'poster_data_v1' LIMIT 1")->fetchColumn();
+    if (!$hasPosterColFlag) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM internships LIKE 'poster_data'")->fetch()) {
+                $pdo->exec("ALTER TABLE internships ADD COLUMN poster_data MEDIUMTEXT DEFAULT NULL AFTER display_image");
+            }
+        } catch (PDOException $e) {}
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM workshops LIKE 'poster_data'")->fetch()) {
+                $pdo->exec("ALTER TABLE workshops ADD COLUMN poster_data MEDIUMTEXT DEFAULT NULL AFTER display_image");
+            }
+        } catch (PDOException $e) {}
+        $pdo->prepare("INSERT IGNORE INTO rtx_seed_flags (seed_key) VALUES ('poster_data_v1')")->execute();
+    }
+
     $alreadySeeded = $pdo->query("SELECT 1 FROM rtx_seed_flags WHERE seed_key = 'catalog_topics_v1' LIMIT 1")->fetchColumn();
     if ($alreadySeeded) {
         return;

@@ -10,6 +10,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 $pdo = include 'db.php';
 require_once dirname(__DIR__, 2) . '/includes/data_cache.php';
 require_once dirname(__DIR__, 2) . '/includes/seed_catalog_topics.php';
+require_once dirname(__DIR__, 2) . '/includes/poster_helper.php';
 
 ensureProgramTablesAndSeed($pdo);
 
@@ -88,6 +89,7 @@ function syncInternshipToUpcomingEvent(
     string $description,
     ?string $paymentPlansJson,
     string $displayImageRel,
+    ?string $posterData,
     string $status,
     string $eventDatetimeInput,
     int $availableSeats,
@@ -123,13 +125,9 @@ function syncInternshipToUpcomingEvent(
 
     $eventStatus = ($status === 'open') ? 'open' : 'closed';
     $posterRel = $displayImageRel !== '' ? ('admin/intern/' . ltrim($displayImageRel, '/')) : (string)($existing['poster_image'] ?? '');
-    $posterData = $existing['poster_data'] ?? null;
-    if ($displayImageRel !== '' && is_file(__DIR__ . '/' . ltrim($displayImageRel, '/'))) {
-        $raw = @file_get_contents(__DIR__ . '/' . ltrim($displayImageRel, '/'));
-        $mime = @mime_content_type(__DIR__ . '/' . ltrim($displayImageRel, '/'));
-        if ($raw !== false && $mime && strlen($raw) <= 2500000) {
-            $posterData = 'data:' . $mime . ';base64,' . base64_encode($raw);
-        }
+    $finalPosterData = $posterData ?: ($existing['poster_data'] ?? null);
+    if (!$finalPosterData && $displayImageRel !== '' && is_file(__DIR__ . '/' . ltrim($displayImageRel, '/'))) {
+        $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . ltrim($displayImageRel, '/'));
     }
 
     $dt = trim($eventDatetimeInput) !== ''
@@ -145,14 +143,14 @@ function syncInternshipToUpcomingEvent(
                 poster_image = ?, poster_data = ?, register_link = ?, status = ?
             WHERE id = ?
         ");
-        $up->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $posterData, $regLink, $eventStatus, (int)$existing['id']]);
+        $up->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $finalPosterData, $regLink, $eventStatus, (int)$existing['id']]);
     } elseif ($forceCreate || $status === 'open') {
         $ins = $pdo->prepare("
             INSERT INTO upcoming_events
             (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, status)
             VALUES (?, 'Internship', ?, ?, 'Online / Offline', ?, ?, ?, ?, ?, ?)
         ");
-        $ins->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $posterData, $regLink, $eventStatus]);
+        $ins->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $finalPosterData, $regLink, $eventStatus]);
     }
 }
 
@@ -178,16 +176,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
     }
 
     $displayImagePath = uploadInternAsset('display_image', 'intern_poster', $errorMsg) ?? '';
+    $posterData = $displayImagePath !== '' ? rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $displayImagePath) : null;
     $qrCodePath = uploadInternAsset('qr_code', 'intern_qr', $errorMsg) ?? '';
 
     if ($errorMsg === '' && $title !== '' && $description !== '') {
         $stmt = $pdo->prepare("
-            INSERT INTO internships (title, description, gpay_link, qr_code_image, amount, payment_plans, whatsapp_message, display_image, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO internships (title, description, gpay_link, qr_code_image, amount, payment_plans, whatsapp_message, display_image, poster_data, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $status]);
+        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $posterData, $status]);
         $newInternId = (int)$pdo->lastInsertId();
-        syncInternshipToUpcomingEvent($pdo, $newInternId, $title, $description, $paymentPlansJson, $displayImagePath, $status, $eventDateInput, $eventSeats, $syncToEvents);
+        syncInternshipToUpcomingEvent($pdo, $newInternId, $title, $description, $paymentPlansJson, $displayImagePath, $posterData, $status, $eventDateInput, $eventSeats, $syncToEvents);
         $successMsg = 'Internship saved & synced cleanly!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in Title and Description.';
@@ -220,20 +219,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
     $newQrImg = uploadInternAsset('qr_code', 'intern_qr', $errorMsg);
 
     if ($errorMsg === '' && $internId > 0 && $title !== '' && $description !== '') {
-        $curStmt = $pdo->prepare("SELECT display_image, qr_code_image FROM internships WHERE id = ?");
+        $curStmt = $pdo->prepare("SELECT display_image, poster_data, qr_code_image FROM internships WHERE id = ?");
         $curStmt->execute([$internId]);
         $cur = $curStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-        $finalDisplayImg = $newDisplayImg !== null ? $newDisplayImg : (string)($cur['display_image'] ?? '');
+        // Keep uploaded photo permanently until explicitly replaced
+        if ($newDisplayImg !== null) {
+            $finalDisplayImg = $newDisplayImg;
+            $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $newDisplayImg);
+        } else {
+            $finalDisplayImg = (string)($cur['display_image'] ?? '');
+            $finalPosterData = !empty($cur['poster_data']) ? (string)$cur['poster_data'] : null;
+            if ($finalPosterData === null && $finalDisplayImg !== '' && is_file(__DIR__ . '/' . ltrim($finalDisplayImg, '/'))) {
+                $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . ltrim($finalDisplayImg, '/'));
+            }
+        }
         $finalQrImg = $newQrImg !== null ? $newQrImg : (string)($cur['qr_code_image'] ?? '');
 
         $stmt = $pdo->prepare("
             UPDATE internships
-            SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, status = ?
+            SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, status = ?
             WHERE id = ?
         ");
-        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $status, $internId]);
-        syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $status, $eventDateInput, $eventSeats, $syncToEvents);
+        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $status, $internId]);
+        syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $finalPosterData, $status, $eventDateInput, $eventSeats, $syncToEvents);
         $successMsg = 'Internship updated & synced cleanly!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in all required fields.';
@@ -424,7 +433,9 @@ try {
                     $st = strtolower((string)($internItem['status'] ?? 'open'));
                     $stBadge = $st === 'open' ? 'bg-success' : ($st === 'upcoming' ? 'bg-info text-dark' : 'bg-secondary');
                     $hasImg = !empty($internItem['display_image']) && is_file(__DIR__ . '/' . ltrim((string)$internItem['display_image'], '/'));
-                    $thumbSrc = $hasImg ? ltrim((string)$internItem['display_image'], '/') : '../../img/3.jpg';
+                    $thumbSrc = $hasImg
+                        ? ltrim((string)$internItem['display_image'], '/')
+                        : (!empty($internItem['poster_data']) ? ('../../poster.php?type=internship&id=' . (int)$internItem['id'] . '&v=' . strlen((string)$internItem['poster_data'])) : '../../img/3.jpg');
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="panel-card h-100 d-flex flex-column overflow-hidden">

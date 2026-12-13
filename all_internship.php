@@ -6,7 +6,12 @@ if ($items === null) {
     $pdo = include __DIR__ . '/db.php';
     require_once __DIR__ . '/includes/seed_catalog_topics.php';
     ensureProgramTablesAndSeed($pdo);
-    $stmt = $pdo->query("SELECT * FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC");
+    $stmt = $pdo->query("
+        SELECT id, title, description, gpay_link, qr_code_image, amount, payment_plans,
+               whatsapp_message, display_image, LENGTH(poster_data) AS poster_len, status, created_at
+        FROM internships
+        ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC
+    ");
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
     rtxCacheSet('all_internships', $items);
 }
@@ -23,6 +28,7 @@ $pageConfig = [
     'heroDesc' => 'Explore our online and offline engineering internships (1 Week to 1 Month) across all branches. View topic details, check payment package options, and book your slot early.',
     'typeLabel' => 'Internship',
     'imagePrefix' => 'admin/intern/',
+    'posterType' => 'internship',
     'fallbackPoster' => 'img/3.jpg',
     'activeNav' => 'all_internship.php',
     'regUrlBuilder' => static fn(array $row): string => 'internship_register.php?intern_id=' . (int)$row['id'],

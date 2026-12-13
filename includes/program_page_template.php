@@ -955,8 +955,17 @@ $activeNav = $cfg['activeNav'] ?? '';
 
                             $relImg = ltrim((string)($row['display_image'] ?? ''), '/');
                             $fullImgRel = ($relImg !== '') ? (($cfg['imagePrefix'] ?? '') . $relImg) : '';
-                            $hasCustomPoster = ($fullImgRel !== '' && is_file(dirname(__DIR__) . '/' . $fullImgRel));
-                            $posterSrc = $hasCustomPoster ? $fullImgRel : ($cfg['fallbackPoster'] ?? 'img/3.jpg');
+                            $hasLocalPoster = ($fullImgRel !== '' && is_file(dirname(__DIR__) . '/' . $fullImgRel));
+                            $hasDbPoster = !empty($row['poster_len']);
+                            $hasCustomPoster = ($hasLocalPoster || $hasDbPoster);
+                            $pType = $cfg['posterType'] ?? 'internship';
+                            if ($hasLocalPoster) {
+                                $posterSrc = $fullImgRel;
+                            } elseif ($hasDbPoster) {
+                                $posterSrc = 'poster.php?type=' . rawurlencode($pType) . '&id=' . $itemId . '&v=' . (int)$row['poster_len'];
+                            } else {
+                                $posterSrc = $cfg['fallbackPoster'] ?? 'img/3.jpg';
+                            }
                             [$topicIconClass, $topicSubTag] = getProgramTopicVisual((string)$row['title']);
 
                             $plans = decodeProgramPlans($row);

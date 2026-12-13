@@ -10,6 +10,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 $pdo = include 'db.php';
 require_once dirname(__DIR__, 2) . '/includes/data_cache.php';
 require_once dirname(__DIR__, 2) . '/includes/seed_catalog_topics.php';
+require_once dirname(__DIR__, 2) . '/includes/poster_helper.php';
 
 ensureProgramTablesAndSeed($pdo);
 
@@ -100,14 +101,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_workshop'])) {
     }
 
     $displayImagePath = uploadWorkshopAsset('display_image', 'work_poster', $errorMsg) ?? '';
+    $posterData = $displayImagePath !== '' ? rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $displayImagePath) : null;
     $qrCodePath = uploadWorkshopAsset('qr_code', 'work_qr', $errorMsg) ?? '';
 
     if ($errorMsg === '' && $title !== '' && $description !== '') {
         $stmt = $pdo->prepare("
-            INSERT INTO workshops (title, description, gpay_link, qr_code, amount, payment_plans, whatsapp_message, display_image, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO workshops (title, description, gpay_link, qr_code, amount, payment_plans, whatsapp_message, display_image, poster_data, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $status]);
+        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $posterData, $status]);
         $successMsg = 'Workshop & Event added successfully!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in Title and Description.';
@@ -137,19 +139,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_workshop'])) {
     $newQrImg = uploadWorkshopAsset('qr_code', 'work_qr', $errorMsg);
 
     if ($errorMsg === '' && $workId > 0 && $title !== '' && $description !== '') {
-        $curStmt = $pdo->prepare("SELECT display_image, qr_code FROM workshops WHERE id = ?");
+        $curStmt = $pdo->prepare("SELECT display_image, poster_data, qr_code FROM workshops WHERE id = ?");
         $curStmt->execute([$workId]);
         $cur = $curStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-        $finalDisplayImg = $newDisplayImg !== null ? $newDisplayImg : (string)($cur['display_image'] ?? '');
+        if ($newDisplayImg !== null) {
+            $finalDisplayImg = $newDisplayImg;
+            $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $newDisplayImg);
+        } else {
+            $finalDisplayImg = (string)($cur['display_image'] ?? '');
+            $finalPosterData = !empty($cur['poster_data']) ? (string)$cur['poster_data'] : null;
+            if ($finalPosterData === null && $finalDisplayImg !== '' && is_file(__DIR__ . '/' . ltrim($finalDisplayImg, '/'))) {
+                $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . ltrim($finalDisplayImg, '/'));
+            }
+        }
         $finalQrImg = $newQrImg !== null ? $newQrImg : (string)($cur['qr_code'] ?? '');
 
         $stmt = $pdo->prepare("
             UPDATE workshops
-            SET title = ?, description = ?, gpay_link = ?, qr_code = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, status = ?
+            SET title = ?, description = ?, gpay_link = ?, qr_code = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, status = ?
             WHERE id = ?
         ");
-        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $status, $workId]);
+        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $status, $workId]);
         $successMsg = 'Workshop & Event updated successfully!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in all required fields.';
@@ -326,7 +337,9 @@ try {
                     $st = strtolower((string)($workItem['status'] ?? 'open'));
                     $stBadge = $st === 'open' ? 'bg-success' : ($st === 'upcoming' ? 'bg-info text-dark' : 'bg-secondary');
                     $hasImg = !empty($workItem['display_image']) && is_file(__DIR__ . '/' . ltrim((string)$workItem['display_image'], '/'));
-                    $thumbSrc = $hasImg ? ltrim((string)$workItem['display_image'], '/') : '../../img/my.jpg';
+                    $thumbSrc = $hasImg
+                        ? ltrim((string)$workItem['display_image'], '/')
+                        : (!empty($workItem['poster_data']) ? ('../../poster.php?type=workshop&id=' . (int)$workItem['id'] . '&v=' . strlen((string)$workItem['poster_data'])) : '../../img/my.jpg');
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="panel-card h-100 d-flex flex-column overflow-hidden">

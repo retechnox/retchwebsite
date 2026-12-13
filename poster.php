@@ -8,7 +8,7 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $ver = isset($_GET['v']) ? preg_replace('/[^0-9]/', '', (string)$_GET['v']) : '0';
 $isThumb = isset($_GET['thumb']) && $_GET['thumb'] === '1';
 
-if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner'], true)) {
+if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner', 'internship', 'workshop'], true)) {
     http_response_code(400);
     exit;
 }
@@ -58,6 +58,10 @@ $pdo = include __DIR__ . '/db.php';
 try {
     if ($type === 'event') {
         $stmt = $pdo->prepare('SELECT poster_data FROM upcoming_events WHERE id = ? LIMIT 1');
+    } elseif ($type === 'internship') {
+        $stmt = $pdo->prepare('SELECT poster_data FROM internships WHERE id = ? LIMIT 1');
+    } elseif ($type === 'workshop') {
+        $stmt = $pdo->prepare('SELECT poster_data FROM workshops WHERE id = ? LIMIT 1');
     } elseif ($type === 'partner') {
         $stmt = $pdo->prepare('SELECT image_data FROM partner_logos WHERE id = ? LIMIT 1');
     } else {
