@@ -82,6 +82,11 @@ if ($events === null) {
     }
     rtxCacheSet('upcoming_events', $events);
 }
+if (isset($_GET['warm'])) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo '{"ok":true}';
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">

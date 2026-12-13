@@ -10,6 +10,11 @@ if ($items === null) {
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
     rtxCacheSet('all_internships', $items);
 }
+if (isset($_GET['warm'])) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo '{"ok":true}';
+    exit;
+}
 
 $pageConfig = [
     'pageTitle' => 'All Internships',

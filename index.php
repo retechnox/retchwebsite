@@ -3877,7 +3877,7 @@ function getHomePdo(): PDO
                 echo '</div>';
                 echo '<div>';
                 if ($row['status'] === 'open') {
-                    echo '<a href="registerintern.php?id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register" target="_blank">Register Now <i class="fas fa-arrow-right"></i></a>';
+                    echo '<a href="internship_register.php?intern_id=' . (int)$row['id'] . '" class="btn-card-action btn-card-register">Register Now <i class="fas fa-arrow-right"></i></a>';
                 } else {
                     echo '<a href="https://wa.me/+916238795437" class="btn-card-action btn-card-book">Book Slot <i class="fas fa-arrow-right"></i></a>';
                 }
@@ -4875,6 +4875,7 @@ function getHomePdo(): PDO
             }
         });
     </script>
+<?php include __DIR__ . '/includes/nav_loader.php'; ?>
 </body>
 
 </html>

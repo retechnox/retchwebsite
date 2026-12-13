@@ -1739,6 +1739,7 @@ include __DIR__ . '/includes/site_header.php';
             ensureRunning();
         });
     </script>
+<?php include __DIR__ . '/includes/nav_loader.php'; ?>
 </body>
 
 </html>

@@ -877,7 +877,10 @@ $activeNav = $cfg['activeNav'] ?? '';
                 <?php if (($cfg['activeNav'] ?? '') === 'all_internship.php'): ?>
                 <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
                     <a href="internship_register.php?mode=online" class="btn btn-primary fw-bold px-3 py-2" style="border-radius:10px;background:#0ea5e9;border-color:#0ea5e9;">
-                        <i class="fas fa-laptop-code me-1"></i> Register Direct Online / Offline Internship (3-Step Form)
+                        <i class="fas fa-laptop-code me-1"></i> Register Online Internship (Dec 20 – Jan 11)
+                    </a>
+                    <a href="internship_register.php?mode=offline" class="btn btn-outline-primary fw-bold px-3 py-2" style="border-radius:10px;">
+                        <i class="fas fa-building me-1"></i> Register Offline Internship – Ernakulam (Dec 20–30)
                     </a>
                 </div>
                 <?php endif; ?>
