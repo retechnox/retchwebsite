@@ -2535,11 +2535,12 @@ function getHomePdo(): PDO
 
         .partner-logo-tile {
             flex: 0 0 auto;
-            width: 148px;
+            width: 152px;
+            height: 118px;
             background: #ffffff;
             border: 1px solid rgba(14, 165, 233, 0.22);
             border-radius: 14px;
-            padding: 12px 10px 10px;
+            padding: 12px 12px 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -2556,18 +2557,17 @@ function getHomePdo(): PDO
         }
 
         .partner-logo-img-wrap {
-            width: 100%;
+            width: 126px;
             height: 68px;
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
         .partner-logo-img-wrap img {
-            max-width: 118px;
-            max-height: 62px;
-            width: auto;
-            height: auto;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
             display: block;
             pointer-events: none;
@@ -2635,15 +2635,17 @@ function getHomePdo(): PDO
                 border-radius: 16px;
             }
             .partner-logo-tile {
-                width: 126px;
-                padding: 10px 8px 8px;
+                width: 128px;
+                height: 100px;
+                padding: 10px 10px 8px;
             }
             .partner-logo-img-wrap {
-                height: 56px;
+                width: 106px;
+                height: 54px;
             }
             .partner-logo-img-wrap img {
-                max-width: 100px;
-                max-height: 52px;
+                width: 100%;
+                height: 100%;
             }
             .partner-nav-btn.prev { left: -4px; }
             .partner-nav-btn.next { right: -4px; }
@@ -4436,7 +4438,6 @@ function getHomePdo(): PDO
                     <div class="partner-panel">
                         <div class="partner-panel-head">
                             <h3 class="partner-panel-title"><i class="fas fa-university"></i> Associated Institutes &amp; Events</h3>
-                            <span class="partner-panel-tag"><?php echo count($leftInstitutes); ?>+ Partners</span>
                         </div>
                         <div class="partner-marquee-shell" data-marquee-shell="institutes">
                             <div class="partner-marquee-stage">
@@ -4466,7 +4467,6 @@ function getHomePdo(): PDO
                     <div class="partner-panel">
                         <div class="partner-panel-head">
                             <h3 class="partner-panel-title"><i class="fas fa-certificate"></i> Certified &amp; Registered</h3>
-                            <span class="partner-panel-tag">Verified Credentials</span>
                         </div>
                         <div class="partner-marquee-shell" data-marquee-shell="certifications">
                             <div class="partner-marquee-stage">
