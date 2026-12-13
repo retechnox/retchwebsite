@@ -412,6 +412,43 @@ $activeNav = $cfg['activeNav'] ?? '';
             border-bottom: 1px solid rgba(56, 189, 248, 0.16);
         }
 
+        .featured-horizontal-split {
+            display: grid;
+            grid-template-columns: 1fr;
+            flex-grow: 1;
+        }
+
+        @media (min-width: 768px) {
+            .featured-horizontal-split {
+                grid-template-columns: minmax(280px, 38%) 1fr;
+                align-items: stretch;
+            }
+            .event-card--featured .poster-wrap {
+                border-right: 1px solid rgba(56, 189, 248, 0.18);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 14px;
+            }
+            .event-card--featured .poster-wrap img {
+                max-height: 410px;
+            }
+            .event-card--featured .event-body {
+                padding: 20px 22px;
+            }
+            .event-card--featured .event-title {
+                font-size: 1.22rem;
+            }
+            .event-card--featured .event-desc-preview {
+                -webkit-line-clamp: 3;
+            }
+            .event-card--featured .payment-mini-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+        }
+
         .poster-wrap {
             position: relative;
             background-color: #071222;
@@ -952,14 +989,16 @@ $activeNav = $cfg['activeNav'] ?? '';
                                 'plans' => $plans
                             ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
                         ?>
-                        <div class="col-12 col-md-6 col-lg-4 program-item" id="<?php echo htmlspecialchars($anchorSlug); ?>" data-status="<?php echo $statusSlug; ?>">
-                            <article class="event-card">
+                        <div class="<?php echo $hasCustomPoster ? 'col-12' : 'col-12 col-md-6 col-lg-4'; ?> program-item" id="<?php echo htmlspecialchars($anchorSlug); ?>" data-status="<?php echo $statusSlug; ?>">
+                            <article class="event-card<?php echo $hasCustomPoster ? ' event-card--featured' : ''; ?>">
                                 <div class="event-card-top">
                                     <span class="event-badge-cat"><?php echo htmlspecialchars($cfg['typeLabel']); ?></span>
                                     <span class="event-badge-seats <?php echo $statusBadgeClass; ?>">
                                         <?php echo htmlspecialchars($statusLabel); ?>
                                     </span>
                                 </div>
+
+                                <?php if ($hasCustomPoster): ?><div class="featured-horizontal-split"><?php endif; ?>
 
                                 <?php if ($hasCustomPoster): ?>
                                     <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
@@ -1007,6 +1046,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                         </button>
                                     </div>
                                 </div>
+                                <?php if ($hasCustomPoster): ?></div><?php endif; ?>
                             </article>
                         </div>
                     <?php endforeach; ?>
