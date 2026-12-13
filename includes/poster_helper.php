@@ -15,7 +15,7 @@ function rtxBuildPersistentPosterDataUri(string $absPath): ?string
     }
 
     $size = @filesize($absPath);
-    if ($size !== false && $size <= 900000) {
+    if ($size !== false && $size <= 380000) {
         $raw = @file_get_contents($absPath);
         if ($raw !== false) {
             return 'data:' . $info['mime'] . ';base64,' . base64_encode($raw);
@@ -28,7 +28,7 @@ function rtxBuildPersistentPosterDataUri(string $absPath): ?string
         if ($img !== false) {
             $w = imagesx($img);
             $h = imagesy($img);
-            $maxDim = 1400;
+            $maxDim = 1280;
             if ($w > $maxDim || $h > $maxDim) {
                 $scale = min($maxDim / $w, $maxDim / $h);
                 $nw = max(1, (int)round($w * $scale));
@@ -51,7 +51,7 @@ function rtxBuildPersistentPosterDataUri(string $absPath): ?string
     }
 
     $raw = @file_get_contents($absPath);
-    if ($raw !== false && strlen($raw) <= 3500000) {
+    if ($raw !== false && strlen($raw) <= 8000000) {
         return 'data:' . $info['mime'] . ';base64,' . base64_encode($raw);
     }
     return null;

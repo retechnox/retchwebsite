@@ -93,7 +93,8 @@ function syncInternshipToUpcomingEvent(
     string $status,
     string $eventDatetimeInput,
     int $availableSeats,
-    bool $forceCreate
+    bool $forceCreate,
+    bool $clearPoster = false
 ): void {
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS upcoming_events (
@@ -124,10 +125,15 @@ function syncInternshipToUpcomingEvent(
     }
 
     $eventStatus = ($status === 'open') ? 'open' : 'closed';
-    $posterRel = $displayImageRel !== '' ? ('admin/intern/' . ltrim($displayImageRel, '/')) : (string)($existing['poster_image'] ?? '');
-    $finalPosterData = $posterData ?: ($existing['poster_data'] ?? null);
-    if (!$finalPosterData && $displayImageRel !== '' && is_file(__DIR__ . '/' . ltrim($displayImageRel, '/'))) {
-        $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . ltrim($displayImageRel, '/'));
+    if ($clearPoster) {
+        $posterRel = '';
+        $finalPosterData = null;
+    } else {
+        $posterRel = $displayImageRel !== '' ? ('admin/intern/' . ltrim($displayImageRel, '/')) : (string)($existing['poster_image'] ?? '');
+        $finalPosterData = $posterData ?: ($existing['poster_data'] ?? null);
+        if (!$finalPosterData && $displayImageRel !== '' && is_file(__DIR__ . '/' . ltrim($displayImageRel, '/'))) {
+            $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . ltrim($displayImageRel, '/'));
+        }
     }
 
     $dt = trim($eventDatetimeInput) !== ''
@@ -177,6 +183,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
 
     $displayImagePath = uploadInternAsset('display_image', 'intern_poster', $errorMsg) ?? '';
     $posterData = $displayImagePath !== '' ? rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $displayImagePath) : null;
+    if ($displayImagePath !== '' && $posterData === null && $errorMsg === '') {
+        $errorMsg = 'Could not encode uploaded poster for permanent storage. Please upload a valid JPG, PNG, or WEBP under 8 MB.';
+    }
     $qrCodePath = uploadInternAsset('qr_code', 'intern_qr', $errorMsg) ?? '';
 
     if ($errorMsg === '' && $title !== '' && $description !== '') {
@@ -218,21 +227,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
 
     $newDisplayImg = uploadInternAsset('display_image', 'intern_poster', $errorMsg);
     $newQrImg = uploadInternAsset('qr_code', 'intern_qr', $errorMsg);
+    $removePoster = ($newDisplayImg === null && isset($_POST['remove_poster']));
 
     if ($errorMsg === '' && $internId > 0 && $title !== '' && $description !== '') {
         $curStmt = $pdo->prepare("SELECT display_image, poster_data, qr_code_image, event_datetime FROM internships WHERE id = ?");
         $curStmt->execute([$internId]);
         $cur = $curStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-        // Keep uploaded photo permanently until explicitly replaced
+        // Keep uploaded photo permanently unless replaced or explicitly removed via Admin checkbox
         if ($newDisplayImg !== null) {
             $finalDisplayImg = $newDisplayImg;
             $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $newDisplayImg);
+            if ($finalPosterData === null) {
+                $errorMsg = 'Could not encode uploaded poster for permanent storage. Please upload a valid JPG, PNG, or WEBP under 8 MB.';
+            }
+        } elseif ($removePoster) {
+            $oldRel = ltrim((string)($cur['display_image'] ?? ''), '/');
+            if (strpos($oldRel, 'uploads/') === 0 && is_file(__DIR__ . '/' . $oldRel)) {
+                @unlink(__DIR__ . '/' . $oldRel);
+            }
+            $finalDisplayImg = '';
+            $finalPosterData = null;
         } else {
             $finalDisplayImg = (string)($cur['display_image'] ?? '');
             $finalPosterData = !empty($cur['poster_data']) ? (string)$cur['poster_data'] : null;
             if ($finalPosterData === null && $finalDisplayImg !== '' && is_file(__DIR__ . '/' . ltrim($finalDisplayImg, '/'))) {
                 $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . ltrim($finalDisplayImg, '/'));
+            }
+            if ($finalPosterData === null) {
+                try {
+                    $recStmt = $pdo->prepare("SELECT poster_data FROM upcoming_events WHERE (register_link = ? OR title = ?) AND poster_data IS NOT NULL LIMIT 1");
+                    $recStmt->execute(['internship_register.php?intern_id=' . $internId, $title]);
+                    $recovered = $recStmt->fetchColumn();
+                    if ($recovered) {
+                        $finalPosterData = (string)$recovered;
+                    }
+                } catch (PDOException $e) {}
             }
         }
         $finalQrImg = $newQrImg !== null ? $newQrImg : (string)($cur['qr_code_image'] ?? '');
@@ -240,14 +270,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
             ? date('Y-m-d 09:00:00', strtotime($eventDateInput))
             : (!empty($cur['event_datetime']) ? (string)$cur['event_datetime'] : null);
 
-        $stmt = $pdo->prepare("
-            UPDATE internships
-            SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, event_datetime = ?, status = ?
-            WHERE id = ?
-        ");
-        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $resolvedEventDt, $status, $internId]);
-        syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $finalPosterData, $status, $eventDateInput, $eventSeats, $syncToEvents);
-        $successMsg = 'Internship updated & synced cleanly!';
+        if ($errorMsg === '') {
+            $stmt = $pdo->prepare("
+                UPDATE internships
+                SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, event_datetime = ?, status = ?
+                WHERE id = ?
+            ");
+            $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $resolvedEventDt, $status, $internId]);
+            syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $finalPosterData, $status, $eventDateInput, $eventSeats, $syncToEvents, $removePoster);
+            $successMsg = $removePoster ? 'Internship poster removed and changes saved.' : 'Internship updated & synced cleanly!';
+        }
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in all required fields.';
     }
@@ -285,11 +317,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
 
 try {
     $internships = $pdo->query("
-        SELECT i.*, COALESCE(i.event_datetime, ue.event_datetime) AS effective_event_datetime
+        SELECT i.*, COALESCE(i.event_datetime, ue.event_datetime) AS effective_event_datetime,
+               ue.poster_data AS synced_poster_data
         FROM internships i
         LEFT JOIN upcoming_events ue ON ue.register_link = CONCAT('internship_register.php?intern_id=', i.id)
         ORDER BY FIELD(i.status, 'open', 'upcoming', 'closed'), i.created_at DESC
     ")->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($internships as &$inBackfill) {
+        if (empty($inBackfill['poster_data'])) {
+            $recoveredData = null;
+            $rel = ltrim((string)($inBackfill['display_image'] ?? ''), '/');
+            if ($rel !== '' && is_file(__DIR__ . '/' . $rel)) {
+                $recoveredData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $rel);
+            }
+            if ($recoveredData === null && !empty($inBackfill['synced_poster_data'])) {
+                $recoveredData = (string)$inBackfill['synced_poster_data'];
+            }
+            if ($recoveredData !== null) {
+                $pdo->prepare("UPDATE internships SET poster_data = ? WHERE id = ?")->execute([$recoveredData, (int)$inBackfill['id']]);
+                $inBackfill['poster_data'] = $recoveredData;
+            }
+        }
+    }
+    unset($inBackfill);
 } catch (PDOException $e) {
     $internships = $pdo->query("SELECT *, event_datetime AS effective_event_datetime FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -446,9 +497,11 @@ try {
                     $st = strtolower((string)($internItem['status'] ?? 'open'));
                     $stBadge = $st === 'open' ? 'bg-success' : ($st === 'upcoming' ? 'bg-info text-dark' : 'bg-secondary');
                     $hasImg = !empty($internItem['display_image']) && is_file(__DIR__ . '/' . ltrim((string)$internItem['display_image'], '/'));
+                    $hasDbPoster = !empty($internItem['poster_data']);
+                    $hasAnyPoster = ($hasImg || $hasDbPoster);
                     $thumbSrc = $hasImg
                         ? ltrim((string)$internItem['display_image'], '/')
-                        : (!empty($internItem['poster_data']) ? ('../../poster.php?type=internship&id=' . (int)$internItem['id'] . '&v=' . strlen((string)$internItem['poster_data'])) : '../../img/3.jpg');
+                        : ($hasDbPoster ? ('../../poster.php?type=internship&id=' . (int)$internItem['id'] . '&v=' . strlen((string)$internItem['poster_data'])) : '../../img/3.jpg');
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="panel-card h-100 d-flex flex-column overflow-hidden">
@@ -513,8 +566,24 @@ try {
                                             <input type="number" step="0.01" class="form-control" name="amount" value="<?php echo htmlspecialchars((string)($internItem['amount'] ?? '0')); ?>">
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">Replace Poster Image (optional)</label>
-                                            <input type="file" class="form-control" name="display_image" accept="image/*">
+                                            <label class="form-label d-flex justify-content-between align-items-center">
+                                                <span>Poster Image (kept until replaced or removed)</span>
+                                                <?php if ($hasDbPoster): ?>
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Saved in DB</span>
+                                                <?php elseif (!$hasAnyPoster): ?>
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">No Poster</span>
+                                                <?php endif; ?>
+                                            </label>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="<?php echo htmlspecialchars($thumbSrc); ?>" alt="Current Poster" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid #cbd5e1;flex-shrink:0;">
+                                                <input type="file" class="form-control" name="display_image" accept="image/*">
+                                            </div>
+                                            <?php if ($hasAnyPoster): ?>
+                                                <div class="form-check mt-2">
+                                                    <input class="form-check-input" type="checkbox" name="remove_poster" value="1" id="remInternPoster<?php echo (int)$internItem['id']; ?>">
+                                                    <label class="form-check-label small text-danger fw-semibold" for="remInternPoster<?php echo (int)$internItem['id']; ?>">Remove current poster</label>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label">Replace QR Code (optional)</label>

@@ -14,12 +14,23 @@ if ($items === null) {
     ");
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
     try {
-        $ueRows = $pdo->query("SELECT register_link, event_datetime FROM upcoming_events WHERE register_link LIKE 'internship_register.php?intern_id=%'")->fetchAll(PDO::FETCH_KEY_PAIR);
+        $ueRows = $pdo->query("
+            SELECT register_link, event_datetime, LENGTH(poster_data) AS poster_len
+            FROM upcoming_events
+            WHERE register_link LIKE 'internship_register.php?intern_id=%'
+        ")->fetchAll(PDO::FETCH_ASSOC);
+        $ueByLink = [];
+        foreach ($ueRows as $ueR) {
+            $ueByLink[(string)$ueR['register_link']] = $ueR;
+        }
         foreach ($items as &$itRow) {
-            if (empty($itRow['event_datetime'])) {
-                $key = 'internship_register.php?intern_id=' . (int)$itRow['id'];
-                if (!empty($ueRows[$key])) {
-                    $itRow['event_datetime'] = $ueRows[$key];
+            $key = 'internship_register.php?intern_id=' . (int)$itRow['id'];
+            if (isset($ueByLink[$key])) {
+                if (empty($itRow['event_datetime']) && !empty($ueByLink[$key]['event_datetime'])) {
+                    $itRow['event_datetime'] = $ueByLink[$key]['event_datetime'];
+                }
+                if (empty($itRow['poster_len']) && !empty($ueByLink[$key]['poster_len'])) {
+                    $itRow['poster_len'] = (int)$ueByLink[$key]['poster_len'];
                 }
             }
         }

@@ -69,6 +69,11 @@ try {
     }
     $stmt->execute([$id]);
     $dataUri = $stmt->fetchColumn();
+    if (!$dataUri && $type === 'internship') {
+        $fb = $pdo->prepare('SELECT poster_data FROM upcoming_events WHERE register_link = ? AND poster_data IS NOT NULL LIMIT 1');
+        $fb->execute(['internship_register.php?intern_id=' . $id]);
+        $dataUri = $fb->fetchColumn();
+    }
 } catch (PDOException $e) {
     http_response_code(404);
     exit;

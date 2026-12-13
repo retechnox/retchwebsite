@@ -137,6 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_workshop'])) {
 
     $newDisplayImg = uploadWorkshopAsset('display_image', 'work_poster', $errorMsg);
     $newQrImg = uploadWorkshopAsset('qr_code', 'work_qr', $errorMsg);
+    $removePoster = ($newDisplayImg === null && isset($_POST['remove_poster']));
 
     if ($errorMsg === '' && $workId > 0 && $title !== '' && $description !== '') {
         $curStmt = $pdo->prepare("SELECT display_image, poster_data, qr_code FROM workshops WHERE id = ?");
@@ -146,6 +147,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_workshop'])) {
         if ($newDisplayImg !== null) {
             $finalDisplayImg = $newDisplayImg;
             $finalPosterData = rtxBuildPersistentPosterDataUri(__DIR__ . '/' . $newDisplayImg);
+        } elseif ($removePoster) {
+            $oldRel = ltrim((string)($cur['display_image'] ?? ''), '/');
+            if (strpos($oldRel, 'uploads/') === 0 && is_file(__DIR__ . '/' . $oldRel)) {
+                @unlink(__DIR__ . '/' . $oldRel);
+            }
+            $finalDisplayImg = '';
+            $finalPosterData = null;
         } else {
             $finalDisplayImg = (string)($cur['display_image'] ?? '');
             $finalPosterData = !empty($cur['poster_data']) ? (string)$cur['poster_data'] : null;
@@ -337,9 +345,11 @@ try {
                     $st = strtolower((string)($workItem['status'] ?? 'open'));
                     $stBadge = $st === 'open' ? 'bg-success' : ($st === 'upcoming' ? 'bg-info text-dark' : 'bg-secondary');
                     $hasImg = !empty($workItem['display_image']) && is_file(__DIR__ . '/' . ltrim((string)$workItem['display_image'], '/'));
+                    $hasDbPoster = !empty($workItem['poster_data']);
+                    $hasAnyPoster = ($hasImg || $hasDbPoster);
                     $thumbSrc = $hasImg
                         ? ltrim((string)$workItem['display_image'], '/')
-                        : (!empty($workItem['poster_data']) ? ('../../poster.php?type=workshop&id=' . (int)$workItem['id'] . '&v=' . strlen((string)$workItem['poster_data'])) : '../../img/my.jpg');
+                        : ($hasDbPoster ? ('../../poster.php?type=workshop&id=' . (int)$workItem['id'] . '&v=' . strlen((string)$workItem['poster_data'])) : '../../img/my.jpg');
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="panel-card h-100 d-flex flex-column overflow-hidden">
@@ -404,8 +414,24 @@ try {
                                             <input type="number" step="0.01" class="form-control" name="amount" value="<?php echo htmlspecialchars((string)($workItem['amount'] ?? '0')); ?>">
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">Replace Poster Image (optional)</label>
-                                            <input type="file" class="form-control" name="display_image" accept="image/*">
+                                            <label class="form-label d-flex justify-content-between align-items-center">
+                                                <span>Poster Image (kept until replaced or removed)</span>
+                                                <?php if ($hasDbPoster): ?>
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Saved in DB</span>
+                                                <?php elseif (!$hasAnyPoster): ?>
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">No Poster</span>
+                                                <?php endif; ?>
+                                            </label>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="<?php echo htmlspecialchars($thumbSrc); ?>" alt="Current Poster" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid #cbd5e1;flex-shrink:0;">
+                                                <input type="file" class="form-control" name="display_image" accept="image/*">
+                                            </div>
+                                            <?php if ($hasAnyPoster): ?>
+                                                <div class="form-check mt-2">
+                                                    <input class="form-check-input" type="checkbox" name="remove_poster" value="1" id="remWorkPoster<?php echo (int)$workItem['id']; ?>">
+                                                    <label class="form-check-label small text-danger fw-semibold" for="remWorkPoster<?php echo (int)$workItem['id']; ?>">Remove current poster</label>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label">Replace QR Code (optional)</label>

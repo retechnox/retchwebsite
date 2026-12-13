@@ -273,9 +273,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
 
     $newPosterPath = handlePosterUpload('poster', $errorMsg);
+    $removePoster = ($newPosterPath === null && isset($_POST['remove_poster']));
 
     if ($errorMsg === '' && $id > 0 && $title !== '' && $description !== '') {
-        if ($newPosterPath !== null) {
+        if ($removePoster) {
+            $oldStmt = $pdo->prepare("SELECT poster_image FROM upcoming_events WHERE id = ?");
+            $oldStmt->execute([$id]);
+            $oldPoster = $oldStmt->fetchColumn();
+            if ($oldPoster && strpos($oldPoster, 'uploads/events/') === 0) {
+                $oldFile = dirname(__DIR__) . '/' . $oldPoster;
+                if (is_file($oldFile)) {
+                    @unlink($oldFile);
+                }
+            }
+            $stmt = $pdo->prepare("
+                UPDATE upcoming_events
+                SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
+                    available_seats = ?, payment_plans = ?, poster_image = NULL, poster_data = NULL, register_link = ?, url_slug = ?, status = ?
+                WHERE id = ?
+            ");
+            $stmt->execute([
+                $title,
+                $category,
+                $description,
+                $eventDatetime,
+                $venueMode,
+                $availableSeats,
+                $paymentPlansJson,
+                $registerLink !== '' ? $registerLink : null,
+                $urlSlug,
+                $status,
+                $id
+            ]);
+        } elseif ($newPosterPath !== null) {
             $oldStmt = $pdo->prepare("SELECT poster_image FROM upcoming_events WHERE id = ?");
             $oldStmt->execute([$id]);
             $oldPoster = $oldStmt->fetchColumn();
@@ -753,11 +783,22 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                                 <input type="number" min="0" class="form-control" name="available_seats" value="<?php echo (int)$ev['available_seats']; ?>" required>
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label">Poster Image (Optional — current poster is kept automatically)</label>
+                                                <label class="form-label d-flex justify-content-between align-items-center">
+                                                    <span>Poster Image (kept until replaced or removed)</span>
+                                                    <?php if (!empty($ev['poster_data'])): ?>
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Saved in DB</span>
+                                                    <?php endif; ?>
+                                                </label>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="Current Poster" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid rgba(56,189,248,0.4);flex-shrink:0;">
                                                     <input type="file" class="form-control" name="poster" accept="image/*">
                                                 </div>
+                                                <?php if (!empty($ev['poster_image']) || !empty($ev['poster_data'])): ?>
+                                                    <div class="form-check mt-2">
+                                                        <input class="form-check-input" type="checkbox" name="remove_poster" value="1" id="remEvPoster<?php echo (int)$ev['id']; ?>">
+                                                        <label class="form-check-label small text-danger fw-semibold" for="remEvPoster<?php echo (int)$ev['id']; ?>">Remove current poster</label>
+                                                    </div>
+                                                <?php endif; ?>
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Registration Link (blank = Website 3-Page Form &amp; Topic Excel)</label>
