@@ -15,8 +15,12 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Retechnox Admin Panel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    </noscript>
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -414,7 +418,31 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <div id="rtxAdminLoader" style="position:fixed;inset:0;z-index:9999;background:rgba(255,255,255,0.9);backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:center;">
+        <div class="spinner-border text-primary mb-2" style="width:2.8rem;height:2.8rem;" role="status"></div>
+        <div class="fw-bold text-dark">Opening Management Console...</div>
+        <div class="small text-secondary mt-1">Loading schedule &amp; registration data</div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script>
+        (function () {
+            const loader = document.getElementById('rtxAdminLoader');
+            window.addEventListener('pageshow', () => { if (loader) loader.style.display = 'none'; });
+            document.addEventListener('click', function (e) {
+                const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+                if (!a || a.target === '_blank') return;
+                const href = a.getAttribute('href') || '';
+                if (href && !href.startsWith('#') && !href.startsWith('http')) {
+                    if (loader) loader.style.display = 'flex';
+                }
+            });
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    fetch('admin_internships_v2.php?warm=1', { credentials: 'same-origin' }).catch(() => {});
+                }, 250);
+            });
+        })();
+    </script>
 </body>
 
 </html>

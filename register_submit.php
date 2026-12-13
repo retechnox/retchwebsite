@@ -318,7 +318,7 @@ try {
     $pdo->commit();
 
     // Immediately refresh cached seat counts & spawn background Drive/Sheets sync
-    rtxCacheInvalidate('reg_public_bundle');
+    rtxCacheInvalidate('reg_public_bundle', 'admin_reg_snapshot');
     $spawnedBg = rtxRegSpawnBackgroundSync($queueId);
     $syncedNow = false;
     $syncNote = 'Registration confirmed! Syncing permanently to your topic Excel sheet...';

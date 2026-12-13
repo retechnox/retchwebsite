@@ -27,3 +27,4 @@ if ($targetId > 0) {
 
 // Also flush any older pending rows (e.g., transient errors from earlier submits)
 rtxRegFlushPendingQueue($pdo, 3);
+rtxCacheInvalidate('admin_reg_snapshot');

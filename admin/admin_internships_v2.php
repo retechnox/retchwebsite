@@ -5,9 +5,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     exit();
 }
 
-$pdo = include __DIR__ . '/../db.php';
 require_once __DIR__ . '/../includes/reg_system.php';
-rtxRegEnsureSchema($pdo);
 
 $tab = $_GET['tab'] ?? 'topics';
 if (!in_array($tab, ['topics', 'registrations', 'enquiries', 'settings'], true)) {
@@ -16,8 +14,22 @@ if (!in_array($tab, ['topics', 'registrations', 'enquiries', 'settings'], true))
 
 $flashSuccess = '';
 $flashError = '';
+$pdo = null;
+
+$getPdo = static function () use (&$pdo): PDO {
+    if ($pdo === null) {
+        $pdo = include __DIR__ . '/../db.php';
+        rtxRegEnsureSchema($pdo);
+    }
+    return $pdo;
+};
+
+if (isset($_GET['refresh'])) {
+    rtxCacheInvalidate('admin_reg_snapshot', 'reg_public_bundle');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $pdo = $getPdo();
     $action = $_POST['action'] ?? '';
 
     try {
@@ -174,18 +186,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $flashSuccess = 'Group enquiry status updated.';
             $tab = 'enquiries';
         }
-        rtxCacheInvalidate('reg_public_bundle');
+        rtxCacheInvalidate('reg_public_bundle', 'admin_reg_snapshot');
     } catch (Throwable $e) {
         $flashError = $e->getMessage();
     }
 }
 
-$settings = rtxRegGetSettings($pdo);
-$topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-$packages = $pdo->query("SELECT * FROM reg_fee_packages ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-$queueRows = $pdo->query("SELECT id, reg_id, sync_status, retry_count, last_error, created_at FROM reg_temp_queue ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
-$topicSheets = $pdo->query("SELECT * FROM reg_topic_sheets ORDER BY topic_name ASC")->fetchAll(PDO::FETCH_ASSOC);
-$enquiries = $pdo->query("SELECT * FROM reg_group_enquiries ORDER BY created_at DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+$snapshot = rtxCacheGet('admin_reg_snapshot', 60);
+if ($snapshot === null || !isset($snapshot['settings'], $snapshot['topics'])) {
+    $pdo = $getPdo();
+    $settings = $pdo->query("SELECT setting_key, setting_value FROM reg_settings WHERE setting_key != 'qr_image_data'")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $envUrl = trim((string)(getenv('RTX_GAS_WEBAPP_URL') ?: ''));
+    $envSecret = trim((string)(getenv('RTX_GAS_SECRET') ?: ''));
+    if ($envUrl !== '' && trim((string)($settings['gas_web_app_url'] ?? '')) === '') {
+        $settings['gas_web_app_url'] = $envUrl;
+    }
+    if ($envSecret !== '') {
+        $settings['gas_secret'] = $envSecret;
+    }
+    $topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $packages = $pdo->query("SELECT * FROM reg_fee_packages ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $queueRows = $pdo->query("SELECT id, reg_id, sync_status, retry_count, last_error, created_at FROM reg_temp_queue ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+    $topicSheets = $pdo->query("SELECT * FROM reg_topic_sheets ORDER BY topic_name ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $enquiries = $pdo->query("SELECT * FROM reg_group_enquiries ORDER BY created_at DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+    $snapshot = compact('settings', 'topics', 'packages', 'queueRows', 'topicSheets', 'enquiries');
+    rtxCacheSet('admin_reg_snapshot', $snapshot);
+} else {
+    $settings = $snapshot['settings'];
+    $topics = $snapshot['topics'];
+    $packages = $snapshot['packages'];
+    $queueRows = $snapshot['queueRows'];
+    $topicSheets = $snapshot['topicSheets'];
+    $enquiries = $snapshot['enquiries'];
+}
+
+if (isset($_GET['warm'])) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo '{"ok":true}';
+    exit;
+}
 
 $missingWaTopics = array_filter($topics, fn($t) => trim((string)$t['whatsapp_link']) === '');
 
@@ -201,6 +240,7 @@ $fDates = $_GET['dates'] ?? '';
 $fSearch = $_GET['search'] ?? '';
 
 if ($tab === 'registrations' && !empty($settings['gas_web_app_url']) && (isset($_GET['load_sheets']) || isset($_GET['mode']) || isset($_GET['search']))) {
+    $pdo = $getPdo();
     $sheetLoaded = true;
     $res = rtxRegCallGas($pdo, [], [
         'action' => 'list',
@@ -244,8 +284,12 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Online &amp; Offline Internship System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    </noscript>
     <style>
         :root { color-scheme: light; }
         body { font-family: 'Poppins', sans-serif; background: #f4f8fc; color: #0c1d33; }
@@ -269,6 +313,9 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
             </a>
         </div>
         <div class="d-flex gap-2">
+            <a href="?tab=<?php echo htmlspecialchars($tab); ?>&amp;refresh=1" class="btn btn-outline-secondary btn-sm" title="Refresh fresh data from database">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </a>
             <a href="../internship_register.php" target="_blank" class="btn btn-outline-primary btn-sm">
                 <i class="fas fa-external-link-alt me-1"></i> Open 3-Page Form
             </a>
@@ -288,7 +335,7 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
     <?php if (trim((string)($settings['gas_web_app_url'] ?? '')) === ''): ?>
         <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div><i class="fas fa-exclamation-triangle me-1"></i> <strong>Google Apps Script Web App URL not set yet.</strong> Registrations will queue safely in MySQL until connected.</div>
-            <a href="?tab=settings" class="btn btn-sm btn-warning fw-bold">Configure Google Drive Sync</a>
+            <a href="?tab=settings" onclick="switchAdminTab('settings');return false;" class="btn btn-sm btn-warning fw-bold">Configure Google Drive Sync</a>
         </div>
     <?php endif; ?>
 
@@ -299,32 +346,32 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
         </div>
     <?php endif; ?>
 
-    <!-- Tab Navigation -->
+    <!-- Tab Navigation (instant 0ms switching) -->
     <ul class="nav nav-pills gap-2 mb-4 bg-white p-2 rounded-3 border">
         <li class="nav-item">
-            <a class="nav-link <?php echo $tab === 'topics' ? 'active' : ''; ?>" href="?tab=topics">
+            <a id="nav-tab-topics" class="nav-link <?php echo $tab === 'topics' ? 'active' : ''; ?>" href="?tab=topics" onclick="switchAdminTab('topics');return false;">
                 <i class="fas fa-calendar-check me-1"></i> Topics, Batches &amp; WhatsApp (<?php echo count($topics); ?>)
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo $tab === 'registrations' ? 'active' : ''; ?>" href="?tab=registrations">
+            <a id="nav-tab-registrations" class="nav-link <?php echo $tab === 'registrations' ? 'active' : ''; ?>" href="?tab=registrations" onclick="switchAdminTab('registrations');return false;">
                 <i class="fas fa-file-excel me-1"></i> Registrations &amp; Excel Exports
                 <?php if (count($queueRows) > 0): ?><span class="badge bg-danger ms-1"><?php echo count($queueRows); ?> Queued</span><?php endif; ?>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo $tab === 'enquiries' ? 'active' : ''; ?>" href="?tab=enquiries">
+            <a id="nav-tab-enquiries" class="nav-link <?php echo $tab === 'enquiries' ? 'active' : ''; ?>" href="?tab=enquiries" onclick="switchAdminTab('enquiries');return false;">
                 <i class="fas fa-users me-1"></i> 8+ / 10+ Group Enquiries (<?php echo count($enquiries); ?>)
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo $tab === 'settings' ? 'active' : ''; ?>" href="?tab=settings">
+            <a id="nav-tab-settings" class="nav-link <?php echo $tab === 'settings' ? 'active' : ''; ?>" href="?tab=settings" onclick="switchAdminTab('settings');return false;">
                 <i class="fas fa-cog me-1"></i> Fees, QR &amp; Google Drive Setup
             </a>
         </li>
     </ul>
 
-    <?php if ($tab === 'topics'): ?>
+    <div id="pane-topics" class="admin-tab-pane <?php echo $tab === 'topics' ? '' : 'd-none'; ?>">
         <!-- ==================== TAB 1: TOPICS & BATCHES ==================== -->
         <div class="panel-card mb-4">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -404,7 +451,8 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
             </div>
         </div>
 
-    <?php elseif ($tab === 'registrations'): ?>
+    </div>
+    <div id="pane-registrations" class="admin-tab-pane <?php echo $tab === 'registrations' ? '' : 'd-none'; ?>">
         <!-- ==================== TAB 2: REGISTRATIONS, QUEUE & EXCEL EXPORTS ==================== -->
         <div class="row g-4 mb-4">
             <div class="col-lg-6">
@@ -589,7 +637,8 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
             <?php endif; ?>
         </div>
 
-    <?php elseif ($tab === 'enquiries'): ?>
+    </div>
+    <div id="pane-enquiries" class="admin-tab-pane <?php echo $tab === 'enquiries' ? '' : 'd-none'; ?>">
         <!-- ==================== TAB 3: GROUP ENQUIRIES ==================== -->
         <div class="panel-card">
             <h5 class="fw-bold mb-1">8+ &amp; 10+ Special Offline Group Enquiries</h5>
@@ -634,7 +683,8 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
             </div>
         </div>
 
-    <?php elseif ($tab === 'settings'): ?>
+    </div>
+    <div id="pane-settings" class="admin-tab-pane <?php echo $tab === 'settings' ? '' : 'd-none'; ?>">
         <!-- ==================== TAB 4: FEES, QR & GOOGLE DRIVE SETUP ==================== -->
         <div class="row g-4">
             <div class="col-lg-7">
@@ -763,7 +813,13 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
                 </div>
             </div>
         </div>
-    <?php endif; ?>
+    </div>
+</div>
+
+<!-- Lightweight Admin Loading Feedback Overlay for DB/Google actions -->
+<div id="rtxAdminActionLoader" style="position:fixed;inset:0;z-index:9999;background:rgba(255,255,255,0.86);backdrop-filter:blur(3px);display:none;flex-direction:column;align-items:center;justify-content:center;">
+    <div class="spinner-border text-primary mb-2" style="width:2.6rem;height:2.6rem;" role="status"></div>
+    <div class="fw-bold text-dark">Processing Request...</div>
 </div>
 
 <!-- Add / Edit Topic Modal -->
@@ -844,10 +900,32 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
 <script>
-const topicModal = new bootstrap.Modal(document.getElementById('topicModal'));
+let topicModal = null;
+function switchAdminTab(tabName) {
+    ['topics', 'registrations', 'enquiries', 'settings'].forEach(t => {
+        const pane = document.getElementById('pane-' + t);
+        const nav = document.getElementById('nav-tab-' + t);
+        if (pane) pane.classList.toggle('d-none', t !== tabName);
+        if (nav) nav.classList.toggle('active', t === tabName);
+    });
+    if (window.history && window.history.replaceState) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('tab', tabName);
+        window.history.replaceState({}, '', u.toString());
+    }
+}
+document.addEventListener('submit', function (e) {
+    const loader = document.getElementById('rtxAdminActionLoader');
+    if (loader && !e.target.closest('#topicModal')) {
+        loader.style.display = 'flex';
+    }
+});
 function openTopicModal(t) {
+    if (!topicModal && window.bootstrap) {
+        topicModal = new bootstrap.Modal(document.getElementById('topicModal'));
+    }
     document.getElementById('topicModalTitle').textContent = t ? 'Edit Topic: ' + t.topic_name : 'Add New Topic';
     document.getElementById('m_topic_id').value = t ? t.id : 0;
     document.getElementById('m_topic_name').value = t ? t.topic_name : '';
