@@ -764,19 +764,52 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
 
     <!-- ==================== CONFIRMATION VIEW ==================== -->
     <div id="step-success" class="step-pane d-none">
-        <div class="reg-card text-center py-5">
-            <div class="mb-3" style="font-size:3rem;color:#16a34a;"><i class="fas fa-check-circle"></i></div>
-            <h2 class="fw-bold mb-2">Registration Submitted!</h2>
-            <p class="text-secondary mb-3" id="successSubtitle">Your registration has been received cleanly.</p>
-            <div class="d-inline-block bg-light border rounded px-4 py-2 mb-3">
-                <div class="small text-secondary">Registration ID</div>
-                <div class="fs-4 fw-bold text-primary" id="successRegId">RTX-</div>
+        <div class="reg-card text-center py-4 px-3 px-md-5" style="border-top:5px solid #16a34a;">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:68px;height:68px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:2rem;box-shadow:0 8px 20px rgba(22,163,74,0.18);">
+                <i class="fas fa-check"></i>
             </div>
-            <div id="successDetailsBox" class="text-start mx-auto bg-light border rounded p-3 mb-3" style="max-width:540px;font-size:0.86rem;"></div>
-            <div id="successWaBtnWrap" class="mb-3"></div>
-            <div class="d-flex justify-content-center gap-2 flex-wrap">
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.location.reload()">Register Another Student</button>
-                <a href="upcoming_events.php" class="btn btn-primary btn-sm">Back to Upcoming Events</a>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill mb-2 fw-semibold">
+                <i class="fas fa-shield-alt me-1"></i> Confirmed &amp; Recorded
+            </span>
+            <h2 class="fw-bold mb-1" style="color:#0c1d33;">Registration Successful!</h2>
+            <p class="text-secondary small mb-3" id="successSubtitle">Your registration is confirmed! Complete the important final WhatsApp step below.</p>
+
+            <div class="d-inline-flex align-items-center gap-3 bg-light border rounded-3 px-4 py-2 mb-3">
+                <div class="text-start">
+                    <div class="text-secondary" style="font-size:0.72rem;letter-spacing:0.5px;text-transform:uppercase;">Registration ID</div>
+                    <div class="fs-4 fw-bold text-primary" id="successRegId" style="letter-spacing:0.5px;">RTX-</div>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="copyText(document.getElementById('successRegId').textContent.trim())" title="Copy Registration ID">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+
+            <div id="successDetailsBox" class="text-start mx-auto bg-light border rounded-3 p-3 mb-3" style="max-width:560px;font-size:0.86rem;"></div>
+
+            <!-- IMPORTANT NOTICE: MANDATORY WHATSAPP PAYMENT SCREENSHOT -->
+            <div class="mx-auto text-start rounded-3 p-3 p-md-4 mb-4" style="max-width:560px;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:2px solid #f59e0b;box-shadow:0 8px 20px rgba(245,158,11,0.14);">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-danger text-white px-2 py-1" style="font-size:0.72rem;letter-spacing:0.6px;">
+                        <i class="fas fa-exclamation-circle me-1"></i> IMPORTANT NOTICE
+                    </span>
+                    <strong class="text-dark" style="font-size:0.95rem;">Final Verification Step (Required for All Students)</strong>
+                </div>
+                <p class="small text-dark mb-2" style="line-height:1.55;">
+                    Every registered student must send your <strong>Payment Screenshot</strong> along with your <strong>Full Name</strong>, <strong>College Name</strong>, and <strong>Registered Topic Name</strong> via WhatsApp to <strong class="text-danger"><?php echo htmlspecialchars($settings['support_whatsapp'] ?? '+91 6238795437'); ?></strong>.
+                </p>
+                <div class="small text-secondary mb-3">
+                    <i class="fas fa-check-circle text-success me-1"></i> Clicking the button below pre-fills your details automatically — just attach your screenshot and press Send!
+                </div>
+                <div id="successWaBtnWrap" class="d-grid gap-2"></div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 flex-wrap pt-2 border-top">
+                <button type="button" class="btn btn-outline-primary fw-semibold px-3" onclick="window.location.reload()">
+                    <i class="fas fa-plus-circle me-1"></i> Register Another Student
+                </button>
+                <a href="upcoming_events.php" class="btn btn-primary fw-semibold px-3">
+                    <i class="fas fa-calendar-alt me-1"></i> Back to Upcoming Events
+                </a>
             </div>
         </div>
     </div>
@@ -1408,22 +1441,50 @@ function showSuccessScreen(data) {
     });
     document.getElementById('step-success').classList.remove('d-none');
     document.getElementById('successRegId').textContent = data.reg_id;
-    document.getElementById('successSubtitle').textContent = data.sync_note || 'Registration saved cleanly.';
+    document.getElementById('successSubtitle').textContent = data.sync_note || 'Your registration is confirmed! Complete the important final WhatsApp step below.';
     document.getElementById('successDetailsBox').innerHTML = `
-        <div><strong>Student:</strong> ${esc(data.student_name)}</div>
-        <div><strong>Mode:</strong> ${esc(data.mode)}</div>
-        <div><strong>Topic:</strong> ${esc(data.topic_name)}</div>
-        <div><strong>Dates:</strong> ${esc(data.selected_dates)}</div>
-        ${data.offline_batch && data.offline_batch !== 'N/A' ? `<div><strong>Batch:</strong> ${esc(data.offline_batch)}</div>` : ''}
-        <div><strong>Team Members:</strong> ${Number(data.team_size)}</div>
-        ${data.submission_type !== 'group_enquiry' ? `<div><strong>Total Payable:</strong> ₹${Number(data.total_payable)}</div>` : ''}
+        <table class="w-100 summary-table mb-0">
+            <tr><td class="text-secondary">Student Name</td><td class="fw-semibold">${esc(data.student_name)}</td></tr>
+            ${data.college_name ? `<tr><td class="text-secondary">College Name</td><td class="fw-semibold">${esc(data.college_name)}</td></tr>` : ''}
+            <tr><td class="text-secondary">Mode</td><td class="fw-semibold">${esc(data.mode)}</td></tr>
+            <tr><td class="text-secondary">Registered Topic</td><td class="fw-semibold text-primary">${esc(data.topic_name)}</td></tr>
+            <tr><td class="text-secondary">Dates</td><td class="fw-semibold">${esc(data.selected_dates)}</td></tr>
+            ${data.offline_batch && data.offline_batch !== 'N/A' ? `<tr><td class="text-secondary">Offline Batch</td><td class="fw-semibold">${esc(data.offline_batch)}</td></tr>` : ''}
+            ${data.team_name ? `<tr><td class="text-secondary">Team Name</td><td class="fw-semibold">${esc(data.team_name)}</td></tr>` : ''}
+            <tr><td class="text-secondary">Team Members</td><td class="fw-semibold">${Number(data.team_size)} Member(s)</td></tr>
+            ${data.submission_type !== 'group_enquiry' ? `<tr><td class="text-secondary fw-bold">Total Paid</td><td class="fw-bold text-success">₹${Number(data.total_payable)}</td></tr>` : ''}
+        </table>
     `;
+
+    const waMsgLines = [
+        `Hello Retechnox, I have completed my registration. Please find my details & payment screenshot below:`,
+        ``,
+        `Registration ID: ${data.reg_id}`,
+        `Full Name: ${data.student_name}`,
+        data.college_name ? `College Name: ${data.college_name}` : '',
+        `Registered Topic: ${data.topic_name}`,
+        `Mode: ${data.mode} (${data.selected_dates})`,
+        data.offline_batch && data.offline_batch !== 'N/A' ? `Offline Batch: ${data.offline_batch}` : '',
+        data.team_name ? `Team Name: ${data.team_name} (${Number(data.team_size)} Members)` : `Team Size: ${Number(data.team_size)}`,
+        data.transaction_id ? `Transaction ID: ${data.transaction_id}` : '',
+        data.submission_type !== 'group_enquiry' ? `Amount Paid: ₹${Number(data.total_payable)}` : ''
+    ].filter(Boolean).join('\n');
+
+    const waSendUrl = `https://wa.me/${RTX_WA_SUPPORT}?text=` + encodeURIComponent(waMsgLines);
     const waWrap = document.getElementById('successWaBtnWrap');
+    let btnsHtml = `
+        <a href="${waSendUrl}" target="_blank" class="btn btn-success fw-bold py-2 px-3 shadow-sm">
+            <i class="fab fa-whatsapp me-1 fs-5 align-middle"></i> Send Payment Screenshot &amp; Details (${esc(data.support_whatsapp || RTX_WA_DISPLAY)})
+        </a>
+    `;
     if (data.whatsapp_link) {
-        waWrap.innerHTML = `<a href="${esc(data.whatsapp_link)}" target="_blank" class="btn btn-success fw-bold px-4"><i class="fab fa-whatsapp me-1"></i> Open Topic WhatsApp Group</a>`;
-    } else {
-        waWrap.innerHTML = `<a href="https://wa.me/${RTX_WA_SUPPORT}" target="_blank" class="btn btn-success fw-bold px-4"><i class="fab fa-whatsapp me-1"></i> Contact Support (${esc(data.support_whatsapp)})</a>`;
+        btnsHtml += `
+            <a href="${esc(data.whatsapp_link)}" target="_blank" class="btn btn-outline-success fw-semibold py-2 px-3 bg-white">
+                <i class="fas fa-users me-1"></i> Join Topic WhatsApp Group
+            </a>
+        `;
     }
+    waWrap.innerHTML = btnsHtml;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

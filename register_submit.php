@@ -327,7 +327,7 @@ try {
     rtxCacheInvalidate('reg_public_bundle', 'admin_reg_snapshot');
     $spawnedBg = rtxRegSpawnBackgroundSync($queueId);
     $syncedNow = false;
-    $syncNote = 'Registration confirmed! Syncing permanently to your topic Excel sheet...';
+    $syncNote = 'Your registration is confirmed! Complete the important final WhatsApp step below.';
     if (!$spawnedBg) {
         $syncResult = rtxRegSyncQueueRow($pdo, [
             'id' => $queueId,
@@ -335,9 +335,7 @@ try {
             'payload_json' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
         $syncedNow = !empty($syncResult['ok']);
-        $syncNote = $syncedNow
-            ? 'Saved permanently to Google Drive & Sheet'
-            : 'Saved safely in temporary retry queue (will sync automatically)';
+        $syncNote = 'Your registration is confirmed! Complete the important final WhatsApp step below.';
     }
 
     echo json_encode([
@@ -346,11 +344,14 @@ try {
         'synced' => $syncedNow || $spawnedBg,
         'sync_note' => $syncNote,
         'student_name' => $studentName,
+        'college_name' => $collegeName,
         'mode' => ucfirst($mode),
         'topic_name' => $topicDisplayName,
         'selected_dates' => $selectedDates,
         'offline_batch' => $offlineBatch,
         'team_size' => $teamSize,
+        'team_name' => $teamSize >= 2 ? $teamName : '',
+        'transaction_id' => $transactionId,
         'total_payable' => $totalPayable,
         'whatsapp_link' => $whatsappGroupLink,
         'support_whatsapp' => (string)($settings['support_whatsapp'] ?? '+91 6238795437'),
