@@ -180,11 +180,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
     $qrCodePath = uploadInternAsset('qr_code', 'intern_qr', $errorMsg) ?? '';
 
     if ($errorMsg === '' && $title !== '' && $description !== '') {
+        $resolvedEventDt = $eventDateInput !== '' ? date('Y-m-d 09:00:00', strtotime($eventDateInput)) : null;
         $stmt = $pdo->prepare("
-            INSERT INTO internships (title, description, gpay_link, qr_code_image, amount, payment_plans, whatsapp_message, display_image, poster_data, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO internships (title, description, gpay_link, qr_code_image, amount, payment_plans, whatsapp_message, display_image, poster_data, event_datetime, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $posterData, $status]);
+        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $posterData, $resolvedEventDt, $status]);
         $newInternId = (int)$pdo->lastInsertId();
         syncInternshipToUpcomingEvent($pdo, $newInternId, $title, $description, $paymentPlansJson, $displayImagePath, $posterData, $status, $eventDateInput, $eventSeats, $syncToEvents);
         $successMsg = 'Internship saved & synced cleanly!';
@@ -219,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
     $newQrImg = uploadInternAsset('qr_code', 'intern_qr', $errorMsg);
 
     if ($errorMsg === '' && $internId > 0 && $title !== '' && $description !== '') {
-        $curStmt = $pdo->prepare("SELECT display_image, poster_data, qr_code_image FROM internships WHERE id = ?");
+        $curStmt = $pdo->prepare("SELECT display_image, poster_data, qr_code_image, event_datetime FROM internships WHERE id = ?");
         $curStmt->execute([$internId]);
         $cur = $curStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -235,13 +236,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
             }
         }
         $finalQrImg = $newQrImg !== null ? $newQrImg : (string)($cur['qr_code_image'] ?? '');
+        $resolvedEventDt = $eventDateInput !== ''
+            ? date('Y-m-d 09:00:00', strtotime($eventDateInput))
+            : (!empty($cur['event_datetime']) ? (string)$cur['event_datetime'] : null);
 
         $stmt = $pdo->prepare("
             UPDATE internships
-            SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, status = ?
+            SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, event_datetime = ?, status = ?
             WHERE id = ?
         ");
-        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $status, $internId]);
+        $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $resolvedEventDt, $status, $internId]);
         syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $finalPosterData, $status, $eventDateInput, $eventSeats, $syncToEvents);
         $successMsg = 'Internship updated & synced cleanly!';
     } elseif ($errorMsg === '') {
@@ -279,7 +283,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
     rtxCacheInvalidate('all_internships', 'index_internships', 'upcoming_events');
 }
 
-$internships = $pdo->query("SELECT * FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+try {
+    $internships = $pdo->query("
+        SELECT i.*, COALESCE(i.event_datetime, ue.event_datetime) AS effective_event_datetime
+        FROM internships i
+        LEFT JOIN upcoming_events ue ON ue.register_link = CONCAT('internship_register.php?intern_id=', i.id)
+        ORDER BY FIELD(i.status, 'open', 'upcoming', 'closed'), i.created_at DESC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $internships = $pdo->query("SELECT *, event_datetime AS effective_event_datetime FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+}
 
 $registrations = [];
 try {
@@ -507,11 +520,24 @@ try {
                                             <label class="form-label">Replace QR Code (optional)</label>
                                             <input type="file" class="form-control" name="qr_code" accept="image/*">
                                         </div>
-                                        <div class="col-md-6">
+                                        <?php
+                                            $editEventDateVal = '';
+                                            if (!empty($internItem['effective_event_datetime'])) {
+                                                $tsEdit = strtotime((string)$internItem['effective_event_datetime']);
+                                                if ($tsEdit) {
+                                                    $editEventDateVal = date('Y-m-d', $tsEdit);
+                                                }
+                                            }
+                                        ?>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Start / Event Date (Timer)</label>
+                                            <input type="date" class="form-control" name="event_date" value="<?php echo htmlspecialchars($editEventDateVal); ?>">
+                                        </div>
+                                        <div class="col-md-4">
                                             <label class="form-label">GPay / UPI Link</label>
                                             <input type="text" class="form-control" name="gpay_link" value="<?php echo htmlspecialchars((string)($internItem['gpay_link'] ?? '')); ?>">
                                         </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <label class="form-label">WhatsApp Message</label>
                                             <input type="text" class="form-control" name="whatsapp_message" value="<?php echo htmlspecialchars((string)($internItem['whatsapp_message'] ?? '')); ?>">
                                         </div>

@@ -124,6 +124,16 @@ function ensureProgramTablesAndSeed(PDO $pdo): void
         $pdo->prepare("INSERT IGNORE INTO rtx_seed_flags (seed_key) VALUES ('poster_data_v1')")->execute();
     }
 
+    $hasInternDtFlag = $pdo->query("SELECT 1 FROM rtx_seed_flags WHERE seed_key = 'intern_dt_v1' LIMIT 1")->fetchColumn();
+    if (!$hasInternDtFlag) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM internships LIKE 'event_datetime'")->fetch()) {
+                $pdo->exec("ALTER TABLE internships ADD COLUMN event_datetime DATETIME DEFAULT NULL");
+            }
+        } catch (PDOException $e) {}
+        $pdo->prepare("INSERT IGNORE INTO rtx_seed_flags (seed_key) VALUES ('intern_dt_v1')")->execute();
+    }
+
     $alreadySeeded = $pdo->query("SELECT 1 FROM rtx_seed_flags WHERE seed_key = 'catalog_topics_v1' LIMIT 1")->fetchColumn();
     if ($alreadySeeded) {
         return;

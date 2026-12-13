@@ -8,11 +8,23 @@ if ($items === null) {
     ensureProgramTablesAndSeed($pdo);
     $stmt = $pdo->query("
         SELECT id, title, description, gpay_link, qr_code_image, amount, payment_plans,
-               whatsapp_message, display_image, LENGTH(poster_data) AS poster_len, status, created_at
+               whatsapp_message, display_image, LENGTH(poster_data) AS poster_len, event_datetime, status, created_at
         FROM internships
         ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC
     ");
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    try {
+        $ueRows = $pdo->query("SELECT register_link, event_datetime FROM upcoming_events WHERE register_link LIKE 'internship_register.php?intern_id=%'")->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach ($items as &$itRow) {
+            if (empty($itRow['event_datetime'])) {
+                $key = 'internship_register.php?intern_id=' . (int)$itRow['id'];
+                if (!empty($ueRows[$key])) {
+                    $itRow['event_datetime'] = $ueRows[$key];
+                }
+            }
+        }
+        unset($itRow);
+    } catch (PDOException $e) {}
     rtxCacheSet('all_internships', $items);
 }
 if (isset($_GET['warm'])) {

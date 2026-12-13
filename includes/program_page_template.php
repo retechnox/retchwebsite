@@ -21,6 +21,8 @@
  *  - items (array)
  */
 
+date_default_timezone_set('Asia/Kolkata');
+
 if (!function_exists('decodeProgramPlans')) {
     function decodeProgramPlans(array $row): array
     {
@@ -625,6 +627,58 @@ $activeNav = $cfg['activeNav'] ?? '';
                 flex: 0 1 auto;
                 padding: 9px 18px;
             }
+            .event-card--featured .countdown-box {
+                max-width: 380px;
+            }
+        }
+
+        /* Compact Countdown Timer */
+        .countdown-box {
+            background-color: #050a14;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 9px 8px;
+            margin-bottom: 12px;
+        }
+
+        .countdown-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--rtx-light-blue);
+            text-align: center;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+
+        .time-unit {
+            background-color: var(--rtx-navy);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 7px;
+            padding: 5px 3px;
+        }
+
+        .time-unit .num {
+            display: block;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--rtx-white);
+            line-height: 1.15;
+        }
+
+        .time-unit .lbl {
+            display: block;
+            font-size: 0.6rem;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
 
         .payment-mini-box {
@@ -976,6 +1030,20 @@ $activeNav = $cfg['activeNav'] ?? '';
                             $regText = $isOpen ? 'Register Now' : $cfg['closedText'];
                             $anchorSlug = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($cfg['typeLabel']))) . '-' . $itemId;
 
+                            $isoDate = '';
+                            if ($isOpen) {
+                                $rawDt = trim((string)($row['event_datetime'] ?? ''));
+                                if ($rawDt === '' && ($cfg['posterType'] ?? '') === 'internship') {
+                                    $rawDt = '2026-12-20 09:00:00';
+                                }
+                                if ($rawDt !== '') {
+                                    $ts = strtotime($rawDt);
+                                    if ($ts && $ts > time()) {
+                                        $isoDate = date('c', $ts);
+                                    }
+                                }
+                            }
+
                             $payload = htmlspecialchars(json_encode([
                                 'id' => $itemId,
                                 'anchor' => $anchorSlug,
@@ -985,6 +1053,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                 'status' => $statusLabel,
                                 'statusClass' => $statusBadgeClass,
                                 'isOpen' => $isOpen,
+                                'isoDate' => $isoDate,
                                 'hasPoster' => $hasCustomPoster,
                                 'poster' => $posterSrc,
                                 'topicIcon' => $topicIconClass,
@@ -1026,6 +1095,18 @@ $activeNav = $cfg['activeNav'] ?? '';
                                 <div class="event-body">
                                     <h2 class="event-title"><?php echo htmlspecialchars($row['title']); ?></h2>
                                     <p class="event-desc-preview"><?php echo htmlspecialchars($row['description'] ?? ''); ?></p>
+
+                                    <?php if ($isOpen && $isoDate !== ''): ?>
+                                        <div class="countdown-box" data-countdown="<?php echo htmlspecialchars($isoDate); ?>">
+                                            <div class="countdown-label"><i class="far fa-clock me-1"></i> Starts In</div>
+                                            <div class="countdown-grid">
+                                                <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
+                                                <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
+                                                <div class="time-unit"><span class="num cd-mins">00</span><span class="lbl">Min</span></div>
+                                                <div class="time-unit"><span class="num cd-secs">00</span><span class="lbl">Sec</span></div>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <?php if (!empty($plans)): ?>
                                         <div class="payment-mini-grid">
@@ -1095,6 +1176,15 @@ $activeNav = $cfg['activeNav'] ?? '';
                                     <div class="details-topic-icon"><i id="pDetTopicIcon" class="fas fa-laptop-code"></i></div>
                                     <h4 class="text-white fw-bold mb-1" id="pDetTopicTitle"></h4>
                                     <p class="small text-info mb-0" id="pDetTopicSub"></p>
+                                </div>
+                                <div class="countdown-box mb-3 d-none" id="pDetCountdownBox" data-countdown="">
+                                    <div class="countdown-label"><i class="far fa-clock me-1"></i> Starts In</div>
+                                    <div class="countdown-grid">
+                                        <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
+                                        <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
+                                        <div class="time-unit"><span class="num cd-mins">00</span><span class="lbl">Min</span></div>
+                                        <div class="time-unit"><span class="num cd-secs">00</span><span class="lbl">Sec</span></div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-lg-7">
@@ -1199,6 +1289,53 @@ $activeNav = $cfg['activeNav'] ?? '';
             });
         });
 
+        // Live countdown timers (pre-cached DOM references & timestamps for low CPU)
+        const countdownEntries = Array.from(document.querySelectorAll('.countdown-box')).map(box => {
+            const targetStr = box.getAttribute('data-countdown');
+            const targetMs = targetStr ? Date.parse(targetStr) : NaN;
+            return {
+                box,
+                targetMs,
+                dEl: box.querySelector('.cd-days'),
+                hEl: box.querySelector('.cd-hours'),
+                mEl: box.querySelector('.cd-mins'),
+                sEl: box.querySelector('.cd-secs')
+            };
+        });
+        const detCdEntry = countdownEntries.find(e => e.box.id === 'pDetCountdownBox') || null;
+
+        function updateCountdowns() {
+            const now = Date.now();
+            const pad = n => String(n).padStart(2, '0');
+            countdownEntries.forEach(entry => {
+                const { box, targetMs, dEl, hEl, mEl, sEl } = entry;
+                if (isNaN(targetMs)) {
+                    box.classList.add('d-none');
+                    return;
+                }
+                const diff = targetMs - now;
+                if (diff <= 0) {
+                    box.classList.add('d-none');
+                    return;
+                }
+                box.classList.remove('d-none');
+
+                const days = Math.floor(diff / 86400000);
+                const hours = Math.floor((diff / 3600000) % 24);
+                const mins = Math.floor((diff / 60000) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                if (dEl) dEl.textContent = pad(days);
+                if (hEl) hEl.textContent = pad(hours);
+                if (mEl) mEl.textContent = pad(mins);
+                if (sEl) sEl.textContent = pad(secs);
+            });
+        }
+        if (countdownEntries.length > 0) {
+            updateCountdowns();
+            setInterval(updateCountdowns, 1000);
+        }
+
         function escapeHtmlText(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -1234,6 +1371,12 @@ $activeNav = $cfg['activeNav'] ?? '';
             }
             document.getElementById('pDetTitle').textContent = data.title;
             document.getElementById('pDetDescription').innerHTML = escapeHtmlText(data.description).replace(/\r?\n/g, '<br>');
+
+            if (detCdEntry) {
+                detCdEntry.targetMs = data.isoDate ? Date.parse(data.isoDate) : NaN;
+                detCdEntry.box.setAttribute('data-countdown', data.isoDate || '');
+                updateCountdowns();
+            }
 
             const regBtn = document.getElementById('pDetRegBtn');
             regBtn.href = data.regHref;
