@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light only">
-    <meta name="supported-color-schemes" content="light only">
+    <meta name="color-scheme" content="only light">
+    <meta name="supported-color-schemes" content="only light">
+    <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <title>Registration Success</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <style>
         :root, html, body {
-            color-scheme: light only;
+            color-scheme: only light;
             background-color: #ffffff;
+            forced-color-adjust: none;
         }
     </style>
 </head>

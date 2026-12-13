@@ -35,8 +35,9 @@ $studentReviews = require __DIR__ . '/includes/reviews_data.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light only">
-    <meta name="supported-color-schemes" content="light only">
+    <meta name="color-scheme" content="only light">
+    <meta name="supported-color-schemes" content="only light">
+    <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <title>About Us | Retechnox Technologies LLP</title>
     <meta name="description" content="Learn who Retechnox Technologies LLP is — 22,000+ students trained across hands-on internships, 1-5 day workshops, live tuitions, and career master courses.">

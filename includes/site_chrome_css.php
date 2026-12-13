@@ -2,11 +2,25 @@
         :root,
         html,
         body {
-            color-scheme: light only;
+            color-scheme: only light;
+            forced-color-adjust: none;
         }
 
         html {
             background-color: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root, html, body {
+                color-scheme: only light;
+                background-color: #ffffff !important;
+            }
+            .rtx-navbar {
+                background-color: #ffffff !important;
+            }
+            .rtx-brand-name, .rtx-nav-links a, .nav-toggle, .nav-social-btn {
+                color: #0c1d33 !important;
+            }
         }
 
         .rtx-announcement {

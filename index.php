@@ -17,8 +17,9 @@ function getHomePdo(): PDO
     <meta charset="UTF-8">
     <title>Retechnox Technologies LLP | Internships, Workshops &amp; Tuitions</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light only">
-    <meta name="supported-color-schemes" content="light only">
+    <meta name="color-scheme" content="only light">
+    <meta name="supported-color-schemes" content="only light">
+    <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 
@@ -40,7 +41,7 @@ function getHomePdo(): PDO
 
     <style>
         :root {
-            color-scheme: light only;
+            color-scheme: only light;
             --rtx-black: #050a14;
             --rtx-dark-blue: #0c1d33;
             --rtx-navy: #132f51;
@@ -59,8 +60,23 @@ function getHomePdo(): PDO
 
         html {
             scroll-behavior: smooth;
-            color-scheme: light only;
+            color-scheme: only light;
             background-color: #ffffff;
+            forced-color-adjust: none;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root, html, body {
+                color-scheme: only light;
+                background-color: #ffffff !important;
+                color: #050a14 !important;
+            }
+            .rtx-navbar {
+                background-color: #ffffff !important;
+            }
+            .rtx-brand-name, .rtx-nav-links a, .nav-toggle, .nav-social-btn {
+                color: #0c1d33 !important;
+            }
         }
 
         body {

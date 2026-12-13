@@ -58,8 +58,9 @@ $activeNav = $cfg['activeNav'] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light only">
-    <meta name="supported-color-schemes" content="light only">
+    <meta name="color-scheme" content="only light">
+    <meta name="supported-color-schemes" content="only light">
+    <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <title><?php echo htmlspecialchars($cfg['pageTitle']); ?> | Retechnox</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">

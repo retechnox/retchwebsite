@@ -211,8 +211,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['register'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light only">
-    <meta name="supported-color-schemes" content="light only">
+    <meta name="color-scheme" content="only light">
+    <meta name="supported-color-schemes" content="only light">
+    <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <title>Register for <?php echo htmlspecialchars($internship['title']); ?></title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
@@ -223,7 +224,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['register'])) {
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         :root, html {
-            color-scheme: light only;
+            color-scheme: only light;
+            forced-color-adjust: none;
         }
     </style>
 </head>
