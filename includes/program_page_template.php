@@ -48,6 +48,68 @@ if (!function_exists('decodeProgramPlans')) {
     }
 }
 
+if (!function_exists('getProgramTopicVisual')) {
+    function getProgramTopicVisual(string $title): array
+    {
+        $t = strtolower($title);
+        if (strpos($t, 'flutter') !== false || strpos($t, 'app') !== false) {
+            return ['fas fa-mobile-alt', 'Mobile Apps'];
+        }
+        if (strpos($t, 'mern') !== false) {
+            return ['fas fa-layer-group', 'MongoDB • Express • React • Node'];
+        }
+        if (strpos($t, 'full stack') !== false) {
+            return ['fas fa-server', 'Frontend + Backend + DB'];
+        }
+        if (strpos($t, 'web') !== false) {
+            return ['fas fa-code', 'HTML • CSS • JavaScript'];
+        }
+        if (strpos($t, 'python') !== false) {
+            return ['fab fa-python', 'Core Python & Projects'];
+        }
+        if (strpos($t, 'artificial intelligence') !== false || preg_match('/\bai\b/', $t)) {
+            return ['fas fa-brain', 'Smart AI & Automation'];
+        }
+        if (strpos($t, 'machine learning') !== false || preg_match('/\bml\b/', $t)) {
+            return ['fas fa-project-diagram', 'ML Models & Training'];
+        }
+        if (strpos($t, 'cyber') !== false || strpos($t, 'hack') !== false) {
+            return ['fas fa-shield-alt', 'Ethical Security & Defense'];
+        }
+        if (strpos($t, 'data science') !== false || strpos($t, 'data') !== false) {
+            return ['fas fa-chart-line', 'Analytics & Data Insights'];
+        }
+        if (strpos($t, 'autocad') !== false || strpos($t, 'bim') !== false || strpos($t, 'cad') !== false) {
+            return ['fas fa-drafting-compass', '2D Drafting & 3D BIM'];
+        }
+        if (strpos($t, 'game') !== false) {
+            return ['fas fa-gamepad', '2D / 3D Game Worlds'];
+        }
+        if (strpos($t, 'vr') !== false || strpos($t, 'virtual reality') !== false) {
+            return ['fas fa-vr-cardboard', 'Immersive 3D VR'];
+        }
+        if (strpos($t, 'ar') !== false || strpos($t, 'augmented reality') !== false) {
+            return ['fas fa-cube', 'Interactive AR Overlays'];
+        }
+        if (strpos($t, 'ui/ux') !== false || strpos($t, 'ui / ux') !== false) {
+            return ['fas fa-pencil-ruler', 'Figma & Prototyping'];
+        }
+        if (strpos($t, 'graphic') !== false) {
+            return ['fas fa-palette', 'Branding & Visual Design'];
+        }
+        if (strpos($t, 'embedded') !== false) {
+            return ['fas fa-microchip', 'Microcontrollers & Sensors'];
+        }
+        if (strpos($t, 'robot') !== false) {
+            return ['fas fa-robot', 'Bot Design & Automation'];
+        }
+        if (strpos($t, 'iot') !== false) {
+            return ['fas fa-wifi', 'Smart Connected Devices'];
+        }
+        return ['fas fa-laptop-code', 'Hands-On Tech Track'];
+    }
+}
+
 $cfg = $pageConfig;
 $items = $cfg['items'] ?? [];
 $activeNav = $cfg['activeNav'] ?? '';
@@ -373,6 +435,80 @@ $activeNav = $cfg['activeNav'] ?? '';
             transform: scale(1.02);
         }
 
+        /* Compact Topic Icon Box when no custom poster image is uploaded */
+        .topic-mini-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            background:
+                radial-gradient(circle at 88% 20%, rgba(56, 189, 248, 0.2) 0%, transparent 55%),
+                linear-gradient(135deg, #071222 0%, #0f2544 100%);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        .topic-mini-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0ea5e9, #132f51);
+            border: 1.5px solid rgba(125, 211, 252, 0.65);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.26);
+        }
+
+        .topic-mini-meta {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .topic-mini-sub {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #bae6fd;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topic-mini-mode {
+            font-size: 0.69rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .details-topic-card {
+            background:
+                radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.2) 0%, transparent 65%),
+                linear-gradient(160deg, #0c1d33 0%, #071222 100%);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 36px 22px;
+            text-align: center;
+        }
+
+        .details-topic-icon {
+            width: 78px;
+            height: 78px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #0ea5e9, #132f51);
+            border: 2px solid rgba(125, 211, 252, 0.7);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            margin-bottom: 14px;
+            box-shadow: 0 12px 26px rgba(14, 165, 233, 0.3);
+        }
+
         .poster-zoom-hint {
             margin-top: 6px;
             background: rgba(5, 10, 20, 0.86);
@@ -680,6 +816,10 @@ $activeNav = $cfg['activeNav'] ?? '';
             .poster-wrap { padding: 8px 10px 4px; }
             .poster-wrap img { max-height: 240px; border-radius: 8px; }
             .poster-zoom-hint { font-size: 0.64rem; padding: 2px 8px; margin-top: 4px; }
+            .topic-mini-banner { padding: 10px 12px; gap: 10px; }
+            .topic-mini-icon { width: 40px; height: 40px; font-size: 1.05rem; border-radius: 10px; }
+            .topic-mini-sub { font-size: 0.72rem; }
+            .topic-mini-mode { font-size: 0.64rem; }
             .event-body { padding: 12px 14px 14px; }
             .event-title { font-size: 0.94rem; line-height: 1.32; margin-bottom: 6px; }
             .event-desc-preview { font-size: 0.78rem; line-height: 1.45; margin-bottom: 9px; }
@@ -771,11 +911,9 @@ $activeNav = $cfg['activeNav'] ?? '';
 
                             $relImg = ltrim((string)($row['display_image'] ?? ''), '/');
                             $fullImgRel = ($relImg !== '') ? (($cfg['imagePrefix'] ?? '') . $relImg) : '';
-                            if ($fullImgRel !== '' && is_file(dirname(__DIR__) . '/' . $fullImgRel)) {
-                                $posterSrc = $fullImgRel;
-                            } else {
-                                $posterSrc = $cfg['fallbackPoster'] ?? 'img/3.jpg';
-                            }
+                            $hasCustomPoster = ($fullImgRel !== '' && is_file(dirname(__DIR__) . '/' . $fullImgRel));
+                            $posterSrc = $hasCustomPoster ? $fullImgRel : ($cfg['fallbackPoster'] ?? 'img/3.jpg');
+                            [$topicIconClass, $topicSubTag] = getProgramTopicVisual((string)$row['title']);
 
                             $plans = decodeProgramPlans($row);
                             $topicWaHref = !empty($row['whatsapp_message'])
@@ -794,7 +932,10 @@ $activeNav = $cfg['activeNav'] ?? '';
                                 'status' => $statusLabel,
                                 'statusClass' => $statusBadgeClass,
                                 'isOpen' => $isOpen,
+                                'hasPoster' => $hasCustomPoster,
                                 'poster' => $posterSrc,
+                                'topicIcon' => $topicIconClass,
+                                'topicSub' => $topicSubTag,
                                 'regHref' => $regHref,
                                 'regText' => $regText,
                                 'plans' => $plans
@@ -809,10 +950,20 @@ $activeNav = $cfg['activeNav'] ?? '';
                                     </span>
                                 </div>
 
-                                <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
-                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
-                                    <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
-                                </div>
+                                <?php if ($hasCustomPoster): ?>
+                                    <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
+                                        <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
+                                        <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="topic-mini-banner">
+                                        <div class="topic-mini-icon"><i class="<?php echo htmlspecialchars($topicIconClass); ?>"></i></div>
+                                        <div class="topic-mini-meta">
+                                            <span class="topic-mini-sub"><?php echo htmlspecialchars($topicSubTag); ?></span>
+                                            <span class="topic-mini-mode"><i class="fas fa-laptop-house me-1 text-info"></i> Offline &amp; Online</span>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
 
                                 <div class="event-body">
                                     <h2 class="event-title"><?php echo htmlspecialchars($row['title']); ?></h2>
@@ -875,9 +1026,14 @@ $activeNav = $cfg['activeNav'] ?? '';
                     <div class="container">
                         <div class="row g-4 align-items-start">
                             <div class="col-lg-5">
-                                <div class="details-poster-box mb-3">
+                                <div class="details-poster-box mb-3" id="pDetPosterBox">
                                     <img id="pDetPosterImg" src="" alt="Full Poster" onclick="openPosterModal(this.src, document.getElementById('pDetTitle').textContent)">
                                     <div class="small text-info mt-2"><i class="fas fa-search-plus me-1"></i> Click poster to zoom</div>
+                                </div>
+                                <div class="details-topic-card mb-3 d-none" id="pDetTopicBox">
+                                    <div class="details-topic-icon"><i id="pDetTopicIcon" class="fas fa-laptop-code"></i></div>
+                                    <h4 class="text-white fw-bold mb-1" id="pDetTopicTitle"></h4>
+                                    <p class="small text-info mb-0" id="pDetTopicSub"></p>
                                 </div>
                             </div>
                             <div class="col-lg-7">
@@ -1002,7 +1158,19 @@ $activeNav = $cfg['activeNav'] ?? '';
             const statusBadge = document.getElementById('pDetStatusBadge');
             statusBadge.textContent = data.status;
             statusBadge.className = 'event-badge-seats ' + (data.statusClass || (data.isOpen ? 'seats-open' : 'seats-closed'));
-            document.getElementById('pDetPosterImg').src = data.poster;
+            const posterBox = document.getElementById('pDetPosterBox');
+            const topicBox = document.getElementById('pDetTopicBox');
+            if (data.hasPoster) {
+                posterBox.classList.remove('d-none');
+                topicBox.classList.add('d-none');
+                document.getElementById('pDetPosterImg').src = data.poster;
+            } else {
+                posterBox.classList.add('d-none');
+                topicBox.classList.remove('d-none');
+                document.getElementById('pDetTopicIcon').className = data.topicIcon || 'fas fa-laptop-code';
+                document.getElementById('pDetTopicTitle').textContent = data.title;
+                document.getElementById('pDetTopicSub').textContent = (data.topicSub || '') + ' • Offline & Online';
+            }
             document.getElementById('pDetTitle').textContent = data.title;
             document.getElementById('pDetDescription').innerHTML = escapeHtmlText(data.description).replace(/\r?\n/g, '<br>');
 
