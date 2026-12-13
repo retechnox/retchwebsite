@@ -214,34 +214,6 @@ if (empty($leftInstitutes)) {
         margin-bottom: 6px;
     }
 
-    .partner-nav-btn {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 4;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        border: 1px solid rgba(14, 165, 233, 0.35);
-        background: rgba(255, 255, 255, 0.94);
-        color: #0c1d33;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.72rem;
-        cursor: pointer;
-        box-shadow: 0 4px 12px rgba(12, 29, 51, 0.12);
-        transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .partner-nav-btn:hover {
-        background: #0ea5e9;
-        color: #ffffff;
-    }
-
-    .partner-nav-btn.prev { left: -10px; }
-    .partner-nav-btn.next { right: -10px; }
-
     @media (max-width: 768px) {
         .partner-section {
             padding: 28px 10px;
@@ -262,8 +234,6 @@ if (empty($leftInstitutes)) {
             width: 110px;
             height: 60px;
         }
-        .partner-nav-btn.prev { left: -4px; }
-        .partner-nav-btn.next { right: -4px; }
     }
 
     @media (prefers-color-scheme: dark) {
@@ -291,7 +261,6 @@ if (empty($leftInstitutes)) {
                     </div>
                     <div class="partner-marquee-shell" data-marquee-shell="institutes">
                         <div class="partner-marquee-stage">
-                            <button type="button" class="partner-nav-btn prev" data-marquee-prev aria-label="Scroll associated institutes backward"><i class="fas fa-chevron-left"></i></button>
                             <div class="partner-marquee-viewport" id="institutesViewport" tabindex="0" aria-label="Associated institutes and events logos">
                                 <div class="partner-marquee-track" id="institutesTrack">
                                     <?php foreach ($leftInstitutes as $item): ?>
@@ -303,7 +272,6 @@ if (empty($leftInstitutes)) {
                                     <?php endforeach; ?>
                                 </div>
                             </div>
-                            <button type="button" class="partner-nav-btn next" data-marquee-next aria-label="Scroll associated institutes forward"><i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -317,7 +285,6 @@ if (empty($leftInstitutes)) {
                     </div>
                     <div class="partner-marquee-shell" data-marquee-shell="certifications">
                         <div class="partner-marquee-stage">
-                            <button type="button" class="partner-nav-btn prev" data-marquee-prev aria-label="Scroll certifications backward"><i class="fas fa-chevron-left"></i></button>
                             <div class="partner-marquee-viewport" id="certificationsViewport" tabindex="0" aria-label="Certified and registered logos">
                                 <div class="partner-marquee-track" id="certificationsTrack">
                                     <?php if (!empty($rightCerts)): ?>
@@ -346,7 +313,6 @@ if (empty($leftInstitutes)) {
                                     <?php endif; ?>
                                 </div>
                             </div>
-                            <button type="button" class="partner-nav-btn next" data-marquee-next aria-label="Scroll certifications forward"><i class="fas fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -422,24 +388,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        function stepBy(direction) {
-            loopWidth = getLoopWidth();
-            if (loopWidth <= 0) return;
-            let remaining = stepAnim ? (stepAnim.targetX - virtualScrollLeft) : 0;
-            if (!stepAnim) virtualScrollLeft = viewport.scrollLeft;
-            while (virtualScrollLeft >= loopWidth * 1.5) virtualScrollLeft -= loopWidth;
-            while (virtualScrollLeft < loopWidth * 0.5) virtualScrollLeft += loopWidth;
-            viewport.scrollLeft = virtualScrollLeft;
-            const step = getItemStep();
-            const clamped = Math.max(-step * 3, Math.min(step * 3, remaining));
-            const maxSafe = Math.max(0, track.scrollWidth - viewport.clientWidth - 4);
-            const targetX = Math.max(4, Math.min(maxSafe, virtualScrollLeft + clamped + direction * step));
-            stepAnim = { startX: virtualScrollLeft, targetX, startTime: performance.now(), duration: 320 };
-            manualCooldownUntil = performance.now() + 1600;
-        }
-
-        shell.querySelectorAll('[data-marquee-prev]').forEach(btn => btn.addEventListener('click', () => stepBy(-1)));
-        shell.querySelectorAll('[data-marquee-next]').forEach(btn => btn.addEventListener('click', () => stepBy(1)));
         viewport.addEventListener('mouseenter', () => { isHoverPaused = true; });
         viewport.addEventListener('mouseleave', () => { isHoverPaused = false; });
 
