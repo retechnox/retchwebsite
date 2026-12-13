@@ -397,6 +397,16 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             border: 1px solid #dbe7f3;
             text-align: center;
         }
+        .rtx-field-missing {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 0.24rem rgba(220, 38, 38, 0.22) !important;
+            animation: rtxShake 0.35s ease;
+        }
+        @keyframes rtxShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
     </style>
 </head>
 <body>
@@ -867,14 +877,45 @@ function esc(str) {
     return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
 
-function showError(msg) {
+function clearMissingHighlight() {
+    document.querySelectorAll('.rtx-field-missing').forEach(node => node.classList.remove('rtx-field-missing'));
+    document.querySelectorAll('.rtx-inline-err').forEach(node => node.remove());
+}
+
+function showError(msg, focusTarget) {
     const el = document.getElementById('globalError');
+    clearMissingHighlight();
     if (!msg) {
         el.classList.add('d-none');
         el.textContent = '';
+        return;
+    }
+    el.textContent = msg;
+    el.classList.remove('d-none');
+
+    const targetEl = typeof focusTarget === 'string'
+        ? document.getElementById(focusTarget)
+        : (focusTarget && focusTarget.nodeType === 1 ? focusTarget : null);
+
+    if (targetEl) {
+        targetEl.classList.add('rtx-field-missing');
+        const note = document.createElement('div');
+        note.className = 'rtx-inline-err text-danger small fw-semibold mt-1';
+        note.innerHTML = `<i class="fas fa-exclamation-circle me-1"></i> ${esc(msg)}`;
+        if (targetEl.type === 'checkbox' && targetEl.parentNode) {
+            targetEl.parentNode.appendChild(note);
+        } else if (targetEl.parentNode) {
+            targetEl.parentNode.insertBefore(note, targetEl.nextSibling);
+        }
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof targetEl.focus === 'function') {
+            try { targetEl.focus({ preventScroll: true }); } catch (ignore) {}
+        }
+        const onceClear = () => { clearMissingHighlight(); };
+        targetEl.addEventListener('input', onceClear, { once: true });
+        targetEl.addEventListener('change', onceClear, { once: true });
+        targetEl.addEventListener('click', onceClear, { once: true });
     } else {
-        el.textContent = msg;
-        el.classList.remove('d-none');
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 }
@@ -1072,21 +1113,24 @@ function collectTeamMembers() {
 }
 
 function validateTeamMembers() {
-    if (state.teamSize < 2) return '';
-    const tName = (document.getElementById('team_name')?.value || '').trim();
-    if (!tName) {
-        return 'Please enter your Team Name so all team members are grouped together cleanly.';
+    if (state.teamSize < 2) return null;
+    const tNameEl = document.getElementById('team_name');
+    if (!tNameEl || !tNameEl.value.trim()) {
+        return { msg: 'Please enter your Team Name so all team members are grouped together cleanly.', el: tNameEl };
     }
     const rows = document.querySelectorAll('.rtx-member-row');
     for (let i = 0; i < rows.length; i++) {
         const idx = rows[i].getAttribute('data-idx');
-        const n = (rows[i].querySelector('.rtx-member-name')?.value || '').trim();
-        const c = (rows[i].querySelector('.rtx-member-college')?.value || '').trim();
-        if (!n || !c) {
-            return `Please enter both Full Name and College Name for Member ${idx} (needed for certificate & class access).`;
+        const nEl = rows[i].querySelector('.rtx-member-name');
+        const cEl = rows[i].querySelector('.rtx-member-college');
+        if (!nEl || !nEl.value.trim()) {
+            return { msg: `Please enter Full Name for Member ${idx} (needed for certificate & class access).`, el: nEl };
+        }
+        if (!cEl || !cEl.value.trim()) {
+            return { msg: `Please enter College Name for Member ${idx} (needed for certificate & class access).`, el: cEl };
         }
     }
-    return '';
+    return null;
 }
 
 function onTeamSizeChange() {
@@ -1151,45 +1195,53 @@ function selectPackage(id) {
 }
 
 function validateStep1() {
-    const fields = ['student_name', 'college_name', 'whatsapp_number', 'email', 'semester', 'branch'];
-    for (const f of fields) {
-        if (!document.getElementById(f).value.trim()) {
-            return 'Please fill all required student details before proceeding.';
+    const fieldMsgs = [
+        ['student_name', 'Please enter your Full Name (required for certificate).'],
+        ['college_name', 'Please enter your College Name.'],
+        ['whatsapp_number', 'Please enter your WhatsApp Number.'],
+        ['email', 'Please enter your Email Address.'],
+        ['semester', 'Please enter your Semester.'],
+        ['branch', 'Please enter your Branch / Department.']
+    ];
+    for (const [id, msg] of fieldMsgs) {
+        const el = document.getElementById(id);
+        if (!el || !el.value.trim()) {
+            return { msg, el };
         }
     }
-    const emailVal = document.getElementById('email').value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        return 'Please enter a valid email address.';
+    const emailEl = document.getElementById('email');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+        return { msg: 'Please enter a valid Email Address.', el: emailEl };
     }
     const memErr = validateTeamMembers();
     if (memErr) return memErr;
     const t = getSelectedTopic();
-    if (!t) return 'Please select a topic from the schedule.';
+    if (!t) return { msg: 'Please select a topic from the schedule.', el: 'topicGrid' };
     if (state.mode === 'online') {
         if (Number(t.online_seats) < state.teamSize) {
-            return `Only ${t.online_seats} seat(s) left in ${t.topic_name}.`;
+            return { msg: `Only ${t.online_seats} seat(s) left in ${t.topic_name}.`, el: 'topicGrid' };
         }
     } else {
-        if (!state.offlineBatch) return 'Please select Batch 1 or Batch 2 for Offline mode.';
+        if (!state.offlineBatch) return { msg: 'Please select Batch 1 or Batch 2 for Offline mode.', el: 'offlineBatchSection' };
         const seats = state.offlineBatch === 'Batch 1' ? Number(t.offline_batch1_seats) : Number(t.offline_batch2_seats);
         if (seats < state.teamSize) {
-            return `Only ${seats} seat(s) left in ${state.offlineBatch} for ${t.topic_name}.`;
+            return { msg: `Only ${seats} seat(s) left in ${state.offlineBatch} for ${t.topic_name}.`, el: 'offlineBatchSection' };
         }
     }
-    if (!getSelectedPackage()) return 'Please select a registration fee package.';
-    return '';
+    if (!getSelectedPackage()) return { msg: 'Please select a registration fee package.', el: 'packageList' };
+    return null;
 }
 
 function goToStep(target) {
     showError('');
     if (target >= 2) {
         const err1 = validateStep1();
-        if (err1) { showError(err1); return; }
+        if (err1) { showError(err1.msg, err1.el); return; }
         populateStep2();
     }
     if (target >= 3) {
-        const tx = document.getElementById('transaction_id').value.trim();
-        if (!tx) { showError('Please enter your Payment Transaction ID before continuing.'); return; }
+        const txEl = document.getElementById('transaction_id');
+        if (!txEl || !txEl.value.trim()) { showError('Please enter your Payment Transaction ID before continuing.', txEl); return; }
         populateStep3();
     }
     state.step = target;
@@ -1299,11 +1351,11 @@ async function submitFinalRegistration() {
     showError('');
     const sentFlag = document.getElementById('screenshot_sent_whatsapp').value;
     if (!state.screenshotBase64 && sentFlag !== 'YES') {
-        showError('Please upload your payment screenshot (or select YES if you already sent it on WhatsApp).');
+        showError('Please upload your payment screenshot (or select YES if you already sent it on WhatsApp).', 'screenshot_file');
         return;
     }
     if (!document.getElementById('whatsapp_done').checked) {
-        showError('Please tick DONE after copying / joining the WhatsApp group link.');
+        showError('Please tick DONE after copying / joining the WhatsApp group link.', 'whatsapp_done');
         return;
     }
 
@@ -1367,16 +1419,26 @@ async function submitFinalRegistration() {
 
 async function submitGroupEnquiry() {
     showError('');
-    const reqFields = ['student_name', 'college_name', 'whatsapp_number', 'email', 'semester', 'branch', 'custom_group_topic', 'custom_group_dates'];
-    for (const f of reqFields) {
-        if (!document.getElementById(f).value.trim()) {
-            showError('Please fill your student details plus your preferred topic and offline dates.');
+    const reqFields = [
+        ['student_name', 'Please enter your Full Name.'],
+        ['college_name', 'Please enter your College Name.'],
+        ['whatsapp_number', 'Please enter your WhatsApp Number.'],
+        ['email', 'Please enter your Email Address.'],
+        ['semester', 'Please enter your Semester.'],
+        ['branch', 'Please enter your Branch.'],
+        ['custom_group_topic', 'Please enter your Preferred Topic for the group enquiry.'],
+        ['custom_group_dates', 'Please enter your Preferred Offline Dates for the group enquiry.']
+    ];
+    for (const [id, msg] of reqFields) {
+        const el = document.getElementById(id);
+        if (!el || !el.value.trim()) {
+            showError(msg, el);
             return;
         }
     }
     const memErr = validateTeamMembers();
     if (memErr) {
-        showError(memErr);
+        showError(memErr.msg, memErr.el);
         return;
     }
     const btn = document.getElementById('groupEnquirySubmitBtn');
