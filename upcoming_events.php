@@ -1067,8 +1067,14 @@ if ($events === null) {
                                 $seatLabel = "{$seats} Seats Open";
                             }
 
-                            $defaultWa = 'https://wa.me/+916238795437?text=' . rawurlencode("Hi Retechnox, I want to register for: " . $ev['title'] . " (" . $formattedDate . ")");
-                            $regUrl = !empty($ev['register_link']) ? $ev['register_link'] : $defaultWa;
+                            $rawRegLink = trim((string)($ev['register_link'] ?? ''));
+                            $venueLower = strtolower((string)($ev['venue_mode'] ?? ''));
+                            $detectedMode = (strpos($venueLower, 'offline') !== false && strpos($venueLower, 'online') === false) ? 'offline' : 'online';
+                            $isLegacyGoogleForm = (stripos($rawRegLink, 'docs.google.com/forms') !== false || stripos($rawRegLink, 'forms.gle') !== false);
+                            $isDirectSiteForm = ($rawRegLink === '' || $isLegacyGoogleForm);
+                            $regUrl = $isDirectSiteForm
+                                ? ('internship_register.php?event_id=' . $eventId . '&mode=' . $detectedMode)
+                                : $rawRegLink;
                             $evPlans = decodeEventPlans($ev['payment_plans'] ?? null);
 
                             $rawModeSlug = trim(strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($ev['venue_mode'] ?: 'EVENT'))), '-');
@@ -1105,7 +1111,8 @@ if ($events === null) {
                                 'poster' => $posterSrc,
                                 'description' => $ev['description'],
                                 'regUrl' => $regUrl,
-                                'isDefaultWa' => empty($ev['register_link']),
+                                'isDirectSiteForm' => $isDirectSiteForm,
+                                'isDefaultWa' => false,
                                 'plans' => $evPlans
                             ];
                             $payloadJson = htmlspecialchars(json_encode($eventPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
@@ -1174,7 +1181,7 @@ if ($events === null) {
                                         <?php if ($isClosed): ?>
                                             <a href="#" class="btn-register disabled">Registration Closed</a>
                                         <?php else: ?>
-                                            <a href="<?php echo htmlspecialchars($regUrl); ?>" target="_blank" class="btn-register">
+                                            <a href="<?php echo htmlspecialchars($regUrl); ?>"<?php echo $isDirectSiteForm ? '' : ' target="_blank"'; ?> class="btn-register">
                                                 <i class="fas fa-ticket-alt me-1"></i> Register Now
                                             </a>
                                         <?php endif; ?>
@@ -1444,6 +1451,11 @@ if ($events === null) {
             } else {
                 regBtn.className = 'btn-register px-4 py-2';
                 regBtn.href = data.regUrl;
+                if (data.isDirectSiteForm) {
+                    regBtn.removeAttribute('target');
+                } else {
+                    regBtn.setAttribute('target', '_blank');
+                }
                 regBtn.innerHTML = '<i class="fas fa-ticket-alt me-1"></i> Register Now';
             }
 

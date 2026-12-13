@@ -586,8 +586,8 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         <input type="file" class="form-control" id="poster" name="poster" accept="image/*">
                     </div>
                     <div class="col-md-6">
-                        <label for="register_link" class="form-label">Registration Link (optional — defaults to WhatsApp)</label>
-                        <input type="text" class="form-control" id="register_link" name="register_link" placeholder="e.g. all_internship.php or https://...">
+                        <label for="register_link" class="form-label">Registration Link (optional — blank = Website 3-Page Form &amp; Topic Excel)</label>
+                        <input type="text" class="form-control" id="register_link" name="register_link" placeholder="Leave blank for Website 3-Page Form & Topic Excel">
                     </div>
                     <div class="col-12">
                         <label for="url_slug" class="form-label">Link Final Name / URL Hash (optional)</label>
@@ -760,8 +760,8 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label">Registration Link</label>
-                                                <input type="text" class="form-control" name="register_link" value="<?php echo htmlspecialchars($ev['register_link'] ?? ''); ?>">
+                                                <label class="form-label">Registration Link (blank = Website 3-Page Form &amp; Topic Excel)</label>
+                                                <input type="text" class="form-control" name="register_link" value="<?php echo htmlspecialchars($ev['register_link'] ?? ''); ?>" placeholder="Leave blank for Website 3-Page Form & Topic Excel">
                                             </div>
                                             <div class="col-12">
                                                 <label class="form-label">Link Final Name / URL Hash (optional)</label>

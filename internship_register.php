@@ -12,6 +12,17 @@ if (!in_array($initialMode, ['online', 'offline'], true)) {
     $initialMode = 'online';
 }
 $preselectTopic = trim((string)($_GET['topic'] ?? ''));
+$linkedEvent = null;
+$eventIdParam = (int)($_GET['event_id'] ?? 0);
+if ($eventIdParam > 0) {
+    try {
+        $evStmt = $pdo->prepare("SELECT id, title, category, event_datetime, venue_mode FROM upcoming_events WHERE id = ? LIMIT 1");
+        $evStmt->execute([$eventIdParam]);
+        $linkedEvent = $evStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (Throwable $e) {
+        $linkedEvent = null;
+    }
+}
 $qrSrc = rtxRegGetQrSrc($settings, '');
 $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsapp'] ?? '916238795437'));
 ?>
@@ -315,6 +326,12 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
 <div class="reg-shell">
     <div class="reg-hero">
         <span class="badge-pill"><i class="fas fa-graduation-cap me-1"></i> Official Website Registration</span>
+        <?php if ($linkedEvent): ?>
+            <div class="mb-2 px-3 py-2 rounded" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);">
+                <div class="small fw-semibold"><i class="far fa-calendar-check me-1"></i> Registering via Upcoming Event:</div>
+                <div class="fw-bold"><?php echo htmlspecialchars($linkedEvent['title']); ?></div>
+            </div>
+        <?php endif; ?>
         <h1><?php echo htmlspecialchars($settings['banner_title'] ?? 'ONLINE / OFFLINE INTERNSHIP & WORKSHOP 2026'); ?></h1>
         <p class="mb-2 small opacity-90">
             Complete your registration directly on Retechnox in 3 quick steps. Same topic-wise WhatsApp groups apply for both Online &amp; Offline tracks.
