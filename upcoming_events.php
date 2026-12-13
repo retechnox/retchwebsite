@@ -484,8 +484,7 @@ if (isset($_GET['warm'])) {
 
         .poster-wrap img {
             width: 100%;
-            height: auto;
-            max-height: 360px;
+            height: 270px;
             object-fit: contain;
             display: block;
             border-radius: 10px;
@@ -555,20 +554,27 @@ if (isset($_GET['warm'])) {
         }
 
         .event-title {
-            font-size: 1.06rem;
+            font-size: 1.04rem;
             font-weight: 700;
             color: var(--rtx-white);
             margin-bottom: 8px;
             line-height: 1.35;
+            min-height: 4.05em;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .event-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px 14px;
+            gap: 6px 14px;
             margin-bottom: 12px;
             font-size: 0.82rem;
             color: #cbd5e1;
+            min-height: 44px;
+            align-content: flex-start;
         }
 
         .event-meta i {
@@ -642,26 +648,51 @@ if (isset($_GET['warm'])) {
             flex-direction: column;
             gap: 7px;
             margin-bottom: 12px;
+            min-height: 196px;
         }
 
         .payment-mini-box {
             background: rgba(5, 10, 20, 0.72);
             border: 1px solid rgba(56, 189, 248, 0.32);
             border-radius: 10px;
-            padding: 8px 12px;
+            padding: 7px 11px;
+            min-height: 48px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
         }
 
+        .payment-mini-more {
+            background: rgba(14, 165, 233, 0.14);
+            border: 1px dashed rgba(56, 189, 248, 0.45);
+            border-radius: 10px;
+            padding: 6px 12px;
+            color: var(--rtx-light-blue);
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .payment-mini-more:hover {
+            background: rgba(14, 165, 233, 0.25);
+            border-color: var(--rtx-light-blue);
+            color: #ffffff;
+        }
+
         .payment-mini-label {
-            font-size: 0.78rem;
+            font-size: 0.77rem;
             color: #e2e8f0;
-            line-height: 1.35;
+            line-height: 1.32;
             white-space: normal;
             word-break: break-word;
             flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .payment-mini-price {
@@ -928,6 +959,7 @@ if (isset($_GET['warm'])) {
                 padding: 8px 10px 4px;
             }
             .poster-wrap img {
+                height: 220px;
                 max-height: 240px;
                 border-radius: 8px;
             }
@@ -943,10 +975,16 @@ if (isset($_GET['warm'])) {
                 font-size: 0.94rem;
                 line-height: 1.32;
                 margin-bottom: 6px;
+                min-height: auto;
             }
             .event-meta {
                 font-size: 0.75rem;
                 gap: 4px 10px;
+                min-height: auto;
+            }
+            .payment-mini-grid {
+                min-height: 0;
+            }
                 margin-bottom: 8px;
             }
             .countdown-box {
@@ -1245,12 +1283,21 @@ if (isset($_GET['warm'])) {
 
                                     <?php if (!empty($evPlans)): ?>
                                         <div class="payment-mini-grid">
-                                            <?php foreach ($evPlans as $p): ?>
+                                            <?php
+                                                $visiblePlans = array_slice($evPlans, 0, 3);
+                                                $extraPlanCount = count($evPlans) - count($visiblePlans);
+                                            ?>
+                                            <?php foreach ($visiblePlans as $p): ?>
                                                 <div class="payment-mini-box">
-                                                    <span class="payment-mini-label"><?php echo htmlspecialchars($p['label']); ?></span>
+                                                    <span class="payment-mini-label" title="<?php echo htmlspecialchars($p['label']); ?>"><?php echo htmlspecialchars($p['label']); ?></span>
                                                     <span class="payment-mini-price">₹<?php echo htmlspecialchars(ltrim($p['amount'], '₹Rs. ')); ?></span>
                                                 </div>
                                             <?php endforeach; ?>
+                                            <?php if ($extraPlanCount > 0): ?>
+                                                <button type="button" class="payment-mini-more" onclick="openDetailsModal(this)" data-event="<?php echo $payloadJson; ?>">
+                                                    +<?php echo $extraPlanCount; ?> More Package<?php echo $extraPlanCount > 1 ? 's' : ''; ?> &mdash; View All
+                                                </button>
+                                            <?php endif; ?>
                                         </div>
                                     <?php endif; ?>
 
