@@ -1,6 +1,7 @@
 <?php
 date_default_timezone_set('Asia/Kolkata');
 require_once __DIR__ . '/includes/data_cache.php';
+require_once __DIR__ . '/includes/reg_topic_cards.php';
 
 function ensureUpcomingEventsSchema(PDO $pdo): void
 {
@@ -981,11 +982,10 @@ if (isset($_GET['warm'])) {
                 font-size: 0.75rem;
                 gap: 4px 10px;
                 min-height: auto;
+                margin-bottom: 8px;
             }
             .payment-mini-grid {
                 min-height: 0;
-            }
-                margin-bottom: 8px;
             }
             .countdown-box {
                 padding: 7px 6px;
@@ -1075,6 +1075,7 @@ if (isset($_GET['warm'])) {
                 line-height: 1.65;
             }
         }
+<?php echo rtxRegTopicCardStyles(); ?>
     </style>
 </head>
 
@@ -1137,7 +1138,8 @@ if (isset($_GET['warm'])) {
     <!-- Events Grid -->
     <main class="events-section">
         <div class="container">
-            <?php if (empty($events)): ?>
+            <?php $regTopicCardsList = rtxBuildRegTopicCards($pdo ?? null); ?>
+            <?php if (empty($events) && empty($regTopicCardsList)): ?>
                 <div class="empty-state">
                     <i class="far fa-calendar-alt fa-3x text-info mb-3"></i>
                     <h3 class="text-white mb-2">New Upcoming Event Dates Announcing Soon</h3>
@@ -1330,6 +1332,7 @@ if (isset($_GET['warm'])) {
                             </article>
                         </div>
                     <?php endforeach; ?>
+                    <?php rtxRenderRegTopicCards('event', $pdo ?? null); ?>
                 </div>
                 <div id="noFilterMatch" class="empty-state d-none mt-4">
                     <h4 class="text-white mb-2">No events found in this category</h4>
@@ -1358,9 +1361,14 @@ if (isset($_GET['warm'])) {
                     <div class="container">
                         <div class="row g-4 align-items-start">
                             <div class="col-lg-5">
-                                <div class="details-poster-box mb-3">
+                                <div class="details-poster-box mb-3" id="detPosterBox">
                                     <img id="detPosterImg" src="" alt="Full Event Poster" onclick="openPosterModal(this.src, document.getElementById('detTitle').textContent)">
                                     <div class="small text-info mt-2"><i class="fas fa-search-plus me-1"></i> Click poster to zoom</div>
+                                </div>
+                                <div class="details-topic-card mb-3 d-none" id="detTopicBox">
+                                    <div class="details-topic-icon"><i id="detTopicIcon" class="fas fa-laptop-code"></i></div>
+                                    <h4 class="text-white fw-bold mb-1" id="detTopicTitle"></h4>
+                                    <p class="small text-info mb-0" id="detTopicSub"></p>
                                 </div>
                                 <div class="countdown-box" id="detCountdownBox" data-countdown="">
                                     <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
@@ -1554,8 +1562,22 @@ if (isset($_GET['warm'])) {
             document.getElementById('detCategoryBadge').textContent = data.category;
             const seatsBadge = document.getElementById('detSeatsBadge');
             seatsBadge.textContent = data.seatLabel;
-            seatsBadge.className = 'event-badge-seats ' + data.seatClass;
-            document.getElementById('detPosterImg').src = data.poster;
+            seatsBadge.className = (data.seatClass === 'rtx-badge-live-open')
+                ? 'rtx-badge-live-open'
+                : ('event-badge-seats ' + data.seatClass);
+            const detPosterBox = document.getElementById('detPosterBox');
+            const detTopicBox = document.getElementById('detTopicBox');
+            if (data.isTopicCard) {
+                detPosterBox.classList.add('d-none');
+                detTopicBox.classList.remove('d-none');
+                document.getElementById('detTopicIcon').className = data.topicIcon || 'fas fa-laptop-code';
+                document.getElementById('detTopicTitle').textContent = data.title;
+                document.getElementById('detTopicSub').textContent = data.topicSub || '';
+            } else {
+                detTopicBox.classList.add('d-none');
+                detPosterBox.classList.remove('d-none');
+                document.getElementById('detPosterImg').src = data.poster;
+            }
             document.getElementById('detTitle').textContent = data.title;
             document.getElementById('detDateLabel').textContent = data.dateLabel + ':';
             document.getElementById('detDateValue').textContent = data.date;
@@ -1565,18 +1587,17 @@ if (isset($_GET['warm'])) {
 
             // Countdown inside modal
             const detCd = document.getElementById('detCountdownBox');
-            detCd.classList.remove('d-none');
-            detCd.innerHTML = `
-                <div class="countdown-label"><i class="far fa-clock me-1"></i> Event Starts In</div>
-                <div class="countdown-grid">
-                    <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
-                    <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
-                    <div class="time-unit"><span class="num cd-mins">00</span><span class="lbl">Min</span></div>
-                    <div class="time-unit"><span class="num cd-secs">00</span><span class="lbl">Sec</span></div>
-                </div>
-            `;
-            detCd.setAttribute('data-countdown', data.isoDate);
-            updateCountdowns();
+            const detCdEntry = countdownEntries.find(e => e.box === detCd) || null;
+            if (!data.isoDate) {
+                detCd.classList.add('d-none');
+                detCd.setAttribute('data-countdown', '');
+                if (detCdEntry) detCdEntry.targetMs = NaN;
+            } else {
+                detCd.classList.remove('d-none');
+                detCd.setAttribute('data-countdown', data.isoDate);
+                if (detCdEntry) detCdEntry.targetMs = Date.parse(data.isoDate);
+                updateCountdowns();
+            }
 
             // Register & Share buttons
             const regBtn = document.getElementById('detRegisterBtn');

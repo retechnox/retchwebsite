@@ -53,6 +53,7 @@ $pageConfig = [
     'imagePrefix' => 'admin/intern/',
     'posterType' => 'internship',
     'fallbackPoster' => 'img/3.jpg',
+    'showRegTopicCards' => true,
     'activeNav' => 'all_internship.php',
     'regUrlBuilder' => static fn(array $row): string => 'internship_register.php?intern_id=' . (int)$row['id'],
     'closedHref' => 'https://api.whatsapp.com/send/?phone=%2B917907552296',

@@ -22,6 +22,7 @@
  */
 
 date_default_timezone_set('Asia/Kolkata');
+require_once __DIR__ . '/reg_topic_cards.php';
 
 if (!function_exists('decodeProgramPlans')) {
     function decodeProgramPlans(array $row): array
@@ -47,68 +48,6 @@ if (!function_exists('decodeProgramPlans')) {
             ];
         }
         return $plans;
-    }
-}
-
-if (!function_exists('getProgramTopicVisual')) {
-    function getProgramTopicVisual(string $title): array
-    {
-        $t = strtolower($title);
-        if (strpos($t, 'flutter') !== false || strpos($t, 'app') !== false) {
-            return ['fas fa-mobile-alt', 'Mobile Apps'];
-        }
-        if (strpos($t, 'mern') !== false) {
-            return ['fas fa-layer-group', 'MongoDB • Express • React • Node'];
-        }
-        if (strpos($t, 'full stack') !== false) {
-            return ['fas fa-server', 'Frontend + Backend + DB'];
-        }
-        if (strpos($t, 'web') !== false) {
-            return ['fas fa-code', 'HTML • CSS • JavaScript'];
-        }
-        if (strpos($t, 'python') !== false) {
-            return ['fab fa-python', 'Core Python & Projects'];
-        }
-        if (strpos($t, 'artificial intelligence') !== false || preg_match('/\bai\b/', $t)) {
-            return ['fas fa-brain', 'Smart AI & Automation'];
-        }
-        if (strpos($t, 'machine learning') !== false || preg_match('/\bml\b/', $t)) {
-            return ['fas fa-project-diagram', 'ML Models & Training'];
-        }
-        if (strpos($t, 'cyber') !== false || strpos($t, 'hack') !== false) {
-            return ['fas fa-shield-alt', 'Ethical Security & Defense'];
-        }
-        if (strpos($t, 'data science') !== false || strpos($t, 'data') !== false) {
-            return ['fas fa-chart-line', 'Analytics & Data Insights'];
-        }
-        if (strpos($t, 'autocad') !== false || strpos($t, 'bim') !== false || strpos($t, 'cad') !== false) {
-            return ['fas fa-drafting-compass', '2D Drafting & 3D BIM'];
-        }
-        if (strpos($t, 'game') !== false) {
-            return ['fas fa-gamepad', '2D / 3D Game Worlds'];
-        }
-        if (strpos($t, 'vr') !== false || strpos($t, 'virtual reality') !== false) {
-            return ['fas fa-vr-cardboard', 'Immersive 3D VR'];
-        }
-        if (strpos($t, 'ar') !== false || strpos($t, 'augmented reality') !== false) {
-            return ['fas fa-cube', 'Interactive AR Overlays'];
-        }
-        if (strpos($t, 'ui/ux') !== false || strpos($t, 'ui / ux') !== false) {
-            return ['fas fa-pencil-ruler', 'Figma & Prototyping'];
-        }
-        if (strpos($t, 'graphic') !== false) {
-            return ['fas fa-palette', 'Branding & Visual Design'];
-        }
-        if (strpos($t, 'embedded') !== false) {
-            return ['fas fa-microchip', 'Microcontrollers & Sensors'];
-        }
-        if (strpos($t, 'robot') !== false) {
-            return ['fas fa-robot', 'Bot Design & Automation'];
-        }
-        if (strpos($t, 'iot') !== false) {
-            return ['fas fa-wifi', 'Smart Connected Devices'];
-        }
-        return ['fas fa-laptop-code', 'Hands-On Tech Track'];
     }
 }
 
@@ -928,6 +867,7 @@ $activeNav = $cfg['activeNav'] ?? '';
             .details-plan-card .plan-price { font-size: 1.12rem; }
             .details-full-desc { font-size: 0.86rem; line-height: 1.65; }
         }
+<?php echo rtxRegTopicCardStyles(); ?>
     </style>
 </head>
 
@@ -983,7 +923,27 @@ $activeNav = $cfg['activeNav'] ?? '';
     <!-- Programs Grid -->
     <main class="events-section">
         <div class="container">
-            <?php if (empty($items)): ?>
+            <?php
+                $showRegTopics = !empty($cfg['showRegTopicCards']);
+                if ($showRegTopics) {
+                    $featuredPosterItems = [];
+                    $catalogItems = [];
+                    foreach ($items as $itRow) {
+                        $rImg = ltrim((string)($itRow['display_image'] ?? ''), '/');
+                        $fRel = ($rImg !== '') ? (($cfg['imagePrefix'] ?? '') . $rImg) : '';
+                        $hasCust = (($fRel !== '' && is_file(dirname(__DIR__) . '/' . $fRel)) || !empty($itRow['poster_len']));
+                        if ($hasCust) {
+                            $featuredPosterItems[] = $itRow;
+                        } else {
+                            $catalogItems[] = $itRow;
+                        }
+                    }
+                    $renderItems = array_merge($featuredPosterItems, [['__rtx_reg_topics_slot' => true]], $catalogItems);
+                } else {
+                    $renderItems = $items;
+                }
+            ?>
+            <?php if (empty($items) && !$showRegTopics): ?>
                 <div class="empty-state">
                     <i class="fas fa-folder-open fa-3x text-info mb-3"></i>
                     <h3 class="text-white mb-2"><?php echo htmlspecialchars($cfg['emptyTitle']); ?></h3>
@@ -995,8 +955,12 @@ $activeNav = $cfg['activeNav'] ?? '';
             <?php else: ?>
                 <div class="row g-4" id="programsGrid">
                     <?php $progIndex = 0; ?>
-                    <?php foreach ($items as $row): ?>
+                    <?php foreach ($renderItems as $row): ?>
                         <?php
+                            if (!empty($row['__rtx_reg_topics_slot'])) {
+                                rtxRenderRegTopicCards('program');
+                                continue;
+                            }
                             $isFirstPoster = ($progIndex === 0);
                             $progIndex++;
                             $itemId = (int)$row['id'];
@@ -1355,7 +1319,9 @@ $activeNav = $cfg['activeNav'] ?? '';
             document.getElementById('pDetTypeBadge').textContent = data.type;
             const statusBadge = document.getElementById('pDetStatusBadge');
             statusBadge.textContent = data.status;
-            statusBadge.className = 'event-badge-seats ' + (data.statusClass || (data.isOpen ? 'seats-open' : 'seats-closed'));
+            statusBadge.className = (data.statusClass === 'rtx-badge-live-open')
+                ? 'rtx-badge-live-open'
+                : ('event-badge-seats ' + (data.statusClass || (data.isOpen ? 'seats-open' : 'seats-closed')));
             const posterBox = document.getElementById('pDetPosterBox');
             const topicBox = document.getElementById('pDetTopicBox');
             if (data.hasPoster) {

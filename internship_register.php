@@ -10,11 +10,28 @@ $topics = $bundle['topics'];
 $packages = $bundle['packages'];
 $settings = $bundle['settings'];
 
+$modeExplicit = isset($_GET['mode']);
 $initialMode = strtolower(trim((string)($_GET['mode'] ?? 'online')));
 if (!in_array($initialMode, ['online', 'offline'], true)) {
     $initialMode = 'online';
 }
 $preselectTopic = trim((string)($_GET['topic'] ?? ''));
+$topicIdParam = (int)($_GET['topic_id'] ?? 0);
+if ($preselectTopic === '' && $topicIdParam > 0) {
+    foreach ($topics as $tp) {
+        if ((int)$tp['id'] === $topicIdParam) {
+            $preselectTopic = (string)$tp['topic_name'];
+            if (!$modeExplicit) {
+                $onAvail = ((int)$tp['online_enabled'] === 1 && $tp['online_status'] === 'open' && (int)$tp['online_seats'] > 0);
+                $offAvail = ((int)$tp['offline_enabled'] === 1 && (($tp['offline_batch1_status'] === 'open' && (int)$tp['offline_batch1_seats'] > 0) || ($tp['offline_batch2_status'] === 'open' && (int)$tp['offline_batch2_seats'] > 0)));
+                if (!$onAvail && $offAvail) {
+                    $initialMode = 'offline';
+                }
+            }
+            break;
+        }
+    }
+}
 $eventIdParam = (int)($_GET['event_id'] ?? 0);
 $internIdParam = (int)($_GET['intern_id'] ?? 0);
 $linkedEvent = rtxRegGetEventSummary($eventIdParam);
