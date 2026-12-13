@@ -412,9 +412,9 @@ if (!function_exists('rtxRenderRegTopicCards')) {
      *
      * @param string $context 'program' (all_internship.php) or 'event' (upcoming_events.php)
      */
-    function rtxRenderRegTopicCards(string $context = 'program', ?PDO $pdo = null): void
+    function rtxRenderRegTopicCards(string $context = 'program', ?PDO $pdo = null, ?array $preloadedCards = null): void
     {
-        $cards = rtxBuildRegTopicCards($pdo);
+        $cards = $preloadedCards !== null ? $preloadedCards : rtxBuildRegTopicCards($pdo);
         foreach ($cards as $card) {
             $isOpen = $card['isOpen'];
             $plans = $card['plans'];

@@ -3510,7 +3510,7 @@ function getHomePdo(): PDO
     <div class="rtx-announcement">
         <span class="live-dot"></span>
         New Internships, Workshops &amp; Live Tech Batches Open
-        <a href="upcoming_events.php">Check Upcoming Event Dates <i class="fas fa-arrow-right"></i></a>
+        <a href="events">Check Upcoming Event Dates <i class="fas fa-arrow-right"></i></a>
     </div>
 
     <!-- Header / Navbar -->
@@ -3528,7 +3528,7 @@ function getHomePdo(): PDO
         <div class="rtx-nav-links">
             <a href="index.php">Home</a>
             <a href="about.php">About Us</a>
-            <a href="upcoming_events.php">Upcoming Dates <span class="nav-badge-new">Live</span></a>
+            <a href="events">Upcoming Dates <span class="nav-badge-new">Live</span></a>
             <a href="all_internship.php">Internship</a>
             <a href="all_work.php">Workshops &amp; Events</a>
             <a href="all_tut.php">Tuitions</a>
@@ -3601,7 +3601,7 @@ function getHomePdo(): PDO
                             <a href="all_internship.php" class="btn-rtx-primary">
                                 Explore Internships <i class="fas fa-arrow-right"></i>
                             </a>
-                            <a href="upcoming_events.php" class="btn-rtx-outline">
+                            <a href="events" class="btn-rtx-outline">
                                 <i class="far fa-calendar-alt"></i> Upcoming Dates
                             </a>
                         </div>
@@ -3799,7 +3799,7 @@ function getHomePdo(): PDO
             <?php
             try {
                 require_once __DIR__ . '/includes/reg_topic_cards.php';
-                $internshipsList = rtxCacheGet('index_internships', 120);
+                $internshipsList = rtxCacheGet('index_internships', 3600);
                 if ($internshipsList === null) {
                     $homeDb = getHomePdo();
                     require_once __DIR__ . '/includes/seed_catalog_topics.php';
@@ -4014,7 +4014,7 @@ function getHomePdo(): PDO
                 $badgeLabel = (string)($row['badgeLabel'] ?? ($isOpen ? 'Live Open' : 'Upcoming Batch'));
                 $metaLine = trim((string)($row['metaLine'] ?? ''));
                 $href = (string)($row['href'] ?? ('internship_register.php?intern_id=' . (int)($row['id'] ?? 0)));
-                $isInternal = !empty($row['isInternal']) || strpos($href, 'internship_register.php') === 0 || strpos($href, 'upcoming_events.php') === 0;
+                $isInternal = !empty($row['isInternal']) || strpos($href, 'internship_register.php') === 0 || strpos($href, 'upcoming_events.php') === 0 || strpos($href, 'events') === 0;
 
                 echo '<div class="internship-slide-card">';
                 echo '<div>';
@@ -4045,7 +4045,7 @@ function getHomePdo(): PDO
             ?>
 
             <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
-                <a href="upcoming_events.php" class="btn-rtx-primary">
+                <a href="events" class="btn-rtx-primary">
                     View Live Events <i class="fas fa-arrow-right"></i>
                 </a>
                 <a href="all_internship.php" class="btn-rtx-outline">
@@ -4068,7 +4068,7 @@ function getHomePdo(): PDO
 
             <div class="row g-4 justify-content-center">
                 <div class="col-12 col-md-6 col-lg-4 reveal">
-                    <a href="upcoming_events.php" class="program-card-link">
+                    <a href="events" class="program-card-link">
                         <div class="program-card">
                             <div class="program-thumb">
                                 <span class="program-tag">Live Countdown</span>
@@ -4458,7 +4458,7 @@ function getHomePdo(): PDO
                     <p>Join upcoming workshops, internships, or personalized tuitions with Retechnox mentors.</p>
                 </div>
                 <div class="pre-footer-btns">
-                    <a href="upcoming_events.php" class="btn-rtx-primary">
+                    <a href="events" class="btn-rtx-primary">
                         <i class="far fa-calendar-check"></i> Upcoming Event Dates
                     </a>
                     <a href="https://wa.me/+916238795437" class="btn-rtx-outline">
@@ -4492,7 +4492,7 @@ function getHomePdo(): PDO
                             <li><a href="all_tut.php"><i class="fas fa-chevron-right"></i> Tuitions</a></li>
                             <li><a href="all_work.php"><i class="fas fa-chevron-right"></i> Workshops &amp; Events</a></li>
                             <li><a href="master.php"><i class="fas fa-chevron-right"></i> Master Course</a></li>
-                            <li><a href="upcoming_events.php"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
+                            <li><a href="events"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
                             <li><a href="admin/admin.php"><i class="fas fa-chevron-right"></i> Admin Portal</a></li>
                         </ul>
                     </div>

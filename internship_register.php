@@ -865,7 +865,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 <button type="button" class="btn btn-outline-primary fw-semibold px-3" onclick="window.location.reload()">
                     <i class="fas fa-plus-circle me-1"></i> Register Another Student
                 </button>
-                <a href="upcoming_events.php" class="btn btn-primary fw-semibold px-3">
+                <a href="events" class="btn btn-primary fw-semibold px-3">
                     <i class="fas fa-calendar-alt me-1"></i> Back to Upcoming Events
                 </a>
             </div>
@@ -1649,7 +1649,7 @@ function confirmExitRegistration() {
     } else if (window.history.length > 2) {
         window.history.go(-2);
     } else {
-        window.location.href = 'upcoming_events.php';
+        window.location.href = 'events';
     }
 }
 

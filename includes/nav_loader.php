@@ -73,7 +73,7 @@
             if (titleEl) titleEl.textContent = 'Opening Registration Form...';
             if (subEl) subEl.textContent = 'Preparing live seats & 3-step form';
             if (loader) loader.classList.add('active');
-        } else if (href.indexOf('upcoming_events.php') !== -1) {
+        } else if (href.indexOf('upcoming_events.php') !== -1 || href === 'events' || href.startsWith('events#') || href.startsWith('events?') || href.endsWith('/events')) {
             if (titleEl) titleEl.textContent = 'Opening Upcoming Events...';
             if (subEl) subEl.textContent = 'Loading event dates & live availability';
             if (loader) loader.classList.add('active');
@@ -88,8 +88,8 @@
     window.addEventListener('load', function () {
         setTimeout(function () {
             fetch('internship_register.php?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});
-            if (window.location.pathname.indexOf('upcoming_events.php') === -1) {
-                fetch('upcoming_events.php?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});
+            if (window.location.pathname.indexOf('upcoming_events.php') === -1 && !/\/events\/?$/.test(window.location.pathname)) {
+                fetch('events?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});
             }
             if (window.location.pathname.indexOf('all_internship.php') === -1) {
                 fetch('all_internship.php?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});

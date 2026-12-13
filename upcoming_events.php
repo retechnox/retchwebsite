@@ -63,7 +63,7 @@ function decodeEventPlans(?string $raw): array
     }));
 }
 
-$events = rtxCacheGet('upcoming_events', 120);
+$events = rtxCacheGet('upcoming_events', 3600);
 if ($events === null) {
     $pdo = include __DIR__ . '/db.php';
     require_once __DIR__ . '/includes/seed_catalog_topics.php';
@@ -164,16 +164,29 @@ if ($events === null) {
     rtxCacheSet('upcoming_events', $events);
 }
 if (isset($_GET['warm'])) {
+    require_once __DIR__ . '/includes/reg_system.php';
+    rtxRegGetPublicData($pdo ?? null);
     header('Content-Type: application/json; charset=UTF-8');
     echo '{"ok":true}';
     exit;
+}
+
+$preloadFirstPosterUrl = '';
+if (!empty($events[0])) {
+    $ev0 = $events[0];
+    if (!empty($ev0['poster_image']) && is_file(__DIR__ . '/' . $ev0['poster_image'])) {
+        $preloadFirstPosterUrl = $ev0['poster_image'];
+    } elseif (!empty($ev0['poster_len'])) {
+        $pt0 = $ev0['poster_type'] ?? 'event';
+        $pid0 = (int)($ev0['poster_id'] ?? $ev0['id']);
+        $preloadFirstPosterUrl = 'poster.php?type=' . rawurlencode($pt0) . '&id=' . $pid0 . '&v=' . (int)$ev0['poster_len'] . '&thumb=1';
+    }
 }
 ?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 
 <head>
-<?php include __DIR__ . '/includes/google_tag.php'; ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" id="rtxColorScheme" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
@@ -181,7 +194,17 @@ if (isset($_GET['warm'])) {
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
-    <title>Upcoming Events &amp; Program Dates | Retechnox</title>
+    <title>Upcoming Events &amp; Live Internships | Retechnox</title>
+    <meta name="description" content="Check live upcoming event dates, online &amp; offline engineering internships, seats open, and register instantly at Retechnox.">
+    <link rel="canonical" href="https://retechnox.in/events">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Upcoming Events &amp; Live Internships | Retechnox">
+    <meta property="og:description" content="Explore live online &amp; offline internships, workshops, schedules, seat availability, and register directly at Retechnox.">
+    <meta property="og:url" content="https://retechnox.in/events">
+    <meta property="og:image" content="https://retechnox.in/img/card_events.jpg">
+    <?php if ($preloadFirstPosterUrl !== ''): ?>
+    <link rel="preload" as="image" href="<?php echo htmlspecialchars($preloadFirstPosterUrl); ?>" fetchpriority="high">
+    <?php endif; ?>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -1077,6 +1100,7 @@ if (isset($_GET['warm'])) {
         }
 <?php echo rtxRegTopicCardStyles(); ?>
     </style>
+<?php include __DIR__ . '/includes/google_tag.php'; ?>
 </head>
 
 <body>
@@ -1120,6 +1144,9 @@ if (isset($_GET['warm'])) {
                     </a>
                     <a href="internship_register.php?mode=offline" class="btn btn-outline-primary fw-bold px-3 py-2" style="border-radius:10px;">
                         <i class="fas fa-building me-1"></i> Register Offline Internship – Ernakulam (Dec 20–30)
+                    </a>
+                    <a href="https://wa.me/?text=<?php echo rawurlencode('Explore Retechnox Live Events, Internships & Open Seats — Register Now: https://retechnox.in/events'); ?>" target="_blank" class="btn btn-success fw-bold px-3 py-2" style="border-radius:10px;">
+                        <i class="fab fa-whatsapp me-1"></i> Share Events Link
                     </a>
                 </div>
                 <div class="filter-bar">
@@ -1332,7 +1359,7 @@ if (isset($_GET['warm'])) {
                             </article>
                         </div>
                     <?php endforeach; ?>
-                    <?php rtxRenderRegTopicCards('event', $pdo ?? null); ?>
+                    <?php rtxRenderRegTopicCards('event', $pdo ?? null, $regTopicCardsList); ?>
                 </div>
                 <div id="noFilterMatch" class="empty-state d-none mt-4">
                     <h4 class="text-white mb-2">No events found in this category</h4>
@@ -1670,10 +1697,17 @@ if (isset($_GET['warm'])) {
             }
         });
 
-        // Share Event
+        // Share Event (always builds clean short /events URL for WhatsApp sharing)
         let currentShareUrl = '';
+        function getCleanEventsShareBase() {
+            const path = window.location.pathname || '/';
+            if (/upcoming_events\.php$/i.test(path)) {
+                return window.location.origin + path.replace(/upcoming_events\.php$/i, 'events');
+            }
+            return window.location.origin + path.replace(/\/+$/, '');
+        }
         function shareEvent(anchorSlug, title, dateStr, seats) {
-            const baseUrl = window.location.href.split('#')[0];
+            const baseUrl = getCleanEventsShareBase();
             currentShareUrl = baseUrl + '#' + anchorSlug;
             const seatsNote = seats > 0 ? `${seats} seats available` : 'Limited seats';
             const shareText = `${title} — ${dateStr} (${seatsNote}). Check details & register at Retechnox:`;

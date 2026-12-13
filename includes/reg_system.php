@@ -196,7 +196,7 @@ function rtxRegEnsureSchema(PDO $pdo, bool $force = false): void
  */
 function rtxRegGetPublicData(?PDO $existingPdo = null): array
 {
-    $cached = rtxCacheGet('reg_public_bundle', 120);
+    $cached = rtxCacheGet('reg_public_bundle', 3600);
     if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings'])) {
         return $cached;
     }

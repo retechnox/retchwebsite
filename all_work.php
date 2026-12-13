@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/data_cache.php';
 
-$items = rtxCacheGet('all_workshops', 120);
+$items = rtxCacheGet('all_workshops', 3600);
 if ($items === null) {
     $pdo = include __DIR__ . '/db.php';
     require_once __DIR__ . '/includes/seed_catalog_topics.php';

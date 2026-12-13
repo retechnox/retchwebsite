@@ -1,3 +1,10 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^events/?$ upcoming_events.php [L,QSA]
+    RewriteRule ^internships/?$ all_internship.php [L,QSA]
+    RewriteRule ^register/?$ internship_register.php [L,QSA]
+</IfModule>
+
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/jpeg "access plus 30 days"
