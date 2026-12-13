@@ -378,8 +378,9 @@ function rtxRegSyncQueueRow(PDO $pdo, array $queueRow): array
     ], null, 20);
 
     if (!empty($res['ok'])) {
-        // Save minimal Topic -> Google Sheet mapping (0 student rows!)
-        if (!empty($res['topicSheetId']) && !empty($res['topicSheetUrl']) && !empty($payload['topic_name'])) {
+        // Save minimal Month-Topic -> Google Sheet mapping (0 student rows!)
+        $sheetKey = !empty($res['topicSheetName']) ? (string)$res['topicSheetName'] : (string)($payload['topic_name'] ?? '');
+        if (!empty($res['topicSheetId']) && !empty($res['topicSheetUrl']) && $sheetKey !== '') {
             $memberCount = max(1, (int)($payload['team_size'] ?? 1));
             $up = $pdo->prepare("
                 INSERT INTO reg_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
@@ -389,7 +390,7 @@ function rtxRegSyncQueueRow(PDO $pdo, array $queueRow): array
                     sheet_url = VALUES(sheet_url),
                     reg_count = reg_count + VALUES(reg_count)
             ");
-            $up->execute([$payload['topic_name'], $res['topicSheetId'], $res['topicSheetUrl'], $memberCount]);
+            $up->execute([$sheetKey, $res['topicSheetId'], $res['topicSheetUrl'], $memberCount]);
         }
 
         // Save Master workbook & tab GIDs if returned

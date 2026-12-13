@@ -148,11 +148,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                 }
-                $flashSuccess = 'Connected! Master Google Sheet initialized & ready.';
+                if (!empty($ping['driveSheets']) && is_array($ping['driveSheets'])) {
+                    $upTs = $pdo->prepare("
+                        INSERT INTO reg_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
+                        VALUES (?, ?, ?, 0)
+                        ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url)
+                    ");
+                    foreach ($ping['driveSheets'] as $ds) {
+                        if (!empty($ds['name']) && !empty($ds['id']) && !empty($ds['url'])) {
+                            $upTs->execute([(string)$ds['name'], (string)$ds['id'], (string)$ds['url']]);
+                        }
+                    }
+                }
+                $flashSuccess = 'Connected! Master & Drive Topic Sheets synced cleanly.';
             } else {
                 $flashError = 'Google Apps Script Test Failed: ' . ($ping['error'] ?? 'Unknown error');
             }
             $tab = 'settings';
+        } elseif ($action === 'sync_drive_sheets') {
+            $res = rtxRegCallGas($pdo, [], ['action' => 'list_drive_sheets'], 20);
+            if (!empty($res['ok'])) {
+                $list = $res['driveSheets'] ?? [];
+                $upTs = $pdo->prepare("
+                    INSERT INTO reg_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
+                    VALUES (?, ?, ?, 0)
+                    ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url)
+                ");
+                foreach ($list as $ds) {
+                    if (!empty($ds['name']) && !empty($ds['id']) && !empty($ds['url'])) {
+                        $upTs->execute([(string)$ds['name'], (string)$ds['id'], (string)$ds['url']]);
+                    }
+                }
+                $flashSuccess = 'Loaded ' . count($list) . ' Month-Topic Excel file(s) from Google Drive.';
+            } else {
+                $flashError = 'Could not load Drive files: ' . ($res['error'] ?? 'Unknown error');
+            }
+            $tab = 'registrations';
+        } elseif ($action === 'init_all_topic_sheets') {
+            $allT = $pdo->query("SELECT topic_name, online_dates, offline_dates FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+            $payloadTopics = [];
+            foreach ($allT as $tp) {
+                $dates = trim((string)($tp['online_dates'] ?: $tp['offline_dates']));
+                $payloadTopics[] = ['topic_name' => $tp['topic_name'], 'dates' => $dates];
+            }
+            $res = rtxRegCallGas($pdo, ['action' => 'init_all_topic_sheets', 'topics' => $payloadTopics], null, 35);
+            if (!empty($res['ok'])) {
+                $list = $res['driveSheets'] ?? [];
+                $upTs = $pdo->prepare("
+                    INSERT INTO reg_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
+                    VALUES (?, ?, ?, 0)
+                    ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url)
+                ");
+                foreach ($list as $ds) {
+                    if (!empty($ds['name']) && !empty($ds['id']) && !empty($ds['url'])) {
+                        $upTs->execute([(string)$ds['name'], (string)$ds['id'], (string)$ds['url']]);
+                    }
+                }
+                $flashSuccess = 'All ' . count($list) . ' Month & Topic Excel file(s) are ready in Google Drive!';
+            } else {
+                $flashError = 'Failed creating Drive Excel files: ' . ($res['error'] ?? 'Unknown error');
+            }
+            $tab = 'registrations';
         } elseif ($action === 'retry_queue') {
             $res = rtxRegFlushPendingQueue($pdo, 15);
             if ($res['synced'] > 0 && $res['failed'] === 0) {
@@ -507,17 +563,50 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
                         <?php if ($batch1Xlsx): ?><a href="<?php echo htmlspecialchars($batch1Xlsx); ?>" class="btn btn-outline-secondary btn-sm">Batch 1 (.xlsx)</a><?php endif; ?>
                         <?php if ($batch2Xlsx): ?><a href="<?php echo htmlspecialchars($batch2Xlsx); ?>" class="btn btn-outline-secondary btn-sm">Batch 2 (.xlsx)</a><?php endif; ?>
                     </div>
-                    <label class="form-label small fw-semibold mb-1">Topic-Wise Excel (.xlsx) Files (<?php echo count($topicSheets); ?> synced)</label>
-                    <div class="d-flex flex-wrap gap-2" style="max-height:110px;overflow-y:auto;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <label class="form-label small fw-semibold mb-0">
+                            All Google Drive Topic Excel Files (Month &amp; Topic — <?php echo count($topicSheets); ?>)
+                        </label>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="init_all_topic_sheets">
+                                <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2" title="Pre-create Month & Topic spreadsheets in Drive for all topics">
+                                    <i class="fas fa-folder-plus me-1"></i> Create All Topic Excels
+                                </button>
+                            </form>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="sync_drive_sheets">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Fetch all created spreadsheets from Google Drive">
+                                    <i class="fas fa-sync-alt me-1"></i> Load From Drive
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-2" style="max-height:220px;overflow-y:auto;">
                         <?php if (empty($topicSheets)): ?>
-                            <span class="small text-secondary">Per-topic Excel files appear here automatically after the first registration per topic.</span>
+                            <span class="small text-secondary">Click <strong>Create All Topic Excels</strong> or <strong>Load From Drive</strong> above to view &amp; open every Month + Topic Excel in your Google Drive.</span>
                         <?php else: ?>
                             <?php foreach ($topicSheets as $ts):
                                 $txUrl = rtxRegBuildSheetExportUrl($ts['sheet_url']);
                             ?>
-                                <a href="<?php echo htmlspecialchars($txUrl ?: $ts['sheet_url']); ?>" class="btn btn-light border btn-sm">
-                                    <i class="fas fa-file-excel text-success me-1"></i> <?php echo htmlspecialchars($ts['topic_name']); ?> (<?php echo (int)$ts['reg_count']; ?>)
-                                </a>
+                                <div class="d-flex justify-content-between align-items-center gap-2 bg-light border rounded px-2 py-1">
+                                    <div class="small fw-semibold text-dark text-truncate" title="<?php echo htmlspecialchars($ts['topic_name']); ?>">
+                                        <i class="fas fa-file-excel text-success me-1"></i> <?php echo htmlspecialchars($ts['topic_name']); ?>
+                                        <?php if ((int)$ts['reg_count'] > 0): ?>
+                                            <span class="badge bg-primary-subtle text-primary ms-1"><?php echo (int)$ts['reg_count']; ?> students</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="d-flex gap-1 flex-shrink-0">
+                                        <a href="<?php echo htmlspecialchars($ts['sheet_url']); ?>" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2" title="Open in Google Sheets">
+                                            <i class="fas fa-external-link-alt"></i> Open
+                                        </a>
+                                        <?php if ($txUrl): ?>
+                                            <a href="<?php echo htmlspecialchars($txUrl); ?>" class="btn btn-success btn-sm py-0 px-2" title="Download Excel (.xlsx)">
+                                                <i class="fas fa-download"></i> .xlsx
+                                            </a>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>

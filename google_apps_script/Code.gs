@@ -70,7 +70,18 @@ function doGet(e) {
         ok: true,
         message: 'Connected to Google Drive & Sheets successfully.',
         masterSheetUrl: ctx.masterSs.getUrl(),
-        tabs: getTabGids(ctx.masterSs)
+        tabs: getTabGids(ctx.masterSs),
+        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+      });
+    }
+
+    if (action === 'list_drive_sheets') {
+      const ctx = ensureDriveContext();
+      return jsonOut({
+        ok: true,
+        masterSheetUrl: ctx.masterSs.getUrl(),
+        tabs: getTabGids(ctx.masterSs),
+        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
       });
     }
 
@@ -176,13 +187,27 @@ function doPost(e) {
       });
 
       if (topicName) {
-        const topicFile = findSpreadsheetByName(ctx.topicFolder, sanitizeFileName(topicName));
+        const topicFile = findTopicFileMatch(ctx.topicFolder, topicName);
         if (topicFile) {
           const topicSs = SpreadsheetApp.openById(topicFile.getId());
           updateStatusInSheet(topicSs.getSheets()[0], regId, newStatus);
         }
       }
       return jsonOut({ ok: true, reg_id: regId, status: newStatus });
+    }
+
+    if (action === 'init_all_topic_sheets') {
+      const list = Array.isArray(body.topics) ? body.topics : [];
+      list.forEach(function (item) {
+        if (!item || !item.topic_name) return;
+        ensureTopicSpreadsheet(ctx.topicFolder, String(item.topic_name), String(item.dates || ''), '');
+      });
+      return jsonOut({
+        ok: true,
+        masterSheetUrl: ctx.masterSs.getUrl(),
+        tabs: getTabGids(ctx.masterSs),
+        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+      });
     }
 
     if (action === 'submit_registration') {
@@ -193,12 +218,13 @@ function doPost(e) {
       const allSheet = ensureTab(ctx.masterSs, 'All Registrations', HEADERS);
       // Duplicate guard on Google Sheet side
       if (hasRegId(allSheet, regId)) {
-        const topicSsInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General');
+        const topicSsInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
         const gids = getTabGids(ctx.masterSs);
         return jsonOut({
           ok: true,
           duplicate: true,
           reg_id: regId,
+          topicSheetName: topicSsInfo.name,
           topicSheetId: topicSsInfo.id,
           topicSheetUrl: topicSsInfo.url,
           masterSheetUrl: ctx.masterSs.getUrl(),
@@ -284,8 +310,8 @@ function doPost(e) {
         appendRowsBatch(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowsToAppend);
       }
 
-      // 4. Append all team member rows to Dedicated Topic-Wise Google Sheet file
-      const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General');
+      // 4. Append all team member rows to Dedicated Month-Topic Google Sheet file
+      const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
       const topicSs = SpreadsheetApp.openById(topicInfo.id);
       const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
       const defaultSheet = topicSs.getSheetByName('Sheet1');
@@ -301,6 +327,7 @@ function doPost(e) {
         ok: true,
         reg_id: regId,
         screenshotUrl: screenshotUrl,
+        topicSheetName: topicInfo.name,
         topicSheetId: topicInfo.id,
         topicSheetUrl: topicInfo.url,
         masterSheetUrl: ctx.masterSs.getUrl(),
@@ -410,8 +437,70 @@ function sanitizeFileName(name) {
   return String(name || 'Topic').replace(/[\\/:*?"<>|]/g, '-').trim().substring(0, 120);
 }
 
-function ensureTopicSpreadsheet(topicFolder, topicName) {
-  const cleanName = sanitizeFileName(topicName);
+function buildMonthTopicFileName(topicName, selectedDates, fallbackDate) {
+  const cleanTopic = String(topicName || 'General').trim();
+  const dateStr = String(selectedDates || '').trim();
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let monthPrefix = '';
+
+  const mMatch = dateStr.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/i);
+  if (mMatch) {
+    const rawM = mMatch[1].substring(0, 3).toLowerCase();
+    const found = monthNames.find(function (m) { return m.toLowerCase() === rawM; });
+    if (found) {
+      const yMatch = dateStr.match(/\b(20\d{2})\b/);
+      let yr = yMatch ? yMatch[1] : '';
+      if (!yr) {
+        // Current 2026-2027 season: Jan-Jun -> 2027, Jul-Dec -> 2026
+        const mIdx = monthNames.indexOf(found);
+        yr = mIdx <= 5 ? '2027' : '2026';
+      }
+      monthPrefix = found + ' ' + yr;
+    }
+  }
+  if (!monthPrefix) {
+    const dt = fallbackDate ? new Date(String(fallbackDate).replace(' ', 'T')) : new Date();
+    const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+    monthPrefix = monthNames[validDt.getMonth()] + ' ' + validDt.getFullYear();
+  }
+  return sanitizeFileName(monthPrefix + ' - ' + cleanTopic);
+}
+
+function findTopicFileMatch(topicFolder, topicName) {
+  const cleanTarget = sanitizeFileName(topicName);
+  const exact = findSpreadsheetByName(topicFolder, cleanTarget);
+  if (exact) return exact;
+  const it = topicFolder.getFilesByType(MimeType.GOOGLE_SHEETS);
+  const suffix = ' - ' + cleanTarget;
+  while (it.hasNext()) {
+    const f = it.next();
+    if (f.getName() === cleanTarget || f.getName().endsWith(suffix)) {
+      return f;
+    }
+  }
+  return null;
+}
+
+function listTopicSheetsInFolder(topicFolder) {
+  const items = [];
+  const it = topicFolder.getFilesByType(MimeType.GOOGLE_SHEETS);
+  while (it.hasNext()) {
+    const f = it.next();
+    if (f.isTrashed()) continue;
+    items.push({
+      name: f.getName(),
+      id: f.getId(),
+      url: f.getUrl()
+    });
+  }
+  items.sort(function (a, b) {
+    return a.name.localeCompare(b.name);
+  });
+  return items;
+}
+
+function ensureTopicSpreadsheet(topicFolder, topicName, selectedDates, fallbackDate) {
+  const cleanName = buildMonthTopicFileName(topicName, selectedDates, fallbackDate);
   const props = PropertiesService.getScriptProperties();
   const propKey = 'TOPIC_ID_' + cleanName;
   const cachedId = props.getProperty(propKey);
@@ -419,21 +508,21 @@ function ensureTopicSpreadsheet(topicFolder, topicName) {
     try {
       const f = DriveApp.getFileById(cachedId);
       if (!f.isTrashed()) {
-        return { id: cachedId, url: 'https://docs.google.com/spreadsheets/d/' + cachedId + '/edit' };
+        return { name: cleanName, id: cachedId, url: 'https://docs.google.com/spreadsheets/d/' + cachedId + '/edit' };
       }
     } catch (ignore) {}
   }
   const existing = findSpreadsheetByName(topicFolder, cleanName);
   if (existing) {
     props.setProperty(propKey, existing.getId());
-    return { id: existing.getId(), url: existing.getUrl() };
+    return { name: existing.getName(), id: existing.getId(), url: existing.getUrl() };
   }
   const ss = SpreadsheetApp.create(cleanName);
   const file = DriveApp.getFileById(ss.getId());
   file.moveTo(topicFolder);
   ensureTab(ss, 'Registrations', HEADERS);
   props.setProperty(propKey, ss.getId());
-  return { id: ss.getId(), url: ss.getUrl() };
+  return { name: cleanName, id: ss.getId(), url: ss.getUrl() };
 }
 
 function ensureTab(ss, tabName, headers) {
