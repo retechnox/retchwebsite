@@ -1,5 +1,6 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^event-dec2026/?$ upcoming_events.php [L,QSA]
     RewriteRule ^events/?$ upcoming_events.php [L,QSA]
     RewriteRule ^internships/?$ all_internship.php [L,QSA]
     RewriteRule ^register/?$ internship_register.php [L,QSA]

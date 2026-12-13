@@ -196,11 +196,11 @@ if (!empty($events[0])) {
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
     <title>Upcoming Events &amp; Live Internships | Retechnox</title>
     <meta name="description" content="Check live upcoming event dates, online &amp; offline engineering internships, seats open, and register instantly at Retechnox.">
-    <link rel="canonical" href="https://retechnox.in/events">
+    <link rel="canonical" href="https://retechnox.in/event-dec2026">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Upcoming Events &amp; Live Internships | Retechnox">
     <meta property="og:description" content="Explore live online &amp; offline internships, workshops, schedules, seat availability, and register directly at Retechnox.">
-    <meta property="og:url" content="https://retechnox.in/events">
+    <meta property="og:url" content="https://retechnox.in/event-dec2026">
     <meta property="og:image" content="https://retechnox.in/img/card_events.jpg">
     <?php if ($preloadFirstPosterUrl !== ''): ?>
     <link rel="preload" as="image" href="<?php echo htmlspecialchars($preloadFirstPosterUrl); ?>" fetchpriority="high">
@@ -1145,7 +1145,7 @@ if (!empty($events[0])) {
                     <a href="internship_register.php?mode=offline" class="btn btn-outline-primary fw-bold px-3 py-2" style="border-radius:10px;">
                         <i class="fas fa-building me-1"></i> Register Offline Internship – Ernakulam (Dec 20–30)
                     </a>
-                    <a href="https://wa.me/?text=<?php echo rawurlencode('Explore Retechnox Live Events, Internships & Open Seats — Register Now: https://retechnox.in/events'); ?>" target="_blank" class="btn btn-success fw-bold px-3 py-2" style="border-radius:10px;">
+                    <a href="https://wa.me/?text=<?php echo rawurlencode('Explore Retechnox Live Events, Internships & Open Seats — Register Now: https://retechnox.in/event-dec2026'); ?>" target="_blank" class="btn btn-success fw-bold px-3 py-2" style="border-radius:10px;">
                         <i class="fab fa-whatsapp me-1"></i> Share Events Link
                     </a>
                 </div>
@@ -1697,14 +1697,12 @@ if (!empty($events[0])) {
             }
         });
 
-        // Share Event (always builds clean short /events URL for WhatsApp sharing)
+        // Share Event (uses clean short /event-dec2026 URL for WhatsApp sharing)
         let currentShareUrl = '';
         function getCleanEventsShareBase() {
             const path = window.location.pathname || '/';
-            if (/upcoming_events\.php$/i.test(path)) {
-                return window.location.origin + path.replace(/upcoming_events\.php$/i, 'events');
-            }
-            return window.location.origin + path.replace(/\/+$/, '');
+            const baseDir = path.replace(/(?:upcoming_events\.php|event-dec2026\/?|events\/?)$/i, '');
+            return window.location.origin + (baseDir.endsWith('/') ? baseDir : (baseDir + '/')) + 'event-dec2026';
         }
         function shareEvent(anchorSlug, title, dateStr, seats) {
             const baseUrl = getCleanEventsShareBase();

@@ -1184,7 +1184,7 @@ include __DIR__ . '/includes/site_header.php';
                             <a href="all_internship.php" class="btn-about-primary">
                                 <i class="fas fa-laptop-code"></i> Explore Internships
                             </a>
-                            <a href="events" class="btn-about-outline">
+                            <a href="upcoming_events.php" class="btn-about-outline">
                                 <i class="far fa-calendar-alt"></i> Check Upcoming Dates
                             </a>
                         </div>
@@ -1310,7 +1310,7 @@ include __DIR__ . '/includes/site_header.php';
                                 <span class="domain-tag">AutoCAD</span>
                                 <span class="domain-tag">Python &amp; C</span>
                             </div>
-                            <a href="events" class="expertise-link-text">
+                            <a href="upcoming_events.php" class="expertise-link-text">
                                 View Upcoming Schedules &amp; Open Seats <i class="fas fa-arrow-right"></i>
                             </a>
                         </div>

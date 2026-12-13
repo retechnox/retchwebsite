@@ -5,7 +5,7 @@ $activeNav = $activeNav ?? '';
     <div class="rtx-announcement">
         <span class="live-dot"></span>
         New Internships, Workshops &amp; Live Tech Batches Open
-        <a href="events">Check Upcoming Event Dates <i class="fas fa-arrow-right"></i></a>
+        <a href="upcoming_events.php">Check Upcoming Event Dates <i class="fas fa-arrow-right"></i></a>
     </div>
 
     <!-- Header / Navbar -->
@@ -23,7 +23,7 @@ $activeNav = $activeNav ?? '';
         <div class="rtx-nav-links">
             <a href="index.php" class="<?php echo $activeNav === 'index.php' ? 'active-link' : ''; ?>">Home</a>
             <a href="about.php" class="<?php echo $activeNav === 'about.php' ? 'active-link' : ''; ?>">About Us</a>
-            <a href="events" class="<?php echo $activeNav === 'upcoming_events.php' ? 'active-link' : ''; ?>">Upcoming Dates <span class="nav-badge-new">Live</span></a>
+            <a href="upcoming_events.php" class="<?php echo $activeNav === 'upcoming_events.php' ? 'active-link' : ''; ?>">Upcoming Dates <span class="nav-badge-new">Live</span></a>
             <a href="all_internship.php" class="<?php echo $activeNav === 'all_internship.php' ? 'active-link' : ''; ?>">Internship</a>
             <a href="all_work.php" class="<?php echo $activeNav === 'all_work.php' ? 'active-link' : ''; ?>">Workshops &amp; Events</a>
             <a href="all_tut.php" class="<?php echo $activeNav === 'all_tut.php' ? 'active-link' : ''; ?>">Tuitions</a>

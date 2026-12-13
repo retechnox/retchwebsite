@@ -7,7 +7,7 @@
                     <p>Join upcoming workshops, internships, or personalized tuitions with Retechnox mentors.</p>
                 </div>
                 <div class="pre-footer-btns">
-                    <a href="events" class="btn-cta-dark">
+                    <a href="upcoming_events.php" class="btn-cta-dark">
                         <i class="far fa-calendar-check"></i> Upcoming Event Dates
                     </a>
                     <a href="https://wa.me/+916238795437" class="btn-cta-white">
@@ -41,7 +41,7 @@
                             <li><a href="all_tut.php"><i class="fas fa-chevron-right"></i> Tuitions</a></li>
                             <li><a href="all_work.php"><i class="fas fa-chevron-right"></i> Workshops &amp; Events</a></li>
                             <li><a href="master.php"><i class="fas fa-chevron-right"></i> Master Course</a></li>
-                            <li><a href="events"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
+                            <li><a href="upcoming_events.php"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
                             <li><a href="admin/admin.php"><i class="fas fa-chevron-right"></i> Admin Portal</a></li>
                         </ul>
                     </div>

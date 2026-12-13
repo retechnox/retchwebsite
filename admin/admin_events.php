@@ -547,13 +547,13 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                 <i class="fas fa-calendar-alt text-info me-2"></i> Upcoming Events Manager
             </span>
             <div class="d-flex gap-2">
-                <a href="https://wa.me/?text=<?php echo rawurlencode('Check Upcoming Internships, Live Events & Register Now at Retechnox: https://retechnox.in/events'); ?>" target="_blank" class="btn btn-success btn-sm">
-                    <i class="fab fa-whatsapp me-1"></i> Share /events
+                <a href="https://wa.me/?text=<?php echo rawurlencode('Check Upcoming Internships, Live Events & Register Now at Retechnox: https://retechnox.in/event-dec2026'); ?>" target="_blank" class="btn btn-success btn-sm">
+                    <i class="fab fa-whatsapp me-1"></i> Share Link
                 </a>
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://retechnox.in/events').then(()=>{this.textContent='Copied!';})">
-                    <i class="far fa-copy me-1"></i> Copy /events Link
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://retechnox.in/event-dec2026').then(()=>{this.textContent='Copied!';})">
+                    <i class="far fa-copy me-1"></i> Copy Share Link
                 </button>
-                <a href="../events" target="_blank" class="btn btn-outline-info btn-sm">
+                <a href="../upcoming_events.php" target="_blank" class="btn btn-outline-info btn-sm">
                     <i class="fas fa-external-link-alt me-1"></i> View Live Page
                 </a>
                 <a href="admin.php" class="btn btn-outline-light btn-sm">
@@ -628,7 +628,7 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                     <div class="col-12">
                         <label for="url_slug" class="form-label">Link Final Name / URL Hash (optional)</label>
                         <div class="input-group">
-                            <span class="input-group-text">https://retechnox.in/events#</span>
+                            <span class="input-group-text">https://retechnox.in/event-dec2026#</span>
                             <input type="text" class="form-control" id="url_slug" name="url_slug" placeholder="e.g. OFFLINE-DEC2026 (leave blank to auto-generate)">
                         </div>
                     </div>
@@ -813,7 +813,7 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                             <div class="col-12">
                                                 <label class="form-label">Link Final Name / URL Hash (optional)</label>
                                                 <div class="input-group">
-                                                    <span class="input-group-text">https://retechnox.in/events#</span>
+                                                    <span class="input-group-text">https://retechnox.in/event-dec2026#</span>
                                                     <input type="text" class="form-control" name="url_slug" value="<?php echo htmlspecialchars($ev['url_slug'] ?? ''); ?>" placeholder="e.g. OFFLINE-DEC2026 (leave blank to auto-generate)">
                                                 </div>
                                             </div>

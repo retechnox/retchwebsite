@@ -274,7 +274,7 @@
                     </div>
                 </a>
 
-                <a href="events" class="mobile-nav-box mobile-nav-box--highlight">
+                <a href="upcoming_events.php" class="mobile-nav-box mobile-nav-box--highlight">
                     <div class="mobile-nav-box-left">
                         <div class="mobile-nav-box-icon"><i class="far fa-calendar-check"></i></div>
                         <div class="mobile-nav-box-info">

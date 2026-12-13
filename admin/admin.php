@@ -262,7 +262,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                         <a href="admin_events.php" class="btn-rtx-primary">
                             <i class="fas fa-sliders-h"></i> Manage Events &amp; Posters
                         </a>
-                        <a href="../events" target="_blank" class="btn-rtx-light">
+                        <a href="../upcoming_events.php" target="_blank" class="btn-rtx-light">
                             <i class="fas fa-external-link-alt"></i> View Public Events Page
                         </a>
                     </div>
