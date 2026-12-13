@@ -65,6 +65,9 @@ function decodeEventPlans(?string $raw): array
 $events = rtxCacheGet('upcoming_events', 120);
 if ($events === null) {
     $pdo = include __DIR__ . '/db.php';
+    require_once __DIR__ . '/includes/seed_catalog_topics.php';
+    ensureProgramTablesAndSeed($pdo);
+
     $eventsQuerySql = "
         SELECT id, title, category, description, event_datetime, venue_mode, available_seats,
                payment_plans, poster_image, LENGTH(poster_data) AS poster_len, register_link, url_slug, status
@@ -74,12 +77,89 @@ if ($events === null) {
 
     try {
         $stmt = $pdo->query($eventsQuerySql);
-        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $baseEvents = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         ensureUpcomingEventsSchema($pdo);
         $stmt = $pdo->query($eventsQuerySql);
-        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $baseEvents = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // Separate existing regular events (kept first) from synced internship rows
+    $regularEvents = [];
+    $syncedByInternId = [];
+    foreach ($baseEvents as $baseRow) {
+        $rl = trim((string)($baseRow['register_link'] ?? ''));
+        if (preg_match('/^internship_register\.php\?intern_id=(\d+)/', $rl, $m)) {
+            $syncedByInternId[(int)$m[1]] = $baseRow;
+        } else {
+            $regularEvents[] = $baseRow;
+        }
+    }
+
+    // Append all open internships after existing upcoming event posts
+    $openInternEvents = [];
+    try {
+        $openInternRows = $pdo->query("
+            SELECT id, title, description, payment_plans, display_image,
+                   LENGTH(poster_data) AS poster_len, event_datetime, status, created_at
+            FROM internships
+            WHERE status = 'open'
+            ORDER BY created_at DESC
+        ")->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($openInternRows as $inRow) {
+            $inId = (int)$inRow['id'];
+            $synced = $syncedByInternId[$inId] ?? null;
+
+            $relImg = ltrim((string)($inRow['display_image'] ?? ''), '/');
+            $posterImg = '';
+            if ($relImg !== '') {
+                $posterImg = (strpos($relImg, 'admin/') === 0) ? $relImg : ('admin/intern/' . $relImg);
+            } elseif (!empty($synced['poster_image'])) {
+                $posterImg = (string)$synced['poster_image'];
+            }
+
+            $hasInternPosterData = !empty($inRow['poster_len']);
+            $posterLen = $hasInternPosterData
+                ? (int)$inRow['poster_len']
+                : (int)($synced['poster_len'] ?? 0);
+            $posterType = $hasInternPosterData ? 'internship' : (!empty($synced['poster_len']) ? 'event' : 'internship');
+            $posterId = $hasInternPosterData ? $inId : (!empty($synced['id']) ? (int)$synced['id'] : $inId);
+
+            $evDt = trim((string)($inRow['event_datetime'] ?? ''));
+            if ($evDt === '') {
+                $evDt = trim((string)($synced['event_datetime'] ?? ''));
+            }
+            if ($evDt === '') {
+                $evDt = '2026-12-20 09:00:00';
+            }
+
+            $seats = ($synced !== null && (int)$synced['available_seats'] > 0) ? (int)$synced['available_seats'] : 30;
+
+            $openInternEvents[] = [
+                'id' => !empty($synced['id']) ? (int)$synced['id'] : (100000 + $inId),
+                'poster_type' => $posterType,
+                'poster_id' => $posterId,
+                'fallback_poster' => 'img/3.jpg',
+                'title' => $inRow['title'],
+                'category' => 'Internship',
+                'description' => $inRow['description'] ?? '',
+                'event_datetime' => $evDt,
+                'venue_mode' => !empty($synced['venue_mode']) ? $synced['venue_mode'] : 'Online / Offline',
+                'available_seats' => $seats,
+                'payment_plans' => $inRow['payment_plans'],
+                'poster_image' => $posterImg,
+                'poster_len' => $posterLen,
+                'register_link' => 'internship_register.php?intern_id=' . $inId,
+                'url_slug' => !empty($synced['url_slug']) ? $synced['url_slug'] : ('INTERNSHIP-' . $inId),
+                'status' => 'open',
+            ];
+        }
+    } catch (PDOException $e) {
+        $openInternEvents = [];
+    }
+
+    $events = array_merge($regularEvents, $openInternEvents);
     rtxCacheSet('upcoming_events', $events);
 }
 if (isset($_GET['warm'])) {
@@ -1047,10 +1127,12 @@ if (isset($_GET['warm'])) {
                                 $posterSrc = $ev['poster_image'];
                                 $posterThumbSrc = $posterSrc;
                             } elseif (!empty($ev['poster_len'])) {
-                                $posterSrc = 'poster.php?type=event&id=' . $eventId . '&v=' . (int)$ev['poster_len'];
+                                $posterType = $ev['poster_type'] ?? 'event';
+                                $posterRowId = (int)($ev['poster_id'] ?? $eventId);
+                                $posterSrc = 'poster.php?type=' . rawurlencode($posterType) . '&id=' . $posterRowId . '&v=' . (int)$ev['poster_len'];
                                 $posterThumbSrc = $posterSrc . '&thumb=1';
                             } else {
-                                $posterSrc = 'img/card_events.jpg';
+                                $posterSrc = !empty($ev['fallback_poster']) ? $ev['fallback_poster'] : 'img/card_events.jpg';
                                 $posterThumbSrc = $posterSrc;
                             }
                             $isFirstPoster = ($evIndex === 0);
