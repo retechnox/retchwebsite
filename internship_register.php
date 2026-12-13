@@ -227,9 +227,6 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
-            max-height: 420px;
-            overflow-y: auto;
-            padding-right: 4px;
         }
         .topic-item {
             border: 1.5px solid #dbe7f3;
@@ -239,23 +236,52 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             background: #ffffff;
             transition: all 0.18s ease;
             display: flex;
-            flex-direction: column;
-            gap: 5px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
         .topic-item:hover:not(.disabled) {
             border-color: #0ea5e9;
             background: #f8fbff;
+            transform: translateY(-1px);
         }
         .topic-item.selected {
-            border-color: #0ea5e9;
-            background: #e0f2fe;
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+            border: 2px solid #0284c7;
+            background: #eff6ff;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16);
         }
         .topic-item.disabled {
-            background: #f1f5f9;
+            background: #f8fafc;
             border-color: #e2e8f0;
-            opacity: 0.65;
+            opacity: 0.62;
             cursor: not-allowed;
+        }
+        .rtx-choice-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #94a3b8;
+            background: #ffffff;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            flex-shrink: 0;
+            transition: all 0.16s ease;
+        }
+        .selected .rtx-choice-radio {
+            border-color: #0284c7;
+            background: #0284c7;
+            color: #ffffff;
+        }
+        .disabled .rtx-choice-radio {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+        }
+        .topic-info-col {
+            min-width: 0;
+            flex: 1;
         }
         .batch-grid {
             display: grid;
@@ -289,10 +315,16 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             align-items: center;
             gap: 12px;
             margin-bottom: 8px;
+            transition: all 0.18s ease;
+        }
+        .pkg-item:hover {
+            border-color: #0ea5e9;
+            background: #f8fbff;
         }
         .pkg-item.selected {
-            border-color: #0ea5e9;
-            background: #e0f2fe;
+            border: 2px solid #0284c7;
+            background: #eff6ff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.14);
         }
         .info-alert-box {
             background: #f0f9ff;
@@ -351,9 +383,14 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             margin-top: 10px;
         }
         @media (max-width: 680px) {
-            .stepper { grid-template-columns: 1fr; }
+            .reg-shell { padding: 14px 12px 54px; }
+            .reg-hero { padding: 18px 16px; border-radius: 14px; margin-bottom: 14px; }
+            .stepper { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+            .step-pill { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; font-size: 0.7rem; line-height: 1.2; }
+            .step-pill .step-num { width: 24px; height: 24px; font-size: 0.75rem; }
             .mode-grid, .topic-grid, .batch-grid { grid-template-columns: 1fr; }
-            .reg-card { padding: 18px 15px; }
+            .reg-card { padding: 16px 14px; border-radius: 14px; }
+            .topic-item { padding: 11px 12px; }
         }
         #rtxSubmitLoader {
             position: fixed;
@@ -614,7 +651,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 <div class="small bg-white border rounded px-3 py-2 mb-2 text-dark" id="member1PreviewBox">
                     <strong>Member 1 (Team Lead):</strong> Uses the Student Name &amp; College Name entered at the top.
                 </div>
-                <div id="teamMembersList" class="row g-2" style="max-height:320px;overflow-y:auto;"></div>
+                <div id="teamMembersList" class="row g-2"></div>
             </div>
 
             <!-- Special Group Box for 8+ / 10+ -->
@@ -656,11 +693,17 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
 
             <!-- Topic Selection -->
             <div id="standardScheduleSection">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 mt-3">
-                    <div class="section-heading mb-0"><i class="fas fa-book-open text-primary"></i> 2. Select Topic &amp; Schedule <span class="text-danger">*</span></div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 mt-3">
+                    <div>
+                        <div class="section-heading mb-0">
+                            <i class="fas fa-book-open text-primary"></i> 2. Select Topic &amp; Schedule <span class="text-danger">*</span>
+                            <span id="topicOpenCountPill" class="badge bg-success-subtle text-success" style="font-size:0.72rem;"></span>
+                        </div>
+                        <div class="small text-secondary mt-1">All available topics are shown below — tap any open topic to select it.</div>
+                    </div>
                     <input type="search" id="topicSearch" class="form-control form-control-sm" style="max-width:250px;" placeholder="Search topic..." oninput="renderTopics()">
                 </div>
-                <div class="topic-grid mb-3" id="topicGrid"></div>
+                <div class="topic-grid mt-2 mb-3" id="topicGrid"></div>
 
                 <!-- Offline Batch Selection -->
                 <div id="offlineBatchSection" class="d-none mb-3">
@@ -993,12 +1036,31 @@ function selectMode(mode) {
 function renderTopics() {
     const q = (document.getElementById('topicSearch').value || '').trim().toLowerCase();
     const grid = document.getElementById('topicGrid');
+    const countPill = document.getElementById('topicOpenCountPill');
+    const isTopicOpenForMode = (t) => {
+        if (state.mode === 'online') {
+            return t.online_status === 'open' && Number(t.online_seats) > 0;
+        }
+        return (t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0)
+            || (t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0);
+    };
+
     const list = RTX_TOPICS.filter(t => {
         const enabled = state.mode === 'online' ? Number(t.online_enabled) === 1 : Number(t.offline_enabled) === 1;
         if (!enabled) return false;
         if (q && !String(t.topic_name).toLowerCase().includes(q)) return false;
         return true;
+    }).sort((a, b) => {
+        const aOpen = isTopicOpenForMode(a) ? 0 : 1;
+        const bOpen = isTopicOpenForMode(b) ? 0 : 1;
+        if (aOpen !== bOpen) return aOpen - bOpen;
+        return Number(a.sort_order || 100) - Number(b.sort_order || 100);
     });
+
+    const openTotal = list.filter(isTopicOpenForMode).length;
+    if (countPill) {
+        countPill.textContent = `${openTotal} Open`;
+    }
 
     if (list.length === 0) {
         grid.innerHTML = '<div class="text-secondary small p-3">No matching topics available in this mode.</div>';
@@ -1030,11 +1092,17 @@ function renderTopics() {
         return `
             <div class="topic-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
                  onclick="${disabled ? '' : `selectTopic(${Number(t.id)})`}">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                    <strong class="small">${esc(t.topic_name)}</strong>
-                    ${badgeHtml}
+                <span class="rtx-choice-radio">${selected ? '<i class="fas fa-check"></i>' : ''}</span>
+                <div class="topic-info-col">
+                    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                        <strong class="small text-dark">${esc(t.topic_name)}</strong>
+                        ${badgeHtml}
+                    </div>
+                    <div class="small text-secondary mt-1">
+                        <i class="far fa-calendar-alt me-1"></i> ${esc(dates)}
+                        ${selected ? ' <span class="text-primary fw-semibold ms-1">&bull; Selected</span>' : ''}
+                    </div>
                 </div>
-                <div class="small text-secondary"><i class="far fa-calendar-alt me-1"></i> ${esc(dates)}</div>
             </div>
         `;
     }).join('');
@@ -1227,11 +1295,14 @@ function renderPackages() {
         const total = Number(p.amount) * state.teamSize;
         return `
             <div class="pkg-item ${sel ? 'selected' : ''}" onclick="selectPackage(${Number(p.id)})">
-                <div>
-                    <div class="fw-semibold small">${esc(p.label)}</div>
-                    <div class="small text-secondary">₹${Number(p.amount)} per student &times; ${state.teamSize} = <strong>₹${total}</strong></div>
+                <div class="d-flex align-items-center gap-2 min-width-0">
+                    <span class="rtx-choice-radio">${sel ? '<i class="fas fa-check"></i>' : ''}</span>
+                    <div>
+                        <div class="fw-semibold small text-dark">${esc(p.label)}</div>
+                        <div class="small text-secondary">₹${Number(p.amount)} per student &times; ${state.teamSize} = <strong>₹${total}</strong></div>
+                    </div>
                 </div>
-                <span class="badge bg-primary fs-6">₹${total}</span>
+                <span class="badge bg-primary fs-6 flex-shrink-0">₹${total}</span>
             </div>
         `;
     }).join('');
