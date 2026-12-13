@@ -231,7 +231,10 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                 </p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a href="admin_events.php" class="btn-rtx-primary">
+                <a href="admin_internships_v2.php" class="btn-rtx-primary">
+                    <i class="fas fa-file-excel"></i> Internship Reg &amp; Excel Sync
+                </a>
+                <a href="admin_events.php" class="btn-rtx-light">
                     <i class="fas fa-plus-circle"></i> Post Event
                 </a>
                 <a href="admin_partners.php" class="btn-rtx-light">
@@ -315,15 +318,23 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                         Edit upcoming/open internship topics, approve student registrations, or download registration lists.
                     </p>
                     <div class="box-actions">
-                        <a href="intern/admin_internship.php" class="btn-rtx-primary">
-                            <i class="fas fa-edit"></i> Manage &amp; Edit Internships
+                        <a href="admin_internships_v2.php" class="btn-rtx-primary">
+                            <i class="fas fa-sliders-h"></i> 3-Page Form, Batches &amp; Excel Sync
                         </a>
+                        <div class="action-row-2">
+                            <a href="../internship_register.php" target="_blank" class="btn-rtx-light">
+                                <i class="fas fa-external-link-alt"></i> Open 3-Page Form
+                            </a>
+                            <a href="intern/admin_internship.php" class="btn-rtx-light">
+                                <i class="fas fa-edit"></i> Catalog Topics
+                            </a>
+                        </div>
                         <div class="action-row-2">
                             <a href="intern/view_internships.php" class="btn-rtx-light">
                                 <i class="fas fa-list"></i> Active List
                             </a>
                             <a href="intern/viewanddown.php" class="btn-rtx-light">
-                                <i class="fas fa-download"></i> Registrations
+                                <i class="fas fa-download"></i> Old CSV
                             </a>
                         </div>
                         <div class="action-row-2">

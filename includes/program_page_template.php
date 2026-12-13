@@ -874,6 +874,13 @@ $activeNav = $cfg['activeNav'] ?? '';
                 </div>
                 <h1><?php echo $cfg['heroTitleHtml']; ?></h1>
                 <p><?php echo htmlspecialchars($cfg['heroDesc']); ?></p>
+                <?php if (($cfg['activeNav'] ?? '') === 'all_internship.php'): ?>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                    <a href="internship_register.php?mode=online" class="btn btn-primary fw-bold px-3 py-2" style="border-radius:10px;background:#0ea5e9;border-color:#0ea5e9;">
+                        <i class="fas fa-laptop-code me-1"></i> Register Direct Online / Offline Internship (3-Step Form)
+                    </a>
+                </div>
+                <?php endif; ?>
                 <div class="filter-bar">
                     <button type="button" class="filter-btn active" data-filter="all">All Programs</button>
                     <button type="button" class="filter-btn" data-filter="open">Open Registrations</button>

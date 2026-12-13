@@ -1,0 +1,434 @@
+/**
+ * RETECHNOX INTERNSHIP REGISTRATION - GOOGLE APPS SCRIPT BACKEND
+ * Handles Google Sheets storage (Master + Topic-wise files + Online/Offline/Batch 1/Batch 2 tabs)
+ * and private Google Drive payment screenshot storage.
+ *
+ * SETUP INSTRUCTIONS:
+ * 1. Open https://script.google.com and create a New Project ("Retechnox Internship Sync").
+ * 2. Paste this entire file into Code.gs, replacing the existing content.
+ * 3. Copy the "GAS Secret Token" from your Website Admin -> Internship Management -> Settings,
+ *    and paste it into SECRET_TOKEN below.
+ * 4. Click Deploy -> New deployment -> Type: Web app
+ *    - Execute as: Me (your Google account)
+ *    - Who has access: Anyone
+ * 5. Authorize Drive & Sheets permissions, copy the Web App URL (.../exec),
+ *    and paste it into Website Admin -> Internship Management -> Settings.
+ */
+
+const SECRET_TOKEN = 'PASTE_YOUR_ADMIN_SECRET_HERE';
+const ROOT_FOLDER_NAME = 'Retechnox Internship Data';
+const MASTER_SHEET_NAME = 'Retechnox Master Registrations';
+const SCREENSHOT_FOLDER_NAME = 'Payment Screenshots';
+const TOPIC_SHEETS_FOLDER_NAME = 'Topic Wise Excel Sheets';
+
+const HEADERS = [
+  'Registration ID',
+  'Timestamp (IST)',
+  'Student Name',
+  'College Name',
+  'WhatsApp Number',
+  'Email Address',
+  'Semester',
+  'Branch',
+  'Mode',
+  'Topic',
+  'Selected Dates',
+  'Offline Batch',
+  'Package',
+  'Team Size',
+  'Fee Per Student (INR)',
+  'Total Payable (INR)',
+  'Transaction ID',
+  'Screenshot URL',
+  'Insta Rs.40 Discount',
+  'Referral Code',
+  'Comments',
+  'Group Enquiry Details',
+  'Status'
+];
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    if (!verifySecret(params.secret)) {
+      return jsonOut({ ok: false, error: 'Unauthorized: Secret token mismatch.' });
+    }
+
+    const action = params.action || 'ping';
+    if (action === 'ping') {
+      const ctx = ensureDriveContext();
+      return jsonOut({
+        ok: true,
+        message: 'Connected to Google Drive & Sheets successfully.',
+        masterSheetUrl: ctx.masterSs.getUrl(),
+        tabs: getTabGids(ctx.masterSs)
+      });
+    }
+
+    if (action === 'list') {
+      const ctx = ensureDriveContext();
+      const allSheet = ensureTab(ctx.masterSs, 'All Registrations', HEADERS);
+      const values = allSheet.getDataRange().getValues();
+      if (values.length <= 1) {
+        return jsonOut({ ok: true, rows: [], total: 0, masterSheetUrl: ctx.masterSs.getUrl(), tabs: getTabGids(ctx.masterSs) });
+      }
+
+      const modeFilter = String(params.mode || '').toLowerCase().trim();
+      const topicFilter = String(params.topic || '').toLowerCase().trim();
+      const batchFilter = String(params.batch || '').toLowerCase().trim();
+      const statusFilter = String(params.status || '').toLowerCase().trim();
+      const dateFilter = String(params.dates || '').toLowerCase().trim();
+      const search = String(params.search || '').toLowerCase().trim();
+
+      const results = [];
+      // Iterate newest first
+      for (let i = values.length - 1; i >= 1; i--) {
+        const r = values[i];
+        const rowObj = {
+          reg_id: String(r[0] || ''),
+          timestamp: String(r[1] || ''),
+          student_name: String(r[2] || ''),
+          college_name: String(r[3] || ''),
+          whatsapp_number: String(r[4] || ''),
+          email: String(r[5] || ''),
+          semester: String(r[6] || ''),
+          branch: String(r[7] || ''),
+          mode: String(r[8] || ''),
+          topic_name: String(r[9] || ''),
+          selected_dates: String(r[10] || ''),
+          offline_batch: String(r[11] || ''),
+          package_label: String(r[12] || ''),
+          team_size: String(r[13] || ''),
+          fee_per_student: String(r[14] || ''),
+          total_payable: String(r[15] || ''),
+          transaction_id: String(r[16] || ''),
+          screenshot_url: String(r[17] || ''),
+          insta_discount: String(r[18] || ''),
+          referral_code: String(r[19] || ''),
+          comments: String(r[20] || ''),
+          group_enquiry: String(r[21] || ''),
+          status: String(r[22] || 'Pending Verification')
+        };
+
+        if (modeFilter && rowObj.mode.toLowerCase() !== modeFilter) continue;
+        if (topicFilter && rowObj.topic_name.toLowerCase() !== topicFilter) continue;
+        if (batchFilter && rowObj.offline_batch.toLowerCase() !== batchFilter) continue;
+        if (statusFilter && rowObj.status.toLowerCase() !== statusFilter) continue;
+        if (dateFilter && rowObj.selected_dates.toLowerCase().indexOf(dateFilter) === -1) continue;
+        if (search) {
+          const hay = (rowObj.reg_id + ' ' + rowObj.student_name + ' ' + rowObj.whatsapp_number + ' ' + rowObj.email + ' ' + rowObj.transaction_id).toLowerCase();
+          if (hay.indexOf(search) === -1) continue;
+        }
+        results.push(rowObj);
+        if (results.length >= 250) break;
+      }
+
+      return jsonOut({
+        ok: true,
+        rows: results,
+        total: results.length,
+        masterSheetUrl: ctx.masterSs.getUrl(),
+        tabs: getTabGids(ctx.masterSs)
+      });
+    }
+
+    return jsonOut({ ok: false, error: 'Unsupported action: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+
+    if (!verifySecret(body.secret)) {
+      return jsonOut({ ok: false, error: 'Unauthorized: Secret token mismatch.' });
+    }
+
+    const action = body.action || 'submit_registration';
+    const ctx = ensureDriveContext();
+
+    if (action === 'update_status') {
+      const regId = String(body.reg_id || '').trim();
+      const newStatus = String(body.status || 'Verified').trim();
+      const topicName = String(body.topic_name || '').trim();
+      if (!regId) return jsonOut({ ok: false, error: 'Missing reg_id' });
+
+      const tabNames = ['All Registrations', 'Online', 'Offline', 'Batch 1', 'Batch 2'];
+      tabNames.forEach(function (name) {
+        const sh = ctx.masterSs.getSheetByName(name);
+        if (sh) updateStatusInSheet(sh, regId, newStatus);
+      });
+
+      if (topicName) {
+        const topicFile = findSpreadsheetByName(ctx.topicFolder, sanitizeFileName(topicName));
+        if (topicFile) {
+          const topicSs = SpreadsheetApp.openById(topicFile.getId());
+          updateStatusInSheet(topicSs.getSheets()[0], regId, newStatus);
+        }
+      }
+      return jsonOut({ ok: true, reg_id: regId, status: newStatus });
+    }
+
+    if (action === 'submit_registration') {
+      const reg = body.registration || {};
+      const regId = String(reg.reg_id || '').trim();
+      if (!regId) return jsonOut({ ok: false, error: 'Missing registration ID.' });
+
+      const allSheet = ensureTab(ctx.masterSs, 'All Registrations', HEADERS);
+      // Duplicate guard on Google Sheet side
+      if (hasRegId(allSheet, regId)) {
+        const topicSsInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General');
+        const gids = getTabGids(ctx.masterSs);
+        return jsonOut({
+          ok: true,
+          duplicate: true,
+          reg_id: regId,
+          topicSheetId: topicSsInfo.id,
+          topicSheetUrl: topicSsInfo.url,
+          masterSheetUrl: ctx.masterSs.getUrl(),
+          onlineGid: gids.onlineGid,
+          offlineGid: gids.offlineGid,
+          batch1Gid: gids.batch1Gid,
+          batch2Gid: gids.batch2Gid
+        });
+      }
+
+      // 1. Save Payment Screenshot privately in Google Drive (never on Render)
+      let screenshotUrl = '';
+      if (reg.screenshot_base64 && String(reg.screenshot_base64).indexOf('data:image/') === 0) {
+        screenshotUrl = saveScreenshotToDrive(ctx.screenshotFolder, regId, reg.student_name || 'Student', reg.screenshot_base64);
+      }
+
+      // 2. Build row array
+      const rowData = [
+        regId,
+        String(reg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss')),
+        String(reg.student_name || ''),
+        String(reg.college_name || ''),
+        String(reg.whatsapp_number || ''),
+        String(reg.email || ''),
+        String(reg.semester || ''),
+        String(reg.branch || ''),
+        String(reg.mode_label || reg.mode || ''),
+        String(reg.topic_name || ''),
+        String(reg.selected_dates || ''),
+        String(reg.offline_batch || 'N/A'),
+        String(reg.package_label || ''),
+        Number(reg.team_size || 1),
+        Number(reg.fee_per_student || 0),
+        Number(reg.total_payable || 0),
+        String(reg.transaction_id || ''),
+        screenshotUrl,
+        reg.insta_discount ? 'Yes (Rs.40)' : 'No',
+        String(reg.referral_code || ''),
+        String(reg.comments || ''),
+        String(reg.group_enquiry_summary || ''),
+        String(reg.status || 'Pending Verification')
+      ];
+
+      // 3. Append to Master Workbook tabs
+      allSheet.appendRow(rowData);
+
+      const modeLower = String(reg.mode || '').toLowerCase();
+      if (modeLower === 'online') {
+        ensureTab(ctx.masterSs, 'Online', HEADERS).appendRow(rowData);
+      } else if (modeLower === 'offline') {
+        ensureTab(ctx.masterSs, 'Offline', HEADERS).appendRow(rowData);
+        const batchLower = String(reg.offline_batch || '').toLowerCase();
+        if (batchLower === 'batch 1') {
+          ensureTab(ctx.masterSs, 'Batch 1', HEADERS).appendRow(rowData);
+        } else if (batchLower === 'batch 2') {
+          ensureTab(ctx.masterSs, 'Batch 2', HEADERS).appendRow(rowData);
+        }
+      }
+
+      if (reg.is_group_enquiry) {
+        ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS).appendRow(rowData);
+      }
+
+      // 4. Append to Dedicated Topic-Wise Google Sheet file in Topic Folder
+      const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General');
+      const topicSs = SpreadsheetApp.openById(topicInfo.id);
+      const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
+      // Remove default empty Sheet1 if present and we just added Registrations
+      const defaultSheet = topicSs.getSheetByName('Sheet1');
+      if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
+        topicSs.deleteSheet(defaultSheet);
+      }
+      topicSheet.appendRow(rowData);
+
+      SpreadsheetApp.flush();
+      const gids = getTabGids(ctx.masterSs);
+
+      return jsonOut({
+        ok: true,
+        reg_id: regId,
+        screenshotUrl: screenshotUrl,
+        topicSheetId: topicInfo.id,
+        topicSheetUrl: topicInfo.url,
+        masterSheetUrl: ctx.masterSs.getUrl(),
+        onlineGid: gids.onlineGid,
+        offlineGid: gids.offlineGid,
+        batch1Gid: gids.batch1Gid,
+        batch2Gid: gids.batch2Gid
+      });
+    }
+
+    return jsonOut({ ok: false, error: 'Unsupported action: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+function verifySecret(incoming) {
+  if (!SECRET_TOKEN || SECRET_TOKEN === 'PASTE_YOUR_ADMIN_SECRET_HERE') {
+    return true;
+  }
+  return String(incoming || '').trim() === SECRET_TOKEN;
+}
+
+function ensureDriveContext() {
+  const rootFolder = getOrCreateFolder(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
+  const screenshotFolder = getOrCreateFolder(rootFolder, SCREENSHOT_FOLDER_NAME);
+  const topicFolder = getOrCreateFolder(rootFolder, TOPIC_SHEETS_FOLDER_NAME);
+
+  let masterFile = findSpreadsheetByName(rootFolder, MASTER_SHEET_NAME);
+  let masterSs;
+  if (masterFile) {
+    masterSs = SpreadsheetApp.openById(masterFile.getId());
+  } else {
+    masterSs = SpreadsheetApp.create(MASTER_SHEET_NAME);
+    const createdFile = DriveApp.getFileById(masterSs.getId());
+    createdFile.moveTo(rootFolder);
+  }
+
+  ensureTab(masterSs, 'All Registrations', HEADERS);
+  ensureTab(masterSs, 'Online', HEADERS);
+  ensureTab(masterSs, 'Offline', HEADERS);
+  ensureTab(masterSs, 'Batch 1', HEADERS);
+  ensureTab(masterSs, 'Batch 2', HEADERS);
+  ensureTab(masterSs, 'Group Enquiries', HEADERS);
+
+  const def = masterSs.getSheetByName('Sheet1');
+  if (def && masterSs.getSheets().length > 1 && def.getLastRow() === 0) {
+    masterSs.deleteSheet(def);
+  }
+
+  return {
+    rootFolder: rootFolder,
+    screenshotFolder: screenshotFolder,
+    topicFolder: topicFolder,
+    masterSs: masterSs
+  };
+}
+
+function getOrCreateFolder(parentFolder, name) {
+  const it = parentFolder.getFoldersByName(name);
+  if (it.hasNext()) return it.next();
+  return parentFolder.createFolder(name);
+}
+
+function findSpreadsheetByName(folder, name) {
+  const it = folder.getFilesByName(name);
+  while (it.hasNext()) {
+    const f = it.next();
+    if (f.getMimeType() === MimeType.GOOGLE_SHEETS) {
+      return f;
+    }
+  }
+  return null;
+}
+
+function sanitizeFileName(name) {
+  return String(name || 'Topic').replace(/[\\/:*?"<>|]/g, '-').trim().substring(0, 120);
+}
+
+function ensureTopicSpreadsheet(topicFolder, topicName) {
+  const cleanName = sanitizeFileName(topicName);
+  const existing = findSpreadsheetByName(topicFolder, cleanName);
+  if (existing) {
+    return { id: existing.getId(), url: existing.getUrl() };
+  }
+  const ss = SpreadsheetApp.create(cleanName);
+  const file = DriveApp.getFileById(ss.getId());
+  file.moveTo(topicFolder);
+  ensureTab(ss, 'Registrations', HEADERS);
+  return { id: ss.getId(), url: ss.getUrl() };
+}
+
+function ensureTab(ss, tabName, headers) {
+  let sh = ss.getSheetByName(tabName);
+  if (!sh) {
+    sh = ss.insertSheet(tabName);
+  }
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(headers);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e0f2fe');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function getTabGids(masterSs) {
+  const map = {};
+  const pairs = [
+    ['Online', 'onlineGid'],
+    ['Offline', 'offlineGid'],
+    ['Batch 1', 'batch1Gid'],
+    ['Batch 2', 'batch2Gid']
+  ];
+  pairs.forEach(function (p) {
+    const sh = masterSs.getSheetByName(p[0]);
+    map[p[1]] = sh ? String(sh.getSheetId()) : '';
+  });
+  return map;
+}
+
+function saveScreenshotToDrive(folder, regId, studentName, dataUri) {
+  const match = String(dataUri).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return '';
+  const mime = match[1];
+  const ext = mime.indexOf('png') !== -1 ? 'png' : 'jpg';
+  const bytes = Utilities.base64Decode(match[2]);
+  const safeName = regId + ' - ' + sanitizeFileName(studentName) + '.' + ext;
+  const blob = Utilities.newBlob(bytes, mime, safeName);
+  const file = folder.createFile(blob);
+  // Stored privately inside your Google Drive; accessible via file.getUrl() when logged into your admin Google account
+  return file.getUrl();
+}
+
+function hasRegId(sheet, regId) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return false;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]).trim() === regId) return true;
+  }
+  return false;
+}
+
+function updateStatusInSheet(sheet, regId, newStatus) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return false;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  const statusCol = HEADERS.length;
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]).trim() === regId) {
+      sheet.getRange(i + 2, statusCol).setValue(newStatus);
+      return true;
+    }
+  }
+  return false;
+}
