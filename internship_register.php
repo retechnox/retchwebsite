@@ -373,6 +373,30 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             0% { transform: translateX(-110%); }
             100% { transform: translateX(240%); }
         }
+        #rtxExitModal {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(12, 29, 51, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #rtxExitModal.active {
+            display: flex;
+        }
+        .rtx-exit-box {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 430px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(12, 29, 51, 0.25);
+            border: 1px solid #dbe7f3;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -738,6 +762,28 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
     <div id="rtxSubmitLoaderTitle" class="fw-bold fs-5 text-dark">Submitting Registration...</div>
     <div id="rtxSubmitLoaderSub" class="small text-secondary mt-1">Securing your seat &amp; generating Registration ID</div>
     <div class="rtx-submit-bar-wrap"><div class="rtx-submit-bar"></div></div>
+</div>
+
+<!-- Confirmation Modal on Browser Back / Page Exit During Registration -->
+<div id="rtxExitModal" role="dialog" aria-modal="true" aria-labelledby="rtxExitTitle">
+    <div class="rtx-exit-box">
+        <div class="mb-2" style="font-size:2.4rem;color:#f59e0b;"><i class="fas fa-exclamation-triangle"></i></div>
+        <h5 id="rtxExitTitle" class="fw-bold text-dark mb-2">Leave Registration Process?</h5>
+        <p class="small text-secondary mb-4">
+            You are currently registering for the internship. If you exit now, your entered details and progress will not be saved.
+        </p>
+        <div class="d-grid gap-2">
+            <button type="button" class="btn btn-primary fw-bold" onclick="stayInRegistration()">
+                Stay &amp; Continue Registration
+            </button>
+            <button type="button" id="rtxPrevStepBtn" class="btn btn-outline-primary fw-semibold d-none" onclick="goBackOneStepFromModal()">
+                Go Back to Previous Step
+            </button>
+            <button type="button" class="btn btn-outline-danger fw-semibold" onclick="confirmExitRegistration()">
+                Yes, Exit Registration
+            </button>
+        </div>
+    </div>
 </div>
 
 <?php include __DIR__ . '/includes/site_footer.php'; ?>
@@ -1210,6 +1256,8 @@ async function submitGroupEnquiry() {
 }
 
 function showSuccessScreen(data) {
+    state.submitted = true;
+    state.allowExit = true;
     [1, 2, 3].forEach(n => {
         document.getElementById('step-' + n).classList.add('d-none');
         document.getElementById('pill-' + n).classList.remove('active');
@@ -1235,6 +1283,86 @@ function showSuccessScreen(data) {
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+// Back / Exit confirmation guard while registration is in progress
+state.submitted = false;
+state.allowExit = false;
+let pendingExitUrl = '';
+
+function isRegDirty() {
+    if (state.step > 1 || state.topicId !== null || state.screenshotBase64 !== '') return true;
+    const checkIds = ['student_name', 'college_name', 'whatsapp_number', 'email', 'semester', 'branch', 'transaction_id'];
+    return checkIds.some(id => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '';
+    });
+}
+
+function openExitConfirm(url) {
+    pendingExitUrl = url || '';
+    const prevBtn = document.getElementById('rtxPrevStepBtn');
+    if (prevBtn) {
+        if (state.step > 1) {
+            prevBtn.textContent = 'Go Back to Step ' + (state.step - 1);
+            prevBtn.classList.remove('d-none');
+        } else {
+            prevBtn.classList.add('d-none');
+        }
+    }
+    const m = document.getElementById('rtxExitModal');
+    if (m) m.classList.add('active');
+}
+
+function stayInRegistration() {
+    pendingExitUrl = '';
+    const m = document.getElementById('rtxExitModal');
+    if (m) m.classList.remove('active');
+}
+
+function goBackOneStepFromModal() {
+    stayInRegistration();
+    if (state.step > 1) {
+        goToStep(state.step - 1);
+    }
+}
+
+function confirmExitRegistration() {
+    state.allowExit = true;
+    const m = document.getElementById('rtxExitModal');
+    if (m) m.classList.remove('active');
+    if (pendingExitUrl) {
+        window.location.href = pendingExitUrl;
+    } else if (window.history.length > 2) {
+        window.history.go(-2);
+    } else {
+        window.location.href = 'upcoming_events.php';
+    }
+}
+
+if (window.history && window.history.pushState) {
+    window.history.pushState({ rtxRegGuard: true }, '', window.location.href);
+    window.addEventListener('popstate', function () {
+        if (state.submitted || state.allowExit) return;
+        window.history.pushState({ rtxRegGuard: true }, '', window.location.href);
+        openExitConfirm('');
+    });
+}
+
+document.addEventListener('click', function (e) {
+    if (state.submitted || state.allowExit) return;
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (!href || href.startsWith('#') || a.target === '_blank' || href.startsWith('javascript:')) return;
+    e.preventDefault();
+    openExitConfirm(a.href);
+});
+
+window.addEventListener('beforeunload', function (e) {
+    if (state.submitted || state.allowExit || !isRegDirty()) return;
+    e.preventDefault();
+    e.returnValue = '';
+});
 
 // Initialize
 selectMode(state.mode);
