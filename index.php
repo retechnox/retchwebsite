@@ -3502,10 +3502,10 @@ function getHomePdo(): PDO
         <div class="rtx-nav-links">
             <a href="index.php">Home</a>
             <a href="about.php">About Us</a>
+            <a href="upcoming_events.php">Upcoming Dates <span class="nav-badge-new">Live</span></a>
             <a href="all_internship.php">Internship</a>
             <a href="all_work.php">Workshops &amp; Events</a>
             <a href="all_tut.php">Tuitions</a>
-            <a href="upcoming_events.php">Upcoming Dates <span class="nav-badge-new">Live</span></a>
             <button type="button" class="nav-cta" onclick="openRtxSocialModal()" aria-label="Official Social Media &amp; Connect">
                 <i class="fas fa-share-alt"></i> Social Media
             </button>

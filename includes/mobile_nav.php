@@ -258,17 +258,6 @@
 
             <div class="mobile-nav-section-label">Explore Retechnox</div>
             <div class="mobile-nav-grid">
-                <a href="upcoming_events.php" class="mobile-nav-box mobile-nav-box--highlight">
-                    <div class="mobile-nav-box-left">
-                        <div class="mobile-nav-box-icon"><i class="far fa-calendar-check"></i></div>
-                        <div class="mobile-nav-box-info">
-                            <strong>Upcoming Event Dates</strong>
-                            <span>Posters, countdowns &amp; open seats</span>
-                        </div>
-                    </div>
-                    <span class="mobile-live-pill">Live</span>
-                </a>
-
                 <a href="index.php" class="mobile-nav-box" onclick="closeNav()">
                     <div class="mobile-nav-box-icon"><i class="fas fa-home"></i></div>
                     <div class="mobile-nav-box-info">
@@ -283,6 +272,17 @@
                         <strong>About Us</strong>
                         <span>Story, ISO &amp; MSME</span>
                     </div>
+                </a>
+
+                <a href="upcoming_events.php" class="mobile-nav-box mobile-nav-box--highlight">
+                    <div class="mobile-nav-box-left">
+                        <div class="mobile-nav-box-icon"><i class="far fa-calendar-check"></i></div>
+                        <div class="mobile-nav-box-info">
+                            <strong>Upcoming Event Dates</strong>
+                            <span>Posters, countdowns &amp; open seats</span>
+                        </div>
+                    </div>
+                    <span class="mobile-live-pill">Live</span>
                 </a>
 
                 <a href="all_internship.php" class="mobile-nav-box">
