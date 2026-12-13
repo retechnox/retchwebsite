@@ -1,28 +1,17 @@
 <?php
 require_once __DIR__ . '/includes/reg_system.php';
-$pdo = include __DIR__ . '/db.php';
-rtxRegEnsureSchema($pdo);
-$settings = rtxRegGetSettings($pdo);
-
-$topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-$packages = $pdo->query("SELECT * FROM reg_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+$bundle = rtxRegGetPublicData();
+$topics = $bundle['topics'];
+$packages = $bundle['packages'];
+$settings = $bundle['settings'];
 
 $initialMode = strtolower(trim((string)($_GET['mode'] ?? 'online')));
 if (!in_array($initialMode, ['online', 'offline'], true)) {
     $initialMode = 'online';
 }
 $preselectTopic = trim((string)($_GET['topic'] ?? ''));
-$linkedEvent = null;
 $eventIdParam = (int)($_GET['event_id'] ?? 0);
-if ($eventIdParam > 0) {
-    try {
-        $evStmt = $pdo->prepare("SELECT id, title, category, event_datetime, venue_mode FROM upcoming_events WHERE id = ? LIMIT 1");
-        $evStmt->execute([$eventIdParam]);
-        $linkedEvent = $evStmt->fetch(PDO::FETCH_ASSOC) ?: null;
-    } catch (Throwable $e) {
-        $linkedEvent = null;
-    }
-}
+$linkedEvent = rtxRegGetEventSummary($eventIdParam);
 $qrSrc = rtxRegGetQrSrc($settings, '');
 $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsapp'] ?? '916238795437'));
 ?>
@@ -44,8 +33,12 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
     <style>
         :root {
             --rtx-black: #050a14;
@@ -1008,7 +1001,7 @@ function handleScreenshotSelect(e) {
     reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-            const maxDim = 1000;
+            const maxDim = 800;
             let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
                 const ratio = Math.min(maxDim / w, maxDim / h);
@@ -1019,7 +1012,7 @@ function handleScreenshotSelect(e) {
             canvas.width = w;
             canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            state.screenshotBase64 = canvas.toDataURL('image/jpeg', 0.8);
+            state.screenshotBase64 = canvas.toDataURL('image/jpeg', 0.72);
             const prev = document.getElementById('screenshot_preview');
             prev.src = state.screenshotBase64;
             prev.style.display = 'block';
@@ -1173,6 +1166,6 @@ if (preName) {
     if (match) selectTopic(match.id);
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
 </body>
 </html>

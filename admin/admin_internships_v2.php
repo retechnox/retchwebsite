@@ -174,6 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $flashSuccess = 'Group enquiry status updated.';
             $tab = 'enquiries';
         }
+        rtxCacheInvalidate('reg_public_bundle');
     } catch (Throwable $e) {
         $flashError = $e->getMessage();
     }

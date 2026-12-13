@@ -6,11 +6,16 @@
  */
 
 date_default_timezone_set('Asia/Kolkata');
+require_once __DIR__ . '/data_cache.php';
 
-function rtxRegEnsureSchema(PDO $pdo): void
+function rtxRegEnsureSchema(PDO $pdo, bool $force = false): void
 {
     static $initialized = false;
-    if ($initialized) {
+    if ($initialized && !$force) {
+        return;
+    }
+    if (!$force && rtxCacheGet('reg_schema_ready', 86400) !== null) {
+        $initialized = true;
         return;
     }
 
@@ -182,7 +187,84 @@ function rtxRegEnsureSchema(PDO $pdo): void
         $setIns->execute([$k, $v]);
     }
 
+    rtxCacheSet('reg_schema_ready', ['ok' => 1]);
     $initialized = true;
+}
+
+/**
+ * Returns cached topics, fee packages, and public settings without hitting MySQL on warm loads.
+ */
+function rtxRegGetPublicData(?PDO $existingPdo = null): array
+{
+    $cached = rtxCacheGet('reg_public_bundle', 120);
+    if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings'])) {
+        return $cached;
+    }
+
+    $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
+    rtxRegEnsureSchema($pdo);
+    $topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $packages = $pdo->query("SELECT * FROM reg_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $allSettings = rtxRegGetSettings($pdo);
+    unset($allSettings['gas_secret'], $allSettings['gas_web_app_url']);
+
+    $bundle = [
+        'topics' => $topics,
+        'packages' => $packages,
+        'settings' => $allSettings,
+    ];
+    rtxCacheSet('reg_public_bundle', $bundle);
+    return $bundle;
+}
+
+function rtxRegGetEventSummary(int $eventId, ?PDO $existingPdo = null): ?array
+{
+    if ($eventId <= 0) {
+        return null;
+    }
+    $cachedEvents = rtxCacheGet('upcoming_events', 120);
+    if (is_array($cachedEvents)) {
+        foreach ($cachedEvents as $ev) {
+            if ((int)($ev['id'] ?? 0) === $eventId) {
+                return [
+                    'id' => (int)$ev['id'],
+                    'title' => (string)($ev['title'] ?? ''),
+                    'category' => (string)($ev['category'] ?? ''),
+                    'event_datetime' => (string)($ev['event_datetime'] ?? ''),
+                    'venue_mode' => (string)($ev['venue_mode'] ?? ''),
+                ];
+            }
+        }
+    }
+    try {
+        $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
+        $stmt = $pdo->prepare("SELECT id, title, category, event_datetime, venue_mode FROM upcoming_events WHERE id = ? LIMIT 1");
+        $stmt->execute([$eventId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function rtxRegSpawnBackgroundSync(int $queueId): bool
+{
+    if ($queueId <= 0 || !function_exists('exec')) {
+        return false;
+    }
+    $worker = __DIR__ . '/../sync_worker.php';
+    if (!is_file($worker)) {
+        return false;
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        $phpBin = is_executable('/usr/local/bin/php') ? '/usr/local/bin/php' : 'php';
+        $cmd = $phpBin . ' ' . escapeshellarg($worker) . ' ' . $queueId . ' > /dev/null 2>&1 & echo 1';
+        $out = [];
+        $code = 1;
+        @exec($cmd, $out, $code);
+        return ($code === 0 && !empty($out));
+    }
+    return false;
 }
 
 function rtxRegGetSettings(PDO $pdo): array

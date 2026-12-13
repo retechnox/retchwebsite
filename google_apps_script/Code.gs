@@ -300,30 +300,49 @@ function verifySecret(incoming) {
 }
 
 function ensureDriveContext() {
-  const rootFolder = getOrCreateFolder(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
-  const screenshotFolder = getOrCreateFolder(rootFolder, SCREENSHOT_FOLDER_NAME);
-  const topicFolder = getOrCreateFolder(rootFolder, TOPIC_SHEETS_FOLDER_NAME);
-
-  let masterFile = findSpreadsheetByName(rootFolder, MASTER_SHEET_NAME);
-  let masterSs;
-  if (masterFile) {
-    masterSs = SpreadsheetApp.openById(masterFile.getId());
-  } else {
-    masterSs = SpreadsheetApp.create(MASTER_SHEET_NAME);
-    const createdFile = DriveApp.getFileById(masterSs.getId());
-    createdFile.moveTo(rootFolder);
+  const props = PropertiesService.getScriptProperties();
+  let rootFolder = getFolderByIdSafe(props.getProperty('ROOT_FOLDER_ID'));
+  if (!rootFolder) {
+    rootFolder = getOrCreateFolder(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
+    props.setProperty('ROOT_FOLDER_ID', rootFolder.getId());
   }
 
-  ensureTab(masterSs, 'All Registrations', HEADERS);
-  ensureTab(masterSs, 'Online', HEADERS);
-  ensureTab(masterSs, 'Offline', HEADERS);
-  ensureTab(masterSs, 'Batch 1', HEADERS);
-  ensureTab(masterSs, 'Batch 2', HEADERS);
-  ensureTab(masterSs, 'Group Enquiries', HEADERS);
+  let screenshotFolder = getFolderByIdSafe(props.getProperty('SCREENSHOT_FOLDER_ID'));
+  if (!screenshotFolder) {
+    screenshotFolder = getOrCreateFolder(rootFolder, SCREENSHOT_FOLDER_NAME);
+    props.setProperty('SCREENSHOT_FOLDER_ID', screenshotFolder.getId());
+  }
 
-  const def = masterSs.getSheetByName('Sheet1');
-  if (def && masterSs.getSheets().length > 1 && def.getLastRow() === 0) {
-    masterSs.deleteSheet(def);
+  let topicFolder = getFolderByIdSafe(props.getProperty('TOPIC_FOLDER_ID'));
+  if (!topicFolder) {
+    topicFolder = getOrCreateFolder(rootFolder, TOPIC_SHEETS_FOLDER_NAME);
+    props.setProperty('TOPIC_FOLDER_ID', topicFolder.getId());
+  }
+
+  let masterSs = null;
+  const cachedMasterId = props.getProperty('MASTER_SHEET_ID');
+  if (cachedMasterId) {
+    try { masterSs = SpreadsheetApp.openById(cachedMasterId); } catch (ignore) { masterSs = null; }
+  }
+  if (!masterSs) {
+    const masterFile = findSpreadsheetByName(rootFolder, MASTER_SHEET_NAME);
+    if (masterFile) {
+      masterSs = SpreadsheetApp.openById(masterFile.getId());
+    } else {
+      masterSs = SpreadsheetApp.create(MASTER_SHEET_NAME);
+      DriveApp.getFileById(masterSs.getId()).moveTo(rootFolder);
+    }
+    props.setProperty('MASTER_SHEET_ID', masterSs.getId());
+    ensureTab(masterSs, 'All Registrations', HEADERS);
+    ensureTab(masterSs, 'Online', HEADERS);
+    ensureTab(masterSs, 'Offline', HEADERS);
+    ensureTab(masterSs, 'Batch 1', HEADERS);
+    ensureTab(masterSs, 'Batch 2', HEADERS);
+    ensureTab(masterSs, 'Group Enquiries', HEADERS);
+    const def = masterSs.getSheetByName('Sheet1');
+    if (def && masterSs.getSheets().length > 1 && def.getLastRow() === 0) {
+      masterSs.deleteSheet(def);
+    }
   }
 
   return {
@@ -332,6 +351,15 @@ function ensureDriveContext() {
     topicFolder: topicFolder,
     masterSs: masterSs
   };
+}
+
+function getFolderByIdSafe(id) {
+  if (!id) return null;
+  try {
+    const f = DriveApp.getFolderById(id);
+    if (!f.isTrashed()) return f;
+  } catch (ignore) {}
+  return null;
 }
 
 function getOrCreateFolder(parentFolder, name) {
@@ -357,14 +385,27 @@ function sanitizeFileName(name) {
 
 function ensureTopicSpreadsheet(topicFolder, topicName) {
   const cleanName = sanitizeFileName(topicName);
+  const props = PropertiesService.getScriptProperties();
+  const propKey = 'TOPIC_ID_' + cleanName;
+  const cachedId = props.getProperty(propKey);
+  if (cachedId) {
+    try {
+      const f = DriveApp.getFileById(cachedId);
+      if (!f.isTrashed()) {
+        return { id: cachedId, url: 'https://docs.google.com/spreadsheets/d/' + cachedId + '/edit' };
+      }
+    } catch (ignore) {}
+  }
   const existing = findSpreadsheetByName(topicFolder, cleanName);
   if (existing) {
+    props.setProperty(propKey, existing.getId());
     return { id: existing.getId(), url: existing.getUrl() };
   }
   const ss = SpreadsheetApp.create(cleanName);
   const file = DriveApp.getFileById(ss.getId());
   file.moveTo(topicFolder);
   ensureTab(ss, 'Registrations', HEADERS);
+  props.setProperty(propKey, ss.getId());
   return { id: ss.getId(), url: ss.getUrl() };
 }
 

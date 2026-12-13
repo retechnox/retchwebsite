@@ -297,18 +297,28 @@ try {
 
     $pdo->commit();
 
-    // Immediately sync to Google Sheets + Drive, and delete temp queue record on success
-    $syncResult = rtxRegSyncQueueRow($pdo, [
-        'id' => $queueId,
-        'reg_id' => $regId,
-        'payload_json' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-    ]);
+    // Immediately refresh cached seat counts & spawn background Drive/Sheets sync
+    rtxCacheInvalidate('reg_public_bundle');
+    $spawnedBg = rtxRegSpawnBackgroundSync($queueId);
+    $syncedNow = false;
+    $syncNote = 'Registration confirmed! Syncing permanently to your topic Excel sheet...';
+    if (!$spawnedBg) {
+        $syncResult = rtxRegSyncQueueRow($pdo, [
+            'id' => $queueId,
+            'reg_id' => $regId,
+            'payload_json' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+        $syncedNow = !empty($syncResult['ok']);
+        $syncNote = $syncedNow
+            ? 'Saved permanently to Google Drive & Sheet'
+            : 'Saved safely in temporary retry queue (will sync automatically)';
+    }
 
     echo json_encode([
         'ok' => true,
         'reg_id' => $regId,
-        'synced' => !empty($syncResult['ok']),
-        'sync_note' => !empty($syncResult['ok']) ? 'Saved permanently to Google Drive & Sheet' : 'Saved safely in temporary retry queue (will sync automatically)',
+        'synced' => $syncedNow || $spawnedBg,
+        'sync_note' => $syncNote,
         'student_name' => $studentName,
         'mode' => ucfirst($mode),
         'topic_name' => $topicDisplayName,
