@@ -988,7 +988,10 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             <?php else: ?>
                 <div class="row g-4" id="eventsGrid">
-                    <?php $usedEventSlugs = []; ?>
+                    <?php
+                        $usedEventSlugs = [];
+                        $usedLegacySlugs = [];
+                    ?>
                     <?php foreach ($events as $ev): ?>
                         <?php
                             $eventId = (int)$ev['id'];
@@ -1022,11 +1025,20 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             $regUrl = !empty($ev['register_link']) ? $ev['register_link'] : $defaultWa;
                             $evPlans = decodeEventPlans($ev['payment_plans'] ?? null);
 
-                            $modeSlug = trim(strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($ev['venue_mode'] ?: 'EVENT'))), '-');
+                            $rawModeSlug = trim(strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($ev['venue_mode'] ?: 'EVENT'))), '-');
+                            $modeParts = array_values(array_filter(
+                                explode('-', $rawModeSlug),
+                                static fn(string $part): bool => $part !== '' && $part !== 'ONLINE'
+                            ));
+                            $modeSlug = implode('-', $modeParts);
                             $dateSlug = strtoupper(date('MY', $evTs));
-                            $baseSlug = ($modeSlug !== '' ? $modeSlug : 'EVENT') . '-' . $dateSlug;
+                            $baseSlug = $modeSlug !== '' ? ($modeSlug . '-' . $dateSlug) : $dateSlug;
                             $usedEventSlugs[$baseSlug] = ($usedEventSlugs[$baseSlug] ?? 0) + 1;
                             $eventAnchor = $usedEventSlugs[$baseSlug] > 1 ? ($baseSlug . '-' . $usedEventSlugs[$baseSlug]) : $baseSlug;
+
+                            $legacyBaseSlug = ($rawModeSlug !== '' ? $rawModeSlug : 'EVENT') . '-' . $dateSlug;
+                            $usedLegacySlugs[$legacyBaseSlug] = ($usedLegacySlugs[$legacyBaseSlug] ?? 0) + 1;
+                            $legacyAnchor = $usedLegacySlugs[$legacyBaseSlug] > 1 ? ($legacyBaseSlug . '-' . $usedLegacySlugs[$legacyBaseSlug]) : $legacyBaseSlug;
 
                             $eventPayload = [
                                 'id' => $eventId,
@@ -1049,7 +1061,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             ];
                             $payloadJson = htmlspecialchars(json_encode($eventPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
                         ?>
-                        <div class="col-12 col-md-6 col-lg-4 event-item" id="<?php echo htmlspecialchars($eventAnchor); ?>" data-legacy-id="event-<?php echo $eventId; ?>" data-category="<?php echo htmlspecialchars($ev['category']); ?>">
+                        <div class="col-12 col-md-6 col-lg-4 event-item" id="<?php echo htmlspecialchars($eventAnchor); ?>" data-legacy-id="event-<?php echo $eventId; ?>"<?php if ($legacyAnchor !== $eventAnchor): ?> data-alt-id="<?php echo htmlspecialchars($legacyAnchor); ?>"<?php endif; ?> data-category="<?php echo htmlspecialchars($ev['category']); ?>">
                             <article class="event-card">
                                 <div class="event-card-top">
                                     <span class="event-badge-cat"><?php echo htmlspecialchars($ev['category']); ?></span>
@@ -1434,11 +1446,14 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
             modal.show();
         }
 
-        // Support scrolling to both new readable hashes (#ONLINE-DEC2026) and legacy (#event-1)
+        // Support scrolling to readable hashes (#OFFLINE-DEC2026), previous mode hashes, and legacy (#event-1)
         window.addEventListener('DOMContentLoaded', () => {
             const hash = window.location.hash ? window.location.hash.slice(1) : '';
             if (!hash) return;
-            const target = document.getElementById(hash) || document.querySelector(`[data-legacy-id="${CSS.escape(hash)}"]`);
+            const escapedHash = CSS.escape(hash);
+            const target = document.getElementById(hash)
+                || document.querySelector(`[data-legacy-id="${escapedHash}"]`)
+                || document.querySelector(`[data-alt-id="${escapedHash}"]`);
             if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
