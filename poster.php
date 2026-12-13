@@ -14,7 +14,8 @@ if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner'], true)) {
 }
 
 $acceptWebp = strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'image/webp') !== false && function_exists('imagewebp');
-$modeKey = $isThumb ? ($acceptWebp ? 'thumb_webp' : 'thumb_jpg') : 'full';
+$isTrimPartner = ($type === 'partner') && isset($_GET['trim']);
+$modeKey = $isThumb ? ($acceptWebp ? 'thumb_webp' : 'thumb_jpg') : ($isTrimPartner ? 'partner_trim_v2' : 'full');
 
 $cacheDir = sys_get_temp_dir() . '/rtx_poster_cache';
 $cacheBase = $cacheDir . '/' . $type . '_' . $id . '_' . ($ver !== '' ? $ver : '0') . '_' . $modeKey;
@@ -93,6 +94,37 @@ $binary = base64_decode($matches[2], true);
 if ($binary === false || $binary === '') {
     http_response_code(404);
     exit;
+}
+
+// Auto-trim outer whitespace/transparent padding on partner logos so all logos scale to the same visual size
+if ($type === 'partner' && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
+    require_once __DIR__ . '/includes/logo_trim.php';
+    $img = @imagecreatefromstring($binary);
+    if ($img !== false) {
+        $trimmed = trimLogoGdResource($img);
+        if ($trimmed !== false) {
+            ob_start();
+            $outMime = $mime;
+            if ($mime === 'image/png' && function_exists('imagepng')) {
+                imagealphablending($trimmed, false);
+                imagesavealpha($trimmed, true);
+                imagepng($trimmed, null, 6);
+                $outMime = 'image/png';
+            } elseif ($mime === 'image/webp' && function_exists('imagewebp')) {
+                imagewebp($trimmed, null, 88);
+                $outMime = 'image/webp';
+            } elseif (function_exists('imagejpeg')) {
+                imagejpeg($trimmed, null, 88);
+                $outMime = 'image/jpeg';
+            }
+            $trimmedBytes = ob_get_clean();
+            imagedestroy($trimmed);
+            if ($trimmedBytes !== false && strlen($trimmedBytes) > 0) {
+                $binary = $trimmedBytes;
+                $mime = $outMime;
+            }
+        }
+    }
 }
 
 // Optimize card thumbnails for fast mobile loading (max 760px width, WebP/JPEG 80)

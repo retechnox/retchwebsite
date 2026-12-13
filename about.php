@@ -1527,13 +1527,11 @@ include __DIR__ . '/includes/site_header.php';
                         </div>
                     <?php endforeach; ?>
                 </div>
-
-                <div class="associated-band">
-                    <h4>Associated Institute</h4>
-                    <img src="img/ktupori.png" alt="Associated Institute Logo" loading="lazy">
-                </div>
             </div>
         </section>
+
+        <!-- 2-Side Scrolling Logos: Associated Institutes & Events (Left) | Certified & Registered (Right) -->
+        <?php include __DIR__ . '/includes/partners_showcase.php'; ?>
     </main>
 
 <?php include __DIR__ . '/includes/site_footer.php'; ?>

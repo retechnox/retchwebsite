@@ -9,6 +9,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 
 $pdo = include 'db.php';
 require_once dirname(__DIR__) . '/includes/data_cache.php';
+require_once dirname(__DIR__) . '/includes/logo_trim.php';
 
 // Ensure partner_logos table exists and seed default institute logo once on creation
 $tableExists = $pdo->query("SHOW TABLES LIKE 'partner_logos'")->fetchColumn();
@@ -70,6 +71,7 @@ function processPartnerLogo(string $tmpPath, string $origName, string &$errorMsg
     }
 
     if ($srcImg) {
+        $srcImg = trimLogoGdResource($srcImg);
         $origW = imagesx($srcImg);
         $origH = imagesy($srcImg);
         $maxDim = 480;
