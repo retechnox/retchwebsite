@@ -558,6 +558,9 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
                                     <span class="badge bg-primary"><?php echo htmlspecialchars($r['mode']); ?></span>
                                     <div class="fw-semibold small mt-1"><?php echo htmlspecialchars($r['topic_name']); ?></div>
                                     <div class="small text-secondary"><?php echo htmlspecialchars($r['selected_dates']); ?> | <?php echo htmlspecialchars($r['offline_batch']); ?> | Team: <?php echo htmlspecialchars($r['team_size']); ?></div>
+                                    <?php if (!empty($r['team_members_details']) && (int)$r['team_size'] >= 2): ?>
+                                        <div class="small text-muted mt-1"><strong>Members:</strong> <?php echo htmlspecialchars($r['team_members_details']); ?></div>
+                                    <?php endif; ?>
                                 </td>
                                 <td>
                                     <div class="fw-bold">₹<?php echo htmlspecialchars($r['total_payable']); ?></div>
@@ -609,6 +612,9 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
                             <td>
                                 <div class="fw-semibold"><?php echo htmlspecialchars($eq['preferred_topic']); ?></div>
                                 <div class="small text-secondary"><?php echo htmlspecialchars($eq['preferred_dates']); ?> &bull; <?php echo htmlspecialchars($eq['batch_type']); ?></div>
+                                <?php if (!empty($eq['notes'])): ?>
+                                    <div class="small text-muted mt-1"><?php echo nl2br(htmlspecialchars($eq['notes'])); ?></div>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <form method="POST" class="d-flex gap-1">

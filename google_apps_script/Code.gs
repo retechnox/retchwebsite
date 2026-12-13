@@ -44,7 +44,8 @@ const HEADERS = [
   'Referral Code',
   'Comments',
   'Group Enquiry Details',
-  'Status'
+  'Status',
+  'Team Members (Names & Colleges for Certificate & Class Access)'
 ];
 
 function jsonOut(obj) {
@@ -113,7 +114,8 @@ function doGet(e) {
           referral_code: String(r[19] || ''),
           comments: String(r[20] || ''),
           group_enquiry: String(r[21] || ''),
-          status: String(r[22] || 'Pending Verification')
+          status: String(r[22] || 'Pending Verification'),
+          team_members_details: String(r[23] || '')
         };
 
         if (modeFilter && rowObj.mode.toLowerCase() !== modeFilter) continue;
@@ -233,7 +235,8 @@ function doPost(e) {
         String(reg.referral_code || ''),
         String(reg.comments || ''),
         String(reg.group_enquiry_summary || ''),
-        String(reg.status || 'Pending Verification')
+        String(reg.status || 'Pending Verification'),
+        String(reg.team_members_details || '')
       ];
 
       // 3. Append to Master Workbook tabs
@@ -418,6 +421,8 @@ function ensureTab(ss, tabName, headers) {
     sh.appendRow(headers);
     sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e0f2fe');
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < headers.length) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#e0f2fe');
   }
   return sh;
 }
@@ -464,7 +469,9 @@ function updateStatusInSheet(sheet, regId, newStatus) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) return false;
   const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  const statusCol = HEADERS.length;
+  const headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const idx = headerRow.indexOf('Status');
+  const statusCol = idx !== -1 ? (idx + 1) : 23;
   for (let i = 0; i < ids.length; i++) {
     if (String(ids[i][0]).trim() === regId) {
       sheet.getRange(i + 2, statusCol).setValue(newStatus);

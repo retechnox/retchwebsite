@@ -539,6 +539,25 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 </div>
             </div>
 
+            <!-- All Team Members Details (shown when Team Member Count >= 2) -->
+            <div id="teamMembersSection" class="p-3 rounded-3 border bg-light mb-3 d-none">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <strong class="small text-dark">
+                        <i class="fas fa-id-card text-primary me-1"></i> All Team Members Full Name &amp; College Name <span class="text-danger">*</span>
+                    </strong>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="copyLeadCollegeToAll()">
+                        <i class="fas fa-copy me-1"></i> Same College as Member 1
+                    </button>
+                </div>
+                <p class="small text-secondary mb-2" style="font-size:0.78rem;">
+                    Please enter the exact <strong>Full Name</strong> and <strong>College Name</strong> of all selected members. These details are required for generating each student's <strong>Certificate</strong> and providing <strong>Live Class / Joining Access</strong>.
+                </p>
+                <div class="small bg-white border rounded px-3 py-2 mb-2 text-dark" id="member1PreviewBox">
+                    <strong>Member 1 (Team Lead):</strong> Uses the Student Name &amp; College Name entered at the top.
+                </div>
+                <div id="teamMembersList" class="row g-2" style="max-height:320px;overflow-y:auto;"></div>
+            </div>
+
             <!-- Special Group Box for 8+ / 10+ -->
             <div id="specialGroupBox" class="group-alert-box mb-3 d-none">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
@@ -618,6 +637,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 <tr id="sum_batch_row"><td class="text-secondary">Offline Batch</td><td class="fw-semibold" id="sum_batch">-</td></tr>
                 <tr><td class="text-secondary">Package</td><td class="fw-semibold" id="sum_package">-</td></tr>
                 <tr><td class="text-secondary">Team Members</td><td class="fw-semibold" id="sum_team">1</td></tr>
+                <tr id="sum_members_row" class="d-none"><td class="text-secondary">Member List<br><small class="text-muted">(Certificate &amp; Class Access)</small></td><td class="small" id="sum_members"></td></tr>
                 <tr><td class="text-secondary">Fee Per Student</td><td class="fw-semibold" id="sum_unit_fee">₹0</td></tr>
                 <tr><td class="fw-bold text-primary fs-6">Total Payable Amount</td><td class="fw-bold text-primary fs-5" id="sum_total_fee">₹0</td></tr>
             </table>
@@ -941,8 +961,95 @@ function selectBatch(name) {
     renderBatches();
 }
 
+function saveCurrentMemberInputs() {
+    if (!state.memberDrafts) state.memberDrafts = {};
+    document.querySelectorAll('.rtx-member-row').forEach(row => {
+        const idx = Number(row.getAttribute('data-idx'));
+        const n = row.querySelector('.rtx-member-name');
+        const c = row.querySelector('.rtx-member-college');
+        state.memberDrafts[idx] = {
+            name: n ? n.value : '',
+            college: c ? c.value : ''
+        };
+    });
+}
+
+function renderTeamMemberInputs() {
+    saveCurrentMemberInputs();
+    const sec = document.getElementById('teamMembersSection');
+    const listEl = document.getElementById('teamMembersList');
+    if (state.teamSize < 2) {
+        sec.classList.add('d-none');
+        listEl.innerHTML = '';
+        return;
+    }
+    sec.classList.remove('d-none');
+    let html = '';
+    for (let i = 2; i <= state.teamSize; i++) {
+        const saved = (state.memberDrafts && state.memberDrafts[i]) ? state.memberDrafts[i] : { name: '', college: '' };
+        html += `
+            <div class="col-12 rtx-member-row" data-idx="${i}">
+                <div class="row g-2 align-items-center bg-white border rounded p-2 mx-0">
+                    <div class="col-md-2">
+                        <span class="badge bg-primary-subtle text-primary">Member ${i}</span>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" class="form-control form-control-sm rtx-member-name" placeholder="Member ${i} Full Name (for Certificate)" value="${esc(saved.name)}" required>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" class="form-control form-control-sm rtx-member-college" placeholder="Member ${i} College Name" value="${esc(saved.college)}" required>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    listEl.innerHTML = html;
+}
+
+function copyLeadCollegeToAll() {
+    const leadCollege = document.getElementById('college_name').value.trim();
+    if (!leadCollege) {
+        alert('Please enter Member 1 College Name at the top first.');
+        return;
+    }
+    document.querySelectorAll('.rtx-member-college').forEach(inp => {
+        if (!inp.value.trim()) inp.value = leadCollege;
+    });
+    saveCurrentMemberInputs();
+}
+
+function collectTeamMembers() {
+    const members = [{
+        name: document.getElementById('student_name').value.trim(),
+        college: document.getElementById('college_name').value.trim()
+    }];
+    if (state.teamSize >= 2) {
+        document.querySelectorAll('.rtx-member-row').forEach(row => {
+            const n = (row.querySelector('.rtx-member-name')?.value || '').trim();
+            const c = (row.querySelector('.rtx-member-college')?.value || '').trim();
+            members.push({ name: n, college: c });
+        });
+    }
+    return members;
+}
+
+function validateTeamMembers() {
+    if (state.teamSize < 2) return '';
+    const rows = document.querySelectorAll('.rtx-member-row');
+    for (let i = 0; i < rows.length; i++) {
+        const idx = rows[i].getAttribute('data-idx');
+        const n = (rows[i].querySelector('.rtx-member-name')?.value || '').trim();
+        const c = (rows[i].querySelector('.rtx-member-college')?.value || '').trim();
+        if (!n || !c) {
+            return `Please enter both Full Name and College Name for Member ${idx} (needed for certificate & class access).`;
+        }
+    }
+    return '';
+}
+
 function onTeamSizeChange() {
     state.teamSize = Number(document.getElementById('team_size').value || 1);
+    renderTeamMemberInputs();
     const box = document.getElementById('specialGroupBox');
     const title = document.getElementById('specialGroupTitle');
     const desc = document.getElementById('specialGroupDesc');
@@ -1012,6 +1119,8 @@ function validateStep1() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
         return 'Please enter a valid email address.';
     }
+    const memErr = validateTeamMembers();
+    if (memErr) return memErr;
     const t = getSelectedTopic();
     if (!t) return 'Please select a topic from the schedule.';
     if (state.mode === 'online') {
@@ -1064,6 +1173,15 @@ function populateStep2() {
     document.getElementById('sum_batch').textContent = state.offlineBatch || 'N/A';
     document.getElementById('sum_package').textContent = p.label;
     document.getElementById('sum_team').textContent = state.teamSize;
+    const memRow = document.getElementById('sum_members_row');
+    const memCell = document.getElementById('sum_members');
+    if (state.teamSize >= 2 && memRow && memCell) {
+        const members = collectTeamMembers();
+        memCell.innerHTML = members.map((m, idx) => `<div><strong>${idx + 1}.</strong> ${esc(m.name)} <span class="text-secondary">(${esc(m.college)})</span></div>`).join('');
+        memRow.classList.remove('d-none');
+    } else if (memRow) {
+        memRow.classList.add('d-none');
+    }
     document.getElementById('sum_unit_fee').textContent = '₹' + p.amount;
     document.getElementById('sum_total_fee').textContent = '₹' + total;
     document.getElementById('payHintAmount').textContent = '₹' + total;
@@ -1163,6 +1281,7 @@ async function submitFinalRegistration() {
         offline_batch: state.offlineBatch,
         package_id: state.packageId,
         team_size: state.teamSize,
+        team_members: collectTeamMembers(),
         transaction_id: document.getElementById('transaction_id').value.trim(),
         screenshot_base64: state.screenshotBase64,
         screenshot_sent_whatsapp: sentFlag,
@@ -1205,6 +1324,11 @@ async function submitGroupEnquiry() {
             return;
         }
     }
+    const memErr = validateTeamMembers();
+    if (memErr) {
+        showError(memErr);
+        return;
+    }
     const btn = document.getElementById('groupEnquirySubmitBtn');
     const subLoader = document.getElementById('rtxSubmitLoader');
     const subTitle = document.getElementById('rtxSubmitLoaderTitle');
@@ -1225,6 +1349,7 @@ async function submitGroupEnquiry() {
         branch: document.getElementById('branch').value.trim(),
         mode: 'offline',
         team_size: state.teamSize,
+        team_members: collectTeamMembers(),
         custom_group_batch_type: document.getElementById('custom_group_batch_type').value,
         custom_group_topic: document.getElementById('custom_group_topic').value.trim(),
         custom_group_dates: document.getElementById('custom_group_dates').value.trim(),

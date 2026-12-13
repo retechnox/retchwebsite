@@ -31,6 +31,7 @@ $topicId = (int)($input['topic_id'] ?? 0);
 $offlineBatch = trim((string)($input['offline_batch'] ?? ''));
 $packageId = (int)($input['package_id'] ?? 0);
 $teamSize = max(1, min(100, (int)($input['team_size'] ?? 1)));
+$rawMembers = is_array($input['team_members'] ?? null) ? $input['team_members'] : [];
 
 $transactionId = trim((string)($input['transaction_id'] ?? ''));
 $screenshotBase64 = trim((string)($input['screenshot_base64'] ?? ''));
@@ -88,6 +89,31 @@ if ($submissionType === 'registration') {
         exit;
     }
 }
+
+$cleanMembers = [
+    ['name' => $studentName, 'college' => $collegeName]
+];
+if ($teamSize >= 2) {
+    if (count($rawMembers) < $teamSize) {
+        echo json_encode(['ok' => false, 'error' => 'Please enter Full Name and College Name for all ' . $teamSize . ' selected members (for certificate & class access).']);
+        exit;
+    }
+    for ($idx = 1; $idx < $teamSize; $idx++) {
+        $m = is_array($rawMembers[$idx] ?? null) ? $rawMembers[$idx] : [];
+        $mName = trim((string)($m['name'] ?? ''));
+        $mCollege = trim((string)($m['college'] ?? ''));
+        if ($mName === '' || $mCollege === '') {
+            echo json_encode(['ok' => false, 'error' => 'Please enter Full Name and College Name for Member ' . ($idx + 1) . ' (for certificate & class access).']);
+            exit;
+        }
+        $cleanMembers[] = ['name' => $mName, 'college' => $mCollege];
+    }
+}
+$memberLines = [];
+foreach ($cleanMembers as $i => $cm) {
+    $memberLines[] = ($i + 1) . '. ' . $cm['name'] . ' (' . $cm['college'] . ')';
+}
+$teamMembersDetails = ($teamSize >= 2) ? implode(' | ', $memberLines) : ($studentName . ' (' . $collegeName . ')');
 
 $normPhone = preg_replace('/\D+/', '', $whatsapp);
 $normEmail = strtolower($email);
@@ -238,7 +264,7 @@ try {
             $customTopic !== '' ? $customTopic : $topicDisplayName,
             $customDates !== '' ? $customDates : $selectedDates,
             $customBatchType,
-            $comments
+            trim($comments . ($teamSize >= 2 ? "\nMembers: " . $teamMembersDetails : ''))
         ]);
     }
 
@@ -267,6 +293,7 @@ try {
         'offline_batch' => $offlineBatch,
         'package_label' => $packageLabel,
         'team_size' => $teamSize,
+        'team_members_details' => $teamMembersDetails,
         'fee_per_student' => $feePerStudent,
         'total_payable' => $totalPayable,
         'transaction_id' => $submissionType === 'registration' ? $transactionId : 'GROUP-ENQUIRY',
