@@ -15,10 +15,9 @@ if (!is_array($input)) {
     exit;
 }
 
-$pdo = include __DIR__ . '/db.php';
 require_once __DIR__ . '/includes/reg_system.php';
-rtxRegEnsureSchema($pdo);
-$settings = rtxRegGetSettings($pdo);
+$bundle = rtxRegGetPublicData();
+$settings = $bundle['settings'] ?? [];
 
 $submissionType = ($input['submission_type'] ?? 'registration') === 'group_enquiry' ? 'group_enquiry' : 'registration';
 $studentName = trim((string)($input['student_name'] ?? ''));
@@ -100,30 +99,22 @@ if ($submissionType === 'registration') {
 $dedupHash = hash('sha256', $dedupSource);
 
 try {
-    // 1. Duplicate prevention check (fast indexed lookup)
-    $dupStmt = $pdo->prepare("SELECT reg_id FROM reg_dedup_keys WHERE dedup_hash = ? LIMIT 1");
-    $dupStmt->execute([$dedupHash]);
-    $existingReg = $dupStmt->fetchColumn();
-    if ($existingReg) {
-        echo json_encode([
-            'ok' => false,
-            'error' => 'Duplicate submission detected. Your registration (' . $existingReg . ') is already recorded with this Transaction ID / details.'
-        ]);
-        exit;
-    }
+    $pdo = include __DIR__ . '/db.php';
+    rtxRegEnsureSchema($pdo);
 
-    if ($submissionType === 'registration' && $transactionId !== '') {
-        $txHash = hash('sha256', 'TX|' . strtoupper($transactionId));
-        $txDup = $pdo->prepare("SELECT reg_id FROM reg_dedup_keys WHERE dedup_hash = ? LIMIT 1");
-        $txDup->execute([$txHash]);
-        $existingTx = $txDup->fetchColumn();
-        if ($existingTx) {
-            echo json_encode([
-                'ok' => false,
-                'error' => 'This Transaction ID is already used for registration ' . $existingTx . '. Please check your Transaction ID.'
-            ]);
-            exit;
-        }
+    // 1. Single fast indexed lookup covering both submission & Transaction ID duplicate check
+    $txHash = ($submissionType === 'registration' && $transactionId !== '')
+        ? hash('sha256', 'TX|' . strtoupper($transactionId))
+        : $dedupHash;
+    $dupStmt = $pdo->prepare("SELECT dedup_hash, reg_id FROM reg_dedup_keys WHERE dedup_hash IN (?, ?) LIMIT 1");
+    $dupStmt->execute([$dedupHash, $txHash]);
+    $dupRow = $dupStmt->fetch(PDO::FETCH_ASSOC);
+    if ($dupRow) {
+        $msg = ($dupRow['dedup_hash'] === $txHash && $txHash !== $dedupHash)
+            ? 'This Transaction ID is already used for registration ' . $dupRow['reg_id'] . '. Please check your Transaction ID.'
+            : 'Duplicate submission detected. Your registration (' . $dupRow['reg_id'] . ') is already recorded with this Transaction ID / details.';
+        echo json_encode(['ok' => false, 'error' => $msg]);
+        exit;
     }
 
     $pdo->beginTransaction();
@@ -251,11 +242,13 @@ try {
         ]);
     }
 
-    // Store dedup keys (~80 bytes per student)
-    $dIns = $pdo->prepare("INSERT INTO reg_dedup_keys (dedup_hash, reg_id) VALUES (?, ?)");
-    $dIns->execute([$dedupHash, $regId]);
+    // Store dedup keys in a single multi-row insert (~80 bytes per student)
     if ($submissionType === 'registration' && $transactionId !== '') {
-        $dIns->execute([hash('sha256', 'TX|' . strtoupper($transactionId)), $regId]);
+        $dIns = $pdo->prepare("INSERT INTO reg_dedup_keys (dedup_hash, reg_id) VALUES (?, ?), (?, ?)");
+        $dIns->execute([$dedupHash, $regId, $txHash, $regId]);
+    } else {
+        $dIns = $pdo->prepare("INSERT INTO reg_dedup_keys (dedup_hash, reg_id) VALUES (?, ?)");
+        $dIns->execute([$dedupHash, $regId]);
     }
 
     $payload = [

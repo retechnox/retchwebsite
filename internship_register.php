@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/includes/reg_system.php';
 $bundle = rtxRegGetPublicData();
+if (isset($_GET['warm'])) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo '{"ok":true}';
+    exit;
+}
 $topics = $bundle['topics'];
 $packages = $bundle['packages'];
 $settings = $bundle['settings'];
@@ -320,6 +325,54 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             .mode-grid, .topic-grid, .batch-grid { grid-template-columns: 1fr; }
             .reg-card { padding: 18px 15px; }
         }
+        #rtxSubmitLoader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        #rtxSubmitLoader.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .rtx-submit-ring {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 4px solid #dcfce7;
+            border-top-color: #16a34a;
+            border-right-color: #0ea5e9;
+            animation: rtxRegSpin 0.75s linear infinite;
+            margin-bottom: 14px;
+        }
+        .rtx-submit-bar-wrap {
+            width: 230px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        .rtx-submit-bar {
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, #16a34a, #0ea5e9);
+            border-radius: 999px;
+            animation: rtxRegSweep 1.1s ease-in-out infinite;
+        }
+        @keyframes rtxRegSpin { to { transform: rotate(360deg); } }
+        @keyframes rtxRegSweep {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(240%); }
+        }
     </style>
 </head>
 <body>
@@ -555,7 +608,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 <div class="col-md-5">
                     <div class="qr-frame">
                         <div class="fw-bold mb-2"><?php echo htmlspecialchars($settings['qr_merchant_name'] ?? 'Tech Top'); ?></div>
-                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Payment QR Code">
+                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Payment QR Code" loading="lazy" decoding="async">
                         <div class="mt-2 small fw-semibold">
                             UPI ID: <span class="text-primary" id="upiText"><?php echo htmlspecialchars($settings['upi_id'] ?? 'techtopservice1@oksbi'); ?></span>
                         </div>
@@ -678,6 +731,13 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             </div>
         </div>
     </div>
+</div>
+
+<div id="rtxSubmitLoader" aria-hidden="true">
+    <div class="rtx-submit-ring"></div>
+    <div id="rtxSubmitLoaderTitle" class="fw-bold fs-5 text-dark">Submitting Registration...</div>
+    <div id="rtxSubmitLoaderSub" class="small text-secondary mt-1">Securing your seat &amp; generating Registration ID</div>
+    <div class="rtx-submit-bar-wrap"><div class="rtx-submit-bar"></div></div>
 </div>
 
 <?php include __DIR__ . '/includes/site_footer.php'; ?>
@@ -1035,8 +1095,14 @@ async function submitFinalRegistration() {
     }
 
     const btn = document.getElementById('finalSubmitBtn');
+    const subLoader = document.getElementById('rtxSubmitLoader');
+    const subTitle = document.getElementById('rtxSubmitLoaderTitle');
+    const subSub = document.getElementById('rtxSubmitLoaderSub');
+    if (subTitle) subTitle.textContent = 'Submitting Registration...';
+    if (subSub) subSub.textContent = 'Securing your seat & generating Registration ID';
+    if (subLoader) subLoader.classList.add('active');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Submitting & Syncing...';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Submitting...';
 
     const payload = {
         submission_type: 'registration',
@@ -1068,13 +1134,16 @@ async function submitFinalRegistration() {
         });
         const data = await res.json();
         if (!data.ok) {
+            if (subLoader) subLoader.classList.remove('active');
             showError(data.error || 'Could not complete registration.');
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Submit Registration';
             return;
         }
+        if (subLoader) subLoader.classList.remove('active');
         showSuccessScreen(data);
     } catch (err) {
+        if (subLoader) subLoader.classList.remove('active');
         showError('Network error submitting form. Please try again.');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Submit Registration';
@@ -1091,6 +1160,12 @@ async function submitGroupEnquiry() {
         }
     }
     const btn = document.getElementById('groupEnquirySubmitBtn');
+    const subLoader = document.getElementById('rtxSubmitLoader');
+    const subTitle = document.getElementById('rtxSubmitLoaderTitle');
+    const subSub = document.getElementById('rtxSubmitLoaderSub');
+    if (subTitle) subTitle.textContent = 'Sending Group Enquiry...';
+    if (subSub) subSub.textContent = 'Recording your team request & syncing';
+    if (subLoader) subLoader.classList.add('active');
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending Enquiry...';
 
@@ -1118,13 +1193,16 @@ async function submitGroupEnquiry() {
         });
         const data = await res.json();
         if (!data.ok) {
+            if (subLoader) subLoader.classList.remove('active');
             showError(data.error || 'Could not submit group enquiry.');
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Submit Group Enquiry';
             return;
         }
+        if (subLoader) subLoader.classList.remove('active');
         showSuccessScreen(data);
     } catch (err) {
+        if (subLoader) subLoader.classList.remove('active');
         showError('Network error sending enquiry.');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Submit Group Enquiry';

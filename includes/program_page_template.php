@@ -1246,6 +1246,7 @@ $activeNav = $cfg['activeNav'] ?? '';
             });
         });
     </script>
+<?php include __DIR__ . '/nav_loader.php'; ?>
 </body>
 
 </html>

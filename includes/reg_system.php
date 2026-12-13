@@ -258,7 +258,7 @@ function rtxRegSpawnBackgroundSync(int $queueId): bool
     }
     if (DIRECTORY_SEPARATOR === '/') {
         $phpBin = is_executable('/usr/local/bin/php') ? '/usr/local/bin/php' : 'php';
-        $cmd = $phpBin . ' ' . escapeshellarg($worker) . ' ' . $queueId . ' > /dev/null 2>&1 & echo 1';
+        $cmd = $phpBin . ' ' . escapeshellarg($worker) . ' ' . $queueId . ' < /dev/null > /dev/null 2>&1 & echo 1';
         $out = [];
         $code = 1;
         @exec($cmd, $out, $code);
