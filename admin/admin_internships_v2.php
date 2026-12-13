@@ -729,12 +729,30 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
 
                 <div class="panel-card">
                     <h6 class="fw-bold mb-2"><i class="fas fa-code text-primary me-1"></i> Google Apps Script Setup (3 Minutes)</h6>
-                    <ol class="small text-secondary ps-3 mb-2">
-                        <li>Open <a href="https://script.google.com" target="_blank">script.google.com</a> &rarr; New Project.</li>
-                        <li>Paste the code from <code class="small-code">google_apps_script/Code.gs</code> and set <code class="small-code">SECRET_TOKEN</code> to your token on the left.</li>
-                        <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
-                        <li>Paste the generated <code class="small-code">/exec</code> URL here and click <strong>Test Connection</strong>.</li>
+                    <ol class="small text-secondary ps-3 mb-3">
+                        <li>Click <strong>Copy Ready Code.gs</strong> below (your Secret Token is already inserted!).</li>
+                        <li>Open <a href="https://script.google.com" target="_blank">script.google.com</a> &rarr; <strong>New Project</strong> &rarr; delete everything inside <code class="small-code">Code.gs</code> and paste.</li>
+                        <li>Click <strong>Save</strong>, then <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+                        <li>Authorize permissions, paste the generated <code class="small-code">/exec</code> URL into the form on the left, click <strong>Save Settings</strong>, and click <strong>Test Connection</strong>.</li>
                     </ol>
+                    <?php
+                    $rawGasCode = @file_get_contents(__DIR__ . '/../google_apps_script/Code.gs') ?: '';
+                    $activeSecret = (string)($settings['gas_secret'] ?? '');
+                    if ($rawGasCode !== '' && $activeSecret !== '') {
+                        $rawGasCode = str_replace('PASTE_YOUR_ADMIN_SECRET_HERE', $activeSecret, $rawGasCode);
+                    }
+                    ?>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <button type="button" class="btn btn-accent btn-sm" onclick="copyGasCode()">
+                            <i class="fas fa-copy me-1"></i> Copy Ready Code.gs (With Your Secret)
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('gasCodePreviewWrap').classList.toggle('d-none')">
+                            <i class="fas fa-eye me-1"></i> View / Select Code.gs
+                        </button>
+                    </div>
+                    <div id="gasCodePreviewWrap" class="d-none mt-2">
+                        <textarea id="gasCodeBox" class="form-control font-monospace" rows="10" readonly style="font-size:0.74rem;"><?php echo htmlspecialchars($rawGasCode); ?></textarea>
+                    </div>
                 </div>
             </div>
         </div>
@@ -839,6 +857,21 @@ function openTopicModal(t) {
     document.getElementById('m_b2_seats').value = t ? t.offline_batch2_seats : 15;
     document.getElementById('m_b2_status').value = t ? t.offline_batch2_status : 'open';
     topicModal.show();
+}
+function copyGasCode() {
+    const box = document.getElementById('gasCodeBox');
+    if (!box || !box.value) {
+        alert('Code.gs content could not be loaded.');
+        return;
+    }
+    navigator.clipboard.writeText(box.value).then(() => {
+        alert('Ready-to-paste Code.gs copied! Open script.google.com, replace all text in Code.gs, save & deploy.');
+    }).catch(() => {
+        document.getElementById('gasCodePreviewWrap').classList.remove('d-none');
+        box.focus();
+        box.select();
+        alert('Selected Code.gs text below — press Ctrl+C to copy.');
+    });
 }
 </script>
 </body>
