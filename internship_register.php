@@ -407,6 +407,16 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             25% { transform: translateX(-5px); }
             75% { transform: translateX(5px); }
         }
+        @keyframes rtxFocusPulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(220, 38, 38, 0.16), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 12px 30px rgba(220, 38, 38, 0.24), 0 0 0 6px rgba(245, 158, 11, 0); }
+        }
+        .rtx-final-step-focus {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2.5px solid #dc2626;
+            border-radius: 14px;
+            animation: rtxFocusPulse 2.2s ease-in-out infinite;
+        }
     </style>
 </head>
 <body>
@@ -774,43 +784,46 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
 
     <!-- ==================== CONFIRMATION VIEW ==================== -->
     <div id="step-success" class="step-pane d-none">
-        <div class="reg-card text-center py-4 px-3 px-md-5" style="border-top:5px solid #16a34a;">
-            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:68px;height:68px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:2rem;box-shadow:0 8px 20px rgba(22,163,74,0.18);">
-                <i class="fas fa-check"></i>
-            </div>
-            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill mb-2 fw-semibold">
-                <i class="fas fa-shield-alt me-1"></i> Confirmed &amp; Recorded
-            </span>
-            <h2 class="fw-bold mb-1" style="color:#0c1d33;">Registration Successful!</h2>
-            <p class="text-secondary small mb-3" id="successSubtitle">Your registration is confirmed! Complete the important final WhatsApp step below.</p>
-
-            <div class="d-inline-flex align-items-center gap-3 bg-light border rounded-3 px-4 py-2 mb-3">
-                <div class="text-start">
-                    <div class="text-secondary" style="font-size:0.72rem;letter-spacing:0.5px;text-transform:uppercase;">Registration ID</div>
-                    <div class="fs-4 fw-bold text-primary" id="successRegId" style="letter-spacing:0.5px;">RTX-</div>
-                </div>
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="copyText(document.getElementById('successRegId').textContent.trim())" title="Copy Registration ID">
-                    <i class="fas fa-copy"></i>
-                </button>
-            </div>
-
-            <div id="successDetailsBox" class="text-start mx-auto bg-light border rounded-3 p-3 mb-3" style="max-width:560px;font-size:0.86rem;"></div>
-
-            <!-- IMPORTANT NOTICE: MANDATORY WHATSAPP PAYMENT SCREENSHOT -->
-            <div class="mx-auto text-start rounded-3 p-3 p-md-4 mb-4" style="max-width:560px;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:2px solid #f59e0b;box-shadow:0 8px 20px rgba(245,158,11,0.14);">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-danger text-white px-2 py-1" style="font-size:0.72rem;letter-spacing:0.6px;">
-                        <i class="fas fa-exclamation-circle me-1"></i> IMPORTANT NOTICE
+        <div class="reg-card text-center py-3 py-md-4 px-3 px-md-5" style="border-top:5px solid #16a34a;">
+            <div class="d-flex flex-column align-items-center mb-3">
+                <div class="d-inline-flex align-items-center gap-2 mb-1">
+                    <span class="d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:1.25rem;">
+                        <i class="fas fa-check"></i>
                     </span>
-                    <strong class="text-dark" style="font-size:0.95rem;">Final Verification Step (Required for All Students)</strong>
+                    <h2 class="fw-bold mb-0 fs-3" style="color:#0c1d33;">Registration Successful!</h2>
                 </div>
-                <p class="small text-dark mb-2" style="line-height:1.55;">
-                    Every registered student must send your <strong>Payment Screenshot</strong> along with your <strong>Full Name</strong>, <strong>College Name</strong>, and <strong>Registered Topic Name</strong> via WhatsApp to <strong class="text-danger"><?php echo htmlspecialchars($settings['support_whatsapp'] ?? '+91 6238795437'); ?></strong>.
-                </p>
-                <div class="small text-secondary mb-3">
-                    <i class="fas fa-check-circle text-success me-1"></i> Clicking the button below pre-fills your details automatically — just attach your screenshot and press Send!
+                <p class="text-secondary small mb-2" id="successSubtitle">Complete the important final WhatsApp step right below to activate your seat.</p>
+                <div class="d-inline-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1">
+                    <span class="text-secondary small">Reg ID:</span>
+                    <strong class="text-primary" id="successRegId">RTX-</strong>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-primary" onclick="copyText(document.getElementById('successRegId').textContent.trim())" title="Copy Registration ID">
+                        <i class="fas fa-copy"></i>
+                    </button>
                 </div>
-                <div id="successWaBtnWrap" class="d-grid gap-2"></div>
+            </div>
+
+            <!-- FOCUSED IMPORTANT FINAL STEP RIGHT UNDER HEADER (NO SCROLL NEEDED!) -->
+            <div class="mx-auto text-start p-3 p-md-4 mb-4 rtx-final-step-focus" style="max-width:560px;">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <span class="badge bg-danger text-white px-2 py-1" style="font-size:0.75rem;letter-spacing:0.6px;">
+                        <i class="fas fa-exclamation-triangle me-1"></i> IMPORTANT — FINAL VERIFICATION STEP
+                    </span>
+                    <span class="small fw-bold text-danger">Required for All Students</span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2" style="font-size:1rem;">
+                    Send Payment Screenshot on WhatsApp to <span class="text-danger"><?php echo htmlspecialchars($settings['support_whatsapp'] ?? '+91 6238795437'); ?></span>
+                </h5>
+                <ul class="small text-dark ps-3 mb-2" style="line-height:1.55;">
+                    <li>Attach your <strong>Payment Screenshot</strong></li>
+                    <li>Include your <strong>Full Name</strong>, <strong>College Name</strong>, and <strong>Registered Topic Name</strong></li>
+                    <li>Tap the green button below — your details are pre-filled automatically!</li>
+                </ul>
+                <div id="successWaBtnWrap" class="d-grid gap-2 mt-3"></div>
+            </div>
+
+            <div class="text-start mx-auto mb-3" style="max-width:560px;">
+                <div class="small fw-bold text-secondary mb-1 text-uppercase" style="letter-spacing:0.5px;">Registration Summary</div>
+                <div id="successDetailsBox" class="bg-light border rounded-3 p-3" style="font-size:0.85rem;"></div>
             </div>
 
             <div class="d-flex justify-content-center gap-2 flex-wrap pt-2 border-top">
