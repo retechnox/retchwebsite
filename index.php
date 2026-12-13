@@ -1,4 +1,15 @@
-<?php include 'db.php'; ?>
+<?php
+require_once __DIR__ . '/includes/data_cache.php';
+$pdo = null;
+function getHomePdo(): PDO
+{
+    global $pdo;
+    if (!$pdo instanceof PDO) {
+        $pdo = include __DIR__ . '/db.php';
+    }
+    return $pdo;
+}
+?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 
@@ -20,8 +31,12 @@
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
 
     <style>
         :root {
@@ -3617,8 +3632,12 @@
 
             <?php
             try {
-                $stmt = $pdo->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
-                $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                $internshipsList = rtxCacheGet('index_internships', 120);
+                if ($internshipsList === null) {
+                    $stmt = getHomePdo()->query("SELECT id, title, description, status FROM internships ORDER BY FIELD(status, 'open', 'closed'), created_at DESC");
+                    $internshipsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                    rtxCacheSet('index_internships', $internshipsList);
+                }
 
                 if (count($internshipsList) > 0) {
                     echo '</div>'; // Close container for full-width edge-to-edge scrolling
@@ -3882,35 +3901,39 @@
                 <div class="gallery-container" id="studentGallery" tabindex="0" aria-label="Student photos horizontal gallery">
                 <div class="image-track" id="imageTrack">
                     <?php
-                    $galleryPhotos = [];
-                    $gallerySql = "SELECT id, caption, image_path, LENGTH(image_data) AS image_len FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC";
-                    try {
-                        $gStmt = $pdo->query($gallerySql);
-                        $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
-                    } catch (PDOException $e) {
+                    $galleryPhotos = rtxCacheGet('index_gallery', 120);
+                    if ($galleryPhotos === null) {
+                        $gallerySql = "SELECT id, caption, image_path, LENGTH(image_data) AS image_len FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC";
                         try {
-                            $pdo->exec("
-                                CREATE TABLE IF NOT EXISTS gallery_photos (
-                                    id INT AUTO_INCREMENT PRIMARY KEY,
-                                    caption VARCHAR(255) DEFAULT NULL,
-                                    image_path VARCHAR(255) DEFAULT NULL,
-                                    image_data MEDIUMTEXT DEFAULT NULL,
-                                    is_active TINYINT(1) NOT NULL DEFAULT 1,
-                                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-                            ");
-                            $existingCount = (int)$pdo->query("SELECT COUNT(*) FROM gallery_photos")->fetchColumn();
-                            if ($existingCount === 0) {
-                                $seedStmt = $pdo->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
-                                for ($i = 1; $i <= 12; $i++) {
-                                    $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
-                                }
-                            }
-                            $gStmt = $pdo->query($gallerySql);
+                            $gStmt = getHomePdo()->query($gallerySql);
                             $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
-                        } catch (PDOException $innerEx) {
-                            $galleryPhotos = [];
+                        } catch (PDOException $e) {
+                            try {
+                                $db = getHomePdo();
+                                $db->exec("
+                                    CREATE TABLE IF NOT EXISTS gallery_photos (
+                                        id INT AUTO_INCREMENT PRIMARY KEY,
+                                        caption VARCHAR(255) DEFAULT NULL,
+                                        image_path VARCHAR(255) DEFAULT NULL,
+                                        image_data MEDIUMTEXT DEFAULT NULL,
+                                        is_active TINYINT(1) NOT NULL DEFAULT 1,
+                                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                                ");
+                                $existingCount = (int)$db->query("SELECT COUNT(*) FROM gallery_photos")->fetchColumn();
+                                if ($existingCount === 0) {
+                                    $seedStmt = $db->prepare("INSERT INTO gallery_photos (caption, image_path, is_active) VALUES (?, ?, 1)");
+                                    for ($i = 1; $i <= 12; $i++) {
+                                        $seedStmt->execute(["Retechnox Student Event $i", "img/f{$i}.jpg"]);
+                                    }
+                                }
+                                $gStmt = $db->query($gallerySql);
+                                $galleryPhotos = $gStmt->fetchAll(PDO::FETCH_ASSOC);
+                            } catch (PDOException $innerEx) {
+                                $galleryPhotos = [];
+                            }
                         }
+                        rtxCacheSet('index_gallery', $galleryPhotos);
                     }
 
                     if (!empty($galleryPhotos)) {
@@ -3919,7 +3942,7 @@
                             if (!empty($gPhoto['image_path']) && is_file(__DIR__ . '/' . $gPhoto['image_path'])) {
                                 $src = $gPhoto['image_path'];
                             } elseif (!empty($gPhoto['image_len'])) {
-                                $src = 'poster.php?type=gallery&id=' . (int)$gPhoto['id'] . '&v=' . (int)$gPhoto['image_len'];
+                                $src = 'poster.php?type=gallery&id=' . (int)$gPhoto['id'] . '&v=' . (int)$gPhoto['image_len'] . '&thumb=1';
                             }
                             if ($src !== null) {
                                 echo '<img src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($gPhoto['caption'] ?: 'Retechnox Student Photo') . '" loading="lazy" decoding="async" draggable="false">';

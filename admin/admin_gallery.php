@@ -8,6 +8,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 }
 
 $pdo = include 'db.php';
+require_once dirname(__DIR__) . '/includes/data_cache.php';
 
 // Seed default gallery photos strictly once when table is first created
 $tableExists = $pdo->query("SHOW TABLES LIKE 'gallery_photos'")->fetchColumn();
@@ -184,6 +185,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_photo'])) {
         $delStmt->execute([$id]);
         $successMsg = 'Photo deleted from gallery.';
     }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
+    rtxCacheInvalidate('index_gallery');
 }
 
 $photos = $pdo->query("SELECT * FROM gallery_photos ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);

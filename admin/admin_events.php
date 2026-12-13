@@ -8,6 +8,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 }
 
 $pdo = include 'db.php';
+require_once dirname(__DIR__) . '/includes/data_cache.php';
 
 // Ensure upcoming_events table exists
 $pdo->exec("
@@ -385,6 +386,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_event'])) {
         $stmt->execute([$id]);
         $successMsg = 'Event deleted successfully.';
     }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
+    rtxCacheInvalidate('upcoming_events');
 }
 
 // Fetch all events ordered by upcoming date

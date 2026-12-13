@@ -1,8 +1,13 @@
 <?php
-include 'db.php';
+require_once __DIR__ . '/includes/data_cache.php';
 
-$stmt = $pdo->query('SELECT * FROM tuitions ORDER BY created_at DESC');
-$items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$items = rtxCacheGet('all_tuitions', 120);
+if ($items === null) {
+    $pdo = include __DIR__ . '/db.php';
+    $stmt = $pdo->query('SELECT * FROM tuitions ORDER BY created_at DESC');
+    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    rtxCacheSet('all_tuitions', $items);
+}
 
 $pageConfig = [
     'pageTitle' => 'All Tuitions',

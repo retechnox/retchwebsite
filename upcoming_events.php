@@ -1,6 +1,6 @@
 <?php
 date_default_timezone_set('Asia/Kolkata');
-include 'db.php';
+require_once __DIR__ . '/includes/data_cache.php';
 
 function ensureUpcomingEventsSchema(PDO $pdo): void
 {
@@ -62,20 +62,25 @@ function decodeEventPlans(?string $raw): array
     }));
 }
 
-$eventsQuerySql = "
-    SELECT id, title, category, description, event_datetime, venue_mode, available_seats,
-           payment_plans, poster_image, LENGTH(poster_data) AS poster_len, register_link, url_slug, status
-    FROM upcoming_events
-    ORDER BY FIELD(status, 'open', 'closed'), event_datetime ASC
-";
+$events = rtxCacheGet('upcoming_events', 120);
+if ($events === null) {
+    $pdo = include __DIR__ . '/db.php';
+    $eventsQuerySql = "
+        SELECT id, title, category, description, event_datetime, venue_mode, available_seats,
+               payment_plans, poster_image, LENGTH(poster_data) AS poster_len, register_link, url_slug, status
+        FROM upcoming_events
+        ORDER BY FIELD(status, 'open', 'closed'), event_datetime ASC
+    ";
 
-try {
-    $stmt = $pdo->query($eventsQuerySql);
-    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    ensureUpcomingEventsSchema($pdo);
-    $stmt = $pdo->query($eventsQuerySql);
-    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    try {
+        $stmt = $pdo->query($eventsQuerySql);
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        ensureUpcomingEventsSchema($pdo);
+        $stmt = $pdo->query($eventsQuerySql);
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    rtxCacheSet('upcoming_events', $events);
 }
 ?>
 <!DOCTYPE html>
@@ -94,8 +99,12 @@ try {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
     <style>
         :root {
             --rtx-black: #050a14;
@@ -1020,10 +1029,13 @@ try {
                             $isClosed = ($ev['status'] === 'closed' || $seats <= 0);
                             if (!empty($ev['poster_image']) && is_file(__DIR__ . '/' . $ev['poster_image'])) {
                                 $posterSrc = $ev['poster_image'];
+                                $posterThumbSrc = $posterSrc;
                             } elseif (!empty($ev['poster_len'])) {
                                 $posterSrc = 'poster.php?type=event&id=' . $eventId . '&v=' . (int)$ev['poster_len'];
+                                $posterThumbSrc = $posterSrc . '&thumb=1';
                             } else {
                                 $posterSrc = 'img/card_events.jpg';
+                                $posterThumbSrc = $posterSrc;
                             }
                             $isFirstPoster = ($evIndex === 0);
                             $evIndex++;
@@ -1095,7 +1107,7 @@ try {
                                 </div>
 
                                 <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($ev['title'], ENT_QUOTES); ?>')">
-                                    <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
+                                    <img src="<?php echo htmlspecialchars($posterThumbSrc); ?>" alt="<?php echo htmlspecialchars($ev['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
                                     <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
                                 </div>
 

@@ -1,14 +1,55 @@
 <?php
 /**
- * Streams DB-stored base64 image payloads as binary HTTP responses with strong browser caching.
- * Eliminates multi-megabyte inline data-URI blobs from HTML responses.
+ * Streams DB-stored base64 image payloads as binary HTTP responses with strong browser caching,
+ * local /tmp disk caching (zero MySQL queries after first fetch), and optional thumbnail resizing.
  */
 $type = $_GET['type'] ?? '';
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$ver = isset($_GET['v']) ? preg_replace('/[^0-9]/', '', (string)$_GET['v']) : '0';
+$isThumb = isset($_GET['thumb']) && $_GET['thumb'] === '1';
 
 if ($id <= 0 || !in_array($type, ['event', 'gallery'], true)) {
     http_response_code(400);
     exit;
+}
+
+$acceptWebp = strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'image/webp') !== false && function_exists('imagewebp');
+$modeKey = $isThumb ? ($acceptWebp ? 'thumb_webp' : 'thumb_jpg') : 'full';
+
+$cacheDir = sys_get_temp_dir() . '/rtx_poster_cache';
+$cacheBase = $cacheDir . '/' . $type . '_' . $id . '_' . ($ver !== '' ? $ver : '0') . '_' . $modeKey;
+$cacheDataFile = $cacheBase . '.bin';
+$cacheMetaFile = $cacheBase . '.meta';
+
+function serveCachedPoster(string $binary, string $mime, string $etag): void
+{
+    header('Content-Type: ' . $mime);
+    header('Cache-Control: public, max-age=2592000');
+    header('ETag: ' . $etag);
+    header('Vary: Accept');
+    header('X-Content-Type-Options: nosniff');
+
+    $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+    if ($ifNoneMatch !== '' && trim($ifNoneMatch) === $etag) {
+        http_response_code(304);
+        exit;
+    }
+
+    header('Content-Length: ' . strlen($binary));
+    echo $binary;
+    exit;
+}
+
+// Fast path: serve from /tmp disk cache without connecting to MySQL
+if (is_file($cacheDataFile) && is_file($cacheMetaFile)) {
+    $metaRaw = @file_get_contents($cacheMetaFile);
+    $binary = @file_get_contents($cacheDataFile);
+    if ($metaRaw !== false && $binary !== false && $binary !== '') {
+        $meta = json_decode($metaRaw, true);
+        if (is_array($meta) && !empty($meta['mime']) && !empty($meta['etag'])) {
+            serveCachedPoster($binary, $meta['mime'], $meta['etag']);
+        }
+    }
 }
 
 $pdo = include __DIR__ . '/db.php';
@@ -37,7 +78,10 @@ if (!preg_match('#^data:(image/[a-zA-Z0-9.+-]+);base64,(.+)$#s', $dataUri, $matc
 }
 
 $mime = strtolower($matches[1]);
-$allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+if ($mime === 'image/jpg') {
+    $mime = 'image/jpeg';
+}
+$allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 if (!in_array($mime, $allowedMimes, true)) {
     http_response_code(415);
     exit;
@@ -49,17 +93,47 @@ if ($binary === false || $binary === '') {
     exit;
 }
 
-$etag = '"' . $type . '-' . $id . '-' . md5($binary) . '"';
-header('Content-Type: ' . ($mime === 'image/jpg' ? 'image/jpeg' : $mime));
-header('Cache-Control: public, max-age=2592000');
-header('ETag: ' . $etag);
-header('X-Content-Type-Options: nosniff');
-
-$ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
-if ($ifNoneMatch !== '' && trim($ifNoneMatch) === $etag) {
-    http_response_code(304);
-    exit;
+// Optimize card thumbnails for fast mobile loading (max 760px width, WebP/JPEG 80)
+if ($isThumb && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
+    $img = @imagecreatefromstring($binary);
+    if ($img !== false) {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $maxW = 760;
+        if ($w > $maxW) {
+            $nw = $maxW;
+            $nh = max(1, (int)round($h * ($maxW / $w)));
+            $resized = imagecreatetruecolor($nw, $nh);
+            $white = imagecolorallocate($resized, 255, 255, 255);
+            imagefill($resized, 0, 0, $white);
+            imagecopyresampled($resized, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+            imagedestroy($img);
+            $img = $resized;
+        }
+        ob_start();
+        $outMime = $mime;
+        if ($acceptWebp) {
+            imagewebp($img, null, 80);
+            $outMime = 'image/webp';
+        } elseif (function_exists('imagejpeg')) {
+            imagejpeg($img, null, 80);
+            $outMime = 'image/jpeg';
+        }
+        $optimized = ob_get_clean();
+        imagedestroy($img);
+        if ($optimized !== false && strlen($optimized) > 0 && strlen($optimized) < strlen($binary)) {
+            $binary = $optimized;
+            $mime = $outMime;
+        }
+    }
 }
 
-header('Content-Length: ' . strlen($binary));
-echo $binary;
+$etag = '"' . $type . '-' . $id . '-' . $modeKey . '-' . md5($binary) . '"';
+
+if (!is_dir($cacheDir)) {
+    @mkdir($cacheDir, 0755, true);
+}
+@file_put_contents($cacheDataFile, $binary, LOCK_EX);
+@file_put_contents($cacheMetaFile, json_encode(['mime' => $mime, 'etag' => $etag]), LOCK_EX);
+
+serveCachedPoster($binary, $mime, $etag);

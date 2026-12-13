@@ -1,32 +1,36 @@
 <?php
-include 'db.php';
+require_once __DIR__ . '/includes/data_cache.php';
 
-$items = [];
-try {
-    $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
-    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+$items = rtxCacheGet('all_workshops', 120);
+if ($items === null) {
+    $pdo = include __DIR__ . '/db.php';
     try {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS workshops (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                title VARCHAR(255) NOT NULL,
-                description TEXT NOT NULL,
-                gpay_link VARCHAR(500) DEFAULT NULL,
-                qr_code VARCHAR(255) DEFAULT NULL,
-                amount DECIMAL(10,2) DEFAULT 0.00,
-                payment_plans TEXT DEFAULT NULL,
-                whatsapp_message TEXT DEFAULT NULL,
-                display_image VARCHAR(255) DEFAULT NULL,
-                status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-        ");
         $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
         $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $innerEx) {
-        $items = [];
+    } catch (PDOException $e) {
+        try {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS workshops (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    title VARCHAR(255) NOT NULL,
+                    description TEXT NOT NULL,
+                    gpay_link VARCHAR(500) DEFAULT NULL,
+                    qr_code VARCHAR(255) DEFAULT NULL,
+                    amount DECIMAL(10,2) DEFAULT 0.00,
+                    payment_plans TEXT DEFAULT NULL,
+                    whatsapp_message TEXT DEFAULT NULL,
+                    display_image VARCHAR(255) DEFAULT NULL,
+                    status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            ");
+            $stmt = $pdo->query('SELECT * FROM workshops ORDER BY created_at DESC');
+            $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $innerEx) {
+            $items = [];
+        }
     }
+    rtxCacheSet('all_workshops', $items);
 }
 
 $pageConfig = [
