@@ -97,11 +97,26 @@ function getHomePdo(): PDO
                 color: #0c1d33 !important;
             }
             .programs-section {
-                background-color: #f8fafc !important;
+                background-color: #eef7ff !important;
+                background-image:
+                    radial-gradient(circle at 8% 12%, rgba(56, 189, 248, 0.24) 0%, transparent 40%),
+                    radial-gradient(circle at 92% 86%, rgba(14, 165, 233, 0.2) 0%, transparent 42%),
+                    linear-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+                    linear-gradient(180deg, #f8fcff 0%, #eaf5ff 52%, #f4faff 100%) !important;
                 color: #050a14 !important;
             }
-            .program-card, .features-section, .connect-toggle-box {
+            .program-card, .connect-toggle-box {
                 background-color: #ffffff !important;
+            }
+            .features-section {
+                background-color: #f4faff !important;
+                background-image:
+                    radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.2) 0%, transparent 38%),
+                    radial-gradient(circle at 12% 84%, rgba(14, 165, 233, 0.16) 0%, transparent 40%),
+                    linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                    linear-gradient(180deg, #ffffff 0%, #edf6ff 55%, #f8fcff 100%) !important;
             }
             .feature-card {
                 background-color: #f8fafc !important;
@@ -1899,9 +1914,52 @@ function getHomePdo(): PDO
 
         /* ================= 6 SERVICES CARDS ================= */
         .programs-section {
-            background-color: var(--rtx-offwhite);
+            position: relative;
+            overflow: hidden;
+            background-color: #eef7ff;
+            background-image:
+                radial-gradient(circle at 8% 12%, rgba(56, 189, 248, 0.24) 0%, transparent 40%),
+                radial-gradient(circle at 92% 86%, rgba(14, 165, 233, 0.2) 0%, transparent 42%),
+                linear-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+                linear-gradient(180deg, #f8fcff 0%, #eaf5ff 52%, #f4faff 100%);
+            background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px, 100% 100%;
             color: var(--rtx-black);
             padding: 80px 0;
+            border-top: 1px solid rgba(14, 165, 233, 0.16);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.16);
+        }
+
+        .programs-section::before,
+        .programs-section::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .programs-section::before {
+            width: 360px;
+            height: 360px;
+            top: -130px;
+            right: -110px;
+            border: 2px dashed rgba(14, 165, 233, 0.22);
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.42) 0%, rgba(224, 242, 254, 0) 72%);
+        }
+
+        .programs-section::after {
+            width: 320px;
+            height: 320px;
+            bottom: -120px;
+            left: -100px;
+            border: 1.5px solid rgba(56, 189, 248, 0.24);
+            background: radial-gradient(circle, rgba(125, 211, 252, 0.32) 0%, rgba(224, 242, 254, 0) 72%);
+        }
+
+        .programs-section > .container {
+            position: relative;
+            z-index: 1;
         }
 
         .programs-section .section-heading {
@@ -1922,13 +1980,13 @@ function getHomePdo(): PDO
         .program-card {
             position: relative;
             background: var(--rtx-white);
-            border: 1px solid rgba(12, 29, 51, 0.1);
+            border: 1px solid rgba(14, 165, 233, 0.2);
             border-radius: 18px;
             overflow: hidden;
             height: 100%;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 10px 30px rgba(12, 29, 51, 0.07);
+            box-shadow: 0 12px 32px rgba(14, 165, 233, 0.1), 0 4px 12px rgba(12, 29, 51, 0.05);
             transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
         }
 
@@ -2228,8 +2286,49 @@ function getHomePdo(): PDO
 
         /* ================= WHY CHOOSE US 8-GRID ================= */
         .features-section {
-            background-color: var(--rtx-white);
+            position: relative;
+            overflow: hidden;
+            background-color: #f4faff;
+            background-image:
+                radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.2) 0%, transparent 38%),
+                radial-gradient(circle at 12% 84%, rgba(14, 165, 233, 0.16) 0%, transparent 40%),
+                linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                linear-gradient(180deg, #ffffff 0%, #edf6ff 55%, #f8fcff 100%);
+            background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px, 100% 100%;
             padding: 80px 0;
+        }
+
+        .features-section::before,
+        .features-section::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .features-section::before {
+            width: 300px;
+            height: 300px;
+            top: -110px;
+            left: -90px;
+            border: 1.5px dashed rgba(14, 165, 233, 0.2);
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.36) 0%, rgba(255, 255, 255, 0) 72%);
+        }
+
+        .features-section::after {
+            width: 280px;
+            height: 280px;
+            bottom: -110px;
+            right: -80px;
+            border: 1.5px solid rgba(56, 189, 248, 0.22);
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.32) 0%, rgba(255, 255, 255, 0) 72%);
+        }
+
+        .features-section > .container {
+            position: relative;
+            z-index: 1;
         }
 
         .features-section .section-heading {
