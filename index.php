@@ -17,10 +17,11 @@ function getHomePdo(): PDO
     <meta charset="UTF-8">
     <title>Retechnox Technologies LLP | Internships, Workshops &amp; Tuitions</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="only light">
+    <meta name="color-scheme" id="rtxColorScheme" content="only light">
     <meta name="supported-color-schemes" content="only light">
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
+    <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');var m=document.getElementById('rtxColorScheme');if(m)m.setAttribute('content','light dark');}</script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 
     <!-- Preconnect for faster CDN & font loading -->
@@ -65,9 +66,15 @@ function getHomePdo(): PDO
             forced-color-adjust: none;
         }
 
+        html.rtx-samsung-browser {
+            color-scheme: light dark;
+        }
+
         @media (prefers-color-scheme: dark) {
-            :root, html, body {
+            :root, html:not(.rtx-samsung-browser), body {
                 color-scheme: only light;
+            }
+            html, body {
                 background-color: #ffffff !important;
                 color: #050a14 !important;
             }
@@ -76,6 +83,45 @@ function getHomePdo(): PDO
             }
             .rtx-brand-name, .rtx-nav-links a, .nav-toggle, .nav-social-btn {
                 color: #0c1d33 !important;
+            }
+            .hero-carousel {
+                background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 56%, #e0f2fe 100%) !important;
+            }
+            .hero-title {
+                color: #050a14 !important;
+            }
+            .hero-desc {
+                color: #334155 !important;
+            }
+            .hero-badge {
+                color: #0c1d33 !important;
+            }
+            .programs-section {
+                background-color: #f8fafc !important;
+                color: #050a14 !important;
+            }
+            .program-card, .features-section, .connect-toggle-box {
+                background-color: #ffffff !important;
+            }
+            .feature-card {
+                background-color: #f8fafc !important;
+            }
+            .partner-section {
+                background-color: #e0f2fe !important;
+            }
+            .home-connect-section {
+                background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+            }
+            .programs-section .section-heading,
+            .features-section .section-heading,
+            .feature-card h3,
+            .partner-section h3 {
+                color: #0c1d33 !important;
+            }
+            .programs-section .section-sub,
+            .features-section .section-sub,
+            .feature-card p {
+                color: #475569 !important;
             }
         }
 

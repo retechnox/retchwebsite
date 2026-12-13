@@ -10,9 +10,15 @@
             background-color: #ffffff;
         }
 
+        html.rtx-samsung-browser {
+            color-scheme: light dark;
+        }
+
         @media (prefers-color-scheme: dark) {
-            :root, html, body {
+            :root, html:not(.rtx-samsung-browser), body {
                 color-scheme: only light;
+            }
+            html, body {
                 background-color: #ffffff !important;
             }
             .rtx-navbar {
