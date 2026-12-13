@@ -412,43 +412,6 @@ $activeNav = $cfg['activeNav'] ?? '';
             border-bottom: 1px solid rgba(56, 189, 248, 0.16);
         }
 
-        .featured-horizontal-split {
-            display: grid;
-            grid-template-columns: 1fr;
-            flex-grow: 1;
-        }
-
-        @media (min-width: 768px) {
-            .featured-horizontal-split {
-                grid-template-columns: minmax(280px, 38%) 1fr;
-                align-items: stretch;
-            }
-            .event-card--featured .poster-wrap {
-                border-right: 1px solid rgba(56, 189, 248, 0.18);
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                padding: 14px;
-            }
-            .event-card--featured .poster-wrap img {
-                max-height: 410px;
-            }
-            .event-card--featured .event-body {
-                padding: 20px 22px;
-            }
-            .event-card--featured .event-title {
-                font-size: 1.22rem;
-            }
-            .event-card--featured .event-desc-preview {
-                -webkit-line-clamp: 3;
-            }
-            .event-card--featured .payment-mini-grid {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 8px;
-            }
-        }
-
         .poster-wrap {
             position: relative;
             background-color: #071222;
@@ -629,6 +592,39 @@ $activeNav = $cfg['activeNav'] ?? '';
             flex-direction: column;
             gap: 7px;
             margin-bottom: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .event-card--featured .poster-wrap {
+                border-right: 1px solid rgba(56, 189, 248, 0.18);
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 16px;
+            }
+            .event-card--featured .poster-wrap img {
+                max-height: 400px;
+                margin: 0 auto;
+            }
+            .event-card--featured .event-body {
+                padding: 20px 24px;
+            }
+            .event-card--featured .event-title {
+                font-size: 1.24rem;
+            }
+            .event-card--featured .event-desc-preview {
+                -webkit-line-clamp: 3;
+            }
+            .event-card--featured .payment-mini-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .event-card--featured .btn-details {
+                flex: 0 1 auto;
+                padding: 9px 18px;
+            }
         }
 
         .payment-mini-box {
@@ -998,12 +994,14 @@ $activeNav = $cfg['activeNav'] ?? '';
                                     </span>
                                 </div>
 
-                                <?php if ($hasCustomPoster): ?><div class="featured-horizontal-split"><?php endif; ?>
+                                <?php if ($hasCustomPoster): ?><div class="row g-0 align-items-stretch flex-grow-1"><?php endif; ?>
 
                                 <?php if ($hasCustomPoster): ?>
-                                    <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
-                                        <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
-                                        <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
+                                    <div class="col-12 col-md-5 col-lg-4">
+                                        <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($posterSrc, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($row['title'], ENT_QUOTES); ?>')">
+                                            <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="<?php echo htmlspecialchars($row['title']); ?> Poster" loading="<?php echo $isFirstPoster ? 'eager' : 'lazy'; ?>"<?php if ($isFirstPoster): ?> fetchpriority="high"<?php endif; ?> decoding="async">
+                                            <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
+                                        </div>
                                     </div>
                                 <?php else: ?>
                                     <div class="topic-mini-banner">
@@ -1015,6 +1013,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                     </div>
                                 <?php endif; ?>
 
+                                <div class="<?php echo $hasCustomPoster ? 'col-12 col-md-7 col-lg-8 d-flex flex-column' : 'd-flex flex-column flex-grow-1'; ?>">
                                 <div class="event-body">
                                     <h2 class="event-title"><?php echo htmlspecialchars($row['title']); ?></h2>
                                     <p class="event-desc-preview"><?php echo htmlspecialchars($row['description'] ?? ''); ?></p>
@@ -1045,6 +1044,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                             <i class="fas fa-share-alt"></i> Share
                                         </button>
                                     </div>
+                                </div>
                                 </div>
                                 <?php if ($hasCustomPoster): ?></div><?php endif; ?>
                             </article>
