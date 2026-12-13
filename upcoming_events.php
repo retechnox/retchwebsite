@@ -87,6 +87,7 @@ if ($events === null) {
 <html lang="en" data-bs-theme="light">
 
 <head>
+<?php include __DIR__ . '/includes/google_tag.php'; ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" id="rtxColorScheme" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">

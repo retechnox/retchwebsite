@@ -14,6 +14,7 @@ function getHomePdo(): PDO
 <html lang="en" data-bs-theme="light">
 
 <head>
+<?php include __DIR__ . '/includes/google_tag.php'; ?>
     <meta charset="UTF-8">
     <title>Retechnox Technologies LLP | Internships, Workshops &amp; Tuitions</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
