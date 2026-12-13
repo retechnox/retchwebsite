@@ -46,8 +46,17 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<?php include __DIR__ . '/includes/site_chrome_css.php'; ?>
     <style>
+        :root {
+            --rtx-black: #050a14;
+            --rtx-dark-blue: #0c1d33;
+            --rtx-navy: #132f51;
+            --rtx-light-blue: #38bdf8;
+            --rtx-sky: #0ea5e9;
+            --rtx-ice: #e0f2fe;
+            --rtx-white: #ffffff;
+        }
+<?php include __DIR__ . '/includes/site_chrome_css.php'; ?>
         body {
             background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
             color: #0c1d33;
