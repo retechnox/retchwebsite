@@ -81,6 +81,81 @@ function uploadInternAsset(string $fieldName, string $prefix, string &$errorMsg)
     return 'uploads/' . $fileName;
 }
 
+function syncInternshipToUpcomingEvent(
+    PDO $pdo,
+    int $internId,
+    string $title,
+    string $description,
+    ?string $paymentPlansJson,
+    string $displayImageRel,
+    string $status,
+    string $eventDatetimeInput,
+    int $availableSeats,
+    bool $forceCreate
+): void {
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS upcoming_events (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(255) NOT NULL,
+            category VARCHAR(100) NOT NULL DEFAULT 'Workshop',
+            description TEXT NOT NULL,
+            event_datetime DATETIME NOT NULL,
+            venue_mode VARCHAR(150) DEFAULT 'Online / Offline',
+            available_seats INT NOT NULL DEFAULT 0,
+            payment_plans TEXT DEFAULT NULL,
+            poster_image VARCHAR(255) DEFAULT NULL,
+            poster_data MEDIUMTEXT DEFAULT NULL,
+            register_link VARCHAR(500) DEFAULT NULL,
+            url_slug VARCHAR(150) DEFAULT NULL,
+            status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $regLink = 'internship_register.php?intern_id=' . $internId;
+    $findStmt = $pdo->prepare("SELECT id, poster_image, poster_data, event_datetime, available_seats FROM upcoming_events WHERE register_link = ? OR title = ? LIMIT 1");
+    $findStmt->execute([$regLink, $title]);
+    $existing = $findStmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$existing && !$forceCreate && $status !== 'open') {
+        return;
+    }
+
+    $eventStatus = ($status === 'open') ? 'open' : 'closed';
+    $posterRel = $displayImageRel !== '' ? ('admin/intern/' . ltrim($displayImageRel, '/')) : (string)($existing['poster_image'] ?? '');
+    $posterData = $existing['poster_data'] ?? null;
+    if ($displayImageRel !== '' && is_file(__DIR__ . '/' . ltrim($displayImageRel, '/'))) {
+        $raw = @file_get_contents(__DIR__ . '/' . ltrim($displayImageRel, '/'));
+        $mime = @mime_content_type(__DIR__ . '/' . ltrim($displayImageRel, '/'));
+        if ($raw !== false && $mime && strlen($raw) <= 2500000) {
+            $posterData = 'data:' . $mime . ';base64,' . base64_encode($raw);
+        }
+    }
+
+    $dt = trim($eventDatetimeInput) !== ''
+        ? date('Y-m-d 09:00:00', strtotime($eventDatetimeInput))
+        : (string)($existing['event_datetime'] ?? date('Y-m-d 09:00:00', strtotime('+1 day')));
+    $seats = $availableSeats > 0 ? $availableSeats : (int)($existing['available_seats'] ?? 30);
+
+    if ($existing) {
+        $up = $pdo->prepare("
+            UPDATE upcoming_events
+            SET title = ?, category = 'Internship', description = ?, event_datetime = ?,
+                venue_mode = 'Online / Offline', available_seats = ?, payment_plans = ?,
+                poster_image = ?, poster_data = ?, register_link = ?, status = ?
+            WHERE id = ?
+        ");
+        $up->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $posterData, $regLink, $eventStatus, (int)$existing['id']]);
+    } elseif ($forceCreate || $status === 'open') {
+        $ins = $pdo->prepare("
+            INSERT INTO upcoming_events
+            (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, status)
+            VALUES (?, 'Internship', ?, ?, 'Online / Offline', ?, ?, ?, ?, ?, ?)
+        ");
+        $ins->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $posterData, $regLink, $eventStatus]);
+    }
+}
+
 // Add New Internship
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
     $title = trim((string)($_POST['title'] ?? ''));
@@ -90,6 +165,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
     $whatsappMessage = trim((string)($_POST['whatsapp_message'] ?? ''));
     $rawStatus = strtolower(trim((string)($_POST['status'] ?? 'upcoming')));
     $status = in_array($rawStatus, ['open', 'upcoming', 'closed'], true) ? $rawStatus : 'upcoming';
+    $eventDateInput = trim((string)($_POST['event_date'] ?? ''));
+    $eventSeats = max(0, (int)($_POST['available_seats'] ?? 30));
+    $syncToEvents = isset($_POST['sync_to_upcoming_events']);
     $paymentPlansJson = parseInternshipPlans($_POST);
     if ($amount === '' && $paymentPlansJson !== null) {
         $decodedFirst = json_decode($paymentPlansJson, true);
@@ -108,7 +186,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $status]);
-        $successMsg = 'Internship added successfully!';
+        $newInternId = (int)$pdo->lastInsertId();
+        syncInternshipToUpcomingEvent($pdo, $newInternId, $title, $description, $paymentPlansJson, $displayImagePath, $status, $eventDateInput, $eventSeats, $syncToEvents);
+        $successMsg = 'Internship saved & synced cleanly!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in Title and Description.';
     }
@@ -124,6 +204,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
     $whatsappMessage = trim((string)($_POST['whatsapp_message'] ?? ''));
     $rawStatus = strtolower(trim((string)($_POST['status'] ?? 'upcoming')));
     $status = in_array($rawStatus, ['open', 'upcoming', 'closed'], true) ? $rawStatus : 'upcoming';
+    $eventDateInput = trim((string)($_POST['event_date'] ?? ''));
+    $eventSeats = max(0, (int)($_POST['available_seats'] ?? 30));
+    $syncToEvents = isset($_POST['sync_to_upcoming_events']);
     $paymentPlansJson = parseInternshipPlans($_POST);
     if ($amount === '' && $paymentPlansJson !== null) {
         $decodedFirst = json_decode($paymentPlansJson, true);
@@ -150,7 +233,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
             WHERE id = ?
         ");
         $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $status, $internId]);
-        $successMsg = 'Internship updated successfully!';
+        syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $status, $eventDateInput, $eventSeats, $syncToEvents);
+        $successMsg = 'Internship updated & synced cleanly!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in all required fields.';
     }
@@ -162,6 +246,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_internship']))
     if ($internId > 0) {
         $stmt = $pdo->prepare("DELETE FROM internships WHERE id = ?");
         $stmt->execute([$internId]);
+        $delEv = $pdo->prepare("DELETE FROM upcoming_events WHERE register_link = ?");
+        $delEv->execute(['internship_register.php?intern_id=' . $internId]);
         $successMsg = 'Internship deleted.';
     }
 }
@@ -181,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
-    rtxCacheInvalidate('all_internships', 'index_internships');
+    rtxCacheInvalidate('all_internships', 'index_internships', 'upcoming_events');
 }
 
 $internships = $pdo->query("SELECT * FROM internships ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
@@ -308,6 +394,18 @@ try {
                         <label class="form-label">Description (Duration, Mode &amp; Topics) *</label>
                         <textarea class="form-control" name="description" rows="3" placeholder="Mention 1 Week to 1 Month duration, Offline & Online mode, and topics..." required></textarea>
                     </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Event Date (for Upcoming Events sync)</label>
+                        <input type="date" class="form-control" name="event_date" value="<?php echo date('Y-m-d', strtotime('+1 day')); ?>">
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="sync_to_upcoming_events" id="addSyncEvents" checked>
+                            <label class="form-check-label small fw-semibold" for="addSyncEvents">
+                                Auto-sync live Internship to Upcoming Events &amp; common Drive Excel
+                            </label>
+                        </div>
+                    </div>
                     <div class="col-12">
                         <button type="submit" name="add_internship" class="btn btn-accent px-4 py-2">
                             <i class="fas fa-upload me-2"></i> Save Internship
@@ -425,6 +523,14 @@ try {
                                         <div class="col-12">
                                             <label class="form-label">Description *</label>
                                             <textarea class="form-control" name="description" rows="4" required><?php echo htmlspecialchars($internItem['description']); ?></textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" name="sync_to_upcoming_events" id="editSyncEvents<?php echo (int)$internItem['id']; ?>" <?php echo $st === 'open' ? 'checked' : ''; ?>>
+                                                <label class="form-check-label small fw-semibold" for="editSyncEvents<?php echo (int)$internItem['id']; ?>">
+                                                    Auto-sync changes to Upcoming Events page &amp; common Drive Excel
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

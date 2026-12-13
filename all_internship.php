@@ -20,7 +20,7 @@ $pageConfig = [
     'imagePrefix' => 'admin/intern/',
     'fallbackPoster' => 'img/3.jpg',
     'activeNav' => 'all_internship.php',
-    'regUrlBuilder' => static fn(array $row): string => 'registerintern.php?id=' . (int)$row['id'],
+    'regUrlBuilder' => static fn(array $row): string => 'internship_register.php?intern_id=' . (int)$row['id'],
     'closedHref' => 'https://api.whatsapp.com/send/?phone=%2B917907552296',
     'closedText' => 'Book Upcoming Slot',
     'emptyTitle' => 'New Internship Batches Announcing Soon',

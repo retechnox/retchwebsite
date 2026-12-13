@@ -1071,8 +1071,9 @@ if ($events === null) {
                             $venueLower = strtolower((string)($ev['venue_mode'] ?? ''));
                             $detectedMode = (strpos($venueLower, 'offline') !== false && strpos($venueLower, 'online') === false) ? 'offline' : 'online';
                             $isLegacyGoogleForm = (stripos($rawRegLink, 'docs.google.com/forms') !== false || stripos($rawRegLink, 'forms.gle') !== false);
-                            $isDirectSiteForm = ($rawRegLink === '' || $isLegacyGoogleForm);
-                            $regUrl = $isDirectSiteForm
+                            $isAlreadySiteForm = (strpos($rawRegLink, 'internship_register.php') === 0);
+                            $isDirectSiteForm = ($rawRegLink === '' || $isLegacyGoogleForm || $isAlreadySiteForm);
+                            $regUrl = ($rawRegLink === '' || $isLegacyGoogleForm)
                                 ? ('internship_register.php?event_id=' . $eventId . '&mode=' . $detectedMode)
                                 : $rawRegLink;
                             $evPlans = decodeEventPlans($ev['payment_plans'] ?? null);

@@ -993,7 +993,8 @@ $activeNav = $cfg['activeNav'] ?? '';
                                             <i class="fas fa-info-circle me-1"></i> More Details
                                         </button>
 
-                                        <a href="<?php echo htmlspecialchars($regHref); ?>" target="_blank" class="btn-register">
+                                        <?php $isInternalReg = (strpos($regHref, 'internship_register.php') === 0); ?>
+                                        <a href="<?php echo htmlspecialchars($regHref); ?>"<?php echo $isInternalReg ? '' : ' target="_blank"'; ?> class="btn-register">
                                             <i class="fas fa-ticket-alt me-1"></i> <?php echo htmlspecialchars($regText); ?>
                                         </a>
 
@@ -1184,6 +1185,11 @@ $activeNav = $cfg['activeNav'] ?? '';
 
             const regBtn = document.getElementById('pDetRegBtn');
             regBtn.href = data.regHref;
+            if (String(data.regHref || '').indexOf('internship_register.php') === 0) {
+                regBtn.removeAttribute('target');
+            } else {
+                regBtn.setAttribute('target', '_blank');
+            }
             regBtn.innerHTML = '<i class="fas fa-ticket-alt me-1"></i> ' + escapeHtmlText(data.regText);
 
             const plansSection = document.getElementById('pDetPlansSection');

@@ -1,11 +1,8 @@
 <?php
-include 'db.php';
-
-// Get Internship ID from the URL
 $internshipId = isset($_GET['id']) ? intval($_GET['id']) : 0;
-$internshipStmt = $pdo->prepare("SELECT * FROM internships WHERE id = ?");
-$internshipStmt->execute([$internshipId]);
-$internship = $internshipStmt->fetch();
+$target = 'internship_register.php' . ($internshipId > 0 ? ('?intern_id=' . $internshipId) : '');
+header('Location: ' . $target, true, 302);
+exit;
 
 if (!$internship) {
     echo "Internship not found!";

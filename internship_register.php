@@ -16,7 +16,20 @@ if (!in_array($initialMode, ['online', 'offline'], true)) {
 }
 $preselectTopic = trim((string)($_GET['topic'] ?? ''));
 $eventIdParam = (int)($_GET['event_id'] ?? 0);
+$internIdParam = (int)($_GET['intern_id'] ?? 0);
 $linkedEvent = rtxRegGetEventSummary($eventIdParam);
+$linkedIntern = rtxRegGetInternshipSummary($internIdParam);
+if ($preselectTopic === '') {
+    $sourceTitle = strtolower((string)(($linkedIntern['title'] ?? '') ?: ($linkedEvent['title'] ?? '')));
+    if ($sourceTitle !== '') {
+        foreach ($topics as $tp) {
+            if (strpos($sourceTitle, strtolower((string)$tp['topic_name'])) !== false) {
+                $preselectTopic = (string)$tp['topic_name'];
+                break;
+            }
+        }
+    }
+}
 $qrSrc = rtxRegGetQrSrc($settings, '');
 $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsapp'] ?? '916238795437'));
 ?>
@@ -429,6 +442,11 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
             <div class="mb-2 px-3 py-2 rounded" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);">
                 <div class="small fw-semibold"><i class="far fa-calendar-check me-1"></i> Registering via Upcoming Event:</div>
                 <div class="fw-bold"><?php echo htmlspecialchars($linkedEvent['title']); ?></div>
+            </div>
+        <?php elseif ($linkedIntern): ?>
+            <div class="mb-2 px-3 py-2 rounded" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);">
+                <div class="small fw-semibold"><i class="fas fa-laptop-code me-1"></i> Registering for Live Internship:</div>
+                <div class="fw-bold"><?php echo htmlspecialchars($linkedIntern['title']); ?></div>
             </div>
         <?php endif; ?>
         <h1><?php echo htmlspecialchars($settings['banner_title'] ?? 'ONLINE / OFFLINE INTERNSHIP & WORKSHOP 2026'); ?></h1>

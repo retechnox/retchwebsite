@@ -247,6 +247,34 @@ function rtxRegGetEventSummary(int $eventId, ?PDO $existingPdo = null): ?array
     }
 }
 
+function rtxRegGetInternshipSummary(int $internId, ?PDO $existingPdo = null): ?array
+{
+    if ($internId <= 0) {
+        return null;
+    }
+    $cachedInterns = rtxCacheGet('all_internships', 120);
+    if (is_array($cachedInterns)) {
+        foreach ($cachedInterns as $it) {
+            if ((int)($it['id'] ?? 0) === $internId) {
+                return [
+                    'id' => (int)$it['id'],
+                    'title' => (string)($it['title'] ?? ''),
+                    'status' => (string)($it['status'] ?? ''),
+                ];
+            }
+        }
+    }
+    try {
+        $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
+        $stmt = $pdo->prepare("SELECT id, title, status FROM internships WHERE id = ? LIMIT 1");
+        $stmt->execute([$internId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
 function rtxRegSpawnBackgroundSync(int $queueId): bool
 {
     if ($queueId <= 0 || !function_exists('exec')) {
