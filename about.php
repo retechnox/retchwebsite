@@ -1168,7 +1168,7 @@ include __DIR__ . '/includes/site_header.php';
                     <div>
                         <div class="showcase-visual-card">
                             <div class="showcase-img-wrap">
-                                <img src="<?php echo htmlspecialchars($heroShowcasePhoto['src']); ?>" alt="<?php echo htmlspecialchars($heroShowcasePhoto['caption']); ?>" loading="eager">
+                                <img src="<?php echo htmlspecialchars($heroShowcasePhoto['src']); ?>" alt="<?php echo htmlspecialchars($heroShowcasePhoto['caption']); ?>" loading="eager" fetchpriority="high" decoding="sync">
                                 <span class="showcase-top-pill"><i class="fas fa-shield-alt"></i> ISO CERTIFIED &amp; MSME REGISTERED</span>
                             </div>
                             <div class="showcase-bottom-bar">

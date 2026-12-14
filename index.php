@@ -15,15 +15,21 @@ function getHomePdo(): PDO
 <html lang="en" data-bs-theme="light">
 
 <head>
-<?php include __DIR__ . '/includes/google_tag.php'; ?>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preload" as="image" href="img/hero_clear_internships.jpg?v=2" fetchpriority="high">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<?php include __DIR__ . '/includes/google_tag.php'; ?>
 <?php
     rtxRenderSeoHead([
         'title' => 'Retechnox Technologies LLP | KTU Internships, Courses, Workshops & Activity Points',
         'description' => 'ISO Certified, IAF Accredited & Govt. MSME Registered company in Kerala offering KTU internships, May–June summer & winter batches, valuable certifications for KTU activity points, 18+ tech courses, workshops & live tuitions.',
         'keywords' => 'Retechnox, Retechnox Technologies LLP, internship, KTU internship, courses, KTU, activity points, KTU activity points, leading course providers, May June internships, valuable certification, ISO certified company, MSME registered, Ernakulam internship, Kerala tech courses, workshops, KTU tuitions',
         'canonical' => 'https://retechnox.in/',
-        'ogImage' => 'https://retechnox.in/img/hero_clear_internships.jpg',
+        'ogImage' => 'https://retechnox.in/img/hero_clear_internships.jpg?v=2',
         'includeWebsite' => true,
         'includeFaqs' => true,
         'breadcrumbs' => [
@@ -44,20 +50,12 @@ function getHomePdo(): PDO
         ],
     ]);
 ?>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" id="rtxColorScheme" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
     <meta name="supported-color-schemes" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-
-    <!-- Preconnect for faster CDN & font loading -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="img/hero_clear_internships.jpg" fetchpriority="high">
 
     <!-- Bootstrap 5.3 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -3875,7 +3873,7 @@ function getHomePdo(): PDO
         <div class="whatsapp-chat-container" id="chatContainer">
             <div class="chat-header">
                 <div class="chat-header-info">
-                    <img src="img/rtx.png" alt="Retechnox Logo">
+                    <img src="img/rtx.png" alt="Retechnox Logo" loading="lazy" decoding="async">
                     <div>
                         <span class="contact-name">Retechnox</span>
                         <span class="contact-status">Typically replies fast</span>
@@ -3944,7 +3942,7 @@ function getHomePdo(): PDO
                             <span class="hero-float-orb orb-ml"><i class="fas fa-users"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-rocket"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> 18,700+ Verified Certs</span>
-                            <img src="img/hero_clear_internships.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="async">
+                            <img src="img/hero_clear_internships.jpg?v=2" width="600" height="600" class="hero-3d-img" alt="Retechnox Crisp 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="sync" loading="eager">
                         </div>
                     </div>
                 </div>
@@ -3992,7 +3990,7 @@ function getHomePdo(): PDO
                             <span class="hero-float-orb orb-ml"><i class="fas fa-lightbulb"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-atom"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs &bull; 95%</span>
-                            <img src="img/hero_clear_tuitions.jpg" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" decoding="async">
+                            <img src="img/hero_clear_tuitions.jpg?v=2" width="600" height="600" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" loading="lazy" fetchpriority="low" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -4060,7 +4058,7 @@ function getHomePdo(): PDO
 
         <div class="container reveal">
             <div class="about-logo-badge">
-                <img src="img/rtx-white.png?v=2" alt="Retechnox Logo">
+                <img src="img/rtx-white.png?v=2" alt="Retechnox Logo" loading="lazy" decoding="async">
             </div>
             <h2>RETECHNOX <span>TECHNOLOGIES LLP</span></h2>
             <p>
@@ -4763,7 +4761,7 @@ function getHomePdo(): PDO
                 <button type="button" class="connect-toggle-trigger" id="homeConnectTrigger" aria-expanded="false" aria-controls="homeConnectBody">
                     <div class="connect-trigger-left">
                         <div class="connect-trigger-logo">
-                            <img src="img/rtx.png?v=2" alt="Retechnox Logo">
+                            <img src="img/rtx.png?v=2" alt="Retechnox Logo" loading="lazy" decoding="async">
                         </div>
                         <div class="connect-trigger-text">
                             <div class="connect-trigger-badge"><i class="fas fa-share-alt"></i> Official Platforms</div>

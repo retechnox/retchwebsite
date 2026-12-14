@@ -15,7 +15,7 @@ if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner', 'internship', '
 
 $acceptWebp = strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'image/webp') !== false && function_exists('imagewebp');
 $isTrimPartner = ($type === 'partner') && isset($_GET['trim']);
-$modeKey = $isThumb ? ($acceptWebp ? 'thumb_webp' : 'thumb_jpg') : ($isTrimPartner ? 'partner_trim_v2' : 'full');
+$modeKey = $isThumb ? ($acceptWebp ? 'thumb_v2_webp' : 'thumb_v2_jpg') : ($isTrimPartner ? 'partner_trim_v2' : 'full');
 
 $cacheDir = sys_get_temp_dir() . '/rtx_poster_cache';
 $cacheBase = $cacheDir . '/' . $type . '_' . $id . '_' . ($ver !== '' ? $ver : '0') . '_' . $modeKey;
@@ -136,13 +136,13 @@ if ($type === 'partner' && $mime !== 'image/gif' && function_exists('imagecreate
     }
 }
 
-// Optimize card thumbnails for fast mobile loading (max 760px width, WebP/JPEG 80)
+// Optimize card thumbnails for fast mobile loading (max 600px width, WebP/JPEG 75)
 if ($isThumb && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
     $img = @imagecreatefromstring($binary);
     if ($img !== false) {
         $w = imagesx($img);
         $h = imagesy($img);
-        $maxW = 760;
+        $maxW = 600;
         if ($w > $maxW) {
             $nw = $maxW;
             $nh = max(1, (int)round($h * ($maxW / $w)));
@@ -156,10 +156,10 @@ if ($isThumb && $mime !== 'image/gif' && function_exists('imagecreatefromstring'
         ob_start();
         $outMime = $mime;
         if ($acceptWebp) {
-            imagewebp($img, null, 80);
+            imagewebp($img, null, 75);
             $outMime = 'image/webp';
         } elseif (function_exists('imagejpeg')) {
-            imagejpeg($img, null, 80);
+            imagejpeg($img, null, 75);
             $outMime = 'image/jpeg';
         }
         $optimized = ob_get_clean();
