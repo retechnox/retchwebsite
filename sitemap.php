@@ -16,9 +16,20 @@ $urls = [
     ['loc' => $base . '/all_tut.php', 'changefreq' => 'weekly', 'priority' => '0.85'],
     ['loc' => $base . '/master.php', 'changefreq' => 'weekly', 'priority' => '0.85'],
     ['loc' => $base . '/about.php', 'changefreq' => 'monthly', 'priority' => '0.80'],
+    ['loc' => $base . '/kerala-internships', 'changefreq' => 'weekly', 'priority' => '0.90'],
     ['loc' => $base . '/internship_register.php', 'changefreq' => 'daily', 'priority' => '0.80'],
     ['loc' => $base . '/llms.txt', 'changefreq' => 'weekly', 'priority' => '0.60'],
 ];
+
+require_once __DIR__ . '/includes/kerala_districts.php';
+foreach (rtxGetKeralaDistricts() as $dSlug => $dInfo) {
+    $prio = in_array($dSlug, ['ernakulam', 'kozhikode'], true) ? '0.90' : '0.82';
+    $urls[] = [
+        'loc' => $base . '/internship-in-' . $dSlug,
+        'changefreq' => 'weekly',
+        'priority' => $prio,
+    ];
+}
 
 try {
     require_once __DIR__ . '/includes/data_cache.php';

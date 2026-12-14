@@ -41,6 +41,7 @@
                             <li><a href="all_tut.php"><i class="fas fa-chevron-right"></i> Tuitions</a></li>
                             <li><a href="all_work.php"><i class="fas fa-chevron-right"></i> Workshops &amp; Events</a></li>
                             <li><a href="master.php"><i class="fas fa-chevron-right"></i> Master Course</a></li>
+                            <li><a href="kerala-internships"><i class="fas fa-chevron-right"></i> Kerala Districts</a></li>
                             <li><a href="upcoming_events.php"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
                             <li><a href="admin/admin.php"><i class="fas fa-chevron-right"></i> Admin Portal</a></li>
                         </ul>

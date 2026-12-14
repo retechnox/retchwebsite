@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/data_cache.php';
 require_once __DIR__ . '/includes/seo_head.php';
+require_once __DIR__ . '/includes/kerala_districts.php';
 $pdo = null;
 function getHomePdo(): PDO
 {
@@ -3931,6 +3932,48 @@ function getHomePdo(): PDO
             border-top: 1px solid rgba(56, 189, 248, 0.2);
         }
 
+        .rtx-districts-strip {
+            background: #ffffff;
+            border: 1px solid rgba(14, 165, 233, 0.24);
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 34px;
+            box-shadow: 0 10px 26px rgba(12, 29, 51, 0.05);
+        }
+
+        .rtx-district-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .rtx-district-pill {
+            background: #f0f9ff;
+            border: 1px solid rgba(14, 165, 233, 0.28);
+            color: #0c1d33;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rtx-district-pill.is-primary {
+            background: #0c1d33;
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .rtx-district-pill:hover {
+            background: #0ea5e9;
+            border-color: #0ea5e9;
+            color: #ffffff;
+        }
+
         @media (max-width: 991px) {
             .ktu-pillar-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -4926,6 +4969,27 @@ function getHomePdo(): PDO
                 </div>
             </div>
 
+            <!-- Kerala All-District Local Internship Hubs -->
+            <div class="rtx-districts-strip reveal" id="kerala-districts">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="h5 fw-bold text-dark mb-1"><i class="fas fa-map-marker-alt text-info me-1"></i> Internships Across <span style="color:#0284c7;">Ernakulam, Kozhikode</span> &amp; All 14 Kerala Districts</h3>
+                        <p class="small text-secondary mb-0">Offline hands-on batches in Ernakulam &bull; Kozhikode hub &bull; Live 7 PM Google Meet &amp; college workshops statewide.</p>
+                    </div>
+                    <a href="kerala-internships" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">All 14 Districts &rarr;</a>
+                </div>
+                <div class="rtx-district-pills">
+                    <?php foreach (rtxGetKeralaDistricts() as $dSlug => $dInfo):
+                        $isPrimary = in_array($dSlug, ['ernakulam', 'kozhikode'], true);
+                    ?>
+                        <a href="internship-in-<?php echo htmlspecialchars($dSlug); ?>" class="rtx-district-pill<?php echo $isPrimary ? ' is-primary' : ''; ?>">
+                            <i class="fas fa-location-arrow" style="font-size:0.68rem;"></i>
+                            <?php echo htmlspecialchars($dInfo['name']); ?>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <div class="rtx-faq-box reveal" id="faq">
                 <div class="rtx-faq-header">
                     <div>
@@ -5098,6 +5162,7 @@ function getHomePdo(): PDO
                             <li><a href="all_tut.php"><i class="fas fa-chevron-right"></i> Tuitions</a></li>
                             <li><a href="all_work.php"><i class="fas fa-chevron-right"></i> Workshops &amp; Events</a></li>
                             <li><a href="master.php"><i class="fas fa-chevron-right"></i> Master Course</a></li>
+                            <li><a href="kerala-internships"><i class="fas fa-chevron-right"></i> Kerala Districts</a></li>
                             <li><a href="upcoming_events.php"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
                             <li><a href="admin/admin.php"><i class="fas fa-chevron-right"></i> Admin Portal</a></li>
                         </ul>
