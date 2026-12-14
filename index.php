@@ -4570,7 +4570,7 @@ function getHomePdo(): PDO
                 <div class="gallery-container" id="studentGallery" tabindex="0" aria-label="Student photos horizontal gallery">
                 <div class="image-track" id="imageTrack">
                     <?php
-                    $galleryPhotos = rtxCacheGet('index_gallery', 120);
+                    $galleryPhotos = rtxCacheGet('index_gallery', 3600);
                     if ($galleryPhotos === null) {
                         $gallerySql = "SELECT id, caption, image_path, LENGTH(image_data) AS image_len FROM gallery_photos WHERE is_active = 1 ORDER BY id DESC";
                         try {

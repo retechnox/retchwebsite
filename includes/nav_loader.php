@@ -83,18 +83,5 @@
             if (loader) loader.classList.add('active');
         }
     }, true);
-
-    // Silently pre-warm caches after page loads so clicks feel instant
-    window.addEventListener('load', function () {
-        setTimeout(function () {
-            fetch('internship_register.php?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});
-            if (window.location.pathname.indexOf('upcoming_events.php') === -1 && window.location.pathname.indexOf('event-dec2026') === -1) {
-                fetch('upcoming_events.php?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});
-            }
-            if (window.location.pathname.indexOf('all_internship.php') === -1) {
-                fetch('all_internship.php?warm=1', { priority: 'low', credentials: 'same-origin' }).catch(function () {});
-            }
-        }, 350);
-    });
 })();
 </script>

@@ -3,5 +3,8 @@
 .lastlogin
 .override
 .env.example
+Dockerfile
+.dockerignore
 render.yaml
 README.md
+uploads/screenshots/*

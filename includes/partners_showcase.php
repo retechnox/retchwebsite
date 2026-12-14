@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/data_cache.php';
 
-$allPartnerLogos = rtxCacheGet('index_logos', 120);
+$allPartnerLogos = rtxCacheGet('index_logos', 3600);
 if ($allPartnerLogos === null) {
     $logosSql = "SELECT id, section_type, title, image_path, LENGTH(image_data) AS image_len FROM partner_logos WHERE is_active = 1 ORDER BY id DESC";
     $getDb = static function () {
