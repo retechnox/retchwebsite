@@ -61,6 +61,18 @@ $pageConfig = [
     'emptyTitle' => 'New Internship Batches Announcing Soon',
     'emptyDesc' => 'Our team is opening new industry internship cohorts. Message us on WhatsApp to reserve early priority slots.',
     'items' => $items,
+    'seo' => [
+        'title' => 'KTU Internships & Summer Batches (May–June & Online/Offline) | Retechnox Technologies LLP',
+        'description' => 'Apply for ISO Certified & MSME Registered KTU internships (1 week to 1 month, May–June summer & winter batches) in Full Stack, AI/ML, Cybersecurity, Python, IoT, Robotics & AutoCAD. Earn verified certificates for KTU activity points.',
+        'keywords' => 'KTU internship, engineering internship Kerala, May June internships, KTU activity points internship, ISO certified internship, MSME registered company, online internship after 7 PM, Ernakulam offline internship, Full Stack, AI ML, Cybersecurity, AutoCAD, Retechnox',
+        'canonical' => 'https://retechnox.in/all_internship.php',
+        'ogImage' => 'https://retechnox.in/img/hero_clear_internships.jpg',
+        'includeFaqs' => true,
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Internships', 'url' => 'https://retechnox.in/all_internship.php'],
+        ],
+    ],
 ];
 
 include __DIR__ . '/includes/program_page_template.php';

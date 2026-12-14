@@ -24,6 +24,17 @@ $pageConfig = [
     'emptyTitle' => 'New Tuition Batches Opening Soon',
     'emptyDesc' => 'Our faculty are scheduling upcoming tuition batches. Message us on WhatsApp to reserve your seat.',
     'items' => $items,
+    'seo' => [
+        'title' => 'KTU B.Tech Live & Recorded Tuitions | Retechnox Technologies LLP',
+        'description' => 'Join focused KTU B.Tech and engineering tuitions with live interactive classes, recorded revision videos, and approachable faculty at Retechnox Technologies LLP.',
+        'keywords' => 'KTU tuition, KTU B.Tech live classes, engineering subject tuition Kerala, online tuition KTU, recorded classes KTU, Retechnox Technologies LLP',
+        'canonical' => 'https://retechnox.in/all_tut.php',
+        'ogImage' => 'https://retechnox.in/img/2.jpg',
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Tuitions', 'url' => 'https://retechnox.in/all_tut.php'],
+        ],
+    ],
 ];
 
 include __DIR__ . '/includes/program_page_template.php';

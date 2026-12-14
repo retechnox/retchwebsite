@@ -23,6 +23,7 @@
 
 date_default_timezone_set('Asia/Kolkata');
 require_once __DIR__ . '/reg_topic_cards.php';
+require_once __DIR__ . '/seo_head.php';
 
 if (!function_exists('decodeProgramPlans')) {
     function decodeProgramPlans(array $row): array
@@ -54,6 +55,37 @@ if (!function_exists('decodeProgramPlans')) {
 $cfg = $pageConfig;
 $items = $cfg['items'] ?? [];
 $activeNav = $cfg['activeNav'] ?? '';
+$initialSearchQuery = trim((string)($_GET['q'] ?? ''));
+
+$seoCfg = $cfg['seo'] ?? [];
+$seoTitle = $seoCfg['title'] ?? ($cfg['pageTitle'] . ' | Retechnox Technologies LLP');
+$seoDesc = $seoCfg['description'] ?? $cfg['heroDesc'];
+$seoCanonical = $seoCfg['canonical'] ?? ('https://retechnox.in/' . ($activeNav ?: ''));
+$seoCourses = [];
+foreach (array_slice($items, 0, 12) as $idx => $it) {
+    $t = trim((string)($it['title'] ?? ''));
+    if ($t === '') continue;
+    $seoCourses[] = [
+        '@type' => 'ListItem',
+        'position' => $idx + 1,
+        'item' => [
+            '@type' => 'Course',
+            'name' => $t,
+            'description' => trim(preg_replace('/\s+/', ' ', (string)($it['description'] ?? $cfg['heroDesc']))),
+            'provider' => ['@id' => 'https://retechnox.in/#organization'],
+        ],
+    ];
+}
+if (!empty($seoCourses)) {
+    $seoCfg['extraGraph'] = array_merge($seoCfg['extraGraph'] ?? [], [[
+        '@type' => 'ItemList',
+        'name' => $cfg['pageTitle'] . ' — Retechnox Technologies LLP',
+        'itemListElement' => $seoCourses,
+    ]]);
+}
+$seoCfg['title'] = $seoTitle;
+$seoCfg['description'] = $seoDesc;
+$seoCfg['canonical'] = $seoCanonical;
 ?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -61,13 +93,13 @@ $activeNav = $cfg['activeNav'] ?? '';
 <head>
 <?php include __DIR__ . '/google_tag.php'; ?>
     <meta charset="UTF-8">
+<?php rtxRenderSeoHead($seoCfg); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" id="rtxColorScheme" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
     <meta name="supported-color-schemes" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
-    <title><?php echo htmlspecialchars($cfg['pageTitle']); ?> | Retechnox</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -868,6 +900,53 @@ $activeNav = $cfg['activeNav'] ?? '';
             .details-full-desc { font-size: 0.86rem; line-height: 1.65; }
         }
 <?php echo rtxRegTopicCardStyles(); ?>
+        .rtx-page-search-wrap {
+            max-width: 560px;
+            margin: 0 auto 14px;
+            position: relative;
+        }
+        .rtx-page-search-input {
+            width: 100%;
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 999px;
+            padding: 10px 42px 10px 42px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .rtx-page-search-input::placeholder { color: #94a3b8; }
+        .rtx-page-search-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .rtx-page-search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #38bdf8;
+            pointer-events: none;
+        }
+        .rtx-page-search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: none;
+        }
+        .rtx-page-search-clear.visible { display: inline-flex; }
+        .rtx-result-count {
+            font-size: 0.78rem;
+            color: #bae6fd;
+            margin-top: 8px;
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -911,11 +990,22 @@ $activeNav = $cfg['activeNav'] ?? '';
                     </a>
                 </div>
                 <?php endif; ?>
+                <div class="rtx-page-search-wrap">
+                    <i class="fas fa-search rtx-page-search-icon" aria-hidden="true"></i>
+                    <input type="search" id="programSearchInput" class="rtx-page-search-input"
+                        value="<?php echo htmlspecialchars($initialSearchQuery); ?>"
+                        placeholder="Search topics (e.g. Python, Full Stack, AI, Cybersecurity, AutoCAD, KTU)..."
+                        aria-label="Search programs">
+                    <button type="button" id="programSearchClear" class="rtx-page-search-clear" aria-label="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
                 <div class="filter-bar">
                     <button type="button" class="filter-btn active" data-filter="all">All Programs</button>
                     <button type="button" class="filter-btn" data-filter="open">Open Registrations</button>
                     <button type="button" class="filter-btn" data-filter="closed">Upcoming / Closed</button>
                 </div>
+                <div class="rtx-result-count" id="programResultCount"></div>
             </div>
         </div>
     </header>
@@ -1231,27 +1321,62 @@ $activeNav = $cfg['activeNav'] ?? '';
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
+        let activeProgramFilter = 'all';
+        const programSearchInput = document.getElementById('programSearchInput');
+        const programSearchClear = document.getElementById('programSearchClear');
+        const programResultCount = document.getElementById('programResultCount');
+
+        function applyProgramFilters() {
+            const q = programSearchInput ? programSearchInput.value.trim().toLowerCase() : '';
+            if (programSearchClear) {
+                programSearchClear.classList.toggle('visible', q.length > 0);
+            }
+            const items = document.querySelectorAll('.program-item');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const st = item.getAttribute('data-status');
+                const matchesStatus = (activeProgramFilter === 'all' || st === activeProgramFilter || (activeProgramFilter === 'closed' && st === 'upcoming'));
+                const haystack = (item.textContent || '').toLowerCase();
+                const matchesQuery = (q === '' || haystack.indexOf(q) !== -1);
+                if (matchesStatus && matchesQuery) {
+                    item.classList.remove('d-none');
+                    visibleCount++;
+                } else {
+                    item.classList.add('d-none');
+                }
+            });
+
+            if (programResultCount) {
+                programResultCount.textContent = q !== ''
+                    ? `Showing ${visibleCount} matching program${visibleCount === 1 ? '' : 's'} for "${programSearchInput.value.trim()}"`
+                    : `Showing ${visibleCount} program${visibleCount === 1 ? '' : 's'}`;
+            }
+
+            const noMatch = document.getElementById('noFilterMatch');
+            if (noMatch) noMatch.classList.toggle('d-none', visibleCount > 0);
+        }
+
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                const filter = btn.getAttribute('data-filter');
-                let visibleCount = 0;
-
-                document.querySelectorAll('.program-item').forEach(item => {
-                    const st = item.getAttribute('data-status');
-                    if (filter === 'all' || st === filter || (filter === 'closed' && st === 'upcoming')) {
-                        item.classList.remove('d-none');
-                        visibleCount++;
-                    } else {
-                        item.classList.add('d-none');
-                    }
-                });
-
-                const noMatch = document.getElementById('noFilterMatch');
-                if (noMatch) noMatch.classList.toggle('d-none', visibleCount > 0);
+                activeProgramFilter = btn.getAttribute('data-filter') || 'all';
+                applyProgramFilters();
             });
         });
+
+        if (programSearchInput) {
+            programSearchInput.addEventListener('input', applyProgramFilters);
+        }
+        if (programSearchClear && programSearchInput) {
+            programSearchClear.addEventListener('click', () => {
+                programSearchInput.value = '';
+                applyProgramFilters();
+                programSearchInput.focus();
+            });
+        }
+        applyProgramFilters();
 
         // Live countdown timers (pre-cached DOM references & timestamps for low CPU)
         const countdownEntries = Array.from(document.querySelectorAll('.countdown-box')).map(box => {

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/reg_system.php';
+require_once __DIR__ . '/includes/seo_head.php';
 $bundle = rtxRegGetPublicData();
 if (isset($_GET['warm'])) {
     header('Content-Type: application/json; charset=UTF-8');
@@ -61,7 +62,25 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
-    <title>Online &amp; Offline Internship Registration | Retechnox</title>
+<?php
+    $regSeoTitle = $preselectTopic !== ''
+        ? ('Register for ' . $preselectTopic . ' Internship | Retechnox Technologies LLP')
+        : 'Online & Offline KTU Internship Registration | Retechnox Technologies LLP';
+    $regSeoDesc = $preselectTopic !== ''
+        ? ('Book your seat for the ' . $preselectTopic . ' online or offline internship at Retechnox Technologies LLP (ISO Certified & MSME Registered). Earn verified certificates for KTU activity points.')
+        : 'Register online or offline (Ernakulam) for KTU internships, May–June summer batches & winter cohorts at ISO Certified & MSME Registered Retechnox Technologies LLP.';
+    rtxRenderSeoHead([
+        'title' => $regSeoTitle,
+        'description' => $regSeoDesc,
+        'canonical' => 'https://retechnox.in/internship_register.php',
+        'ogImage' => 'https://retechnox.in/img/hero_clear_internships.jpg',
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Internships', 'url' => 'https://retechnox.in/all_internship.php'],
+            ['name' => 'Register', 'url' => 'https://retechnox.in/internship_register.php'],
+        ],
+    ]);
+?>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>

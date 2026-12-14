@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/data_cache.php';
+require_once __DIR__ . '/includes/seo_head.php';
 $pdo = null;
 function getHomePdo(): PDO
 {
@@ -16,7 +17,33 @@ function getHomePdo(): PDO
 <head>
 <?php include __DIR__ . '/includes/google_tag.php'; ?>
     <meta charset="UTF-8">
-    <title>Retechnox Technologies LLP | Internships, Workshops &amp; Tuitions</title>
+<?php
+    rtxRenderSeoHead([
+        'title' => 'Retechnox Technologies LLP | KTU Internships, Courses, Workshops & Activity Points',
+        'description' => 'ISO Certified, IAF Accredited & Govt. MSME Registered company in Kerala offering KTU internships, May–June summer & winter batches, valuable certifications for KTU activity points, 18+ tech courses, workshops & live tuitions.',
+        'keywords' => 'Retechnox, Retechnox Technologies LLP, internship, KTU internship, courses, KTU, activity points, KTU activity points, leading course providers, May June internships, valuable certification, ISO certified company, MSME registered, Ernakulam internship, Kerala tech courses, workshops, KTU tuitions',
+        'canonical' => 'https://retechnox.in/',
+        'ogImage' => 'https://retechnox.in/img/hero_clear_internships.jpg',
+        'includeWebsite' => true,
+        'includeFaqs' => true,
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+        ],
+        'extraGraph' => [
+            [
+                '@type' => 'ItemList',
+                'name' => 'Retechnox Career & KTU Programs',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Online & Offline KTU Internships (18+ Tech Domains)', 'url' => 'https://retechnox.in/all_internship.php'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Upcoming Batch Dates, May–June & Winter Schedules', 'url' => 'https://retechnox.in/event-dec2026'],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => '1–5 Day Hands-On Workshops & Activity Point Events', 'url' => 'https://retechnox.in/all_work.php'],
+                    ['@type' => 'ListItem', 'position' => 4, 'name' => 'KTU Live & Recorded Tuitions', 'url' => 'https://retechnox.in/all_tut.php'],
+                    ['@type' => 'ListItem', 'position' => 5, 'name' => '1–3 Month Master Courses & Placement Training', 'url' => 'https://retechnox.in/master.php'],
+                ],
+            ],
+        ],
+    ]);
+?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" id="rtxColorScheme" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
     <meta name="supported-color-schemes" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
@@ -3502,6 +3529,296 @@ function getHomePdo(): PDO
             background-color: var(--rtx-light-blue);
             color: var(--rtx-black);
         }
+
+        /* Interactive Track Finder & KTU Authority + FAQ Sections */
+        .rtx-finder-wrap {
+            background: linear-gradient(135deg, #071426 0%, #0c1d33 55%, #132f51 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 22px;
+            padding: 26px 26px 22px;
+            margin: 0 auto 38px;
+            box-shadow: 0 18px 42px rgba(5, 10, 20, 0.14);
+            color: #ffffff;
+        }
+
+        .rtx-finder-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .rtx-finder-top h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        .rtx-finder-top h3 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .rtx-finder-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .rtx-cred-chip {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            color: #bae6fd;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rtx-finder-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .rtx-finder-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .rtx-finder-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .rtx-finder-input:focus {
+            border-color: var(--rtx-light-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .rtx-finder-btn {
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #050a14;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 22px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .rtx-finder-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .rtx-quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .rtx-quick-tag-label {
+            font-size: 0.76rem;
+            color: #93c5fd;
+            font-weight: 700;
+            margin-right: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .rtx-quick-tag {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #e2e8f0;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .rtx-quick-tag:hover {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--rtx-light-blue);
+            color: #ffffff;
+        }
+
+        .ktu-authority-section {
+            padding: 64px 0;
+            background: linear-gradient(180deg, #f8fafc 0%, #eff8ff 100%);
+            border-top: 1px solid rgba(14, 165, 233, 0.16);
+        }
+
+        .ktu-pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 42px;
+        }
+
+        .ktu-pillar-card {
+            background: #ffffff;
+            border: 1px solid rgba(14, 165, 233, 0.22);
+            border-radius: 18px;
+            padding: 22px 20px;
+            box-shadow: 0 10px 26px rgba(12, 29, 51, 0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .ktu-pillar-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 34px rgba(14, 165, 233, 0.14);
+        }
+
+        .ktu-pillar-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0c1d33, #132f51);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+        }
+
+        .ktu-pillar-card h3 {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #0c1d33;
+            margin-bottom: 8px;
+        }
+
+        .ktu-pillar-card p {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .rtx-faq-box {
+            background: #0c1d33;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 22px;
+            padding: 32px 28px;
+            color: #ffffff;
+            box-shadow: 0 20px 44px rgba(5, 10, 20, 0.12);
+        }
+
+        .rtx-faq-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .rtx-faq-header h3 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        .rtx-faq-header h3 span {
+            color: var(--rtx-light-blue);
+        }
+
+        .rtx-faq-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .rtx-faq-item {
+            background: rgba(5, 10, 20, 0.55);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .rtx-faq-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            text-align: left;
+            padding: 15px 18px;
+            font-size: 0.91rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .rtx-faq-btn i {
+            color: var(--rtx-light-blue);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .rtx-faq-item.is-open .rtx-faq-btn i {
+            transform: rotate(180deg);
+        }
+
+        .rtx-faq-ans {
+            display: none;
+            padding: 0 18px 16px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            line-height: 1.62;
+            border-top: 1px solid rgba(56, 189, 248, 0.12);
+            padding-top: 12px;
+        }
+
+        .rtx-faq-item.is-open .rtx-faq-ans {
+            display: block;
+        }
+
+        @media (max-width: 991px) {
+            .ktu-pillar-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .rtx-faq-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .rtx-finder-wrap {
+                padding: 18px 16px;
+            }
+            .rtx-finder-form {
+                flex-direction: column;
+            }
+            .ktu-pillar-grid {
+                grid-template-columns: 1fr;
+            }
+            .rtx-faq-box {
+                padding: 22px 16px;
+            }
+        }
     </style>
 </head>
 
@@ -4066,6 +4383,36 @@ function getHomePdo(): PDO
                 </p>
             </div>
 
+            <!-- Interactive Student Track & Course Finder -->
+            <div class="rtx-finder-wrap reveal" role="search" aria-label="Find Internships, KTU Courses & Activity Point Programs">
+                <div class="rtx-finder-top">
+                    <h3>Find Your <span>KTU Internship, Course</span> or Workshop</h3>
+                    <div class="rtx-finder-badges">
+                        <span class="rtx-cred-chip"><i class="fas fa-certificate"></i> ISO Certified</span>
+                        <span class="rtx-cred-chip"><i class="fas fa-landmark"></i> MSME Registered</span>
+                        <span class="rtx-cred-chip"><i class="fas fa-graduation-cap"></i> KTU Activity Points</span>
+                    </div>
+                </div>
+                <form class="rtx-finder-form" action="all_internship.php" method="get">
+                    <input type="search" name="q" class="rtx-finder-input" placeholder="Search Python, Full Stack, AI & ML, Cybersecurity, AutoCAD, IoT, May-June..." aria-label="Search internship or course topic">
+                    <button type="submit" class="rtx-finder-btn">
+                        <i class="fas fa-search me-1"></i> Search Tracks
+                    </button>
+                </form>
+                <div class="rtx-quick-tags">
+                    <span class="rtx-quick-tag-label">Popular Searches:</span>
+                    <a href="upcoming_events.php" class="rtx-quick-tag">Live &amp; May–June Batches</a>
+                    <a href="all_internship.php?q=Full+Stack" class="rtx-quick-tag">Full Stack &amp; MERN</a>
+                    <a href="all_internship.php?q=AI" class="rtx-quick-tag">AI, ML &amp; Data Science</a>
+                    <a href="all_internship.php?q=Cybersecurity" class="rtx-quick-tag">Cybersecurity</a>
+                    <a href="all_internship.php?q=Python" class="rtx-quick-tag">Python &amp; C</a>
+                    <a href="all_internship.php?q=IoT" class="rtx-quick-tag">IoT &amp; Robotics</a>
+                    <a href="all_internship.php?q=AutoCAD" class="rtx-quick-tag">AutoCAD &amp; BIM</a>
+                    <a href="all_work.php" class="rtx-quick-tag">KTU Activity Point Workshops</a>
+                    <a href="all_tut.php" class="rtx-quick-tag">KTU Tuitions</a>
+                </div>
+            </div>
+
             <div class="row g-4 justify-content-center">
                 <div class="col-12 col-md-6 col-lg-4 reveal">
                     <a href="upcoming_events.php" class="program-card-link">
@@ -4346,6 +4693,67 @@ function getHomePdo(): PDO
 
     <!-- 2-Side Scrolling Logos: Associated Institutes & Events (Left) | Certified & Registered (Right) -->
     <?php include __DIR__ . '/includes/partners_showcase.php'; ?>
+
+    <!-- KTU Activity Points, ISO & MSME Certification & Student FAQ Section -->
+    <section class="ktu-authority-section" id="ktu-activity-points">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow">ISO Certified &amp; MSME Registered</span>
+                <h2 class="section-heading">KTU Internships, <span>Activity Points</span> &amp; Verified Certifications</h2>
+                <p class="section-sub">
+                    Why engineering students across Kerala and India choose Retechnox Technologies LLP for May–June summer internships, winter cohorts, workshops, and industry courses.
+                </p>
+            </div>
+
+            <div class="ktu-pillar-grid reveal">
+                <div class="ktu-pillar-card">
+                    <div class="ktu-pillar-icon"><i class="fas fa-award"></i></div>
+                    <h3>ISO &amp; MSME Registered</h3>
+                    <p>Officially ISO Certified, IAF Accredited &amp; Govt. MSME Registered company issuing valuable, verifiable certificates trusted by colleges and recruiters.</p>
+                </div>
+                <div class="ktu-pillar-card">
+                    <div class="ktu-pillar-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h3>KTU Activity Points Eligible</h3>
+                    <p>Earn verified Internship, Workshop &amp; Quiz certificates (up to 3-certificate combo packs) structured for KTU B.Tech activity point submissions.</p>
+                </div>
+                <div class="ktu-pillar-card">
+                    <div class="ktu-pillar-icon"><i class="fas fa-calendar-check"></i></div>
+                    <h3>May–June &amp; Winter Batches</h3>
+                    <p>Flexible May–June summer internships, Dec–Jan winter batches, and evening online Google Meet sessions after 7 PM plus Ernakulam campus labs.</p>
+                </div>
+                <div class="ktu-pillar-card">
+                    <div class="ktu-pillar-icon"><i class="fas fa-laptop-code"></i></div>
+                    <h3>18+ Leading Tech Courses</h3>
+                    <p>Master Full Stack, MERN, AI &amp; ML, Data Science, Cybersecurity, Flutter, Python, IoT, Robotics, AutoCAD, 3D Game Dev, and UI/UX from ₹699.</p>
+                </div>
+            </div>
+
+            <div class="rtx-faq-box reveal" id="faq">
+                <div class="rtx-faq-header">
+                    <div>
+                        <h3>Frequently Asked <span>Questions</span></h3>
+                        <p class="small text-info mb-0">Quick answers on KTU internships, activity points, May–June batches &amp; certifications</p>
+                    </div>
+                    <a href="internship_register.php" class="btn-rtx-primary">
+                        Register Now <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="rtx-faq-list">
+                    <?php foreach (rtxDefaultFaqs() as $faqIdx => $faqItem): ?>
+                        <div class="rtx-faq-item<?php echo $faqIdx === 0 ? ' is-open' : ''; ?>">
+                            <button type="button" class="rtx-faq-btn" aria-expanded="<?php echo $faqIdx === 0 ? 'true' : 'false'; ?>">
+                                <span><?php echo htmlspecialchars($faqItem['q']); ?></span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="rtx-faq-ans">
+                                <?php echo htmlspecialchars($faqItem['a']); ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Expandable Follow & Connect Box -->
     <?php $homePlatforms = require __DIR__ . '/includes/social_platforms_data.php'; ?>
@@ -4996,6 +5404,16 @@ function getHomePdo(): PDO
                     homeConnectTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
                 });
             }
+
+            // Interactive FAQ Accordion
+            document.querySelectorAll('.rtx-faq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = btn.closest('.rtx-faq-item');
+                    if (!item) return;
+                    const isOpen = item.classList.toggle('is-open');
+                    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            });
 
             // Animated counters on scroll
             function animateCounters() {

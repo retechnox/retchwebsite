@@ -36,6 +36,17 @@ $pageConfig = [
     'emptyTitle' => 'We Are Planning New Workshops',
     'emptyDesc' => 'New hands-on workshop schedules will be posted shortly. Reach out on WhatsApp for upcoming batch alerts.',
     'items' => $items,
+    'seo' => [
+        'title' => 'Technical Workshops & KTU Activity Points Events | Retechnox Technologies LLP',
+        'description' => 'Join 1 to 5-day hands-on technical workshops and college events by Retechnox Technologies LLP (ISO Certified & MSME Registered) with verified certificates eligible for KTU activity points and placement resumes.',
+        'keywords' => 'KTU workshops, activity points workshops, technical workshops Kerala, 1 to 5 day workshops, coding workshop, AI workshop, cybersecurity workshop, ISO certified certificate, MSME registered, Retechnox',
+        'canonical' => 'https://retechnox.in/all_work.php',
+        'ogImage' => 'https://retechnox.in/img/my.jpg',
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Workshops & Events', 'url' => 'https://retechnox.in/all_work.php'],
+        ],
+    ],
 ];
 
 include __DIR__ . '/includes/program_page_template.php';

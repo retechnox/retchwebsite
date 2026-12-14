@@ -1,5 +1,6 @@
 <?php
 date_default_timezone_set('Asia/Kolkata');
+require_once __DIR__ . '/includes/seo_head.php';
 
 $heroShowcasePhoto = [
     'src' => 'img/f2.jpg',
@@ -41,8 +42,20 @@ $studentReviews = require __DIR__ . '/includes/reviews_data.php';
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
-    <title>About Us | Retechnox Technologies LLP</title>
-    <meta name="description" content="Learn who Retechnox Technologies LLP is — 22,000+ students trained across hands-on internships, 1-5 day workshops, live tuitions, and career master courses.">
+<?php
+    rtxRenderSeoHead([
+        'title' => 'About Retechnox Technologies LLP | ISO Certified & MSME Registered Tech Institution',
+        'description' => 'Learn about Retechnox Technologies LLP — an ISO Certified, IAF Accredited & Govt. MSME Registered company in Ernakulam, Kerala with 22,000+ students trained, 18,700+ verified certificates issued for KTU activity points, 580+ workshops & 400+ tuition batches.',
+        'keywords' => 'About Retechnox Technologies LLP, ISO certified company Kerala, MSME registered internship provider, KTU internship Ernakulam, activity points certificates, student reviews Retechnox',
+        'canonical' => 'https://retechnox.in/about.php',
+        'ogImage' => 'https://retechnox.in/img/f2.jpg',
+        'includeFaqs' => true,
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'About Us', 'url' => 'https://retechnox.in/about.php'],
+        ],
+    ]);
+?>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>

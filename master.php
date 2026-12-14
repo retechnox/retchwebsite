@@ -55,6 +55,17 @@ $pageConfig = [
     'emptyTitle' => 'Master Course Batches Announcing Soon',
     'emptyDesc' => 'New Master Course cohorts are being scheduled. Contact us on WhatsApp for priority updates.',
     'items' => $items,
+    'seo' => [
+        'title' => '1–3 Month Career Master Courses & Placement Training | Retechnox Technologies LLP',
+        'description' => 'Upskill with 1 to 3-month hands-on Master Courses by Retechnox Technologies LLP featuring corporate mentor guidance, real-world projects, ISO & MSME verified certification, and placement support.',
+        'keywords' => 'master course Kerala, leading course providers, placement training, full stack course, AI ML course, cybersecurity course, ISO certified training, MSME registered, Retechnox Technologies LLP',
+        'canonical' => 'https://retechnox.in/master.php',
+        'ogImage' => 'https://retechnox.in/img/101.jpg',
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Master Courses', 'url' => 'https://retechnox.in/master.php'],
+        ],
+    ],
 ];
 
 include __DIR__ . '/includes/program_page_template.php';

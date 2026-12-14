@@ -2,6 +2,7 @@
 date_default_timezone_set('Asia/Kolkata');
 require_once __DIR__ . '/includes/data_cache.php';
 require_once __DIR__ . '/includes/reg_topic_cards.php';
+require_once __DIR__ . '/includes/seo_head.php';
 
 function ensureUpcomingEventsSchema(PDO $pdo): void
 {
@@ -194,14 +195,41 @@ if (!empty($events[0])) {
     <meta name="darkreader-lock">
     <meta name="theme-color" content="#ffffff">
     <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
-    <title>Upcoming Events &amp; Live Internships | Retechnox</title>
-    <meta name="description" content="Check live upcoming event dates, online &amp; offline engineering internships, seats open, and register instantly at Retechnox.">
-    <link rel="canonical" href="https://retechnox.in/event-dec2026">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Upcoming Events &amp; Live Internships | Retechnox">
-    <meta property="og:description" content="Explore live online &amp; offline internships, workshops, schedules, seat availability, and register directly at Retechnox.">
-    <meta property="og:url" content="https://retechnox.in/event-dec2026">
-    <meta property="og:image" content="https://retechnox.in/img/card_events.jpg">
+<?php
+    $eventSchemaList = [];
+    foreach (array_slice($events ?? [], 0, 10) as $evIdx => $evRow) {
+        $evTitle = trim((string)($evRow['title'] ?? ''));
+        $evDt = trim((string)($evRow['event_datetime'] ?? ''));
+        if ($evTitle === '' || $evDt === '') continue;
+        $eventSchemaList[] = [
+            '@type' => 'ListItem',
+            'position' => $evIdx + 1,
+            'item' => [
+                '@type' => 'Event',
+                'name' => $evTitle,
+                'startDate' => date('c', strtotime($evDt)),
+                'eventAttendanceMode' => 'https://schema.org/MixedEventAttendanceMode',
+                'organizer' => ['@id' => 'https://retechnox.in/#organization'],
+            ],
+        ];
+    }
+    rtxRenderSeoHead([
+        'title' => 'Upcoming Events, Live KTU Internships & Batch Dates | Retechnox Technologies LLP',
+        'description' => 'Check live upcoming event dates, online & offline KTU engineering internships, May–June & winter schedules, countdown timers, seats open, and register instantly at ISO Certified & MSME Registered Retechnox Technologies LLP.',
+        'keywords' => 'Retechnox upcoming events, KTU internship dates, May June internships, live internship seats, Ernakulam offline internship, online internship after 7 PM, KTU activity points events, workshops Kerala',
+        'canonical' => 'https://retechnox.in/event-dec2026',
+        'ogImage' => 'https://retechnox.in/img/card_events.jpg',
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Upcoming Dates & Live Internships', 'url' => 'https://retechnox.in/event-dec2026'],
+        ],
+        'extraGraph' => !empty($eventSchemaList) ? [[
+            '@type' => 'ItemList',
+            'name' => 'Upcoming Retechnox Internships & Events',
+            'itemListElement' => $eventSchemaList,
+        ]] : [],
+    ]);
+?>
     <?php if ($preloadFirstPosterUrl !== ''): ?>
     <link rel="preload" as="image" href="<?php echo htmlspecialchars($preloadFirstPosterUrl); ?>" fetchpriority="high">
     <?php endif; ?>
@@ -1099,6 +1127,53 @@ if (!empty($events[0])) {
             }
         }
 <?php echo rtxRegTopicCardStyles(); ?>
+        .rtx-page-search-wrap {
+            max-width: 560px;
+            margin: 0 auto 14px;
+            position: relative;
+        }
+        .rtx-page-search-input {
+            width: 100%;
+            background: rgba(5, 10, 20, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 999px;
+            padding: 10px 42px 10px 42px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .rtx-page-search-input::placeholder { color: #94a3b8; }
+        .rtx-page-search-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .rtx-page-search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #38bdf8;
+            pointer-events: none;
+        }
+        .rtx-page-search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: none;
+        }
+        .rtx-page-search-clear.visible { display: inline-flex; }
+        .rtx-result-count {
+            font-size: 0.78rem;
+            color: #bae6fd;
+            margin-top: 8px;
+            font-weight: 600;
+        }
     </style>
 <?php include __DIR__ . '/includes/google_tag.php'; ?>
 </head>
@@ -1149,6 +1224,16 @@ if (!empty($events[0])) {
                         <i class="fab fa-whatsapp me-1"></i> Share Events Link
                     </a>
                 </div>
+                <div class="rtx-page-search-wrap">
+                    <i class="fas fa-search rtx-page-search-icon" aria-hidden="true"></i>
+                    <input type="search" id="eventSearchInput" class="rtx-page-search-input"
+                        value="<?php echo htmlspecialchars(trim((string)($_GET['q'] ?? ''))); ?>"
+                        placeholder="Search topic, date, Online / Offline, Python, AI, Full Stack..."
+                        aria-label="Search upcoming events and topics">
+                    <button type="button" id="eventSearchClear" class="rtx-page-search-clear" aria-label="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
                 <div class="filter-bar">
                     <button type="button" class="filter-btn active" data-filter="all">All Programs</button>
                     <button type="button" class="filter-btn" data-filter="Internship">Internships</button>
@@ -1158,6 +1243,7 @@ if (!empty($events[0])) {
                     <button type="button" class="filter-btn" data-filter="Tuition">Tuitions</button>
                     <button type="button" class="filter-btn" data-filter="Master Course">Master Courses</button>
                 </div>
+                <div class="rtx-result-count" id="eventResultCount"></div>
             </div>
         </div>
     </header>
@@ -1497,31 +1583,65 @@ if (!empty($events[0])) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
-        // Category filter
+        // Category filter + live keyword search
+        let activeEventFilter = 'all';
+        const eventSearchInput = document.getElementById('eventSearchInput');
+        const eventSearchClear = document.getElementById('eventSearchClear');
+        const eventResultCount = document.getElementById('eventResultCount');
+
+        function applyEventFilters() {
+            const q = eventSearchInput ? eventSearchInput.value.trim().toLowerCase() : '';
+            if (eventSearchClear) {
+                eventSearchClear.classList.toggle('visible', q.length > 0);
+            }
+            let visibleCount = 0;
+
+            document.querySelectorAll('.event-item').forEach(item => {
+                const cat = item.getAttribute('data-category');
+                const matchesCombo = cat === 'Internship & Workshop' && (activeEventFilter === 'Internship' || activeEventFilter === 'Workshop');
+                const matchesCat = (activeEventFilter === 'all' || cat === activeEventFilter || matchesCombo);
+                const haystack = (item.textContent || '').toLowerCase();
+                const matchesQuery = (q === '' || haystack.indexOf(q) !== -1);
+                if (matchesCat && matchesQuery) {
+                    item.classList.remove('d-none');
+                    visibleCount++;
+                } else {
+                    item.classList.add('d-none');
+                }
+            });
+
+            if (eventResultCount) {
+                eventResultCount.textContent = q !== ''
+                    ? `Showing ${visibleCount} matching batch${visibleCount === 1 ? '' : 'es'} for "${eventSearchInput.value.trim()}"`
+                    : `Showing ${visibleCount} upcoming batch${visibleCount === 1 ? '' : 'es'}`;
+            }
+
+            const noMatch = document.getElementById('noFilterMatch');
+            if (noMatch) {
+                noMatch.classList.toggle('d-none', visibleCount > 0);
+            }
+        }
+
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                const filter = btn.getAttribute('data-filter');
-                let visibleCount = 0;
-
-                document.querySelectorAll('.event-item').forEach(item => {
-                    const cat = item.getAttribute('data-category');
-                    const matchesCombo = cat === 'Internship & Workshop' && (filter === 'Internship' || filter === 'Workshop');
-                    if (filter === 'all' || cat === filter || matchesCombo) {
-                        item.classList.remove('d-none');
-                        visibleCount++;
-                    } else {
-                        item.classList.add('d-none');
-                    }
-                });
-
-                const noMatch = document.getElementById('noFilterMatch');
-                if (noMatch) {
-                    noMatch.classList.toggle('d-none', visibleCount > 0);
-                }
+                activeEventFilter = btn.getAttribute('data-filter') || 'all';
+                applyEventFilters();
             });
         });
+
+        if (eventSearchInput) {
+            eventSearchInput.addEventListener('input', applyEventFilters);
+        }
+        if (eventSearchClear && eventSearchInput) {
+            eventSearchClear.addEventListener('click', () => {
+                eventSearchInput.value = '';
+                applyEventFilters();
+                eventSearchInput.focus();
+            });
+        }
+        applyEventFilters();
 
         // Live countdown timers (pre-cached DOM references & timestamps for low CPU)
         const countdownEntries = Array.from(document.querySelectorAll('.countdown-box')).map(box => {

@@ -4,7 +4,12 @@
     RewriteRule ^event-dec2026/?$ upcoming_events.php [L,QSA]
     RewriteRule ^events/?$ upcoming_events.php [L,QSA]
     RewriteRule ^internships/?$ all_internship.php [L,QSA]
+    RewriteRule ^workshops/?$ all_work.php [L,QSA]
+    RewriteRule ^tuitions/?$ all_tut.php [L,QSA]
+    RewriteRule ^master-courses/?$ master.php [L,QSA]
+    RewriteRule ^about/?$ about.php [L,QSA]
     RewriteRule ^register/?$ internship_register.php [L,QSA]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
 </IfModule>
 
 <IfModule mod_expires.c>
