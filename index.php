@@ -3796,11 +3796,146 @@ function getHomePdo(): PDO
             display: block;
         }
 
+        .rtx-planner-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            border: 1px solid rgba(14, 165, 233, 0.28);
+            border-radius: 22px;
+            padding: 28px;
+            margin-bottom: 36px;
+            box-shadow: 0 16px 38px rgba(12, 29, 51, 0.08);
+        }
+
+        .rtx-planner-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .rtx-planner-step {
+            margin-bottom: 16px;
+        }
+
+        .rtx-planner-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .rtx-planner-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #0c1d33;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .rtx-planner-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .rtx-plan-pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0c1d33;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .rtx-plan-pill:hover {
+            border-color: #0ea5e9;
+            color: #0284c7;
+        }
+
+        .rtx-plan-pill.active {
+            background: linear-gradient(135deg, #0c1d33, #132f51);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(12, 29, 51, 0.16);
+        }
+
+        .rtx-planner-result {
+            background: linear-gradient(155deg, #071426 0%, #0c1d33 60%, #132f51 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px;
+            padding: 22px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .rtx-planner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            color: #7dd3fc;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .rtx-planner-result h4 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 6px 0 4px;
+            color: #ffffff;
+        }
+
+        .rtx-planner-result p {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            margin: 0 0 10px;
+            line-height: 1.55;
+        }
+
+        .rtx-planner-tracks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .rtx-planner-track-link {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #bae6fd;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .rtx-planner-track-link:hover {
+            background: #38bdf8;
+            color: #050a14;
+        }
+
+        .rtx-planner-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
         @media (max-width: 991px) {
             .ktu-pillar-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .rtx-faq-list {
+            .rtx-faq-list, .rtx-planner-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -4728,6 +4863,69 @@ function getHomePdo(): PDO
                 </div>
             </div>
 
+            <!-- Interactive KTU Track & Activity Points Planner -->
+            <div class="rtx-planner-card reveal" id="ktu-planner">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="h4 fw-bold text-dark mb-1">Interactive <span style="color:#0284c7;">KTU Internship &amp; Course</span> Planner</h3>
+                        <p class="small text-secondary mb-0">Select your branch, goal, and mode to get an instant track recommendation &amp; share with your classmates.</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-bold">
+                        <i class="fas fa-bolt me-1"></i> Instant Recommendation
+                    </span>
+                </div>
+
+                <div class="rtx-planner-grid">
+                    <div>
+                        <div class="rtx-planner-step">
+                            <span class="rtx-planner-label">1. Select Your Engineering Branch</span>
+                            <div class="rtx-planner-pills" data-plan-group="branch">
+                                <button type="button" class="rtx-plan-pill active" data-val="cse">CSE / IT / AI</button>
+                                <button type="button" class="rtx-plan-pill" data-val="ece">ECE / EEE / Robotics</button>
+                                <button type="button" class="rtx-plan-pill" data-val="mech">Civil / Mech (CAD)</button>
+                                <button type="button" class="rtx-plan-pill" data-val="design">UI/UX / Game / Other</button>
+                            </div>
+                        </div>
+
+                        <div class="rtx-planner-step">
+                            <span class="rtx-planner-label">2. Primary Goal</span>
+                            <div class="rtx-planner-pills" data-plan-group="goal">
+                                <button type="button" class="rtx-plan-pill active" data-val="ktu">KTU Activity Points + Internship</button>
+                                <button type="button" class="rtx-plan-pill" data-val="summer">May–June / Winter Batch</button>
+                                <button type="button" class="rtx-plan-pill" data-val="master">1–3 Month Master Course</button>
+                                <button type="button" class="rtx-plan-pill" data-val="tuition">KTU Live Tuition</button>
+                            </div>
+                        </div>
+
+                        <div class="rtx-planner-step">
+                            <span class="rtx-planner-label">3. Preferred Mode / Batch Type</span>
+                            <div class="rtx-planner-pills" data-plan-group="mode">
+                                <button type="button" class="rtx-plan-pill active" data-val="online">Online Live (After 7 PM)</button>
+                                <button type="button" class="rtx-plan-pill" data-val="offline">Offline (Ernakulam)</button>
+                                <button type="button" class="rtx-plan-pill" data-val="group">Class Group (8–10+ Friends)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rtx-planner-result" aria-live="polite">
+                        <div>
+                            <span class="rtx-planner-badge" id="planRecBadge"><i class="fas fa-certificate"></i> ISO &amp; MSME Certified Pack</span>
+                            <h4 id="planRecTitle">Best Track for CSE / IT / AI</h4>
+                            <p id="planRecDesc">Recommended: 1-Week Live Evening Batch (With 3 Verified Certificates: Internship + Workshop + Quiz) for KTU Activity Points &amp; resume projects.</p>
+                            <div class="rtx-planner-tracks" id="planRecTracks"></div>
+                        </div>
+                        <div class="rtx-planner-actions">
+                            <a href="internship_register.php" id="planPrimaryBtn" class="btn-rtx-primary flex-grow-1 justify-content-center">
+                                Register Now <i class="fas fa-arrow-right"></i>
+                            </a>
+                            <a href="https://wa.me/?text=" id="planShareWaBtn" target="_blank" rel="noopener" class="btn btn-success fw-bold px-3 py-2" style="border-radius:12px;">
+                                <i class="fab fa-whatsapp me-1"></i> Share With Classmates
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="rtx-faq-box reveal" id="faq">
                 <div class="rtx-faq-header">
                     <div>
@@ -5414,6 +5612,118 @@ function getHomePdo(): PDO
                     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
                 });
             });
+
+            // Interactive KTU Track & Activity Points Planner
+            const plannerState = { branch: 'cse', goal: 'ktu', mode: 'online' };
+            const branchTracksMap = {
+                cse: {
+                    label: 'CSE / IT / AI',
+                    tracks: [
+                        ['Full Stack Development', 'all_internship.php?q=Full+Stack'],
+                        ['AI, ML & Data Science', 'all_internship.php?q=AI'],
+                        ['Cybersecurity & Ethical Hacking', 'all_internship.php?q=Cybersecurity'],
+                        ['Python & C Programming', 'all_internship.php?q=Python']
+                    ]
+                },
+                ece: {
+                    label: 'ECE / EEE / Robotics',
+                    tracks: [
+                        ['IoT & Embedded System', 'all_internship.php?q=IoT'],
+                        ['AI & Robotics', 'all_internship.php?q=Robotics'],
+                        ['Python Programming', 'all_internship.php?q=Python']
+                    ]
+                },
+                mech: {
+                    label: 'Civil / Mechanical',
+                    tracks: [
+                        ['AutoCAD & BIM', 'all_internship.php?q=AutoCAD'],
+                        ['IoT & Automation', 'all_internship.php?q=IoT'],
+                        ['3D Design & Robotics', 'all_internship.php?q=Robotics']
+                    ]
+                },
+                design: {
+                    label: 'UI/UX / Game / Creative',
+                    tracks: [
+                        ['UI/UX & Web Design', 'all_internship.php?q=UI%2FUX'],
+                        ['3D Game Development', 'all_internship.php?q=Game'],
+                        ['AR & VR Development', 'all_internship.php?q=VR'],
+                        ['Flutter App Dev', 'all_internship.php?q=Flutter']
+                    ]
+                }
+            };
+
+            function renderPlannerRecommendation() {
+                const bInfo = branchTracksMap[plannerState.branch] || branchTracksMap.cse;
+                const badgeEl = document.getElementById('planRecBadge');
+                const titleEl = document.getElementById('planRecTitle');
+                const descEl = document.getElementById('planRecDesc');
+                const tracksEl = document.getElementById('planRecTracks');
+                const primaryBtn = document.getElementById('planPrimaryBtn');
+                const shareBtn = document.getElementById('planShareWaBtn');
+                if (!titleEl || !descEl || !tracksEl || !primaryBtn || !shareBtn) return;
+
+                let modeNote = plannerState.mode === 'offline'
+                    ? 'Offline hands-on batch in Ernakulam (Batch 1 & Batch 2).'
+                    : (plannerState.mode === 'group'
+                        ? 'Group Discount Plan (8–10+ friends from your class) with priority slot booking.'
+                        : 'Live Google Meet sessions after 7:00 PM — zero clash with college classes.');
+
+                let goalUrl = 'internship_register.php?mode=' + (plannerState.mode === 'offline' ? 'offline' : 'online');
+                let goalCta = 'Register Now';
+                let badgeText = 'ISO & MSME Certified Pack';
+                let goalDesc = '';
+
+                if (plannerState.goal === 'ktu') {
+                    badgeText = '3-Certificate KTU Activity Points Pack';
+                    goalDesc = '1-Week Internship + Workshop + Quiz (3 verified ISO & MSME certificates from ₹799) ideal for KTU Activity Points. ' + modeNote;
+                } else if (plannerState.goal === 'summer') {
+                    badgeText = 'May–June & Winter Live Schedules';
+                    goalDesc = 'Check live batch dates, countdown timers, and seat availability for upcoming summer/winter cohorts. ' + modeNote;
+                    goalUrl = 'upcoming_events.php';
+                    goalCta = 'Check Live Dates';
+                } else if (plannerState.goal === 'master') {
+                    badgeText = '1–3 Month Career Master Course';
+                    goalDesc = 'Deep mentor-guided specialization with real-world capstone projects, portfolio review, and placement prep. ' + modeNote;
+                    goalUrl = 'master.php';
+                    goalCta = 'Explore Master Courses';
+                } else {
+                    badgeText = 'Live + Recorded KTU Tuitions';
+                    goalDesc = 'Focused university exam preparation with live doubt clearing and recorded revision sessions. ' + modeNote;
+                    goalUrl = 'all_tut.php';
+                    goalCta = 'View Tuition Batches';
+                }
+
+                if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-certificate"></i> ' + badgeText;
+                titleEl.textContent = 'Recommended for ' + bInfo.label;
+                descEl.textContent = goalDesc;
+                primaryBtn.href = goalUrl;
+                primaryBtn.innerHTML = goalCta + ' <i class="fas fa-arrow-right"></i>';
+
+                tracksEl.innerHTML = '';
+                bInfo.tracks.forEach(([tName, tHref]) => {
+                    const a = document.createElement('a');
+                    a.href = tHref;
+                    a.className = 'rtx-planner-track-link';
+                    a.innerHTML = '<i class="fas fa-chevron-right me-1"></i>' + tName;
+                    tracksEl.appendChild(a);
+                });
+
+                const waText = `Hey! Check Retechnox Technologies LLP (ISO Certified & MSME Registered) for ${bInfo.label} — ${badgeText}. We can join together (${modeNote}) 👉 https://retechnox.in/all_internship.php`;
+                shareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+            }
+
+            document.querySelectorAll('.rtx-planner-pills').forEach(group => {
+                const key = group.getAttribute('data-plan-group');
+                group.querySelectorAll('.rtx-plan-pill').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        group.querySelectorAll('.rtx-plan-pill').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        if (key) plannerState[key] = btn.getAttribute('data-val') || '';
+                        renderPlannerRecommendation();
+                    });
+                });
+            });
+            renderPlannerRecommendation();
 
             // Animated counters on scroll
             function animateCounters() {

@@ -178,6 +178,22 @@ if (!function_exists('rtxRenderSeoHead')) {
                     'query-input' => 'required name=search_term_string',
                 ],
             ];
+            $navLinks = [
+                ['Internships & May–June Batches', $baseUrl . '/all_internship.php'],
+                ['Upcoming Batch Dates & Timers', $baseUrl . '/event-dec2026'],
+                ['1–3 Month Master Courses', $baseUrl . '/master.php'],
+                ['Workshops & KTU Activity Events', $baseUrl . '/all_work.php'],
+                ['KTU Live & Recorded Tuitions', $baseUrl . '/all_tut.php'],
+                ['About Retechnox (ISO & MSME)', $baseUrl . '/about.php'],
+                ['Register Now', $baseUrl . '/internship_register.php'],
+            ];
+            foreach ($navLinks as $nl) {
+                $graph[] = [
+                    '@type' => 'SiteNavigationElement',
+                    'name' => $nl[0],
+                    'url' => $nl[1],
+                ];
+            }
         }
 
         if (!empty($breadcrumbs)) {

@@ -1,5 +1,11 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Return 410 Gone immediately for any legacy SEO-spam paths or query strings
+    RewriteCond %{REQUEST_URI} (kudahoki|ngobrolin|slot[-_]?gacor|judi|togel|sbobet|maxwin|casino) [NC,OR]
+    RewriteCond %{QUERY_STRING} (kudahoki|ngobrolin|slot[-_]?gacor|judi|togel|sbobet|maxwin|casino) [NC]
+    RewriteRule ^ - [G,L]
+
     RewriteRule ^RegisterNow/?$ internship_register.php?intern_id=33 [NC,L,QSA]
     RewriteRule ^event-dec2026/?$ upcoming_events.php [L,QSA]
     RewriteRule ^events/?$ upcoming_events.php [L,QSA]
