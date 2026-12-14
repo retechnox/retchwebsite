@@ -1142,7 +1142,7 @@ $activeNav = $cfg['activeNav'] ?? '';
                                     <p class="small text-info mb-0" id="pDetTopicSub"></p>
                                 </div>
                                 <div class="countdown-box mb-3 d-none" id="pDetCountdownBox" data-countdown="">
-                                    <div class="countdown-label"><i class="far fa-clock me-1"></i> Starts In</div>
+                                    <div class="countdown-label"><i class="far fa-clock me-1"></i> <span class="cd-label-text">Starts In</span></div>
                                     <div class="countdown-grid">
                                         <div class="time-unit"><span class="num cd-days">00</span><span class="lbl">Days</span></div>
                                         <div class="time-unit"><span class="num cd-hours">00</span><span class="lbl">Hrs</span></div>
@@ -1256,10 +1256,15 @@ $activeNav = $cfg['activeNav'] ?? '';
         // Live countdown timers (pre-cached DOM references & timestamps for low CPU)
         const countdownEntries = Array.from(document.querySelectorAll('.countdown-box')).map(box => {
             const targetStr = box.getAttribute('data-countdown');
-            const targetMs = targetStr ? Date.parse(targetStr) : NaN;
+            const startStr = box.getAttribute('data-countdown-start');
+            const endStr = box.getAttribute('data-countdown-end');
             return {
                 box,
-                targetMs,
+                targetMs: targetStr ? Date.parse(targetStr) : NaN,
+                startMs: startStr ? Date.parse(startStr) : NaN,
+                endMs: endStr ? Date.parse(endStr) : NaN,
+                baseLabel: box.getAttribute('data-countdown-label') || '',
+                labelEl: box.querySelector('.cd-label-text'),
                 dEl: box.querySelector('.cd-days'),
                 hEl: box.querySelector('.cd-hours'),
                 mEl: box.querySelector('.cd-mins'),
@@ -1272,17 +1277,42 @@ $activeNav = $cfg['activeNav'] ?? '';
             const now = Date.now();
             const pad = n => String(n).padStart(2, '0');
             countdownEntries.forEach(entry => {
-                const { box, targetMs, dEl, hEl, mEl, sEl } = entry;
-                if (isNaN(targetMs)) {
-                    box.classList.add('d-none');
-                    return;
+                const { box, targetMs, startMs, endMs, baseLabel, labelEl, dEl, hEl, mEl, sEl } = entry;
+                const hasWindow = !isNaN(endMs);
+                let diff = NaN;
+
+                if (hasWindow) {
+                    if (!isNaN(startMs) && now < startMs) {
+                        diff = startMs - now;
+                        box.classList.remove('d-none', 'is-ongoing', 'is-ended');
+                        if (labelEl) labelEl.textContent = baseLabel || 'Starts In';
+                    } else if (now <= endMs) {
+                        diff = endMs - now;
+                        box.classList.remove('d-none', 'is-ended');
+                        box.classList.add('is-ongoing');
+                        if (labelEl) labelEl.textContent = 'Live Now • Ends In';
+                    } else {
+                        box.classList.remove('d-none', 'is-ongoing');
+                        box.classList.add('is-ended');
+                        if (labelEl) labelEl.textContent = 'Batch Completed';
+                        if (dEl) dEl.textContent = '00';
+                        if (hEl) hEl.textContent = '00';
+                        if (mEl) mEl.textContent = '00';
+                        if (sEl) sEl.textContent = '00';
+                        return;
+                    }
+                } else {
+                    if (isNaN(targetMs)) {
+                        box.classList.add('d-none');
+                        return;
+                    }
+                    diff = targetMs - now;
+                    if (diff <= 0) {
+                        box.classList.add('d-none');
+                        return;
+                    }
+                    box.classList.remove('d-none', 'is-ongoing', 'is-ended');
                 }
-                const diff = targetMs - now;
-                if (diff <= 0) {
-                    box.classList.add('d-none');
-                    return;
-                }
-                box.classList.remove('d-none');
 
                 const days = Math.floor(diff / 86400000);
                 const hours = Math.floor((diff / 3600000) % 24);
@@ -1339,8 +1369,20 @@ $activeNav = $cfg['activeNav'] ?? '';
             document.getElementById('pDetDescription').innerHTML = escapeHtmlText(data.description).replace(/\r?\n/g, '<br>');
 
             if (detCdEntry) {
+                const modalLabel = data.countdownLabel || 'Starts In';
                 detCdEntry.targetMs = data.isoDate ? Date.parse(data.isoDate) : NaN;
+                detCdEntry.startMs = data.isoDate ? Date.parse(data.isoDate) : NaN;
+                detCdEntry.endMs = data.endIsoDate ? Date.parse(data.endIsoDate) : NaN;
+                detCdEntry.baseLabel = modalLabel;
                 detCdEntry.box.setAttribute('data-countdown', data.isoDate || '');
+                if (data.endIsoDate) {
+                    detCdEntry.box.setAttribute('data-countdown-start', data.isoDate || '');
+                    detCdEntry.box.setAttribute('data-countdown-end', data.endIsoDate);
+                } else {
+                    detCdEntry.box.removeAttribute('data-countdown-start');
+                    detCdEntry.box.removeAttribute('data-countdown-end');
+                }
+                if (detCdEntry.labelEl) detCdEntry.labelEl.textContent = modalLabel;
                 updateCountdowns();
             }
 

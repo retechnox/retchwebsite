@@ -244,6 +244,36 @@ if (!function_exists('rtxRegTopicCardStyles')) {
             color: #ffffff;
         }
 
+        .rtx-topic-card .countdown-box {
+            margin-bottom: 10px;
+        }
+
+        .countdown-box.is-ongoing {
+            border-color: rgba(16, 185, 129, 0.5);
+            background-color: rgba(6, 32, 26, 0.72);
+        }
+
+        .countdown-box.is-ongoing .countdown-label {
+            color: #34d399;
+        }
+
+        .countdown-box.is-ongoing .time-unit {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .countdown-box.is-ended {
+            border-color: rgba(148, 163, 184, 0.3);
+            background-color: rgba(15, 23, 42, 0.75);
+        }
+
+        .countdown-box.is-ended .countdown-label {
+            color: #94a3b8;
+        }
+
+        .countdown-box.is-ended .time-unit {
+            opacity: 0.65;
+        }
+
         @media (max-width: 767px) {
             .rtx-badge-live-open {
                 font-size: 0.63rem;
@@ -255,6 +285,343 @@ if (!function_exists('rtxRegTopicCardStyles')) {
             }
         }
 CSS;
+    }
+}
+
+if (!function_exists('rtxParseMonthToken')) {
+    function rtxParseMonthToken(string $token): ?int
+    {
+        static $months = [
+            'jan' => 1, 'january' => 1,
+            'feb' => 2, 'february' => 2,
+            'mar' => 3, 'march' => 3,
+            'apr' => 4, 'april' => 4,
+            'may' => 5,
+            'jun' => 6, 'june' => 6,
+            'jul' => 7, 'july' => 7,
+            'aug' => 8, 'august' => 8,
+            'sep' => 9, 'sept' => 9, 'september' => 9,
+            'oct' => 10, 'october' => 10,
+            'nov' => 11, 'november' => 11,
+            'dec' => 12, 'december' => 12,
+        ];
+        $key = strtolower(trim($token));
+        return $months[$key] ?? null;
+    }
+}
+
+if (!function_exists('rtxExtractDateRangeTokens')) {
+    /**
+     * Extracts start/end month-day (and optional explicit year) pairs from human date text
+     * such as "Dec 20–24", "Jan 1–5", "December 20, 2026 – January 11, 2027", "20–24 Dec".
+     */
+    function rtxExtractDateRangeTokens(string $raw): ?array
+    {
+        $clean = str_replace(["\xE2\x80\x93", "\xE2\x80\x94", "\xE2\x88\x92", '–', '—', '−'], '-', trim($raw));
+        $clean = preg_replace('/\bto\b/i', '-', $clean);
+        $clean = preg_replace('/\s+/', ' ', (string)$clean);
+        if ($clean === '') {
+            return null;
+        }
+
+        // ISO format: YYYY-MM-DD [ - YYYY-MM-DD ]
+        if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s*-\s*(\d{4})-(\d{1,2})-(\d{1,2}))?$/', $clean, $m)) {
+            $sy = (int)$m[1];
+            $sm = (int)$m[2];
+            $sd = (int)$m[3];
+            $ey = isset($m[4]) && $m[4] !== '' ? (int)$m[4] : $sy;
+            $em = isset($m[5]) && $m[5] !== '' ? (int)$m[5] : $sm;
+            $ed = isset($m[6]) && $m[6] !== '' ? (int)$m[6] : $sd;
+            if (checkdate($sm, $sd, $sy) && checkdate($em, $ed, $ey)) {
+                return [
+                    'startMonth' => $sm, 'startDay' => $sd, 'startYear' => $sy,
+                    'endMonth' => $em, 'endDay' => $ed, 'endYear' => $ey,
+                ];
+            }
+            return null;
+        }
+
+        $mRe = '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+
+        // Month Day [, Year] - Month Day [, Year]
+        if (preg_match('/^' . $mRe . '\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?\s*-\s*' . $mRe . '\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+            $sm = rtxParseMonthToken($m[1]);
+            $em = rtxParseMonthToken($m[4]);
+            if ($sm !== null && $em !== null) {
+                $sy = !empty($m[3]) ? (int)$m[3] : null;
+                $ey = !empty($m[6]) ? (int)$m[6] : null;
+                return [
+                    'startMonth' => $sm, 'startDay' => (int)$m[2], 'startYear' => $sy,
+                    'endMonth' => $em, 'endDay' => (int)$m[5], 'endYear' => $ey,
+                ];
+            }
+        }
+
+        // Month Day - Day [, Year]
+        if (preg_match('/^' . $mRe . '\s+(\d{1,2})(?:st|nd|rd|th)?\s*-\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+            $sm = rtxParseMonthToken($m[1]);
+            if ($sm !== null) {
+                $yr = !empty($m[4]) ? (int)$m[4] : null;
+                return [
+                    'startMonth' => $sm, 'startDay' => (int)$m[2], 'startYear' => $yr,
+                    'endMonth' => $sm, 'endDay' => (int)$m[3], 'endYear' => $yr,
+                ];
+            }
+        }
+
+        // Day - Day Month [, Year]
+        if (preg_match('/^(\d{1,2})(?:st|nd|rd|th)?\s*-\s*(\d{1,2})(?:st|nd|rd|th)?\s+' . $mRe . '(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+            $sm = rtxParseMonthToken($m[3]);
+            if ($sm !== null) {
+                $yr = !empty($m[4]) ? (int)$m[4] : null;
+                return [
+                    'startMonth' => $sm, 'startDay' => (int)$m[1], 'startYear' => $yr,
+                    'endMonth' => $sm, 'endDay' => (int)$m[2], 'endYear' => $yr,
+                ];
+            }
+        }
+
+        // Day Month [, Year] - Day Month [, Year]
+        if (preg_match('/^(\d{1,2})(?:st|nd|rd|th)?\s+' . $mRe . '(?:\s*,?\s*(\d{4}))?\s*-\s*(\d{1,2})(?:st|nd|rd|th)?\s+' . $mRe . '(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+            $sm = rtxParseMonthToken($m[2]);
+            $em = rtxParseMonthToken($m[5]);
+            if ($sm !== null && $em !== null) {
+                $sy = !empty($m[3]) ? (int)$m[3] : null;
+                $ey = !empty($m[6]) ? (int)$m[6] : null;
+                return [
+                    'startMonth' => $sm, 'startDay' => (int)$m[1], 'startYear' => $sy,
+                    'endMonth' => $em, 'endDay' => (int)$m[4], 'endYear' => $ey,
+                ];
+            }
+        }
+
+        // Single date: Month Day [, Year]
+        if (preg_match('/^' . $mRe . '\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+            $sm = rtxParseMonthToken($m[1]);
+            if ($sm !== null) {
+                $yr = !empty($m[3]) ? (int)$m[3] : null;
+                return [
+                    'startMonth' => $sm, 'startDay' => (int)$m[2], 'startYear' => $yr,
+                    'endMonth' => $sm, 'endDay' => (int)$m[2], 'endYear' => $yr,
+                ];
+            }
+        }
+
+        // Single date: Day Month [, Year]
+        if (preg_match('/^(\d{1,2})(?:st|nd|rd|th)?\s+' . $mRe . '(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+            $sm = rtxParseMonthToken($m[2]);
+            if ($sm !== null) {
+                $yr = !empty($m[3]) ? (int)$m[3] : null;
+                return [
+                    'startMonth' => $sm, 'startDay' => (int)$m[1], 'startYear' => $yr,
+                    'endMonth' => $sm, 'endDay' => (int)$m[1], 'endYear' => $yr,
+                ];
+            }
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('rtxParseTopicDateWindow')) {
+    /**
+     * Parses a topic's date string into IST start & end Unix timestamps,
+     * comparing against the configured schedule range and current timestamp to resolve years.
+     */
+    function rtxParseTopicDateWindow(
+        string $dateText,
+        string $scheduleRange = '',
+        string $startTime = '09:00:00',
+        string $endTime = '23:59:59',
+        ?int $nowTs = null
+    ): ?array {
+        $tokens = rtxExtractDateRangeTokens($dateText);
+        if ($tokens === null) {
+            return null;
+        }
+
+        $tz = new DateTimeZone('Asia/Kolkata');
+        $now = $nowTs ?? time();
+        $currentYear = (int)(new DateTimeImmutable('@' . $now))->setTimezone($tz)->format('Y');
+
+        $rangeTokens = $scheduleRange !== '' ? rtxExtractDateRangeTokens($scheduleRange) : null;
+        $rangeStartTs = null;
+        $rangeEndTs = null;
+        $rangeYears = [];
+        if (preg_match_all('/\b(20\d{2})\b/', $scheduleRange, $ym)) {
+            $rangeYears = array_values(array_unique(array_map('intval', $ym[1])));
+        }
+        if ($rangeTokens !== null) {
+            $rSy = $rangeTokens['startYear'] ?? ($rangeTokens['endYear'] ?? $currentYear);
+            $rEy = $rangeTokens['endYear'] ?? $rSy;
+            if ($rangeTokens['endYear'] === null && $rangeTokens['endMonth'] < $rangeTokens['startMonth']) {
+                $rEy = $rSy + 1;
+            }
+            if (checkdate($rangeTokens['startMonth'], $rangeTokens['startDay'], $rSy)
+                && checkdate($rangeTokens['endMonth'], $rangeTokens['endDay'], $rEy)) {
+                $rangeStartTs = (new DateTimeImmutable(sprintf('%04d-%02d-%02d 00:00:00', $rSy, $rangeTokens['startMonth'], $rangeTokens['startDay']), $tz))->getTimestamp();
+                $rangeEndTs = (new DateTimeImmutable(sprintf('%04d-%02d-%02d 23:59:59', $rEy, $rangeTokens['endMonth'], $rangeTokens['endDay']), $tz))->getTimestamp();
+            }
+        }
+
+        $startYear = $tokens['startYear'];
+        $endYear = $tokens['endYear'];
+
+        if ($startYear === null) {
+            if ($endYear !== null) {
+                $startYear = ($tokens['endMonth'] < $tokens['startMonth']) ? ($endYear - 1) : $endYear;
+            } elseif ($rangeStartTs !== null && $rangeEndTs !== null) {
+                $candidates = array_values(array_unique(array_merge($rangeYears, [$currentYear, $currentYear + 1, $currentYear - 1])));
+                foreach ($candidates as $cy) {
+                    if (!checkdate($tokens['startMonth'], $tokens['startDay'], $cy)) {
+                        continue;
+                    }
+                    $candTs = (new DateTimeImmutable(sprintf('%04d-%02d-%02d 12:00:00', $cy, $tokens['startMonth'], $tokens['startDay']), $tz))->getTimestamp();
+                    if ($candTs >= $rangeStartTs && $candTs <= $rangeEndTs) {
+                        $startYear = $cy;
+                        break;
+                    }
+                }
+                if ($startYear === null) {
+                    foreach ($candidates as $cy) {
+                        if (!checkdate($tokens['startMonth'], $tokens['startDay'], $cy)) {
+                            continue;
+                        }
+                        $candTs = (new DateTimeImmutable(sprintf('%04d-%02d-%02d 12:00:00', $cy, $tokens['startMonth'], $tokens['startDay']), $tz))->getTimestamp();
+                        if ($candTs >= ($rangeStartTs - 31 * 86400) && $candTs <= ($rangeEndTs + 31 * 86400)) {
+                            $startYear = $cy;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if ($startYear === null) {
+                $startYear = $currentYear;
+                $probeEndYear = ($tokens['endMonth'] < $tokens['startMonth']) ? ($currentYear + 1) : $currentYear;
+                if (checkdate($tokens['endMonth'], $tokens['endDay'], $probeEndYear)) {
+                    $probeEndTs = (new DateTimeImmutable(sprintf('%04d-%02d-%02d 23:59:59', $probeEndYear, $tokens['endMonth'], $tokens['endDay']), $tz))->getTimestamp();
+                    if ($probeEndTs < ($now - 45 * 86400)) {
+                        $startYear = $currentYear + 1;
+                    }
+                }
+            }
+        }
+
+        if ($endYear === null) {
+            $endYear = ($tokens['endMonth'] < $tokens['startMonth']) ? ($startYear + 1) : $startYear;
+        }
+
+        if (!checkdate($tokens['startMonth'], $tokens['startDay'], $startYear)
+            || !checkdate($tokens['endMonth'], $tokens['endDay'], $endYear)) {
+            return null;
+        }
+
+        $startDt = new DateTimeImmutable(sprintf('%04d-%02d-%02d %s', $startYear, $tokens['startMonth'], $tokens['startDay'], $startTime), $tz);
+        $endDt = new DateTimeImmutable(sprintf('%04d-%02d-%02d %s', $endYear, $tokens['endMonth'], $tokens['endDay'], $endTime), $tz);
+        if ($endDt->getTimestamp() < $startDt->getTimestamp()) {
+            $endDt = $startDt->setTime(23, 59, 59);
+        }
+
+        return [
+            'startTs' => $startDt->getTimestamp(),
+            'endTs' => $endDt->getTimestamp(),
+        ];
+    }
+}
+
+if (!function_exists('rtxResolveTopicCountdown')) {
+    /**
+     * Compares a topic's online/offline batch dates against the current timestamp
+     * and returns the active countdown state, target ISO date, and initial digits.
+     */
+    function rtxResolveTopicCountdown(
+        bool $onEnabled,
+        string $onDates,
+        bool $onOpen,
+        bool $offEnabled,
+        string $offDates,
+        bool $offOpen,
+        bool $isOpen,
+        array $settings,
+        ?int $nowTs = null
+    ): array {
+        $now = $nowTs ?? time();
+        $windows = [];
+
+        $onSchedule = (string)($settings['online_schedule_range'] ?? '');
+        $offSchedule = (string)($settings['offline_schedule_range'] ?? '');
+
+        $includeOnline = $onEnabled && $onDates !== '' && (!$isOpen || $onOpen);
+        $includeOffline = $offEnabled && $offDates !== '' && (!$isOpen || $offOpen);
+        if (!$includeOnline && !$includeOffline) {
+            $includeOnline = $onEnabled && $onDates !== '';
+            $includeOffline = $offEnabled && $offDates !== '';
+        }
+
+        if ($includeOffline) {
+            $win = rtxParseTopicDateWindow($offDates, $offSchedule ?: $onSchedule, '09:00:00', '18:00:00', $now);
+            if ($win !== null) {
+                $windows[] = $win + ['mode' => 'Offline'];
+            }
+        }
+        if ($includeOnline) {
+            $win = rtxParseTopicDateWindow($onDates, $onSchedule ?: $offSchedule, '19:00:00', '23:59:59', $now);
+            if ($win !== null) {
+                $windows[] = $win + ['mode' => 'Online'];
+            }
+        }
+
+        if (empty($windows)) {
+            return [
+                'state' => 'none',
+                'isoDate' => '',
+                'endIsoDate' => '',
+                'label' => '',
+                'diff' => 0,
+            ];
+        }
+
+        $upcoming = array_values(array_filter($windows, static fn(array $w): bool => $w['startTs'] > $now));
+        $ongoing = array_values(array_filter($windows, static fn(array $w): bool => $w['startTs'] <= $now && $now <= $w['endTs']));
+
+        $hasDifferentDates = ($onEnabled && $offEnabled && $onDates !== '' && $offDates !== '' && strcasecmp($onDates, $offDates) !== 0);
+
+        if (!empty($upcoming)) {
+            usort($upcoming, static fn(array $a, array $b): int => $a['startTs'] <=> $b['startTs']);
+            $chosen = $upcoming[0];
+            $label = $hasDifferentDates ? ($chosen['mode'] . ' Starts In') : ($isOpen ? 'Starts In' : 'Batch Starts In');
+            return [
+                'state' => 'upcoming',
+                'isoDate' => date('c', $chosen['startTs']),
+                'endIsoDate' => date('c', $chosen['endTs']),
+                'label' => $label,
+                'diff' => max(0, $chosen['startTs'] - $now),
+            ];
+        }
+
+        if (!empty($ongoing)) {
+            usort($ongoing, static fn(array $a, array $b): int => $b['endTs'] <=> $a['endTs']);
+            $chosen = $ongoing[0];
+            $label = $hasDifferentDates ? ($chosen['mode'] . ' Live • Ends In') : 'Live Now • Ends In';
+            return [
+                'state' => 'ongoing',
+                'isoDate' => date('c', $chosen['startTs']),
+                'endIsoDate' => date('c', $chosen['endTs']),
+                'label' => $label,
+                'diff' => max(0, $chosen['endTs'] - $now),
+            ];
+        }
+
+        usort($windows, static fn(array $a, array $b): int => $b['endTs'] <=> $a['endTs']);
+        $chosen = $windows[0];
+        return [
+            'state' => 'ended',
+            'isoDate' => date('c', $chosen['startTs']),
+            'endIsoDate' => date('c', $chosen['endTs']),
+            'label' => 'Batch Completed',
+            'diff' => 0,
+        ];
     }
 }
 
@@ -372,6 +739,17 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 . implode("\n", $descLines)
                 . "\n\n• Verified Certificates & Direct WhatsApp Topic Group included upon registration.";
 
+            $countdown = rtxResolveTopicCountdown(
+                $onEnabled,
+                $onDates,
+                $onOpen,
+                $offEnabled,
+                $offDates,
+                $offOpen,
+                $isOpen,
+                $settings
+            );
+
             $cards[] = [
                 'topic_id' => $topicId,
                 'anchor' => 'REG-TOPIC-' . $topicId,
@@ -387,6 +765,11 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 'previewPlans' => $previewPlans,
                 'regHref' => $regHref,
                 'description' => $descText,
+                'isoDate' => $countdown['isoDate'],
+                'endIsoDate' => $countdown['endIsoDate'],
+                'countdownLabel' => $countdown['label'],
+                'countdownState' => $countdown['state'],
+                'countdownDiff' => $countdown['diff'],
                 'sortOrder' => (int)($tp['sort_order'] ?? 100),
             ];
         }
@@ -422,6 +805,16 @@ if (!function_exists('rtxRenderRegTopicCards')) {
             $extraCount = max(0, count($plans) - count($previewPlans));
             $anchor = $card['anchor'];
             $statusLabel = $isOpen ? 'LIVE OPEN' : 'Closed';
+            $cdState = (string)($card['countdownState'] ?? 'none');
+            $cdStartIso = (string)($card['isoDate'] ?? '');
+            $cdEndIso = (string)($card['endIsoDate'] ?? '');
+            $cdLabel = (string)($card['countdownLabel'] ?? 'Starts In');
+            $cdDiff = max(0, (int)($card['countdownDiff'] ?? 0));
+            $cdTargetIso = ($cdState === 'ongoing') ? $cdEndIso : (($cdState === 'upcoming') ? $cdStartIso : '');
+            $cdDays = str_pad((string)floor($cdDiff / 86400), 2, '0', STR_PAD_LEFT);
+            $cdHours = str_pad((string)floor(($cdDiff % 86400) / 3600), 2, '0', STR_PAD_LEFT);
+            $cdMins = str_pad((string)floor(($cdDiff % 3600) / 60), 2, '0', STR_PAD_LEFT);
+            $cdSecs = str_pad((string)($cdDiff % 60), 2, '0', STR_PAD_LEFT);
 
             if ($context === 'event') {
                 $payloadArr = [
@@ -431,7 +824,10 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'category' => 'Internship',
                     'date' => $card['dateSummary'],
                     'dateLabel' => 'Dates',
-                    'isoDate' => '',
+                    'isoDate' => $cdStartIso,
+                    'endIsoDate' => $cdEndIso,
+                    'countdownLabel' => $cdLabel,
+                    'countdownState' => $cdState,
                     'venue' => $card['modeLabel'],
                     'seats' => $card['totalSeats'],
                     'seatLabel' => $statusLabel,
@@ -461,7 +857,10 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'status' => $statusLabel,
                     'statusClass' => $isOpen ? 'rtx-badge-live-open' : 'seats-closed',
                     'isOpen' => $isOpen,
-                    'isoDate' => '',
+                    'isoDate' => $cdStartIso,
+                    'endIsoDate' => $cdEndIso,
+                    'countdownLabel' => $cdLabel,
+                    'countdownState' => $cdState,
                     'hasPoster' => false,
                     'poster' => '',
                     'topicIcon' => $card['iconClass'],
@@ -508,6 +907,25 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                                 </div>
                             <?php endforeach; ?>
                         </div>
+
+                        <?php if ($cdState !== 'none'): ?>
+                            <?php
+                                $cdExtraClass = $cdState === 'ongoing' ? ' is-ongoing' : ($cdState === 'ended' ? ' is-ended' : '');
+                            ?>
+                            <div class="countdown-box<?php echo $cdExtraClass; ?>"
+                                data-countdown="<?php echo htmlspecialchars($cdTargetIso); ?>"
+                                data-countdown-start="<?php echo htmlspecialchars($cdStartIso); ?>"
+                                data-countdown-end="<?php echo htmlspecialchars($cdEndIso); ?>"
+                                data-countdown-label="<?php echo htmlspecialchars($cdLabel); ?>">
+                                <div class="countdown-label"><i class="far fa-clock me-1"></i> <span class="cd-label-text"><?php echo htmlspecialchars($cdLabel); ?></span></div>
+                                <div class="countdown-grid">
+                                    <div class="time-unit"><span class="num cd-days"><?php echo $cdDays; ?></span><span class="lbl">Days</span></div>
+                                    <div class="time-unit"><span class="num cd-hours"><?php echo $cdHours; ?></span><span class="lbl">Hrs</span></div>
+                                    <div class="time-unit"><span class="num cd-mins"><?php echo $cdMins; ?></span><span class="lbl">Min</span></div>
+                                    <div class="time-unit"><span class="num cd-secs"><?php echo $cdSecs; ?></span><span class="lbl">Sec</span></div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
 
                         <?php if (!empty($previewPlans)): ?>
                             <div class="payment-mini-grid">
