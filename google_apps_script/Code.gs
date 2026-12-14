@@ -27,27 +27,19 @@ const HEADERS = [
   'Student Name',
   'College Name',
   'WhatsApp Number',
-  'Email Address',
   'Semester',
+  'Transaction ID',
   'Branch',
   'Mode',
   'Topic',
   'Selected Dates',
-  'Offline Batch',
   'Package',
   'Team Size',
+  'Offline Batch',
   'Fee Per Student (INR)',
   'Total Payable (INR)',
-  'Transaction ID',
-  'Screenshot URL',
-  'Insta Rs.40 Discount',
-  'Referral Code',
-  'Comments',
-  'Group Enquiry Details',
-  'Status',
-  'Team Members (Names & Colleges for Certificate & Class Access)',
-  'Team Name',
-  'Team / Group ID & Role'
+  'Email Address',
+  'Screenshot URL'
 ];
 
 function jsonOut(obj) {
@@ -100,37 +92,47 @@ function doGet(e) {
       const dateFilter = String(params.dates || '').toLowerCase().trim();
       const search = String(params.search || '').toLowerCase().trim();
 
+      const headerRow = values[0].map(function (h) { return String(h || '').trim(); });
+      const colIdx = function (name, fallback) {
+        const i = headerRow.indexOf(name);
+        return i !== -1 ? i : fallback;
+      };
       const results = [];
       // Iterate newest first
       for (let i = values.length - 1; i >= 1; i--) {
         const r = values[i];
+        const getVal = function (name, fallback, defVal) {
+          const idx = colIdx(name, fallback);
+          if (idx === -1 || idx >= r.length) return defVal || '';
+          return String(r[idx] !== undefined && r[idx] !== null ? r[idx] : (defVal || ''));
+        };
         const rowObj = {
-          reg_id: String(r[0] || ''),
-          timestamp: String(r[1] || ''),
-          student_name: String(r[2] || ''),
-          college_name: String(r[3] || ''),
-          whatsapp_number: String(r[4] || ''),
-          email: String(r[5] || ''),
-          semester: String(r[6] || ''),
-          branch: String(r[7] || ''),
-          mode: String(r[8] || ''),
-          topic_name: String(r[9] || ''),
-          selected_dates: String(r[10] || ''),
-          offline_batch: String(r[11] || ''),
-          package_label: String(r[12] || ''),
-          team_size: String(r[13] || ''),
-          fee_per_student: String(r[14] || ''),
-          total_payable: String(r[15] || ''),
-          transaction_id: String(r[16] || ''),
-          screenshot_url: String(r[17] || ''),
-          insta_discount: String(r[18] || ''),
-          referral_code: String(r[19] || ''),
-          comments: String(r[20] || ''),
-          group_enquiry: String(r[21] || ''),
-          status: String(r[22] || 'Pending Verification'),
-          team_members_details: String(r[23] || ''),
-          team_name: String(r[24] || ''),
-          team_role: String(r[25] || '')
+          reg_id: getVal('Registration ID', 0, ''),
+          timestamp: getVal('Timestamp (IST)', 1, ''),
+          student_name: getVal('Student Name', 2, ''),
+          college_name: getVal('College Name', 3, ''),
+          whatsapp_number: getVal('WhatsApp Number', 4, ''),
+          semester: getVal('Semester', 5, ''),
+          transaction_id: getVal('Transaction ID', 6, ''),
+          branch: getVal('Branch', 7, ''),
+          mode: getVal('Mode', 8, ''),
+          topic_name: getVal('Topic', 9, ''),
+          selected_dates: getVal('Selected Dates', 10, ''),
+          package_label: getVal('Package', 11, ''),
+          team_size: getVal('Team Size', 12, ''),
+          offline_batch: getVal('Offline Batch', 13, ''),
+          fee_per_student: getVal('Fee Per Student (INR)', 14, ''),
+          total_payable: getVal('Total Payable (INR)', 15, ''),
+          email: getVal('Email Address', 16, ''),
+          screenshot_url: getVal('Screenshot URL', 17, ''),
+          insta_discount: getVal('Insta Rs.40 Discount', -1, ''),
+          referral_code: getVal('Referral Code', -1, ''),
+          comments: getVal('Comments', -1, ''),
+          group_enquiry: getVal('Group Enquiry Details', -1, ''),
+          status: getVal('Status', -1, 'Pending Verification'),
+          team_members_details: getVal('Team Members (Names & Colleges for Certificate & Class Access)', -1, ''),
+          team_name: getVal('Team Name', -1, ''),
+          team_role: getVal('Team / Group ID & Role', -1, '')
         };
 
         if (modeFilter && rowObj.mode.toLowerCase() !== modeFilter) continue;
@@ -197,10 +199,15 @@ function doPost(e) {
     }
 
     if (action === 'init_all_topic_sheets') {
+      ['All Registrations', 'Online', 'Offline', 'Batch 1', 'Batch 2', 'Group Enquiries'].forEach(function (tabName) {
+        ensureTab(ctx.masterSs, tabName, HEADERS);
+      });
       const list = Array.isArray(body.topics) ? body.topics : [];
       list.forEach(function (item) {
         if (!item || !item.topic_name) return;
-        ensureTopicSpreadsheet(ctx.topicFolder, String(item.topic_name), String(item.dates || ''), '');
+        const tInfo = ensureTopicSpreadsheet(ctx.topicFolder, String(item.topic_name), String(item.dates || ''), '');
+        const tSs = SpreadsheetApp.openById(tInfo.id);
+        ensureTab(tSs, 'Registrations', HEADERS);
       });
       return jsonOut({
         ok: true,
@@ -250,7 +257,7 @@ function doPost(e) {
       const leadNameStr = String(reg.student_name || '');
       const tsStr = String(reg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss'));
 
-      const rowsToAppend = membersArr.map(function (m, idx) {
+      const rowMapsToAppend = membersArr.map(function (m, idx) {
         const isLead = idx === 0;
         const memberNum = idx + 1;
         const subRegId = isLead ? regId : (regId + '-M' + memberNum);
@@ -260,54 +267,54 @@ function doPost(e) {
               ? ('Team Lead (' + memberNum + '/' + teamSizeNum + ') | Group: ' + regId)
               : ('Sub-Member ' + memberNum + '/' + teamSizeNum + ' (under ' + leadNameStr + ') | Group: ' + regId));
 
-        return [
-          subRegId,
-          tsStr,
-          String((m && m.name) ? m.name : leadNameStr),
-          String((m && m.college) ? m.college : (reg.college_name || '')),
-          isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
-          isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
-          String(reg.semester || ''),
-          String(reg.branch || ''),
-          String(reg.mode_label || reg.mode || ''),
-          String(reg.topic_name || ''),
-          String(reg.selected_dates || ''),
-          String(reg.offline_batch || 'N/A'),
-          String(reg.package_label || ''),
-          teamSizeNum,
-          Number(reg.fee_per_student || 0),
-          isLead ? Number(reg.total_payable || 0) : 0,
-          isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
-          screenshotUrl,
-          reg.insta_discount ? 'Yes (Rs.40)' : 'No',
-          String(reg.referral_code || ''),
-          String(reg.comments || ''),
-          String(reg.group_enquiry_summary || ''),
-          String(reg.status || 'Pending Verification'),
-          isLead ? String(reg.team_members_details || '') : ('Sub of ' + leadNameStr + ' (' + regId + ')'),
-          teamNameStr,
-          roleLabel
-        ];
+        return {
+          'Registration ID': subRegId,
+          'Timestamp (IST)': tsStr,
+          'Student Name': String((m && m.name) ? m.name : leadNameStr),
+          'College Name': String((m && m.college) ? m.college : (reg.college_name || '')),
+          'WhatsApp Number': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
+          'Semester': String(reg.semester || ''),
+          'Transaction ID': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
+          'Branch': String(reg.branch || ''),
+          'Mode': String(reg.mode_label || reg.mode || ''),
+          'Topic': String(reg.topic_name || ''),
+          'Selected Dates': String(reg.selected_dates || ''),
+          'Package': String(reg.package_label || ''),
+          'Team Size': teamSizeNum,
+          'Offline Batch': String(reg.offline_batch || 'N/A'),
+          'Fee Per Student (INR)': Number(reg.fee_per_student || 0),
+          'Total Payable (INR)': isLead ? Number(reg.total_payable || 0) : 0,
+          'Email Address': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
+          'Screenshot URL': screenshotUrl,
+          'Insta Rs.40 Discount': reg.insta_discount ? 'Yes (Rs.40)' : 'No',
+          'Referral Code': String(reg.referral_code || ''),
+          'Comments': String(reg.comments || ''),
+          'Group Enquiry Details': String(reg.group_enquiry_summary || ''),
+          'Status': String(reg.status || 'Pending Verification'),
+          'Team Members (Names & Colleges for Certificate & Class Access)': isLead ? String(reg.team_members_details || '') : ('Sub of ' + leadNameStr + ' (' + regId + ')'),
+          'Team Name': teamNameStr,
+          'Team / Group ID & Role': roleLabel
+        };
       });
 
       // 3. Append all team member rows in batch to Master Workbook tabs
-      appendRowsBatch(allSheet, rowsToAppend);
+      appendRowsForSheet(allSheet, rowMapsToAppend);
 
       const modeLower = String(reg.mode || '').toLowerCase();
       if (modeLower === 'online') {
-        appendRowsBatch(ensureTab(ctx.masterSs, 'Online', HEADERS), rowsToAppend);
+        appendRowsForSheet(ensureTab(ctx.masterSs, 'Online', HEADERS), rowMapsToAppend);
       } else if (modeLower === 'offline') {
-        appendRowsBatch(ensureTab(ctx.masterSs, 'Offline', HEADERS), rowsToAppend);
+        appendRowsForSheet(ensureTab(ctx.masterSs, 'Offline', HEADERS), rowMapsToAppend);
         const batchLower = String(reg.offline_batch || '').toLowerCase();
         if (batchLower === 'batch 1') {
-          appendRowsBatch(ensureTab(ctx.masterSs, 'Batch 1', HEADERS), rowsToAppend);
+          appendRowsForSheet(ensureTab(ctx.masterSs, 'Batch 1', HEADERS), rowMapsToAppend);
         } else if (batchLower === 'batch 2') {
-          appendRowsBatch(ensureTab(ctx.masterSs, 'Batch 2', HEADERS), rowsToAppend);
+          appendRowsForSheet(ensureTab(ctx.masterSs, 'Batch 2', HEADERS), rowMapsToAppend);
         }
       }
 
       if (reg.is_group_enquiry) {
-        appendRowsBatch(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowsToAppend);
+        appendRowsForSheet(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowMapsToAppend);
       }
 
       // 4. Append all team member rows to Dedicated Month-Topic Google Sheet file
@@ -318,7 +325,7 @@ function doPost(e) {
       if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
         topicSs.deleteSheet(defaultSheet);
       }
-      appendRowsBatch(topicSheet, rowsToAppend);
+      appendRowsForSheet(topicSheet, rowMapsToAppend);
 
       SpreadsheetApp.flush();
       const gids = getTabGids(ctx.masterSs);
@@ -530,12 +537,22 @@ function ensureTab(ss, tabName, headers) {
   if (!sh) {
     sh = ss.insertSheet(tabName);
   }
-  if (sh.getLastRow() === 0) {
+  const lastRow = sh.getLastRow();
+  if (lastRow === 0) {
     sh.appendRow(headers);
     sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e0f2fe');
     sh.setFrozenRows(1);
-  } else if (sh.getLastColumn() < headers.length) {
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#e0f2fe');
+  } else if (lastRow === 1) {
+    const existingCols = sh.getLastColumn();
+    const existingHeaders = existingCols > 0 ? sh.getRange(1, 1, 1, existingCols).getValues()[0].map(function (h) { return String(h || '').trim(); }) : [];
+    const same = existingHeaders.length === headers.length && headers.every(function (h, i) { return existingHeaders[i] === h; });
+    if (!same) {
+      sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#e0f2fe');
+      if (existingCols > headers.length) {
+        sh.getRange(1, headers.length + 1, 1, existingCols - headers.length).clearContent().setBackground(null);
+      }
+      sh.setFrozenRows(1);
+    }
   }
   return sh;
 }
@@ -584,13 +601,29 @@ function appendRowsBatch(sheet, rows) {
   sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
 }
 
+function appendRowsForSheet(sheet, rowMaps) {
+  if (!rowMaps || rowMaps.length === 0) return;
+  const lastCol = sheet.getLastColumn();
+  const sheetHeaders = (lastCol > 0 && sheet.getLastRow() >= 1)
+    ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); }).filter(function (h) { return h !== ''; })
+    : HEADERS;
+  const targetHeaders = sheetHeaders.length > 0 ? sheetHeaders : HEADERS;
+  const rows = rowMaps.map(function (map) {
+    return targetHeaders.map(function (colName) {
+      return Object.prototype.hasOwnProperty.call(map, colName) ? map[colName] : '';
+    });
+  });
+  appendRowsBatch(sheet, rows);
+}
+
 function updateStatusInSheet(sheet, regId, newStatus) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) return false;
   const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  const headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function (h) { return String(h || '').trim(); });
   const idx = headerRow.indexOf('Status');
-  const statusCol = idx !== -1 ? (idx + 1) : 23;
+  if (idx === -1) return false;
+  const statusCol = idx + 1;
   const basePrefix = regId.replace(/-M\d+$/, '');
   let updated = false;
   for (let i = 0; i < ids.length; i++) {
