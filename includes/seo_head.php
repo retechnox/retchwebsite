@@ -173,6 +173,12 @@ if (!function_exists('rtxRenderSeoHead')) {
     <meta name="twitter:title" content="<?php echo $e($title); ?>">
     <meta name="twitter:description" content="<?php echo $e($description); ?>">
     <meta name="twitter:image" content="<?php echo $e($ogImage); ?>">
+
+    <!-- Favicons & App Icons -->
+    <link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png?v=2">
+    <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png?v=2">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png?v=2">
 <?php
         $graph = [rtxOrganizationSchema($baseUrl)];
 

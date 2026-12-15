@@ -221,7 +221,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['register'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
-        <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png?v=2">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         :root, html {
