@@ -17,7 +17,7 @@ function getHomePdo(): PDO
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="preload" as="image" href="img/hero_clear_internships.jpg?v=2" fetchpriority="high">
+    <link rel="preload" as="image" href="img/hero_clear_internships.png" fetchpriority="high">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -550,7 +550,6 @@ function getHomePdo(): PDO
             max-height: 420px;
             object-fit: contain;
             display: block;
-            mix-blend-mode: multiply;
             filter: contrast(1.04) saturate(1.08);
             transform-origin: center center;
             animation: hero3DFloat 6.5s ease-in-out infinite alternate;
@@ -3941,7 +3940,7 @@ function getHomePdo(): PDO
                             <span class="hero-float-orb orb-ml"><i class="fas fa-users"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-rocket"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-certificate"></i> 18,700+ Verified Certs</span>
-                            <img src="img/hero_clear_internships.jpg?v=2" width="600" height="600" class="hero-3d-img" alt="Retechnox Crisp 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="sync" loading="eager">
+                            <img src="img/hero_clear_internships.png" width="480" height="480" class="hero-3d-img" alt="Retechnox Crisp 3D Tech Internships Launch Illustration" fetchpriority="high" decoding="sync" loading="eager">
                         </div>
                     </div>
                 </div>
@@ -3989,7 +3988,7 @@ function getHomePdo(): PDO
                             <span class="hero-float-orb orb-ml"><i class="fas fa-lightbulb"></i></span>
                             <span class="hero-float-orb orb-bl"><i class="fas fa-atom"></i></span>
                             <span class="hero-float-badge badge-br"><i class="fas fa-star"></i> 400+ Programs &bull; 95%</span>
-                            <img src="img/hero_clear_tuitions.jpg?v=2" width="600" height="600" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" loading="lazy" fetchpriority="low" decoding="async">
+                            <img src="img/hero_clear_tuitions.png" width="480" height="480" class="hero-3d-img" alt="Retechnox Crisp 3D Smart Tuitions Illustration" loading="lazy" fetchpriority="low" decoding="async">
                         </div>
                     </div>
                 </div>
