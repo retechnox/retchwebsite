@@ -22,24 +22,27 @@ const SCREENSHOT_FOLDER_NAME = 'Tuition Payment Screenshots';
 const TOPIC_SHEETS_FOLDER_NAME = 'Tuition Wise Excel Sheets';
 
 const HEADERS = [
+  'Timestamp',
+  'YOUR NAME',
+  'NAME OF COLLEGE',
+  'WHATSAPP NUMBER',
+  'TRANSACTION ID OF PAYMENT',
+  'SEMESTER & BRANCH',
+  'SELECTED TUITION',
+  'WHICH ?',
+  'HOW MANY STUDENTS',
+  'MAIL ID',
+  'Send payment screenshot to +91 6238795437 ?',
+  'Join the WhatsApp group (DONE)',
+  'Want an Extra ₹40 Discount?',
+  'REFFERAL CODE',
+  'COMMENTS',
+  'Screenshot URL',
   'Registration ID',
-  'Timestamp (IST)',
-  'Student Name',
-  'College Name',
-  'WhatsApp Number',
-  'Semester',
-  'Transaction ID',
-  'Branch',
   'Mode',
-  'Topic',
-  'Selected Dates',
-  'Package',
-  'Team Size',
   'Offline Batch',
-  'Fee Per Student (INR)',
   'Total Payable (INR)',
-  'Email Address',
-  'Screenshot URL'
+  'Status'
 ];
 
 function jsonOut(obj) {
@@ -79,7 +82,8 @@ function doGet(e) {
 
     if (action === 'list') {
       const ctx = ensureDriveContext();
-      const allSheet = ensureTab(ctx.masterSs, 'All Registrations', HEADERS);
+      const requestedTab = String(params.tab || 'All Registrations').trim() || 'All Registrations';
+      const allSheet = ensureTab(ctx.masterSs, requestedTab, HEADERS);
       const values = allSheet.getDataRange().getValues();
       if (values.length <= 1) {
         return jsonOut({ ok: true, rows: [], total: 0, masterSheetUrl: ctx.masterSs.getUrl(), tabs: getTabGids(ctx.masterSs) });
@@ -100,43 +104,50 @@ function doGet(e) {
       const results = [];
       for (let i = values.length - 1; i >= 1; i--) {
         const r = values[i];
-        const getVal = function (name, fallback, defVal) {
-          const idx = colIdx(name, fallback);
-          if (idx === -1 || idx >= r.length) return defVal || '';
-          return String(r[idx] !== undefined && r[idx] !== null ? r[idx] : (defVal || ''));
+        const getVal = function (names, fallback, defVal) {
+          const list = Array.isArray(names) ? names : [names];
+          for (let j = 0; j < list.length; j++) {
+            const idx = colIdx(list[j], -1);
+            if (idx !== -1 && idx < r.length) {
+              return String(r[idx] !== undefined && r[idx] !== null ? r[idx] : (defVal || ''));
+            }
+          }
+          if (fallback >= 0 && fallback < r.length) {
+            return String(r[fallback] !== undefined && r[fallback] !== null ? r[fallback] : (defVal || ''));
+          }
+          return defVal || '';
         };
         const rowObj = {
-          reg_id: getVal('Registration ID', 0, ''),
-          timestamp: getVal('Timestamp (IST)', 1, ''),
-          student_name: getVal('Student Name', 2, ''),
-          college_name: getVal('College Name', 3, ''),
-          whatsapp_number: getVal('WhatsApp Number', 4, ''),
-          semester: getVal('Semester', 5, ''),
-          transaction_id: getVal('Transaction ID', 6, ''),
-          branch: getVal('Branch', 7, ''),
-          mode: getVal('Mode', 8, ''),
-          topic_name: getVal('Topic', 9, ''),
-          selected_dates: getVal('Selected Dates', 10, ''),
-          package_label: getVal('Package', 11, ''),
-          team_size: getVal('Team Size', 12, ''),
-          offline_batch: getVal('Offline Batch', 13, ''),
-          fee_per_student: getVal('Fee Per Student (INR)', 14, ''),
-          total_payable: getVal('Total Payable (INR)', 15, ''),
-          email: getVal('Email Address', 16, ''),
-          screenshot_url: getVal('Screenshot URL', 17, ''),
-          status: getVal('Status', -1, 'Pending Verification'),
-          team_members_details: getVal('Team Members (Names & Colleges for Certificate & Class Access)', -1, ''),
-          team_name: getVal('Team Name', -1, ''),
-          team_role: getVal('Team / Group ID & Role', -1, '')
+          reg_id: getVal(['Registration ID'], 16, ''),
+          timestamp: getVal(['Timestamp', 'Timestamp (IST)'], 0, ''),
+          student_name: getVal(['YOUR NAME', 'Student Name'], 1, ''),
+          college_name: getVal(['NAME OF COLLEGE', 'College Name'], 2, ''),
+          whatsapp_number: getVal(['WHATSAPP NUMBER', 'WhatsApp Number'], 3, ''),
+          transaction_id: getVal(['TRANSACTION ID OF PAYMENT', 'Transaction ID'], 4, ''),
+          semester_branch: getVal(['SEMESTER & BRANCH'], 5, ''),
+          topic_name: getVal(['SELECTED TUITION', 'Topic'], 6, ''),
+          package_label: getVal(['WHICH ?', 'Package'], 7, ''),
+          team_size: getVal(['HOW MANY STUDENTS', 'Team Size'], 8, ''),
+          email: getVal(['MAIL ID', 'Email Address'], 9, ''),
+          wa_proof_sent: getVal(['Send payment screenshot to +91 6238795437 ?'], 10, ''),
+          wa_group_joined: getVal(['Join the WhatsApp group (DONE)'], 11, ''),
+          insta_offer: getVal(['Want an Extra ₹40 Discount?'], 12, ''),
+          referral_code: getVal(['REFFERAL CODE'], 13, ''),
+          comments: getVal(['COMMENTS'], 14, ''),
+          screenshot_url: getVal(['Screenshot URL'], 15, ''),
+          mode: getVal(['Mode'], 17, ''),
+          offline_batch: getVal(['Offline Batch'], 18, ''),
+          total_payable: getVal(['Total Payable (INR)'], 19, ''),
+          status: getVal(['Status'], 20, 'Pending Verification')
         };
 
         if (modeFilter && rowObj.mode.toLowerCase() !== modeFilter) continue;
         if (topicFilter && rowObj.topic_name.toLowerCase() !== topicFilter) continue;
         if (batchFilter && rowObj.offline_batch.toLowerCase() !== batchFilter) continue;
         if (statusFilter && rowObj.status.toLowerCase() !== statusFilter) continue;
-        if (dateFilter && rowObj.selected_dates.toLowerCase().indexOf(dateFilter) === -1) continue;
+        if (dateFilter && rowObj.timestamp.toLowerCase().indexOf(dateFilter) === -1) continue;
         if (search) {
-          const hay = (rowObj.reg_id + ' ' + rowObj.student_name + ' ' + rowObj.whatsapp_number + ' ' + rowObj.email + ' ' + rowObj.transaction_id).toLowerCase();
+          const hay = (rowObj.reg_id + ' ' + rowObj.student_name + ' ' + rowObj.whatsapp_number + ' ' + rowObj.email + ' ' + rowObj.transaction_id + ' ' + rowObj.referral_code).toLowerCase();
           if (hay.indexOf(search) === -1) continue;
         }
         results.push(rowObj);
@@ -247,30 +258,37 @@ function doPost(e) {
         : [{ name: String(reg.student_name || ''), college: String(reg.college_name || '') }];
       const leadNameStr = String(reg.student_name || '');
       const tsStr = String(reg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss'));
+      const semBranchStr = String(reg.semester_branch || ((reg.semester || '') + (reg.branch ? ' • ' + reg.branch : ''))).trim();
+      const waProofStr = String(reg.wa_proof_confirmed || 'YES');
+      const waDoneStr = String(reg.wa_group_done || 'DONE');
+      const instaStr = reg.insta_followed ? 'OK (₹40 Offer)' : '-';
 
       const rowMapsToAppend = membersArr.map(function (m, idx) {
         const isLead = idx === 0;
         const memberNum = idx + 1;
         const subRegId = isLead ? regId : (regId + '-M' + memberNum);
         return {
+          'Timestamp': tsStr,
+          'YOUR NAME': String((m && m.name) ? m.name : leadNameStr),
+          'NAME OF COLLEGE': String((m && m.college) ? m.college : (reg.college_name || '')),
+          'WHATSAPP NUMBER': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
+          'TRANSACTION ID OF PAYMENT': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
+          'SEMESTER & BRANCH': semBranchStr,
+          'SELECTED TUITION': String(reg.topic_name || ''),
+          'WHICH ?': String(reg.package_label || ''),
+          'HOW MANY STUDENTS': teamSizeNum,
+          'MAIL ID': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
+          'Send payment screenshot to +91 6238795437 ?': waProofStr,
+          'Join the WhatsApp group (DONE)': waDoneStr,
+          'Want an Extra ₹40 Discount?': instaStr,
+          'REFFERAL CODE': String(reg.referral_code || ''),
+          'COMMENTS': String(reg.comments || ''),
+          'Screenshot URL': screenshotUrl,
           'Registration ID': subRegId,
-          'Timestamp (IST)': tsStr,
-          'Student Name': String((m && m.name) ? m.name : leadNameStr),
-          'College Name': String((m && m.college) ? m.college : (reg.college_name || '')),
-          'WhatsApp Number': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
-          'Semester': String(reg.semester || ''),
-          'Transaction ID': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
-          'Branch': String(reg.branch || ''),
           'Mode': String(reg.mode_label || reg.mode || ''),
-          'Topic': String(reg.topic_name || ''),
-          'Selected Dates': String(reg.selected_dates || ''),
-          'Package': String(reg.package_label || ''),
-          'Team Size': teamSizeNum,
           'Offline Batch': String(reg.offline_batch || 'N/A'),
-          'Fee Per Student (INR)': Number(reg.fee_per_student || 0),
           'Total Payable (INR)': isLead ? Number(reg.total_payable || 0) : 0,
-          'Email Address': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
-          'Screenshot URL': screenshotUrl
+          'Status': String(reg.status || 'Pending Verification')
         };
       });
 
@@ -573,8 +591,12 @@ function saveScreenshotToDrive(folder, regId, studentName, dataUri) {
 
 function hasRegId(sheet, regId) {
   const lastRow = sheet.getLastRow();
-  if (lastRow <= 1) return false;
-  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow <= 1 || lastCol <= 0) return false;
+  const headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  const idColIdx = headerRow.indexOf('Registration ID');
+  const targetCol = idColIdx !== -1 ? (idColIdx + 1) : 1;
+  const ids = sheet.getRange(2, targetCol, lastRow - 1, 1).getValues();
   for (let i = 0; i < ids.length; i++) {
     if (String(ids[i][0]).trim() === regId) return true;
   }
@@ -604,12 +626,15 @@ function appendRowsForSheet(sheet, rowMaps) {
 
 function updateStatusInSheet(sheet, regId, newStatus) {
   const lastRow = sheet.getLastRow();
-  if (lastRow <= 1) return false;
-  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  const headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function (h) { return String(h || '').trim(); });
-  const idx = headerRow.indexOf('Status');
-  if (idx === -1) return false;
-  const statusCol = idx + 1;
+  const lastCol = sheet.getLastColumn();
+  if (lastRow <= 1 || lastCol <= 0) return false;
+  const headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  const idColIdx = headerRow.indexOf('Registration ID');
+  const statusColIdx = headerRow.indexOf('Status');
+  if (statusColIdx === -1) return false;
+  const idCol = idColIdx !== -1 ? (idColIdx + 1) : 1;
+  const statusCol = statusColIdx + 1;
+  const ids = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
   const basePrefix = regId.replace(/-M\d+$/, '');
   let updated = false;
   for (let i = 0; i < ids.length; i++) {

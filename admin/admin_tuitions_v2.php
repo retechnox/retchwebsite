@@ -840,36 +840,60 @@ $readyGasCode = str_replace(
                         </thead>
                         <tbody>
                         <?php foreach ($liveRows as $row):
-                            $rId = (string)($row['Registration ID'] ?? '');
-                            $rTopic = (string)($row['Topic'] ?? '');
-                            $rStatus = (string)($row['Status'] ?? 'Pending Verification');
-                            $rShot = (string)($row['Screenshot URL'] ?? '');
+                            $rId = (string)($row['reg_id'] ?? ($row['Registration ID'] ?? ''));
+                            $rTime = (string)($row['timestamp'] ?? ($row['Timestamp'] ?? ''));
+                            $rName = (string)($row['student_name'] ?? ($row['YOUR NAME'] ?? ''));
+                            $rCollege = (string)($row['college_name'] ?? ($row['NAME OF COLLEGE'] ?? ''));
+                            $rSemBranch = (string)($row['semester_branch'] ?? ($row['SEMESTER & BRANCH'] ?? ''));
+                            $rWa = (string)($row['whatsapp_number'] ?? ($row['WHATSAPP NUMBER'] ?? ''));
+                            $rEmail = (string)($row['email'] ?? ($row['MAIL ID'] ?? ''));
+                            $rTopic = (string)($row['topic_name'] ?? ($row['SELECTED TUITION'] ?? ''));
+                            $rMode = (string)($row['mode'] ?? ($row['Mode'] ?? ''));
+                            $rBatch = (string)($row['offline_batch'] ?? ($row['Offline Batch'] ?? ''));
+                            $rPkg = (string)($row['package_label'] ?? ($row['WHICH ?'] ?? ''));
+                            $rTeam = (string)($row['team_size'] ?? ($row['HOW MANY STUDENTS'] ?? '1'));
+                            $rTotal = (string)($row['total_payable'] ?? ($row['Total Payable (INR)'] ?? '0'));
+                            $rTx = (string)($row['transaction_id'] ?? ($row['TRANSACTION ID OF PAYMENT'] ?? ''));
+                            $rRef = (string)($row['referral_code'] ?? ($row['REFFERAL CODE'] ?? ''));
+                            $rComments = (string)($row['comments'] ?? ($row['COMMENTS'] ?? ''));
+                            $rInsta = (string)($row['insta_offer'] ?? ($row['Want an Extra ₹40 Discount?'] ?? ''));
+                            $rStatus = (string)($row['status'] ?? ($row['Status'] ?? 'Pending Verification'));
+                            $rShot = (string)($row['screenshot_url'] ?? ($row['Screenshot URL'] ?? ''));
                         ?>
                             <tr class="live-reg-row">
                                 <td>
-                                    <div class="fw-bold small"><?php echo htmlspecialchars($rId); ?></div>
-                                    <div class="text-muted" style="font-size:0.72rem;"><?php echo htmlspecialchars((string)($row['Timestamp (IST)'] ?? '')); ?></div>
+                                    <div class="fw-bold small"><?php echo htmlspecialchars($rId ?: 'Submitted'); ?></div>
+                                    <div class="text-muted" style="font-size:0.72rem;"><?php echo htmlspecialchars($rTime); ?></div>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold small"><?php echo htmlspecialchars((string)($row['Student Name'] ?? '')); ?></div>
-                                    <div class="small text-muted"><?php echo htmlspecialchars((string)($row['College Name'] ?? '')); ?></div>
-                                    <div style="font-size:0.72rem;"><?php echo htmlspecialchars((string)($row['Semester'] ?? '') . ' • ' . (string)($row['Branch'] ?? '')); ?></div>
+                                    <div class="fw-semibold small"><?php echo htmlspecialchars($rName); ?></div>
+                                    <div class="small text-muted"><?php echo htmlspecialchars($rCollege); ?></div>
+                                    <div style="font-size:0.72rem;"><?php echo htmlspecialchars($rSemBranch); ?></div>
                                 </td>
                                 <td class="small">
-                                    <div><?php echo htmlspecialchars((string)($row['WhatsApp Number'] ?? '')); ?></div>
-                                    <div class="text-muted" style="font-size:0.72rem;"><?php echo htmlspecialchars((string)($row['Email Address'] ?? '')); ?></div>
+                                    <div><?php echo htmlspecialchars($rWa); ?></div>
+                                    <div class="text-muted" style="font-size:0.72rem;"><?php echo htmlspecialchars($rEmail); ?></div>
                                 </td>
                                 <td class="small">
                                     <div class="fw-semibold text-primary"><?php echo htmlspecialchars($rTopic); ?></div>
-                                    <div><?php echo htmlspecialchars((string)($row['Mode'] ?? '')); ?></div>
-                                    <div class="text-muted" style="font-size:0.72rem;"><?php echo htmlspecialchars((string)($row['Selected Dates'] ?? '') . ' | ' . (string)($row['Offline Batch'] ?? '')); ?></div>
+                                    <div><?php echo htmlspecialchars($rMode); ?></div>
+                                    <div class="text-muted" style="font-size:0.72rem;">Students: <?php echo htmlspecialchars($rTeam); ?> | <?php echo htmlspecialchars($rBatch); ?></div>
                                 </td>
                                 <td class="small">
-                                    <div><?php echo htmlspecialchars((string)($row['Package'] ?? '')); ?></div>
-                                    <div class="fw-bold">Total: ₹<?php echo htmlspecialchars((string)($row['Total Payable (INR)'] ?? '0')); ?> (<?php echo htmlspecialchars((string)($row['Team Size'] ?? '1')); ?>)</div>
+                                    <div><?php echo htmlspecialchars($rPkg); ?></div>
+                                    <div class="fw-bold">Total: ₹<?php echo htmlspecialchars($rTotal); ?></div>
+                                    <?php if ($rInsta !== '' && $rInsta !== '-'): ?>
+                                        <span class="badge bg-warning-subtle text-dark"><?php echo htmlspecialchars($rInsta); ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($rRef !== ''): ?>
+                                        <div class="text-info" style="font-size:0.72rem;">Ref: <?php echo htmlspecialchars($rRef); ?></div>
+                                    <?php endif; ?>
+                                    <?php if ($rComments !== ''): ?>
+                                        <div class="text-muted" style="font-size:0.72rem;"><?php echo htmlspecialchars($rComments); ?></div>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="small">
-                                    <code><?php echo htmlspecialchars((string)($row['Transaction ID'] ?? '')); ?></code>
+                                    <code><?php echo htmlspecialchars($rTx); ?></code>
                                     <?php if ($rShot !== '' && strpos($rShot, 'http') === 0): ?>
                                         <div class="mt-1"><a href="<?php echo htmlspecialchars($rShot); ?>" target="_blank" class="btn btn-xs btn-outline-info py-0 px-2" style="font-size:0.72rem;">View Screenshot</a></div>
                                     <?php endif; ?>

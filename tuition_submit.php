@@ -400,16 +400,6 @@ try {
         ]);
     }
 
-    // Preserve exact 18 Excel columns while appending Ref Code / Comments / Insta claim cleanly onto Package text if provided
-    $packageExcelLabel = (string)$pkgRow['label'];
-    $extraTags = [];
-    if ($instaFollowed) $extraTags[] = 'Insta -₹' . $instaDiscountTotal;
-    if ($referralCode !== '') $extraTags[] = 'Ref: ' . $referralCode;
-    if ($comments !== '') $extraTags[] = 'Note: ' . $comments;
-    if (!empty($extraTags)) {
-        $packageExcelLabel .= ' [' . implode(' | ', $extraTags) . ']';
-    }
-
     $payload = [
         'reg_id' => $regId,
         'submitted_at' => date('Y-m-d H:i:s'),
@@ -418,6 +408,7 @@ try {
         'whatsapp_number' => $whatsappRaw,
         'semester' => $semester,
         'branch' => $branch,
+        'semester_branch' => $semester . ' - ' . $branch,
         'email' => $email,
         'mode' => $effectiveMode,
         'mode_label' => ($effectiveMode === 'online' ? 'Online Tuition (Live + Recorded)' : 'Offline Classroom Tuition (' . ($settings['offline_location'] ?? 'Ernakulam') . ')'),
@@ -427,7 +418,7 @@ try {
         'selected_dates' => $selectedDates,
         'offline_batch' => $offlineBatch,
         'package_id' => (int)$pkgRow['id'],
-        'package_label' => $packageExcelLabel,
+        'package_label' => (string)$pkgRow['label'],
         'fee_per_student' => $feePerStudent,
         'team_size' => $teamSize,
         'team_members' => $teamMembers,
@@ -438,6 +429,7 @@ try {
         'referral_code' => $referralCode,
         'comments' => $comments,
         'wa_proof_confirmed' => $waProofConfirmed,
+        'wa_group_done' => 'DONE',
         'status' => 'Pending Verification',
         'is_group_enquiry' => ($teamSize >= 8),
         'legacy_tut_id' => $legacyTutId,
