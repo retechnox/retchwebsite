@@ -736,14 +736,14 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 $planMode = $onEnabled ? 'online' : 'offline';
                 if ($tpAllowTuitionOnly && $tpTuitionOnlyFee > 0) {
                     $plans[] = [
-                        'label' => 'TUITION ONLY',
+                        'label' => 'Basic Plan (Tuition Only)',
                         'amount' => (string)$tpTuitionOnlyFee,
                         'mode' => $planMode,
                     ];
                 }
                 if ($tpAllowIntern && $tpInternFee > 0) {
                     $plans[] = [
-                        'label' => 'TUITION + INTERNSHIP CERTIFICATE',
+                        'label' => 'Premium Plan (Certificate + 10 KTU Points)',
                         'amount' => (string)$tpInternFee,
                         'mode' => $planMode,
                     ];

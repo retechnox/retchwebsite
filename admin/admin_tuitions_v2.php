@@ -642,12 +642,12 @@ $readyGasCode = str_replace(
                                     <div class="mt-1 d-flex flex-wrap gap-1">
                                         <?php if (!empty($t['allow_tuition_only']) || !isset($t['allow_tuition_only'])): ?>
                                             <span class="badge bg-light text-dark border" style="font-size:0.68rem;">
-                                                Tuition Only<?php echo (int)($t['tuition_only_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_only_fee'] : ''; ?>
+                                                Basic Plan<?php echo (int)($t['tuition_only_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_only_fee'] : ''; ?>
                                             </span>
                                         <?php endif; ?>
                                         <?php if ($allowIntern): ?>
                                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.68rem;">
-                                                +Internship<?php echo (int)($t['tuition_internship_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_internship_fee'] : ''; ?>
+                                                Premium Plan (+10 Pts)<?php echo (int)($t['tuition_internship_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_internship_fee'] : ''; ?>
                                             </span>
                                         <?php endif; ?>
                                     </div>
@@ -1186,8 +1186,13 @@ $readyGasCode = str_replace(
                         <input type="text" name="topic_name" id="tm_name" class="form-control" required placeholder="e.g., GXEST204 - PROGRAMMING IN C (2024 Scheme)">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Scheme / Batch Group Tag</label>
-                        <input type="text" name="program_group" id="tm_group" class="form-control" placeholder="e.g., 2024 SCHEME S2 TUITION">
+                        <label class="form-label small fw-semibold">Section / Scheme Group</label>
+                        <select name="program_group" id="tm_group" class="form-select" onchange="onGroupPresetChange()">
+                            <option value="1) S1 TUITION">1) S1 TUITION (199 / 399 / 450 Combo)</option>
+                            <option value="2) S2 TUITION">2) S2 TUITION (Basic Plan / Premium Plan)</option>
+                            <option value="2024 SCHEME S1 TUITION">2024 SCHEME S1 TUITION</option>
+                            <option value="2024 SCHEME S2 TUITION">2024 SCHEME S2 TUITION</option>
+                        </select>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small fw-semibold">Sort Order</label>
@@ -1199,19 +1204,19 @@ $readyGasCode = str_replace(
                     </div>
                     <div class="col-12">
                         <div class="p-3 rounded border bg-light">
-                            <div class="fw-bold small mb-2">Available Options &amp; WhatsApp Group Links <span class="text-muted fw-normal">(Tick only what applies to this tuition)</span></div>
+                            <div class="fw-bold small mb-2">Available Plans &amp; WhatsApp Group Links <span class="text-muted fw-normal">(Tick only what applies to this tuition)</span></div>
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <div class="form-check mb-2">
                                         <input class="form-check-input" type="checkbox" name="allow_tuition_only" id="tm_allow_tuition" value="1" checked onchange="toggleTopicOptionInputs()">
                                         <label class="form-check-label fw-bold text-dark" for="tm_allow_tuition">
-                                            Tuition Only
+                                            Option 1 &mdash; Basic Plan (Tuition Only)
                                         </label>
                                     </div>
                                     <div id="tm_wa_wrap">
-                                        <label class="form-label small fw-semibold mb-1">Tuition Only Fee ₹ <span class="text-muted fw-normal">(0 = global combo packages)</span></label>
-                                        <input type="number" name="tuition_only_fee" id="tm_fee_tuition" class="form-control form-control-sm mb-2" value="0" min="0" placeholder="e.g. 499 (or 0 for combo)">
-                                        <label class="form-label small fw-semibold mb-1">WhatsApp Group Link (Tuition Only)</label>
+                                        <label class="form-label small fw-semibold mb-1">Basic Plan Fee ₹ <span class="text-muted fw-normal">(0 = S1 auto 199/399/450; S2 e.g. 499)</span></label>
+                                        <input type="number" name="tuition_only_fee" id="tm_fee_tuition" class="form-control form-control-sm mb-2" value="0" min="0" placeholder="e.g. 199 or 499">
+                                        <label class="form-label small fw-semibold mb-1">Basic Plan WhatsApp Group Link</label>
                                         <input type="url" name="whatsapp_link" id="tm_wa" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/...">
                                     </div>
                                 </div>
@@ -1219,13 +1224,13 @@ $readyGasCode = str_replace(
                                     <div class="form-check mb-2">
                                         <input class="form-check-input" type="checkbox" name="allow_internship" id="tm_allow_intern" value="1" onchange="toggleTopicOptionInputs()">
                                         <label class="form-check-label fw-bold text-primary" for="tm_allow_intern">
-                                            With Internship Certificate (10 Activity Points)
+                                            Option 2 &mdash; Premium Plan (Certificate + 10 KTU Activity Points)
                                         </label>
                                     </div>
                                     <div id="tm_wa_intern_wrap" class="d-none">
-                                        <label class="form-label small fw-semibold mb-1">Tuition + Internship Fee ₹ <span class="text-muted fw-normal">(e.g. 699)</span></label>
+                                        <label class="form-label small fw-semibold mb-1">Premium Plan Fee ₹ <span class="text-muted fw-normal">(e.g. 699)</span></label>
                                         <input type="number" name="tuition_internship_fee" id="tm_fee_intern" class="form-control form-control-sm mb-2" value="699" min="0" placeholder="e.g. 699" disabled>
-                                        <label class="form-label small fw-semibold mb-1">WhatsApp Group Link (Tuition + Internship Certificate)</label>
+                                        <label class="form-label small fw-semibold mb-1">Premium Plan WhatsApp Group Link</label>
                                         <input type="url" name="whatsapp_link_internship" id="tm_wa_intern" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/..." disabled>
                                     </div>
                                 </div>
@@ -1379,7 +1384,12 @@ function openTopicModal(t) {
     document.getElementById('topicModalTitle').textContent = t ? 'Edit Tuition Subject' : 'Add Tuition Subject';
     document.getElementById('tm_id').value = t ? t.id : 0;
     document.getElementById('tm_name').value = t ? (t.topic_name || '') : '';
-    document.getElementById('tm_group').value = t ? (t.program_group || '') : '';
+    const grpSel = document.getElementById('tm_group');
+    const rawGrp = t ? (t.program_group || '1) S1 TUITION') : '1) S1 TUITION';
+    if (![...grpSel.options].some(o => o.value === rawGrp) && rawGrp) {
+        grpSel.add(new Option(rawGrp, rawGrp));
+    }
+    grpSel.value = rawGrp;
     document.getElementById('tm_details').value = t ? (t.details || '') : '';
     document.getElementById('tm_sort').value = t ? (t.sort_order || 100) : 100;
     document.getElementById('tm_allow_tuition').checked = t ? Number(t.allow_tuition_only ?? 1) === 1 : true;
@@ -1412,6 +1422,22 @@ function openTopicModal(t) {
     document.getElementById('tm_b2_seats').value = t ? (t.offline_batch2_seats ?? 20) : 20;
     document.getElementById('tm_b2_status').value = t ? (t.offline_batch2_status || 'open') : 'open';
     topicModal.show();
+}
+
+function onGroupPresetChange() {
+    if (Number(document.getElementById('tm_id').value || 0) > 0) return;
+    const val = (document.getElementById('tm_group').value || '').toUpperCase();
+    if (val.includes('S2')) {
+        document.getElementById('tm_allow_tuition').checked = true;
+        document.getElementById('tm_fee_tuition').value = 499;
+        document.getElementById('tm_allow_intern').checked = true;
+        document.getElementById('tm_fee_intern').value = 699;
+    } else if (val.includes('S1')) {
+        document.getElementById('tm_allow_tuition').checked = true;
+        document.getElementById('tm_fee_tuition').value = 199;
+        document.getElementById('tm_allow_intern').checked = false;
+    }
+    toggleTopicOptionInputs();
 }
 
 function toggleTopicOptionInputs() {

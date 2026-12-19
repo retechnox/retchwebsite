@@ -14,7 +14,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     if ($initialized && !$force) {
         return;
     }
-    if (!$force && rtxCacheGet('tut_schema_ready_v4', 86400) !== null) {
+    if (!$force && rtxCacheGet('tut_schema_ready_v5', 86400) !== null) {
         $initialized = true;
         return;
     }
@@ -151,8 +151,8 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     $pkgCount = (int)$pdo->query("SELECT COUNT(*) FROM tut_fee_packages")->fetchColumn();
     if ($pkgCount === 0) {
         $seedPkgs = [
-            ['online', 'TUITION ONLY (Regular Tuition)', 499, 1, 0, 1, 1, 1],
-            ['online', 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)', 699, 1, 1, 1, 1, 2],
+            ['online', 'Option 1 - Basic Plan (Tuition Only)', 499, 1, 0, 1, 1, 1],
+            ['online', 'Option 2 - Premium Plan (Certificate + 10 KTU Activity Points)', 699, 1, 1, 1, 1, 2],
             ['online', 'SINGLE SUBJECT', 199, 1, 0, 1, 1, 3],
             ['online', 'ANY 2 SUBJECTS', 399, 2, 0, 1, 1, 4],
             ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 450, 3, 0, 1, 1, 5],
@@ -208,7 +208,31 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
         $setIns->execute([$k, $v]);
     }
 
-    rtxCacheSet('tut_schema_ready_v4', ['ok' => 1]);
+    // One-time seed of S2 Programming in C (GXEST204) so Admin can edit its dates, seats, fees & WA links directly
+    try {
+        $seededFlag = $pdo->query("SELECT setting_value FROM tut_settings WHERE setting_key = 's2_default_seeded'")->fetchColumn();
+        if (!$seededFlag) {
+            $hasS2 = (int)$pdo->query("SELECT COUNT(*) FROM tut_topics WHERE LOWER(topic_name) LIKE '%gxest204%' OR LOWER(program_group) LIKE '%s2%'")->fetchColumn();
+            if ($hasS2 === 0) {
+                $pdo->prepare("
+                    INSERT IGNORE INTO tut_topics
+                    (topic_name, program_group, details, allow_tuition_only, tuition_only_fee, allow_internship, tuition_internship_fee,
+                     online_enabled, online_dates, online_seats, online_status, offline_enabled, sort_order)
+                    VALUES (?, ?, ?, 1, 499, 1, 699, 1, ?, 50, 'open', 0, 4)
+                ")->execute([
+                    'S2 PROGRAMMING IN C - GXEST204 (2024 Scheme)',
+                    '2) S2 TUITION',
+                    "• 4 DAYS OF LIVE CLASSES (Google Meet)\n• LIVE CLASS DATES: JAN 11, 12, 13, 14\n• 100% Exam-Oriented Preparation from Absolute Basics\n• Repeated Topics & Previous Year QP Discussions\n• Recorded Class & Study Notes Provided",
+                    'Jan 11 – 14',
+                ]);
+                rtxCacheInvalidate('tut_public_bundle');
+                rtxCacheInvalidate('admin_tut_snapshot');
+            }
+            $pdo->prepare("INSERT INTO tut_settings (setting_key, setting_value) VALUES ('s2_default_seeded', '1') ON DUPLICATE KEY UPDATE setting_value = '1'")->execute();
+        }
+    } catch (Throwable $e) {}
+
+    rtxCacheSet('tut_schema_ready_v5', ['ok' => 1]);
     $initialized = true;
 }
 
