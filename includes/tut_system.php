@@ -236,10 +236,23 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     $initialized = true;
 }
 
-function rtxTutGetSettings(PDO $pdo): array
+function rtxTutTopicLightColumns(): string
 {
-    rtxTutEnsureSchema($pdo);
-    $rows = $pdo->query("SELECT setting_key, setting_value FROM tut_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    return "id, topic_name, program_group, details, allow_tuition_only, tuition_only_fee, allow_internship, tuition_internship_fee, whatsapp_link, whatsapp_link_internship, CASE WHEN poster_data IS NOT NULL AND poster_data != '' THEN 1 ELSE 0 END AS has_poster, UNIX_TIMESTAMP(updated_at) AS poster_ver, online_enabled, online_dates, online_seats, online_status, offline_enabled, offline_dates, offline_batch1_seats, offline_batch1_status, offline_batch2_seats, offline_batch2_status, sort_order, updated_at";
+}
+
+function rtxTutGetSettings(PDO $pdo, bool $bypassCache = false): array
+{
+    $cachedRows = $bypassCache ? null : rtxCacheGet('tut_settings_map', 300);
+    if (is_array($cachedRows) && !empty($cachedRows)) {
+        $rows = $cachedRows;
+    } else {
+        rtxTutEnsureSchema($pdo);
+        $rows = $pdo->query("SELECT setting_key, setting_value FROM tut_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+        if (is_array($rows)) {
+            rtxCacheSet('tut_settings_map', $rows);
+        }
+    }
     $envUrl = trim((string)(getenv('RTX_TUT_GAS_WEBAPP_URL') ?: ''));
     $envSecret = trim((string)(getenv('RTX_TUT_GAS_SECRET') ?: ''));
     if ($envUrl !== '' && trim((string)($rows['gas_web_app_url'] ?? '')) === '') {
@@ -258,23 +271,36 @@ function rtxTutSetSetting(PDO $pdo, string $key, ?string $value): void
         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
     ");
     $stmt->execute([$key, $value ?? '']);
+    rtxCacheInvalidate('tut_settings_map');
 }
 
-function rtxTutGetPublicData(?PDO $existingPdo = null): array
+function rtxTutGetPublicData(?PDO $existingPdo = null, bool $forceRebuild = false): array
 {
-    $cached = rtxCacheGet('tut_public_bundle', 3600);
-    if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings'])) {
+    $cached = $forceRebuild ? null : rtxCacheGet('tut_public_bundle', 3600);
+    if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings']) && (int)($cached['v'] ?? 0) === 2) {
         return $cached;
     }
 
     $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
     rtxTutEnsureSchema($pdo);
-    $topics = $pdo->query("SELECT * FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $cols = rtxTutTopicLightColumns();
+    $topics = $pdo->query("SELECT {$cols} FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
     $packages = $pdo->query("SELECT * FROM tut_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-    $allSettings = rtxTutGetSettings($pdo);
+    $allSettings = rtxTutGetSettings($pdo, $forceRebuild);
     unset($allSettings['gas_secret'], $allSettings['gas_web_app_url']);
 
+    $rawQr = trim((string)($allSettings['qr_image_data'] ?? ''));
+    if ($rawQr !== '' && strpos($rawQr, 'data:image/') === 0) {
+        $allSettings['qr_has_custom'] = 1;
+        $allSettings['qr_ver'] = substr(md5($rawQr), 0, 10);
+    } else {
+        $allSettings['qr_has_custom'] = 0;
+        $allSettings['qr_ver'] = '';
+    }
+    unset($allSettings['qr_image_data']);
+
     $bundle = [
+        'v' => 2,
         'topics' => $topics,
         'packages' => $packages,
         'settings' => $allSettings,
@@ -301,9 +327,13 @@ function rtxTutGetLegacySummary(int $tutId, ?PDO $existingPdo = null): ?array
 
 function rtxTutGetQrSrc(array $settings, string $pathPrefix = ''): string
 {
+    if (!empty($settings['qr_has_custom'])) {
+        $ver = preg_replace('/[^a-zA-Z0-9]/', '', (string)($settings['qr_ver'] ?? '1'));
+        return $pathPrefix . 'poster.php?type=tut_qr&id=1&v=' . ($ver !== '' ? $ver : '1');
+    }
     $dataUri = trim((string)($settings['qr_image_data'] ?? ''));
     if ($dataUri !== '' && strpos($dataUri, 'data:image/') === 0) {
-        return $dataUri;
+        return $pathPrefix . 'poster.php?type=tut_qr&id=1&v=' . substr(md5($dataUri), 0, 10);
     }
     return $pathPrefix . 'admin/intern/uploads/DIBIN SBI QR.jpg';
 }

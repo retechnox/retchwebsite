@@ -33,6 +33,48 @@ function rtxTutUpper(string $val): string
     return function_exists('mb_strtoupper') ? mb_strtoupper($trimmed, 'UTF-8') : strtoupper($trimmed);
 }
 
+function rtxTutRespondFastAndSync(PDO $pdo, array $responsePayload, int $queueId, bool $refreshPublicBundle = false): void
+{
+    ignore_user_abort(true);
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(45);
+    }
+    $json = (string)json_encode($responsePayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (function_exists('apache_setenv')) {
+        @apache_setenv('no-gzip', '1');
+    }
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    header('Connection: close');
+    header('Content-Length: ' . strlen($json));
+    echo $json;
+    if (function_exists('fastcgi_finish_request')) {
+        @fastcgi_finish_request();
+    } else {
+        @flush();
+    }
+
+    if (!rtxTutSpawnBackgroundSync($queueId)) {
+        try {
+            $stmtQ = $pdo->prepare("SELECT * FROM tut_temp_queue WHERE id = ? LIMIT 1");
+            $stmtQ->execute([$queueId]);
+            $rowQ = $stmtQ->fetch(PDO::FETCH_ASSOC);
+            if ($rowQ) {
+                rtxTutSyncQueueRow($pdo, $rowQ);
+            }
+        } catch (Throwable $e) {}
+    }
+    if ($refreshPublicBundle) {
+        try {
+            rtxTutGetPublicData($pdo, true);
+        } catch (Throwable $e) {}
+    }
+    rtxCacheInvalidate('admin_tut_snapshot');
+    exit;
+}
+
 $rawInput = file_get_contents('php://input');
 $data = json_decode((string)$rawInput, true);
 if (!is_array($data)) {
@@ -232,27 +274,15 @@ if ($isLargeGroupEnquiry) {
     $qStmt->execute([$regId, $dedupHash, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
     $queueId = (int)$pdo->lastInsertId();
 
-    $syncState = 'queued';
-    if (!rtxTutSpawnBackgroundSync($queueId)) {
-        $rowQ = $pdo->query("SELECT * FROM tut_temp_queue WHERE id = " . $queueId)->fetch(PDO::FETCH_ASSOC);
-        if ($rowQ) {
-            $syncRes = rtxTutSyncQueueRow($pdo, $rowQ);
-            $syncState = !empty($syncRes['ok']) ? 'synced' : 'queued_retry';
-        }
-    }
-
-    rtxCacheInvalidate('admin_tut_snapshot');
-
-    echo json_encode([
+    rtxTutRespondFastAndSync($pdo, [
         'ok' => true,
         'is_group_enquiry' => true,
         'reg_id' => $regId,
         'topic_name' => $joinedTopicsLabel,
         'whatsapp_links' => [],
-        'sync_state' => $syncState,
+        'sync_state' => 'queued',
         'support_whatsapp' => (string)($settings['support_whatsapp'] ?? '+91 6238795437'),
-    ]);
-    exit;
+    ], $queueId, false);
 }
 
 // Validate standard online/offline tuition registration (1 to 15 members)
@@ -571,26 +601,10 @@ try {
     jsonFail('Could not save tuition registration: ' . $e->getMessage(), 500);
 }
 
-// Clear cached public tuition bundle & snapshot so seat counters update immediately
-rtxCacheInvalidate('tut_public_bundle');
-rtxCacheInvalidate('admin_tut_snapshot');
-rtxCacheInvalidate('all_tuitions');
+// Clear cached seat counts immediately, then respond & sync asynchronously
+rtxCacheInvalidate('tut_public_bundle', 'admin_tut_snapshot', 'all_tuitions');
 
-// Fire background worker immediately; synchronous fallback if needed
-$syncState = 'queued';
-if (!rtxTutSpawnBackgroundSync($queueId)) {
-    try {
-        $rowQ = $pdo->query("SELECT * FROM tut_temp_queue WHERE id = " . $queueId)->fetch(PDO::FETCH_ASSOC);
-        if ($rowQ) {
-            $syncRes = rtxTutSyncQueueRow($pdo, $rowQ);
-            $syncState = !empty($syncRes['ok']) ? 'synced' : 'queued_retry';
-        }
-    } catch (Throwable $e) {
-        $syncState = 'queued_retry';
-    }
-}
-
-echo json_encode([
+rtxTutRespondFastAndSync($pdo, [
     'ok' => true,
     'is_group_enquiry' => false,
     'reg_id' => $regId,
@@ -605,5 +619,5 @@ echo json_encode([
     'whatsapp_links' => $whatsappLinksOut,
     'whatsapp_instruction' => (string)($settings['whatsapp_instruction'] ?? ''),
     'support_whatsapp' => (string)($settings['support_whatsapp'] ?? '+91 6238795437'),
-    'sync_state' => $syncState,
-]);
+    'sync_state' => 'queued',
+], $queueId, true);

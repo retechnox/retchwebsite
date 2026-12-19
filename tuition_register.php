@@ -1282,7 +1282,10 @@ function openTopicDetailModal(section, topicId) {
     document.getElementById('tdModalBody').textContent = (t.details || '').trim() || defaultHighlights;
 
     const pWrap = document.getElementById('tdModalPosterWrap');
-    pWrap.innerHTML = t.poster_data ? `<img src="${t.poster_data}" alt="${esc(t.topic_name)}" class="tuition-poster-preview">` : '';
+    const posterUrl = t.poster_data
+        ? t.poster_data
+        : (Number(t.has_poster) === 1 ? `poster.php?type=tuition_topic&id=${Number(t.id)}&v=${Number(t.poster_ver || 0)}` : '');
+    pWrap.innerHTML = posterUrl ? `<img src="${posterUrl}" alt="${esc(t.topic_name)}" class="tuition-poster-preview" loading="lazy">` : '';
 
     if (window.bootstrap && window.bootstrap.Modal) {
         window.bootstrap.Modal.getOrCreateInstance(document.getElementById('topicDetailModal')).show();
@@ -1618,7 +1621,7 @@ function handleScreenshotSelect(input) {
     reader.onload = function (ev) {
         const img = new Image();
         img.onload = function () {
-            const maxDim = 800;
+            const maxDim = 720;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -1632,7 +1635,7 @@ function handleScreenshotSelect(input) {
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
 
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.68);
             state.screenshotBase64 = compressedDataUrl;
             preview.src = compressedDataUrl;
             preview.style.display = 'block';

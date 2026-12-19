@@ -8,7 +8,7 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $ver = isset($_GET['v']) ? preg_replace('/[^0-9]/', '', (string)$_GET['v']) : '0';
 $isThumb = isset($_GET['thumb']) && $_GET['thumb'] === '1';
 
-if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner', 'internship', 'workshop'], true)) {
+if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner', 'internship', 'workshop', 'tuition_topic', 'tut_qr'], true)) {
     http_response_code(400);
     exit;
 }
@@ -62,12 +62,20 @@ try {
         $stmt = $pdo->prepare('SELECT poster_data FROM internships WHERE id = ? LIMIT 1');
     } elseif ($type === 'workshop') {
         $stmt = $pdo->prepare('SELECT poster_data FROM workshops WHERE id = ? LIMIT 1');
+    } elseif ($type === 'tuition_topic') {
+        $stmt = $pdo->prepare('SELECT poster_data FROM tut_topics WHERE id = ? LIMIT 1');
+    } elseif ($type === 'tut_qr') {
+        $stmt = $pdo->prepare("SELECT setting_value FROM tut_settings WHERE setting_key = 'qr_image_data' LIMIT 1");
     } elseif ($type === 'partner') {
         $stmt = $pdo->prepare('SELECT image_data FROM partner_logos WHERE id = ? LIMIT 1');
     } else {
         $stmt = $pdo->prepare('SELECT image_data FROM gallery_photos WHERE id = ? LIMIT 1');
     }
-    $stmt->execute([$id]);
+    if ($type === 'tut_qr') {
+        $stmt->execute();
+    } else {
+        $stmt->execute([$id]);
+    }
     $dataUri = $stmt->fetchColumn();
     if (!$dataUri && $type === 'internship') {
         $fb = $pdo->prepare('SELECT poster_data FROM upcoming_events WHERE register_link = ? AND poster_data IS NOT NULL LIMIT 1');

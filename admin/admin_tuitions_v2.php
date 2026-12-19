@@ -4,6 +4,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     header("Location: login.php");
     exit();
 }
+session_write_close();
 
 require_once __DIR__ . '/../includes/tut_system.php';
 $pdo = include __DIR__ . '/../db.php';
@@ -18,11 +19,14 @@ if (!in_array($activeTab, $allowedTabs, true)) {
 $flashSuccess = '';
 $flashError = '';
 
-function rtxTutAdminClearCaches(): void
+function rtxTutAdminClearCaches(?PDO $pdo = null): void
 {
-    rtxCacheInvalidate('tut_public_bundle');
-    rtxCacheInvalidate('admin_tut_snapshot');
-    rtxCacheInvalidate('all_tuitions');
+    rtxCacheInvalidate('tut_public_bundle', 'admin_tut_snapshot', 'all_tuitions', 'tut_settings_map');
+    if ($pdo !== null) {
+        try {
+            rtxTutGetPublicData($pdo, true);
+        } catch (Throwable $e) {}
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -119,13 +123,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $flashSuccess = "Added new tuition \"{$topicName}\" successfully.";
             }
-            rtxTutAdminClearCaches();
+            rtxTutAdminClearCaches($pdo);
             $activeTab = 'topics';
         } elseif ($action === 'delete_topic') {
             $id = (int)($_POST['id'] ?? 0);
             if ($id > 0) {
                 $pdo->prepare("DELETE FROM tut_topics WHERE id = ?")->execute([$id]);
-                rtxTutAdminClearCaches();
+                rtxTutAdminClearCaches($pdo);
                 $flashSuccess = 'Tuition deleted.';
             }
             $activeTab = 'topics';
@@ -157,13 +161,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ")->execute([$mode, $label, $amount, $subjectCount, $includesIntern, $minTeam, $isActive, $sortOrder]);
                 $flashSuccess = "Added fee package \"{$label}\".";
             }
-            rtxTutAdminClearCaches();
+            rtxTutAdminClearCaches($pdo);
             $activeTab = 'settings';
         } elseif ($action === 'delete_package') {
             $id = (int)($_POST['id'] ?? 0);
             if ($id > 0) {
                 $pdo->prepare("DELETE FROM tut_fee_packages WHERE id = ?")->execute([$id]);
-                rtxTutAdminClearCaches();
+                rtxTutAdminClearCaches($pdo);
                 $flashSuccess = 'Fee package removed.';
             }
             $activeTab = 'settings';
@@ -195,7 +199,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 rtxTutSetSetting($pdo, 'qr_image_data', 'data:' . $mime . ';base64,' . base64_encode((string)$rawQr));
             }
 
-            rtxTutAdminClearCaches();
+            rtxTutAdminClearCaches($pdo);
             $flashSuccess = 'Tuition settings, QR & Google Drive configuration saved.';
             $activeTab = 'settings';
         } elseif ($action === 'test_gas') {
@@ -360,21 +364,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$forceRefresh = !empty($_GET['refresh']);
+$forceRefresh = !empty($_GET['refresh']) || $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($forceRefresh) {
     rtxCacheInvalidate('admin_tut_snapshot');
 }
 
-$snapshot = rtxCacheGet('admin_tut_snapshot', 120);
-if ($snapshot === null) {
-    $topics = $pdo->query("SELECT * FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+$snapshot = $forceRefresh ? null : rtxCacheGet('admin_tut_snapshot', 180);
+if ($snapshot === null || (int)($snapshot['v'] ?? 0) !== 2) {
+    $topicCols = rtxTutTopicLightColumns();
+    $topics = $pdo->query("SELECT {$topicCols} FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
     $packages = $pdo->query("SELECT * FROM tut_fee_packages ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-    $queueRows = $pdo->query("SELECT id, reg_id, sync_status, retry_count, last_error, created_at, payload_json FROM tut_temp_queue ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+    $rawQueue = $pdo->query("SELECT id, reg_id, sync_status, retry_count, last_error, created_at, payload_json FROM tut_temp_queue ORDER BY created_at DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+    $queueRows = [];
+    foreach ($rawQueue as $qr) {
+        $pj = json_decode((string)$qr['payload_json'], true) ?: [];
+        unset($qr['payload_json']);
+        $qr['student_name'] = (string)($pj['student_name'] ?? '');
+        $qr['topic_name'] = (string)($pj['topic_name'] ?? '');
+        $queueRows[] = $qr;
+    }
     $topicSheets = $pdo->query("SELECT * FROM tut_topic_sheets ORDER BY updated_at DESC, topic_name ASC")->fetchAll(PDO::FETCH_ASSOC);
     $groupEnquiries = $pdo->query("SELECT * FROM tut_group_enquiries ORDER BY created_at DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
-    $settings = rtxTutGetSettings($pdo);
+    $settings = rtxTutGetSettings($pdo, $forceRefresh);
 
     $snapshot = [
+        'v' => 2,
         'topics' => $topics,
         'packages' => $packages,
         'queueRows' => $queueRows,
@@ -434,9 +448,17 @@ $readyGasCode = str_replace(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tuition Registration &amp; Google Drive Sync | Retechnox Admin</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    </noscript>
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -524,7 +546,7 @@ $readyGasCode = str_replace(
             <a href="../all_tut.php" target="_blank" class="btn btn-sm btn-outline-light">
                 <i class="fas fa-th-large me-1"></i> Public Tuitions
             </a>
-            <a href="?tab=<?php echo urlencode($activeTab); ?>&refresh=1" class="btn btn-sm btn-outline-info">
+            <a href="?tab=<?php echo urlencode($activeTab); ?>&refresh=1" id="adminRefreshBtn" class="btn btn-sm btn-outline-info">
                 <i class="fas fa-sync-alt me-1"></i> Refresh
             </a>
             <a href="admin.php" class="btn btn-sm btn-light fw-semibold">
@@ -554,7 +576,7 @@ $readyGasCode = str_replace(
                 <strong>Google Apps Script Web App URL not configured yet!</strong>
                 Tuition registrations will stay safely queued in MySQL until you paste your Tuition Apps Script URL under <strong>Fees, QR &amp; Google Drive Setup</strong>.
             </div>
-            <a href="?tab=settings#gasSetupBox" class="btn btn-sm btn-dark fw-semibold">Configure Google Drive Sync</a>
+            <button type="button" onclick="switchAdminTab('settings');document.getElementById('gasSetupBox').scrollIntoView({behavior:'smooth'});" class="btn btn-sm btn-dark fw-semibold">Configure Google Drive Sync</button>
         </div>
     <?php endif; ?>
 
@@ -599,34 +621,34 @@ $readyGasCode = str_replace(
     </div>
 
     <!-- Tabs -->
-    <ul class="nav nav-pills mb-3">
+    <ul class="nav nav-pills mb-3" id="adminTabNav">
         <li class="nav-item">
-            <a class="nav-link <?php echo $activeTab === 'topics' ? 'active' : ''; ?>" href="?tab=topics">
+            <button type="button" class="nav-link <?php echo $activeTab === 'topics' ? 'active' : ''; ?>" data-tab="topics" onclick="switchAdminTab('topics')">
                 <i class="fas fa-book-open me-1"></i> Tuitions, Details &amp; Batches
-            </a>
+            </button>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo $activeTab === 'sheets' ? 'active' : ''; ?>" href="?tab=sheets">
+            <button type="button" class="nav-link <?php echo $activeTab === 'sheets' ? 'active' : ''; ?>" data-tab="sheets" onclick="switchAdminTab('sheets')">
                 <i class="fas fa-file-excel me-1"></i> Registrations, Queue &amp; Excel
                 <?php if (count($queueRows) > 0): ?>
                     <span class="badge bg-warning text-dark ms-1"><?php echo count($queueRows); ?></span>
                 <?php endif; ?>
-            </a>
+            </button>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo $activeTab === 'enquiries' ? 'active' : ''; ?>" href="?tab=enquiries">
+            <button type="button" class="nav-link <?php echo $activeTab === 'enquiries' ? 'active' : ''; ?>" data-tab="enquiries" onclick="switchAdminTab('enquiries')">
                 <i class="fas fa-users me-1"></i> 8+ / 20+ Group Enquiries
-            </a>
+            </button>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo $activeTab === 'settings' ? 'active' : ''; ?>" href="?tab=settings">
+            <button type="button" class="nav-link <?php echo $activeTab === 'settings' ? 'active' : ''; ?>" data-tab="settings" onclick="switchAdminTab('settings')">
                 <i class="fas fa-cogs me-1"></i> Fees, QR &amp; Google Drive Setup
-            </a>
+            </button>
         </li>
     </ul>
 
     <!-- TAB 1: TUITION TOPICS & DETAILS -->
-    <?php if ($activeTab === 'topics'): ?>
+    <div id="tab-pane-topics" class="admin-tab-pane<?php echo $activeTab === 'topics' ? '' : ' d-none'; ?>">
         <div class="card-panel">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
@@ -754,10 +776,10 @@ $readyGasCode = str_replace(
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
+    </div>
 
     <!-- TAB 2: REGISTRATIONS, QUEUE & EXCEL SHEETS -->
-    <?php if ($activeTab === 'sheets'): ?>
+    <div id="tab-pane-sheets" class="admin-tab-pane<?php echo $activeTab === 'sheets' ? '' : ' d-none'; ?>">
         <!-- Queue Panel -->
         <div class="card-panel">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -780,13 +802,19 @@ $readyGasCode = str_replace(
                         <thead><tr><th>Reg ID</th><th>Student &amp; Topic</th><th>Status</th><th>Retries</th><th>Error / Created</th></tr></thead>
                         <tbody>
                         <?php foreach ($queueRows as $qr):
-                            $pj = json_decode((string)$qr['payload_json'], true) ?: [];
+                            $qStu = isset($qr['student_name']) ? (string)$qr['student_name'] : '';
+                            $qTop = isset($qr['topic_name']) ? (string)$qr['topic_name'] : '';
+                            if ($qStu === '' && !empty($qr['payload_json'])) {
+                                $pj = json_decode((string)$qr['payload_json'], true) ?: [];
+                                $qStu = (string)($pj['student_name'] ?? '');
+                                $qTop = (string)($pj['topic_name'] ?? '');
+                            }
                         ?>
                             <tr>
                                 <td class="fw-bold"><?php echo htmlspecialchars($qr['reg_id']); ?></td>
                                 <td>
-                                    <?php echo htmlspecialchars((string)($pj['student_name'] ?? '')); ?> &bull;
-                                    <span class="text-primary"><?php echo htmlspecialchars((string)($pj['topic_name'] ?? '')); ?></span>
+                                    <?php echo htmlspecialchars($qStu); ?> &bull;
+                                    <span class="text-primary"><?php echo htmlspecialchars($qTop); ?></span>
                                 </td>
                                 <td><span class="badge <?php echo $qr['sync_status'] === 'failed' ? 'bg-danger' : 'bg-warning text-dark'; ?>"><?php echo htmlspecialchars($qr['sync_status']); ?></span></td>
                                 <td><?php echo (int)$qr['retry_count']; ?></td>
@@ -992,10 +1020,10 @@ $readyGasCode = str_replace(
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
+    </div>
 
     <!-- TAB 3: GROUP ENQUIRIES -->
-    <?php if ($activeTab === 'enquiries'): ?>
+    <div id="tab-pane-enquiries" class="admin-tab-pane<?php echo $activeTab === 'enquiries' ? '' : ' d-none'; ?>">
         <div class="card-panel">
             <h5 class="fw-bold mb-3"><i class="fas fa-users text-primary me-1"></i> 8+ &amp; 20+ Tuition Group Enquiries</h5>
             <?php if (empty($groupEnquiries)): ?>
@@ -1056,10 +1084,10 @@ $readyGasCode = str_replace(
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
+    </div>
 
     <!-- TAB 4: FEES, QR & GOOGLE DRIVE SETUP -->
-    <?php if ($activeTab === 'settings'): ?>
+    <div id="tab-pane-settings" class="admin-tab-pane<?php echo $activeTab === 'settings' ? '' : ' d-none'; ?>">
         <div class="row g-4">
             <!-- Fee Packages -->
             <div class="col-lg-6">
@@ -1202,7 +1230,7 @@ $readyGasCode = str_replace(
                 </div>
             </div>
         </div>
-    <?php endif; ?>
+    </div>
 </div>
 
 <!-- Add / Edit Tuition Topic Modal -->
@@ -1440,8 +1468,8 @@ function openTopicModal(t) {
     document.getElementById('tm_clear_poster').checked = false;
     const pWrap = document.getElementById('tm_poster_preview_wrap');
     const pImg = document.getElementById('tm_poster_preview');
-    if (t && t.poster_data) {
-        pImg.src = t.poster_data;
+    if (t && (t.poster_data || Number(t.has_poster) === 1)) {
+        pImg.src = t.poster_data ? t.poster_data : (`../poster.php?type=tuition_topic&id=${Number(t.id)}&v=${Number(t.poster_ver || 0)}`);
         pWrap.classList.remove('d-none');
     } else {
         pImg.src = '';
@@ -1552,6 +1580,52 @@ function copyReadyGasCode() {
         }, 2500);
     });
 }
+
+let currentAdminTab = <?php echo json_encode($activeTab); ?>;
+function switchAdminTab(tab) {
+    if (!tab) return;
+    currentAdminTab = tab;
+    document.querySelectorAll('#adminTabNav .nav-link').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+    });
+    ['topics', 'sheets', 'enquiries', 'settings'].forEach(name => {
+        const pane = document.getElementById('tab-pane-' + name);
+        if (pane) pane.classList.toggle('d-none', name !== tab);
+    });
+    const refBtn = document.getElementById('adminRefreshBtn');
+    if (refBtn) refBtn.href = '?tab=' + encodeURIComponent(tab) + '&refresh=1';
+    if (window.history && window.history.replaceState) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('tab', tab);
+        window.history.replaceState(null, '', u.toString());
+    }
+}
+
+document.addEventListener('submit', function (ev) {
+    const form = ev.target;
+    if (!form || form.method.toLowerCase() !== 'post') return;
+    if (!form.querySelector('input[name="tab"]')) {
+        const hiddenTab = document.createElement('input');
+        hiddenTab.type = 'hidden';
+        hiddenTab.name = 'tab';
+        hiddenTab.value = currentAdminTab;
+        form.appendChild(hiddenTab);
+    }
+    const submitter = ev.submitter || form.querySelector('button[type="submit"]');
+    if (submitter && !submitter.dataset.noSpinner) {
+        if (submitter.name && submitter.value && !form.querySelector('input[type="hidden"][name="' + CSS.escape(submitter.name) + '"]')) {
+            const h = document.createElement('input');
+            h.type = 'hidden';
+            h.name = submitter.name;
+            h.value = submitter.value;
+            form.appendChild(h);
+        }
+        setTimeout(() => {
+            submitter.disabled = true;
+            submitter.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Processing...';
+        }, 0);
+    }
+});
 </script>
 </body>
 </html>
