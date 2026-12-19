@@ -1,11 +1,12 @@
 <?php
 /**
  * Retechnox Online & Offline Tuition Registration Endpoint
- * - Validates student details, tuition topic selection, batch seats, fee package, team members, and payment screenshot
+ * - Supports multiple subject selection (or "Other" custom tuition), program tiers (Tuition Only /
+ *   Tuition + Internship Certificate / Single / Any 2 / Combo All 3), and Referral Code + Comments
+ * - Automatically uppercases student & college names for certificate printing
  * - Enforces duplicate prevention via short hashes in tut_dedup_keys
- * - Atomically deducts open seats inside a DB transaction (FOR UPDATE)
- * - Writes registration payload to tut_temp_queue, triggers non-blocking Drive/Excel sync (sync_tut_worker.php)
- * - Automatically cleans tut_temp_queue row upon Google Apps Script acknowledgement
+ * - Atomically deducts open seats inside a DB transaction (FOR UPDATE) across all selected topics
+ * - Writes payload to tut_temp_queue and triggers Google Drive/Excel sync (sync_tut_worker.php)
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -26,6 +27,12 @@ function jsonFail(string $msg, int $code = 400): void
     exit;
 }
 
+function rtxTutUpper(string $val): string
+{
+    $trimmed = trim($val);
+    return function_exists('mb_strtoupper') ? mb_strtoupper($trimmed, 'UTF-8') : strtoupper($trimmed);
+}
+
 $rawInput = file_get_contents('php://input');
 $data = json_decode((string)$rawInput, true);
 if (!is_array($data)) {
@@ -39,23 +46,44 @@ $pdo = include __DIR__ . '/db.php';
 rtxTutEnsureSchema($pdo);
 $settings = rtxTutGetSettings($pdo);
 
-// Collect & sanitize student inputs
-$studentName = trim((string)($data['student_name'] ?? ''));
-$collegeName = trim((string)($data['college_name'] ?? ''));
+// Collect & sanitize student inputs (Uppercase student & college names for certificate printing)
+$studentName = rtxTutUpper((string)($data['student_name'] ?? ''));
+$collegeName = rtxTutUpper((string)($data['college_name'] ?? ''));
 $whatsappRaw = preg_replace('/\s+/', '', trim((string)($data['whatsapp_number'] ?? '')));
 $semester = trim((string)($data['semester'] ?? ''));
 $branch = trim((string)($data['branch'] ?? ''));
 $email = trim((string)($data['email'] ?? ''));
 $mode = strtolower(trim((string)($data['mode'] ?? 'online'))); // online | offline | group_enquiry
-$topicId = (int)($data['topic_id'] ?? 0);
+
+// Multiple tuition topic IDs + optional "Other" custom tuition
+$topicIdsRaw = $data['topic_ids'] ?? [];
+if (!is_array($topicIdsRaw)) {
+    $topicIdsRaw = [];
+}
+$singleTopicId = (int)($data['topic_id'] ?? 0);
+if ($singleTopicId > 0 && !in_array($singleTopicId, $topicIdsRaw, true)) {
+    $topicIdsRaw[] = $singleTopicId;
+}
+$topicIds = [];
+foreach ($topicIdsRaw as $tid) {
+    $iv = (int)$tid;
+    if ($iv > 0 && !in_array($iv, $topicIds, true)) {
+        $topicIds[] = $iv;
+    }
+}
+$otherTuition = trim((string)($data['other_tuition'] ?? ''));
+
 $offlineBatch = trim((string)($data['offline_batch'] ?? '')); // Batch 1 | Batch 2
 $packageId = (int)($data['package_id'] ?? 0);
 $teamSize = max(1, min(100, (int)($data['team_size'] ?? 1)));
 $transactionId = strtoupper(trim((string)($data['transaction_id'] ?? '')));
 $instaFollowed = !empty($data['insta_followed']);
-$referralNote = trim((string)($data['referral_note'] ?? ''));
+$referralCode = strtoupper(trim((string)($data['referral_code'] ?? '')));
+$comments = trim((string)($data['comments'] ?? ($data['referral_note'] ?? '')));
+$waProofConfirmed = trim((string)($data['wa_proof_confirmed'] ?? 'YES'));
 $screenshotBase64 = trim((string)($data['screenshot_base64'] ?? ''));
 $legacyTutId = (int)($data['legacy_tut_id'] ?? 0);
+
 $teamMembersRaw = $data['team_members'] ?? [];
 $teamMembers = [];
 if (is_array($teamMembersRaw)) {
@@ -63,8 +91,8 @@ if (is_array($teamMembersRaw)) {
         if (!is_array($tm)) {
             continue;
         }
-        $mName = trim((string)($tm['name'] ?? ''));
-        $mCol = trim((string)($tm['college'] ?? ''));
+        $mName = rtxTutUpper((string)($tm['name'] ?? ''));
+        $mCol = rtxTutUpper((string)($tm['college'] ?? ''));
         if ($mName !== '' || $mCol !== '') {
             $teamMembers[] = ['name' => $mName, 'college' => $mCol];
         }
@@ -75,38 +103,56 @@ $isLargeGroupEnquiry = ($mode === 'group_enquiry' || $teamSize > 15);
 $effectiveMode = $isLargeGroupEnquiry ? 'offline' : ($mode === 'offline' ? 'offline' : 'online');
 
 if (strlen($studentName) < 2) {
-    jsonFail('Please enter the lead student full name.');
+    jsonFail('Please enter your full name in CAPITAL LETTERS for the certificate.');
 }
 if (strlen($collegeName) < 2) {
-    jsonFail('Please enter your college or institution name.');
+    jsonFail('Please enter your college name in CAPITAL LETTERS for the certificate.');
 }
 if (!preg_match('/^\+?[0-9]{10,15}$/', $whatsappRaw)) {
     jsonFail('Please enter a valid 10-digit WhatsApp number.');
 }
 if ($semester === '' || $branch === '') {
-    jsonFail('Please select your semester / class and branch.');
+    jsonFail('Please select your semester and branch.');
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    jsonFail('Please enter a valid email address.');
+    jsonFail('Please enter a valid email address (Mail ID).');
 }
 
-// Lookup tuition topic
-if ($topicId <= 0) {
-    jsonFail('Please select a valid tuition subject / program.');
+if (empty($topicIds) && $otherTuition === '') {
+    jsonFail('Please select at least one tuition subject (or specify Other tuition).');
 }
 
-$stmtTopic = $pdo->prepare("SELECT * FROM tut_topics WHERE id = ? LIMIT 1");
-$stmtTopic->execute([$topicId]);
-$topicRow = $stmtTopic->fetch(PDO::FETCH_ASSOC);
-if (!$topicRow) {
-    jsonFail('Selected tuition topic could not be found.');
+$topicRows = [];
+if (!empty($topicIds)) {
+    $ph = implode(',', array_fill(0, count($topicIds), '?'));
+    $stmtTopics = $pdo->prepare("SELECT * FROM tut_topics WHERE id IN ({$ph}) ORDER BY sort_order ASC, id ASC");
+    $stmtTopics->execute($topicIds);
+    $topicRows = $stmtTopics->fetchAll(PDO::FETCH_ASSOC);
+    if (count($topicRows) !== count($topicIds)) {
+        jsonFail('One or more selected tuition subjects could not be found.');
+    }
 }
+
+$topicNamesList = array_map(static fn(array $r): string => (string)$r['topic_name'], $topicRows);
+if ($otherTuition !== '') {
+    $topicNamesList[] = 'Other: ' . $otherTuition;
+}
+$joinedTopicsLabel = implode(', ', $topicNamesList);
+
+$dateParts = [];
+foreach ($topicRows as $tr) {
+    $d = $effectiveMode === 'online' ? trim((string)$tr['online_dates']) : trim((string)$tr['offline_dates']);
+    if ($d !== '' && !in_array($d, $dateParts, true)) {
+        $dateParts[] = $d;
+    }
+}
+$selectedDates = !empty($dateParts) ? implode(' | ', $dateParts) : 'Flexible / Scheduled';
 
 // Handle 20+ Team Group Enquiry Mode without payment / seat deduction
 if ($isLargeGroupEnquiry) {
-    $preferredDates = trim((string)($data['preferred_dates'] ?? ($topicRow['offline_dates'] ?: $topicRow['online_dates'])));
+    $preferredDates = trim((string)($data['preferred_dates'] ?? $selectedDates));
     $regId = 'RTX-TUTGRP-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
-    $dedupHash = hash('sha256', 'tut_grp|' . strtolower($email) . '|' . $whatsappRaw . '|' . $topicId . '|' . date('Y-m-d'));
+    $dedupHash = hash('sha256', 'tut_grp|' . strtolower($email) . '|' . $whatsappRaw . '|' . implode(',', $topicIds) . '|' . date('Y-m-d'));
 
     try {
         $pdo->prepare("INSERT INTO tut_dedup_keys (dedup_hash, reg_id) VALUES (?, ?)")->execute([$dedupHash, $regId]);
@@ -115,7 +161,11 @@ if ($isLargeGroupEnquiry) {
     }
 
     $batchTypeLabel = 'Group Tuition Enquiry (20+ Students)';
-    $notes = trim((string)($data['group_notes'] ?? $referralNote));
+    $notesParts = [];
+    if (!empty($data['group_notes'])) $notesParts[] = trim((string)$data['group_notes']);
+    if ($referralCode !== '') $notesParts[] = 'Ref: ' . $referralCode;
+    if ($comments !== '') $notesParts[] = $comments;
+    $notes = implode(' | ', $notesParts);
 
     $insGrp = $pdo->prepare("
         INSERT INTO tut_group_enquiries
@@ -124,7 +174,7 @@ if ($isLargeGroupEnquiry) {
     ");
     $insGrp->execute([
         $regId, $studentName, $collegeName, $whatsappRaw, $email,
-        max(16, $teamSize), $topicRow['topic_name'], $preferredDates, $batchTypeLabel, $notes
+        max(16, $teamSize), $joinedTopicsLabel, $preferredDates, $batchTypeLabel, $notes
     ]);
 
     if (empty($teamMembers)) {
@@ -142,8 +192,9 @@ if ($isLargeGroupEnquiry) {
         'email' => $email,
         'mode' => 'group_enquiry',
         'mode_label' => 'Group Tuition Enquiry (20+ Members)',
-        'topic_id' => (int)$topicRow['id'],
-        'topic_name' => (string)$topicRow['topic_name'],
+        'topic_id' => (int)($topicIds[0] ?? 0),
+        'topic_names' => $topicNamesList,
+        'topic_name' => $joinedTopicsLabel,
         'selected_dates' => $preferredDates,
         'offline_batch' => 'Custom Group Schedule',
         'package_id' => 0,
@@ -155,7 +206,8 @@ if ($isLargeGroupEnquiry) {
         'insta_discount' => 0,
         'total_payable' => 0,
         'transaction_id' => 'GROUP-ENQUIRY',
-        'referral_note' => $notes,
+        'referral_code' => $referralCode,
+        'comments' => $notes,
         'status' => 'Group Enquiry (Pending Coordinator Call)',
         'is_group_enquiry' => true,
         'screenshot_base64' => '',
@@ -180,8 +232,8 @@ if ($isLargeGroupEnquiry) {
         'ok' => true,
         'is_group_enquiry' => true,
         'reg_id' => $regId,
-        'topic_name' => $topicRow['topic_name'],
-        'whatsapp_link' => (string)($topicRow['whatsapp_link'] ?? ''),
+        'topic_name' => $joinedTopicsLabel,
+        'whatsapp_links' => [],
         'sync_state' => $syncState,
         'support_whatsapp' => (string)($settings['support_whatsapp'] ?? '+91 6238795437'),
     ]);
@@ -193,7 +245,6 @@ if ($teamSize > 15) {
     jsonFail('For more than 15 students, please select the 20+ Group Tuition Batch Enquiry option.');
 }
 
-// Validate all team member names & colleges (Lead + Additional Members)
 if (count($teamMembers) < $teamSize) {
     jsonFail("Please enter the Full Name and College Name for all {$teamSize} students.");
 }
@@ -210,10 +261,15 @@ $stmtPkg = $pdo->prepare("SELECT * FROM tut_fee_packages WHERE id = ? AND is_act
 $stmtPkg->execute([$packageId]);
 $pkgRow = $stmtPkg->fetch(PDO::FETCH_ASSOC);
 if (!$pkgRow || strtolower((string)$pkgRow['mode']) !== $effectiveMode) {
-    jsonFail('Please select a valid tuition fee package matching your chosen mode.');
+    jsonFail('Please select a valid tuition package matching your chosen mode.');
 }
 if ($teamSize < (int)$pkgRow['min_team_size']) {
     jsonFail('This package requires a minimum team size of ' . (int)$pkgRow['min_team_size'] . ' students.');
+}
+$reqSubCount = (int)($pkgRow['subject_count'] ?? 0);
+$selectedCount = count($topicIds) + ($otherTuition !== '' ? 1 : 0);
+if ($reqSubCount > 0 && $selectedCount < $reqSubCount) {
+    jsonFail("The \"{$pkgRow['label']}\" package requires selecting at least {$reqSubCount} subject(s).");
 }
 
 if (strlen($transactionId) < 5) {
@@ -232,10 +288,6 @@ $instaUnitDiscount = max(0, (int)($settings['insta_discount_amount'] ?? 40));
 $instaDiscountTotal = $instaFollowed ? ($instaUnitDiscount * $teamSize) : 0;
 $totalPayable = max(0, ($feePerStudent * $teamSize) - $instaDiscountTotal);
 
-$selectedDates = $effectiveMode === 'online'
-    ? (string)$topicRow['online_dates']
-    : (string)$topicRow['offline_dates'];
-
 $batchCol = '';
 if ($effectiveMode === 'offline') {
     if ($offlineBatch !== 'Batch 1' && $offlineBatch !== 'Batch 2') {
@@ -246,11 +298,14 @@ if ($effectiveMode === 'offline') {
     $offlineBatch = 'N/A (Online)';
 }
 
-// Dedup protection on Transaction ID AND student identity + topic + mode + batch
+// Dedup protection on Transaction ID AND student identity + selected topics + mode + batch
 $txHash = hash('sha256', 'tut_tx|' . $transactionId);
-$stuHash = hash('sha256', 'tut_stu|' . strtolower($email) . '|' . $whatsappRaw . '|' . $topicId . '|' . $effectiveMode . '|' . $offlineBatch);
+$stuHash = hash('sha256', 'tut_stu|' . strtolower($email) . '|' . $whatsappRaw . '|' . implode(',', $topicIds) . '|' . strtolower($otherTuition) . '|' . $effectiveMode . '|' . $offlineBatch);
 
 $regId = 'RTX-TUT-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+
+$whatsappLinksOut = [];
+$includesInternship = !empty($pkgRow['includes_internship']);
 
 try {
     $pdo->beginTransaction();
@@ -263,49 +318,67 @@ try {
         jsonFail('Duplicate registration detected! Either this Transaction ID was already used or you have already registered for this tuition & batch (Ref: ' . $dup['reg_id'] . ').', 409);
     }
 
-    // Lock the selected tuition topic row and deduct exact seats
-    $lockStmt = $pdo->prepare("SELECT * FROM tut_topics WHERE id = ? FOR UPDATE");
-    $lockStmt->execute([$topicId]);
-    $locked = $lockStmt->fetch(PDO::FETCH_ASSOC);
-    if (!$locked) {
-        $pdo->rollBack();
-        jsonFail('Tuition topic no longer exists.');
-    }
+    // Lock every selected tuition topic row in order to avoid deadlocks and deduct exact seats
+    $lockedTopics = [];
+    if (!empty($topicIds)) {
+        sort($topicIds);
+        $lockStmt = $pdo->prepare("SELECT * FROM tut_topics WHERE id = ? FOR UPDATE");
+        foreach ($topicIds as $tid) {
+            $lockStmt->execute([$tid]);
+            $locked = $lockStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$locked) {
+                $pdo->rollBack();
+                jsonFail('One of the selected tuition topics no longer exists.');
+            }
+            if ($effectiveMode === 'online') {
+                if ((int)$locked['online_enabled'] !== 1 || $locked['online_status'] !== 'open') {
+                    $pdo->rollBack();
+                    jsonFail('Online tuition registration for "' . $locked['topic_name'] . '" is currently closed.');
+                }
+                $avail = (int)$locked['online_seats'];
+                if ($avail < $teamSize) {
+                    $pdo->rollBack();
+                    jsonFail("Only {$avail} online seat(s) left for \"{$locked['topic_name']}\". Please adjust team size.");
+                }
+                $newSeats = $avail - $teamSize;
+                $newStatus = ($newSeats <= 0) ? 'closed' : 'open';
+                $pdo->prepare("UPDATE tut_topics SET online_seats = ?, online_status = ? WHERE id = ?")
+                    ->execute([$newSeats, $newStatus, $tid]);
+            } else {
+                if ((int)$locked['offline_enabled'] !== 1) {
+                    $pdo->rollBack();
+                    jsonFail('Offline classroom tuition is not available for "' . $locked['topic_name'] . '".');
+                }
+                $seatKey = $batchCol . '_seats';
+                $statusKey = $batchCol . '_status';
+                if ($locked[$statusKey] !== 'open') {
+                    $pdo->rollBack();
+                    jsonFail("{$offlineBatch} for \"{$locked['topic_name']}\" is currently closed.");
+                }
+                $avail = (int)$locked[$seatKey];
+                if ($avail < $teamSize) {
+                    $pdo->rollBack();
+                    jsonFail("Only {$avail} seat(s) remaining in {$offlineBatch} for \"{$locked['topic_name']}\".");
+                }
+                $newSeats = $avail - $teamSize;
+                $newStatus = ($newSeats <= 0) ? 'closed' : 'open';
+                $pdo->prepare("UPDATE tut_topics SET {$seatKey} = ?, {$statusKey} = ? WHERE id = ?")
+                    ->execute([$newSeats, $newStatus, $tid]);
+            }
+            $lockedTopics[] = $locked;
 
-    if ($effectiveMode === 'online') {
-        if ((int)$locked['online_enabled'] !== 1 || $locked['online_status'] !== 'open') {
-            $pdo->rollBack();
-            jsonFail('Online tuition registration for "' . $locked['topic_name'] . '" is currently closed.');
+            // Choose matching WhatsApp group link (Tuition + Internship vs Tuition Only)
+            $tuitionLink = trim((string)($locked['whatsapp_link'] ?? ''));
+            $internLink = trim((string)($locked['whatsapp_link_internship'] ?? ''));
+            $chosenLink = ($includesInternship && $internLink !== '') ? $internLink : $tuitionLink;
+            if ($chosenLink !== '') {
+                $whatsappLinksOut[] = [
+                    'topic' => (string)$locked['topic_name'],
+                    'variant' => ($includesInternship && $internLink !== '') ? 'TUITION + INTERNSHIP' : 'TUITION',
+                    'url' => $chosenLink,
+                ];
+            }
         }
-        $avail = (int)$locked['online_seats'];
-        if ($avail < $teamSize) {
-            $pdo->rollBack();
-            jsonFail("Only {$avail} online seat(s) left for \"{$locked['topic_name']}\". Please adjust team size or pick another tuition.");
-        }
-        $newSeats = $avail - $teamSize;
-        $newStatus = ($newSeats <= 0) ? 'closed' : 'open';
-        $pdo->prepare("UPDATE tut_topics SET online_seats = ?, online_status = ? WHERE id = ?")
-            ->execute([$newSeats, $newStatus, $topicId]);
-    } else {
-        if ((int)$locked['offline_enabled'] !== 1) {
-            $pdo->rollBack();
-            jsonFail('Offline classroom tuition is currently not available for "' . $locked['topic_name'] . '".');
-        }
-        $seatKey = $batchCol . '_seats';
-        $statusKey = $batchCol . '_status';
-        if ($locked[$statusKey] !== 'open') {
-            $pdo->rollBack();
-            jsonFail("{$offlineBatch} for \"{$locked['topic_name']}\" is currently closed. Please select the other batch.");
-        }
-        $avail = (int)$locked[$seatKey];
-        if ($avail < $teamSize) {
-            $pdo->rollBack();
-            jsonFail("Only {$avail} seat(s) remaining in {$offlineBatch} for \"{$locked['topic_name']}\".");
-        }
-        $newSeats = $avail - $teamSize;
-        $newStatus = ($newSeats <= 0) ? 'closed' : 'open';
-        $pdo->prepare("UPDATE tut_topics SET {$seatKey} = ?, {$statusKey} = ? WHERE id = ?")
-            ->execute([$newSeats, $newStatus, $topicId]);
     }
 
     // Insert deduplication hashes
@@ -313,7 +386,7 @@ try {
     $insDedup->execute([$txHash, $regId]);
     $insDedup->execute([$stuHash, $regId]);
 
-    // If team size is 8 to 15, also log in group enquiries overview for team coordination
+    // Log 8+ or 10+ group tuition team in tut_group_enquiries for coordinator visibility
     if ($teamSize >= 8) {
         $pdo->prepare("
             INSERT INTO tut_group_enquiries
@@ -321,13 +394,22 @@ try {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed')
         ")->execute([
             $regId, $studentName, $collegeName, $whatsappRaw, $email,
-            $teamSize, $locked['topic_name'], $selectedDates,
+            $teamSize, $joinedTopicsLabel, $selectedDates,
             strtoupper($effectiveMode) . ' (' . $offlineBatch . ')',
-            'Paid tuition group registration via online form.'
+            trim("Paid tuition group ({$teamSize} students). Ref: {$referralCode} {$comments}"),
         ]);
     }
 
-    // Build payload to sync into Google Drive & Excel Sheets
+    // Preserve exact 18 Excel columns while appending Ref Code / Comments / Insta claim cleanly onto Package text if provided
+    $packageExcelLabel = (string)$pkgRow['label'];
+    $extraTags = [];
+    if ($instaFollowed) $extraTags[] = 'Insta -₹' . $instaDiscountTotal;
+    if ($referralCode !== '') $extraTags[] = 'Ref: ' . $referralCode;
+    if ($comments !== '') $extraTags[] = 'Note: ' . $comments;
+    if (!empty($extraTags)) {
+        $packageExcelLabel .= ' [' . implode(' | ', $extraTags) . ']';
+    }
+
     $payload = [
         'reg_id' => $regId,
         'submitted_at' => date('Y-m-d H:i:s'),
@@ -339,12 +421,13 @@ try {
         'email' => $email,
         'mode' => $effectiveMode,
         'mode_label' => ($effectiveMode === 'online' ? 'Online Tuition (Live + Recorded)' : 'Offline Classroom Tuition (' . ($settings['offline_location'] ?? 'Ernakulam') . ')'),
-        'topic_id' => (int)$locked['id'],
-        'topic_name' => (string)$locked['topic_name'],
+        'topic_id' => (int)($topicIds[0] ?? 0),
+        'topic_names' => $topicNamesList,
+        'topic_name' => $joinedTopicsLabel,
         'selected_dates' => $selectedDates,
         'offline_batch' => $offlineBatch,
         'package_id' => (int)$pkgRow['id'],
-        'package_label' => (string)$pkgRow['label'],
+        'package_label' => $packageExcelLabel,
         'fee_per_student' => $feePerStudent,
         'team_size' => $teamSize,
         'team_members' => $teamMembers,
@@ -352,7 +435,9 @@ try {
         'insta_discount' => $instaDiscountTotal,
         'total_payable' => $totalPayable,
         'transaction_id' => $transactionId,
-        'referral_note' => $referralNote,
+        'referral_code' => $referralCode,
+        'comments' => $comments,
+        'wa_proof_confirmed' => $waProofConfirmed,
         'status' => 'Pending Verification',
         'is_group_enquiry' => ($teamSize >= 8),
         'legacy_tut_id' => $legacyTutId,
@@ -376,7 +461,7 @@ rtxCacheInvalidate('tut_public_bundle');
 rtxCacheInvalidate('admin_tut_snapshot');
 rtxCacheInvalidate('all_tuitions');
 
-// Fire background worker immediately so Google Drive/Excel sync happens asynchronously; fallback synchronously
+// Fire background worker immediately; synchronous fallback if needed
 $syncState = 'queued';
 if (!rtxTutSpawnBackgroundSync($queueId)) {
     try {
@@ -394,14 +479,15 @@ echo json_encode([
     'ok' => true,
     'is_group_enquiry' => false,
     'reg_id' => $regId,
-    'topic_name' => (string)$topicRow['topic_name'],
+    'topic_name' => $joinedTopicsLabel,
     'mode_label' => ($effectiveMode === 'online' ? 'Online Tuition' : 'Offline Tuition (' . $offlineBatch . ')'),
     'selected_dates' => $selectedDates,
     'package_label' => (string)$pkgRow['label'],
     'team_size' => $teamSize,
     'team_members' => $teamMembers,
     'total_payable' => $totalPayable,
-    'whatsapp_link' => (string)($topicRow['whatsapp_link'] ?? ''),
+    'whatsapp_link' => $whatsappLinksOut[0]['url'] ?? '',
+    'whatsapp_links' => $whatsappLinksOut,
     'whatsapp_instruction' => (string)($settings['whatsapp_instruction'] ?? ''),
     'support_whatsapp' => (string)($settings['support_whatsapp'] ?? '+91 6238795437'),
     'sync_state' => $syncState,

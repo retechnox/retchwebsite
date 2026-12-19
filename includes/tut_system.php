@@ -14,7 +14,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     if ($initialized && !$force) {
         return;
     }
-    if (!$force && rtxCacheGet('tut_schema_ready', 86400) !== null) {
+    if (!$force && rtxCacheGet('tut_schema_ready_v2', 86400) !== null) {
         $initialized = true;
         return;
     }
@@ -23,8 +23,11 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
         CREATE TABLE IF NOT EXISTS tut_topics (
             id INT AUTO_INCREMENT PRIMARY KEY,
             topic_name VARCHAR(180) NOT NULL UNIQUE,
+            program_group VARCHAR(180) DEFAULT '',
             details TEXT DEFAULT NULL,
             whatsapp_link VARCHAR(500) DEFAULT '',
+            whatsapp_link_internship VARCHAR(500) DEFAULT '',
+            poster_data LONGTEXT DEFAULT NULL,
             online_enabled TINYINT(1) NOT NULL DEFAULT 1,
             online_dates VARCHAR(100) DEFAULT '',
             online_seats INT NOT NULL DEFAULT 0,
@@ -40,11 +43,18 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
 
-    try {
-        if (!$pdo->query("SHOW COLUMNS FROM tut_topics LIKE 'details'")->fetch()) {
-            $pdo->exec("ALTER TABLE tut_topics ADD COLUMN details TEXT DEFAULT NULL AFTER topic_name");
-        }
-    } catch (Throwable $e) {}
+    foreach ([
+        'program_group' => "ALTER TABLE tut_topics ADD COLUMN program_group VARCHAR(180) DEFAULT '' AFTER topic_name",
+        'details' => "ALTER TABLE tut_topics ADD COLUMN details TEXT DEFAULT NULL AFTER program_group",
+        'whatsapp_link_internship' => "ALTER TABLE tut_topics ADD COLUMN whatsapp_link_internship VARCHAR(500) DEFAULT '' AFTER whatsapp_link",
+        'poster_data' => "ALTER TABLE tut_topics ADD COLUMN poster_data LONGTEXT DEFAULT NULL AFTER whatsapp_link_internship",
+    ] as $colName => $alterSql) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM tut_topics LIKE '{$colName}'")->fetch()) {
+                $pdo->exec($alterSql);
+            }
+        } catch (Throwable $e) {}
+    }
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS tut_fee_packages (
@@ -52,11 +62,24 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
             mode ENUM('online', 'offline') NOT NULL DEFAULT 'online',
             label VARCHAR(200) NOT NULL,
             amount INT NOT NULL DEFAULT 499,
+            subject_count INT NOT NULL DEFAULT 0,
+            includes_internship TINYINT(1) NOT NULL DEFAULT 0,
             min_team_size INT NOT NULL DEFAULT 1,
             is_active TINYINT(1) NOT NULL DEFAULT 1,
             sort_order INT NOT NULL DEFAULT 10
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
+
+    foreach ([
+        'subject_count' => "ALTER TABLE tut_fee_packages ADD COLUMN subject_count INT NOT NULL DEFAULT 0 AFTER amount",
+        'includes_internship' => "ALTER TABLE tut_fee_packages ADD COLUMN includes_internship TINYINT(1) NOT NULL DEFAULT 0 AFTER subject_count",
+    ] as $colName => $alterSql) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM tut_fee_packages LIKE '{$colName}'")->fetch()) {
+                $pdo->exec($alterSql);
+            }
+        } catch (Throwable $e) {}
+    }
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS tut_settings (
@@ -120,15 +143,17 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     $pkgCount = (int)$pdo->query("SELECT COUNT(*) FROM tut_fee_packages")->fetchColumn();
     if ($pkgCount === 0) {
         $seedPkgs = [
-            ['online', 'Single Subject Live + Recorded Tuition', 499, 1, 1, 1],
-            ['online', '2 Subjects Combo (Live + Recorded Access)', 899, 1, 1, 2],
-            ['online', 'Full Semester Exam Booster Pack', 1299, 1, 1, 3],
-            ['offline', 'Offline Classroom Tuition + Recorded Backup', 999, 1, 1, 1],
-            ['offline', 'Group Classroom Tuition Batch (Teams 8+)', 799, 8, 1, 2],
+            ['online', 'TUITION ONLY (Regular Tuition)', 499, 1, 0, 1, 1],
+            ['online', 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)', 699, 1, 1, 1, 2],
+            ['online', 'SINGLE SUBJECT', 199, 1, 0, 1, 3],
+            ['online', 'ANY 2 SUBJECTS', 399, 2, 0, 1, 4],
+            ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 550, 3, 0, 1, 5],
+            ['offline', 'Offline Classroom Tuition + Recorded Backup', 999, 0, 0, 1, 6],
+            ['offline', 'Group Classroom Tuition Batch (Teams 10+)', 799, 0, 0, 10, 7],
         ];
         $pkgIns = $pdo->prepare("
-            INSERT INTO tut_fee_packages (mode, label, amount, min_team_size, is_active, sort_order)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO tut_fee_packages (mode, label, amount, subject_count, includes_internship, min_team_size, is_active, sort_order)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
         foreach ($seedPkgs as $p) {
             $pkgIns->execute($p);
@@ -160,7 +185,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
         'insta_handle' => '@retechnox',
         'insta_discount_amount' => '40',
         'referral_note' => 'Referral code and classmate group discounts available.',
-        'whatsapp_instruction' => 'Join the tuition WhatsApp group by copying the link below. Please request to join only after completing the payment. You will be accepted after verification within 24 hours.',
+        'whatsapp_instruction' => 'Join the WhatsApp group by copying the link below. Please request to join the group only after making the payment. You will be accepted into the group after verification within 24 hours.',
         'gas_web_app_url' => '',
         'gas_secret' => bin2hex(random_bytes(12)),
         'qr_image_data' => $sharedQrData,
@@ -175,7 +200,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
         $setIns->execute([$k, $v]);
     }
 
-    rtxCacheSet('tut_schema_ready', ['ok' => 1]);
+    rtxCacheSet('tut_schema_ready_v2', ['ok' => 1]);
     $initialized = true;
 }
 

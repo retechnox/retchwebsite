@@ -32,8 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'save_topic') {
             $id = (int)($_POST['id'] ?? 0);
             $topicName = trim((string)($_POST['topic_name'] ?? ''));
+            $programGroup = trim((string)($_POST['program_group'] ?? ''));
             $details = trim((string)($_POST['details'] ?? ''));
             $whatsappLink = trim((string)($_POST['whatsapp_link'] ?? ''));
+            $whatsappLinkIntern = trim((string)($_POST['whatsapp_link_internship'] ?? ''));
+            $posterB64 = trim((string)($_POST['poster_data_base64'] ?? ''));
+            $clearPoster = !empty($_POST['clear_poster']);
             $onlineEnabled = !empty($_POST['online_enabled']) ? 1 : 0;
             $onlineDates = trim((string)($_POST['online_dates'] ?? ''));
             $onlineSeats = max(0, (int)($_POST['online_seats'] ?? 0));
@@ -49,36 +53,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($topicName === '') {
                 throw new RuntimeException('Tuition subject / topic name is required.');
             }
+            if ($posterB64 !== '' && strpos($posterB64, 'data:image/') !== 0) {
+                $posterB64 = '';
+            }
+            if (strlen($posterB64) > 650000) {
+                throw new RuntimeException('Tuition poster image is too large. Please upload a smaller image.');
+            }
 
             if ($id > 0) {
+                $posterSqlPart = '';
+                $params = [
+                    $topicName, $programGroup, $details, $whatsappLink, $whatsappLinkIntern,
+                    $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
+                    $offlineEnabled, $offlineDates,
+                    $b1Seats, $b1Status, $b2Seats, $b2Status,
+                    $sortOrder
+                ];
+                if ($clearPoster) {
+                    $posterSqlPart = ', poster_data = NULL';
+                } elseif ($posterB64 !== '') {
+                    $posterSqlPart = ', poster_data = ?';
+                    $params[] = $posterB64;
+                }
+                $params[] = $id;
                 $stmt = $pdo->prepare("
                     UPDATE tut_topics SET
-                        topic_name = ?, details = ?, whatsapp_link = ?,
+                        topic_name = ?, program_group = ?, details = ?, whatsapp_link = ?, whatsapp_link_internship = ?,
                         online_enabled = ?, online_dates = ?, online_seats = ?, online_status = ?,
                         offline_enabled = ?, offline_dates = ?,
                         offline_batch1_seats = ?, offline_batch1_status = ?,
                         offline_batch2_seats = ?, offline_batch2_status = ?,
-                        sort_order = ?
+                        sort_order = ?{$posterSqlPart}
                     WHERE id = ?
                 ");
-                $stmt->execute([
-                    $topicName, $details, $whatsappLink,
-                    $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
-                    $offlineEnabled, $offlineDates,
-                    $b1Seats, $b1Status, $b2Seats, $b2Status,
-                    $sortOrder, $id
-                ]);
+                $stmt->execute($params);
                 $flashSuccess = "Updated tuition \"{$topicName}\" successfully.";
             } else {
                 $stmt = $pdo->prepare("
                     INSERT INTO tut_topics
-                    (topic_name, details, whatsapp_link, online_enabled, online_dates, online_seats, online_status,
+                    (topic_name, program_group, details, whatsapp_link, whatsapp_link_internship, poster_data,
+                     online_enabled, online_dates, online_seats, online_status,
                      offline_enabled, offline_dates, offline_batch1_seats, offline_batch1_status,
                      offline_batch2_seats, offline_batch2_status, sort_order)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
                 $stmt->execute([
-                    $topicName, $details, $whatsappLink,
+                    $topicName, $programGroup, $details, $whatsappLink, $whatsappLinkIntern, ($posterB64 !== '' ? $posterB64 : null),
                     $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
                     $offlineEnabled, $offlineDates,
                     $b1Seats, $b1Status, $b2Seats, $b2Status, $sortOrder
@@ -100,6 +120,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mode = ($_POST['mode'] ?? 'online') === 'offline' ? 'offline' : 'online';
             $label = trim((string)($_POST['label'] ?? ''));
             $amount = max(0, (int)($_POST['amount'] ?? 0));
+            $subjectCount = max(0, (int)($_POST['subject_count'] ?? 0));
+            $includesIntern = !empty($_POST['includes_internship']) ? 1 : 0;
             $minTeam = max(1, (int)($_POST['min_team_size'] ?? 1));
             $isActive = !empty($_POST['is_active']) ? 1 : 0;
             $sortOrder = (int)($_POST['sort_order'] ?? 10);
@@ -110,15 +132,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id > 0) {
                 $pdo->prepare("
                     UPDATE tut_fee_packages
-                    SET mode = ?, label = ?, amount = ?, min_team_size = ?, is_active = ?, sort_order = ?
+                    SET mode = ?, label = ?, amount = ?, subject_count = ?, includes_internship = ?, min_team_size = ?, is_active = ?, sort_order = ?
                     WHERE id = ?
-                ")->execute([$mode, $label, $amount, $minTeam, $isActive, $sortOrder, $id]);
+                ")->execute([$mode, $label, $amount, $subjectCount, $includesIntern, $minTeam, $isActive, $sortOrder, $id]);
                 $flashSuccess = "Updated fee package \"{$label}\".";
             } else {
                 $pdo->prepare("
-                    INSERT INTO tut_fee_packages (mode, label, amount, min_team_size, is_active, sort_order)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                ")->execute([$mode, $label, $amount, $minTeam, $isActive, $sortOrder]);
+                    INSERT INTO tut_fee_packages (mode, label, amount, subject_count, includes_internship, min_team_size, is_active, sort_order)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ")->execute([$mode, $label, $amount, $subjectCount, $includesIntern, $minTeam, $isActive, $sortOrder]);
                 $flashSuccess = "Added fee package \"{$label}\".";
             }
             rtxTutAdminClearCaches();
@@ -624,10 +646,16 @@ $readyGasCode = str_replace(
                                 </td>
                                 <td>
                                     <?php if (!empty($t['whatsapp_link'])): ?>
-                                        <a href="<?php echo htmlspecialchars($t['whatsapp_link']); ?>" target="_blank" class="btn btn-sm btn-outline-success">
-                                            <i class="fab fa-whatsapp me-1"></i> Group Set
+                                        <a href="<?php echo htmlspecialchars($t['whatsapp_link']); ?>" target="_blank" class="btn btn-sm btn-outline-success mb-1">
+                                            <i class="fab fa-whatsapp me-1"></i> Tuition
                                         </a>
-                                    <?php else: ?>
+                                    <?php endif; ?>
+                                    <?php if (!empty($t['whatsapp_link_internship'])): ?>
+                                        <a href="<?php echo htmlspecialchars($t['whatsapp_link_internship']); ?>" target="_blank" class="btn btn-sm btn-outline-warning text-dark mb-1">
+                                            <i class="fab fa-whatsapp me-1"></i> +Internship
+                                        </a>
+                                    <?php endif; ?>
+                                    <?php if (empty($t['whatsapp_link']) && empty($t['whatsapp_link_internship'])): ?>
                                         <span class="small text-muted">Not set</span>
                                     <?php endif; ?>
                                 </td>
@@ -1088,21 +1116,41 @@ $readyGasCode = str_replace(
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-                    <div class="col-md-8">
-                        <label class="form-label small fw-semibold">Tuition Subject / Program Name <span class="text-danger">*</span></label>
-                        <input type="text" name="topic_name" id="tm_name" class="form-control" required placeholder="e.g., KTU S4 Mathematics / Python & DSA Tuition">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tuition Subject / Code &amp; Name <span class="text-danger">*</span></label>
+                        <input type="text" name="topic_name" id="tm_name" class="form-control" required placeholder="e.g., GXEST204 - PROGRAMMING IN C (2024 Scheme)">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Display Sort Order</label>
+                        <label class="form-label small fw-semibold">Scheme / Batch Group Tag</label>
+                        <input type="text" name="program_group" id="tm_group" class="form-control" placeholder="e.g., 2024 SCHEME S2 TUITION">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Sort Order</label>
                         <input type="number" name="sort_order" id="tm_sort" class="form-control" value="100">
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-semibold">Tuition Details / Syllabus / Highlights</label>
-                        <textarea name="details" id="tm_details" rows="3" class="form-control" placeholder="Include modules covered, timings, live + recorded access, doubt sessions, or university syllabus code..."></textarea>
+                        <label class="form-label small fw-semibold">Tuition Details / Syllabus / Highlights &amp; Timings</label>
+                        <textarea name="details" id="tm_details" rows="3" class="form-control" placeholder="e.g., 4 Days Live Classes (8:00 PM - 9:30 PM Google Meet) • 2024 Scheme Syllabus • Repeated Topics & PYQ Discussion • Recorded Class & Study Notes Provided"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">WhatsApp Group Link (Tuition Only / Default)</label>
+                        <input type="url" name="whatsapp_link" id="tm_wa" class="form-control" placeholder="https://chat.whatsapp.com/...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">WhatsApp Group Link (Tuition + Internship Certificate)</label>
+                        <input type="url" name="whatsapp_link_internship" id="tm_wa_intern" class="form-control" placeholder="Optional: https://chat.whatsapp.com/...">
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-semibold">Tuition WhatsApp Group Invite Link</label>
-                        <input type="url" name="whatsapp_link" id="tm_wa" class="form-control" placeholder="https://chat.whatsapp.com/...">
+                        <label class="form-label small fw-semibold">Tuition Poster Image (Optional &mdash; Auto-compressed)</label>
+                        <input type="file" id="tm_poster_file" class="form-control form-control-sm" accept="image/*" onchange="compressTopicPoster(this)">
+                        <input type="hidden" name="poster_data_base64" id="tm_poster_b64" value="">
+                        <div class="d-flex align-items-center gap-3 mt-2 d-none" id="tm_poster_preview_wrap">
+                            <img id="tm_poster_preview" src="" alt="Poster Preview" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1;">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="clear_poster" id="tm_clear_poster" value="1">
+                                <label class="form-check-label small text-danger" for="tm_clear_poster">Remove poster</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <div class="p-3 rounded border bg-light h-100">
@@ -1196,17 +1244,25 @@ $readyGasCode = str_replace(
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-semibold">Package Label</label>
-                        <input type="text" name="label" id="pm_label" class="form-control" required placeholder="e.g., Full Semester Live + Recorded">
+                        <input type="text" name="label" id="pm_label" class="form-control" required placeholder="e.g., TUITION + INTERNSHIP CERTIFICATE">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Required Subjects</label>
+                        <input type="number" name="subject_count" id="pm_subj" class="form-control" value="0" min="0" title="0 = Any subject count, 1 = Single, 2 = Any 2, 3 = All 3">
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label small fw-semibold">Min Team Size</label>
                         <input type="number" name="min_team_size" id="pm_min" class="form-control" value="1">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label small fw-semibold">Sort Order</label>
                         <input type="number" name="sort_order" id="pm_sort" class="form-control" value="10">
                     </div>
-                    <div class="col-12 mt-2">
+                    <div class="col-12 mt-2 d-flex gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="includes_internship" id="pm_intern" value="1">
+                            <label class="form-check-label small fw-semibold" for="pm_intern">Includes Internship Certificate (Uses +Internship WA link)</label>
+                        </div>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="is_active" id="pm_active" value="1" checked>
                             <label class="form-check-label small fw-semibold" for="pm_active">Active Package</label>
@@ -1231,9 +1287,23 @@ function openTopicModal(t) {
     document.getElementById('topicModalTitle').textContent = t ? 'Edit Tuition Subject' : 'Add Tuition Subject';
     document.getElementById('tm_id').value = t ? t.id : 0;
     document.getElementById('tm_name').value = t ? (t.topic_name || '') : '';
+    document.getElementById('tm_group').value = t ? (t.program_group || '') : '';
     document.getElementById('tm_details').value = t ? (t.details || '') : '';
     document.getElementById('tm_sort').value = t ? (t.sort_order || 100) : 100;
     document.getElementById('tm_wa').value = t ? (t.whatsapp_link || '') : '';
+    document.getElementById('tm_wa_intern').value = t ? (t.whatsapp_link_internship || '') : '';
+    document.getElementById('tm_poster_b64').value = '';
+    document.getElementById('tm_poster_file').value = '';
+    document.getElementById('tm_clear_poster').checked = false;
+    const pWrap = document.getElementById('tm_poster_preview_wrap');
+    const pImg = document.getElementById('tm_poster_preview');
+    if (t && t.poster_data) {
+        pImg.src = t.poster_data;
+        pWrap.classList.remove('d-none');
+    } else {
+        pImg.src = '';
+        pWrap.classList.add('d-none');
+    }
     document.getElementById('tm_on_en').checked = t ? Number(t.online_enabled) === 1 : true;
     document.getElementById('tm_on_dates').value = t ? (t.online_dates || '') : '';
     document.getElementById('tm_on_seats').value = t ? (t.online_seats ?? 40) : 40;
@@ -1247,12 +1317,41 @@ function openTopicModal(t) {
     topicModal.show();
 }
 
+function compressTopicPoster(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+            const maxDim = 900;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.72);
+            document.getElementById('tm_poster_b64').value = dataUrl;
+            document.getElementById('tm_poster_preview').src = dataUrl;
+            document.getElementById('tm_poster_preview_wrap').classList.remove('d-none');
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
 function openPkgModal(p) {
     document.getElementById('pkgModalTitle').textContent = p ? 'Edit Fee Package' : 'Add Tuition Fee Package';
     document.getElementById('pm_id').value = p ? p.id : 0;
     document.getElementById('pm_mode').value = p ? (p.mode || 'online') : 'online';
     document.getElementById('pm_amount').value = p ? (p.amount || 499) : 499;
     document.getElementById('pm_label').value = p ? (p.label || '') : '';
+    document.getElementById('pm_subj').value = p ? (p.subject_count ?? 0) : 0;
+    document.getElementById('pm_intern').checked = p ? Number(p.includes_internship) === 1 : false;
     document.getElementById('pm_min').value = p ? (p.min_team_size || 1) : 1;
     document.getElementById('pm_sort').value = p ? (p.sort_order || 10) : 10;
     document.getElementById('pm_active').checked = p ? Number(p.is_active) === 1 : true;

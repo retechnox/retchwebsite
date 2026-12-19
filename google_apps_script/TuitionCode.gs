@@ -293,14 +293,27 @@ function doPost(e) {
         appendRowsForSheet(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowMapsToAppend);
       }
 
-      const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
-      const topicSs = SpreadsheetApp.openById(topicInfo.id);
-      const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
-      const defaultSheet = topicSs.getSheetByName('Sheet1');
-      if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
-        topicSs.deleteSheet(defaultSheet);
+      const topicNamesArr = (Array.isArray(reg.topic_names) && reg.topic_names.length > 0)
+        ? reg.topic_names
+        : [String(reg.topic_name || 'General')];
+      let primaryTopicInfo = null;
+      topicNamesArr.forEach(function (tName, idx) {
+        const cleanTopic = String(tName || '').trim() || 'General';
+        const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, cleanTopic, reg.selected_dates || '', reg.submitted_at || '');
+        const topicSs = SpreadsheetApp.openById(topicInfo.id);
+        const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
+        const defaultSheet = topicSs.getSheetByName('Sheet1');
+        if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
+          topicSs.deleteSheet(defaultSheet);
+        }
+        appendRowsForSheet(topicSheet, rowMapsToAppend);
+        if (idx === 0) {
+          primaryTopicInfo = topicInfo;
+        }
+      });
+      if (!primaryTopicInfo) {
+        primaryTopicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
       }
-      appendRowsForSheet(topicSheet, rowMapsToAppend);
 
       SpreadsheetApp.flush();
       const gids = getTabGids(ctx.masterSs);
@@ -309,9 +322,9 @@ function doPost(e) {
         ok: true,
         reg_id: regId,
         screenshotUrl: screenshotUrl,
-        topicSheetName: topicInfo.name,
-        topicSheetId: topicInfo.id,
-        topicSheetUrl: topicInfo.url,
+        topicSheetName: primaryTopicInfo.name,
+        topicSheetId: primaryTopicInfo.id,
+        topicSheetUrl: primaryTopicInfo.url,
         masterSheetUrl: ctx.masterSs.getUrl(),
         onlineGid: gids.onlineGid,
         offlineGid: gids.offlineGid,

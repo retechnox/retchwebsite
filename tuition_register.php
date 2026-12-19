@@ -44,8 +44,8 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
         ? ('Register for ' . $preselectTopic . ' Tuition | Retechnox Technologies LLP')
         : 'Online & Offline KTU Tuition Registration | Retechnox Technologies LLP';
     $regSeoDesc = $preselectTopic !== ''
-        ? ('Book your seat for the ' . $preselectTopic . ' online or offline tuition at Retechnox Technologies LLP (ISO Certified & MSME Registered). Live interactive sessions, recorded backup & faculty support.')
-        : 'Register online or offline (' . $offlineLocation . ') for KTU B.Tech live & recorded tuitions at ISO Certified & MSME Registered Retechnox Technologies LLP.';
+        ? ('Book your seat for the ' . $preselectTopic . ' tuition at Retechnox Technologies LLP (ISO Certified & MSME Registered). Live Google Meet classes, recorded backup, study notes & PYQ discussions.')
+        : 'Register online or offline (' . $offlineLocation . ') for KTU B.Tech 2024 & 2019 scheme live & recorded tuitions at Retechnox Technologies LLP.';
     rtxRenderSeoHead([
         'title' => $regSeoTitle,
         'description' => $regSeoDesc,
@@ -81,12 +81,12 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
         }
 <?php include __DIR__ . '/includes/site_chrome_css.php'; ?>
         body {
-            background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%);
             color: #0c1d33;
             font-family: 'Poppins', sans-serif;
         }
         .reg-shell {
-            max-width: 920px;
+            max-width: 940px;
             margin: 0 auto;
             padding: 28px 16px 64px;
         }
@@ -197,6 +197,9 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             align-items: center;
             gap: 8px;
         }
+        .cap-input {
+            text-transform: uppercase;
+        }
         .mode-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -220,20 +223,20 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
         }
         .topic-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: 1fr;
             gap: 10px;
         }
         .topic-item {
             border: 1.5px solid #dbe7f3;
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 13px 15px;
             cursor: pointer;
             background: #ffffff;
             transition: all 0.18s ease;
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
         }
         .topic-item:hover:not(.disabled) {
             border-color: #0ea5e9;
@@ -252,14 +255,31 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             cursor: not-allowed;
         }
         .topic-details-snippet {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             color: #475569;
             margin-top: 4px;
-            line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+        .rtx-choice-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #94a3b8;
+            background: #ffffff;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: all 0.16s ease;
+        }
+        .selected .rtx-choice-check {
+            border-color: #0284c7;
+            background: #0284c7;
+            color: #ffffff;
         }
         .rtx-choice-radio {
             width: 20px;
@@ -273,17 +293,12 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             justify-content: center;
             font-size: 0.68rem;
             flex-shrink: 0;
-            margin-top: 2px;
             transition: all 0.16s ease;
         }
         .selected .rtx-choice-radio {
             border-color: #0284c7;
             background: #0284c7;
             color: #ffffff;
-        }
-        .disabled .rtx-choice-radio {
-            border-color: #cbd5e1;
-            background: #f1f5f9;
         }
         .topic-info-col {
             min-width: 0;
@@ -313,7 +328,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
         .pkg-item {
             border: 1.5px solid #dbe7f3;
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 13px 15px;
             cursor: pointer;
             background: #ffffff;
             display: flex;
@@ -388,6 +403,15 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             display: none;
             margin-top: 10px;
         }
+        .tuition-poster-preview {
+            max-width: 100%;
+            max-height: 440px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            display: block;
+            margin: 10px auto 0;
+            object-fit: contain;
+        }
         .rtx-field-missing {
             border-color: #dc2626 !important;
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
@@ -398,9 +422,9 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             .stepper { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
             .step-pill { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; font-size: 0.7rem; line-height: 1.2; }
             .step-pill .step-num { width: 24px; height: 24px; font-size: 0.75rem; }
-            .mode-grid, .topic-grid, .batch-grid { grid-template-columns: 1fr; }
+            .mode-grid, .batch-grid { grid-template-columns: 1fr; }
             .reg-card { padding: 16px 14px; border-radius: 14px; }
-            .topic-item { padding: 11px 12px; }
+            .topic-item { padding: 11px 12px; flex-wrap: wrap; }
         }
         #rtxSubmitLoader {
             position: fixed;
@@ -481,15 +505,15 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 
 <div class="reg-shell">
     <div class="reg-hero">
-        <span class="badge-pill"><i class="fas fa-chalkboard-teacher me-1"></i> RETECHNOX TECHNOLOGIES LLP</span>
-        <h1><?php echo htmlspecialchars((string)($settings['banner_title'] ?? 'ONLINE / OFFLINE LIVE & RECORDED TUITIONS 2026–2027')); ?></h1>
-        <p class="mb-0" style="opacity:0.94;font-size:0.92rem;">
-            Choose your preferred tuition subject &amp; batch, check live seat availability, review subject details, pay via UPI/QR, and upload your confirmation screenshot for instant enrollment.
+        <span class="badge-pill"><i class="fas fa-chalkboard-teacher me-1"></i> RETECHNOX TECHNOLOGIES LLP • ISO CERTIFIED &amp; MSME REGISTERED</span>
+        <h1><?php echo htmlspecialchars((string)($settings['banner_title'] ?? 'RETECHNOX ONLINE / OFFLINE TUITION PROGRAMS')); ?></h1>
+        <p class="mb-0" style="opacity:0.95;font-size:0.9rem;">
+            100% Exam-Oriented Preparation • Starts from Absolute Basics • Repeated Topics &amp; PYQ Discussions • Recorded Class &amp; Study Notes Provided.
         </p>
         <div class="schedule-pills">
             <div class="schedule-pill">
                 <i class="fas fa-laptop-house me-1"></i>
-                <strong>Online:</strong> <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Evening Live Batches + Recorded Access')); ?>
+                <strong>Online:</strong> <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Live Google Meet + Recorded Backup')); ?>
             </div>
             <div class="schedule-pill">
                 <i class="fas fa-map-marker-alt me-1"></i>
@@ -507,15 +531,15 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     <div class="stepper" id="stepperBar">
         <div class="step-pill active" id="pillStep1">
             <span class="step-num">1</span>
-            <span>Student, Subject &amp; Batch</span>
+            <span>Tuition Details &amp; Selection</span>
         </div>
         <div class="step-pill" id="pillStep2">
             <span class="step-num">2</span>
-            <span>Review &amp; QR Payment</span>
+            <span>Fee Details &amp; QR Payment</span>
         </div>
         <div class="step-pill" id="pillStep3">
             <span class="step-num">3</span>
-            <span>Screenshot &amp; WhatsApp Group</span>
+            <span>Final Process &amp; WhatsApp Groups</span>
         </div>
     </div>
 
@@ -525,100 +549,113 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     <div id="step1Pane">
         <div class="reg-card">
             <div class="section-heading">
-                <i class="fas fa-user-graduate text-info"></i> Student Details
+                <i class="fas fa-user-graduate text-info"></i> Section 1: Student Details
             </div>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="studentName" placeholder="Lead student full name" required>
+                    <label class="form-label fw-semibold small">
+                        YOUR NAME <span class="text-muted fw-normal fst-italic">- FULL NAME AS REQUIRED FOR YOUR CERTIFICATE (IN CAPITAL LETTERS)</span> <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control cap-input" id="studentName" placeholder="FULL NAME IN CAPITAL LETTERS" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold small">College / School / Institution Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="collegeName" placeholder="e.g., CUSAT / Govt Engineering College / College Name" required>
+                    <label class="form-label fw-semibold small">
+                        NAME OF COLLEGE <span class="text-muted fw-normal fst-italic">- FULL NAME OF THE COLLEGE AS REQUIRED FOR YOUR CERTIFICATE (IN CAPITAL LETTERS)</span> <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control cap-input" id="collegeName" placeholder="FULL COLLEGE NAME IN CAPITAL LETTERS" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label fw-semibold small">WhatsApp Number <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold small">WHATSAPP NUMBER <span class="text-danger">*</span></label>
                     <input type="tel" class="form-control" id="whatsappNumber" placeholder="10-digit WhatsApp number" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label fw-semibold small">Semester / Class <span class="text-danger">*</span></label>
-                    <select class="form-select" id="semester" required>
-                        <option value="">Select Semester / Class</option>
-                        <option value="S1">S1 (First Semester)</option>
-                        <option value="S2">S2 (Second Semester)</option>
-                        <option value="S3">S3 (Third Semester)</option>
-                        <option value="S4">S4 (Fourth Semester)</option>
-                        <option value="S5">S5 (Fifth Semester)</option>
-                        <option value="S6">S6 (Sixth Semester)</option>
-                        <option value="S7">S7 (Seventh Semester)</option>
-                        <option value="S8">S8 (Eighth Semester)</option>
-                        <option value="Polytechnic / Diploma">Polytechnic / Diploma</option>
-                        <option value="Plus One / Plus Two">Plus One / Plus Two</option>
-                        <option value="Other / Passout">Other / Passout</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold small">Branch / Stream <span class="text-danger">*</span></label>
-                    <select class="form-select" id="branch" required>
-                        <option value="">Select Branch / Stream</option>
-                        <option value="CSE">Computer Science (CSE)</option>
-                        <option value="ECE">Electronics &amp; Communication (ECE)</option>
-                        <option value="EEE">Electrical &amp; Electronics (EEE)</option>
-                        <option value="ME">Mechanical Engineering (ME)</option>
-                        <option value="CE">Civil Engineering (CE)</option>
-                        <option value="AI & ML / Data Science">AI &amp; ML / Data Science</option>
-                        <option value="IT">Information Technology (IT)</option>
-                        <option value="Robotics / Automation">Robotics / Automation</option>
-                        <option value="Science / Mathematics">Science / Mathematics</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold small">MAIL ID <span class="text-danger">*</span></label>
                     <input type="email" class="form-control" id="emailAddress" placeholder="you@example.com" required>
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label fw-semibold small">Number of Students Enrolling Together <span class="text-danger">*</span></label>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">SEMESTER &amp; BRANCH <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <select class="form-select" id="semester" required style="max-width:46%;">
+                            <option value="">Sem</option>
+                            <option value="S1">S1</option>
+                            <option value="S2">S2</option>
+                            <option value="S3">S3</option>
+                            <option value="S4">S4</option>
+                            <option value="S5">S5</option>
+                            <option value="S6">S6</option>
+                            <option value="S7">S7</option>
+                            <option value="S8">S8</option>
+                            <option value="Diploma">Diploma</option>
+                            <option value="+1/+2">+1 / +2</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select class="form-select" id="branch" required>
+                            <option value="">Branch</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="EEE">EEE</option>
+                            <option value="ME">ME</option>
+                            <option value="CE">CE</option>
+                            <option value="AI & ML / Data Science">AI &amp; ML</option>
+                            <option value="IT">IT</option>
+                            <option value="Robotics">Robotics</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">
+                        HOW MANY STUDENTS INCLUDED IN YOUR TEAM FOR JOINING THIS TUITION?
+                        <span class="text-primary fst-italic fw-normal">(If 10 or more students there will be an offer!)</span>
+                        <span class="text-danger">*</span>
+                    </label>
                     <select class="form-select" id="teamSize">
-                        <?php for ($i = 1; $i <= 15; $i++): ?>
-                            <option value="<?php echo $i; ?>"><?php echo $i; ?> <?php echo $i === 1 ? 'Student (Individual)' : 'Students (Team/Friends)'; ?></option>
+                        <option value="1">1 (Individual Student)</option>
+                        <?php for ($i = 2; $i <= 5; $i++): ?>
+                            <option value="<?php echo $i; ?>"><?php echo $i; ?> Students (2 to 5 Team)</option>
                         <?php endfor; ?>
-                        <option value="20">20+ Students (Class Group Tuition Enquiry)</option>
+                        <?php for ($i = 6; $i <= 10; $i++): ?>
+                            <option value="<?php echo $i; ?>"><?php echo $i; ?> Students <?php echo $i === 10 ? '(6 to 10 • Eligible for 10+ Offer!)' : '(6 to 10 Team)'; ?></option>
+                        <?php endfor; ?>
+                        <?php for ($i = 11; $i <= 15; $i++): ?>
+                            <option value="<?php echo $i; ?>"><?php echo $i; ?> Students (10+ Group Offer Eligible)</option>
+                        <?php endfor; ?>
+                        <option value="20">20+ Students (Other / Custom Class Group Batch Enquiry)</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Dynamic Team Member Details (always collects all member names & colleges) -->
+            <!-- Dynamic Team Member Details -->
             <div id="teamMembersSection" class="mt-3 p-3 rounded border" style="background:#f8fafc;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <div class="fw-bold small text-dark">
-                        <i class="fas fa-users text-info me-1"></i> Student List for Tuition Enrollment (<span id="teamMembersCountLabel">1</span>)
+                        <i class="fas fa-users text-info me-1"></i> Student Details for Certificates (<span id="teamMembersCountLabel">1 Student</span>)
                     </div>
-                    <small class="text-muted">Every enrolled student name will appear on your tuition sheet &amp; WhatsApp batch list.</small>
+                    <small class="text-muted">All names &amp; colleges are automatically formatted in CAPITAL LETTERS for certificates.</small>
                 </div>
                 <div id="teamMembersContainer" class="row g-2"></div>
             </div>
 
-            <!-- 8+ Group Note -->
+            <!-- 10+ / 8+ Group Offer Note -->
             <div id="groupDiscountNote" class="group-alert-box mt-3 d-none">
-                <strong><i class="fas fa-users me-1"></i> 8+ Group Tuition Advantage:</strong>
-                Classmates or teams of 8+ members qualify for group tuition discounts &amp; dedicated batch scheduling!
+                <strong><i class="fas fa-gift me-1"></i> 10+ / 8+ Group Tuition Offer Eligible:</strong>
+                Since you have 8+ / 10+ students joining together, choose our Group Offer package or message support on <strong><?php echo htmlspecialchars($waDisplay); ?></strong> after registration for group rebates!
             </div>
 
             <!-- 20+ Group Enquiry Section -->
             <div id="groupEnquiryBox" class="group-alert-box mt-3 d-none">
                 <h6 class="fw-bold mb-1"><i class="fas fa-handshake me-1"></i> Custom Class Group Tuition Request (20+ Students)</h6>
                 <p class="small mb-2">
-                    For batches with more than 15 students, you do not need to pay right now. Select your preferred tuition subject below and submit your enquiry &mdash; our academic coordinator will arrange your custom class schedule and discounted fee!
+                    For 20+ students, you do not need to pay right now. Select your tuition subject(s) below and submit your enquiry &mdash; our academic coordinator will arrange your custom class schedule &amp; group discount!
                 </p>
                 <div class="row g-2">
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">Preferred Batch Timing / Dates</label>
-                        <input type="text" class="form-control form-control-sm" id="preferredGroupDates" placeholder="e.g., Mon-Fri 7 PM or Weekend Batch">
+                        <input type="text" class="form-control form-control-sm" id="preferredGroupDates" placeholder="e.g., 8:00 PM - 9:30 PM or Weekend">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">Special Requirements / Syllabus Focus</label>
-                        <input type="text" class="form-control form-control-sm" id="groupNotes" placeholder="Module priority, exam dates, or college batch info">
+                        <input type="text" class="form-control form-control-sm" id="groupNotes" placeholder="Module priority, exam date, or college details">
                     </div>
                 </div>
             </div>
@@ -627,27 +664,27 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
         <!-- Mode Selection -->
         <div class="reg-card">
             <div class="section-heading">
-                <i class="fas fa-sliders-h text-info"></i> Choose Tuition Mode
+                <i class="fas fa-sliders-h text-info"></i> Tuition Mode
             </div>
             <div class="mode-grid">
                 <div class="mode-card <?php echo $initialMode === 'online' ? 'active' : ''; ?>" id="modeOnlineCard" onclick="setMode('online')">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold"><i class="fas fa-video text-info me-1"></i> Online Mode</span>
-                        <span class="badge bg-info text-dark">Live + Recorded</span>
+                        <span class="fw-bold"><i class="fas fa-video text-info me-1"></i> Online Live Classes (Google Meet)</span>
+                        <span class="badge bg-info text-dark">Recorded Included</span>
                     </div>
                     <div class="small text-muted">
                         Schedule: <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Evening Live Batches + Recorded Access')); ?><br>
-                        Interactive Google Meet classes + recorded backup
+                        Study notes + Previous Year QP discussions
                     </div>
                 </div>
                 <div class="mode-card <?php echo $initialMode === 'offline' ? 'active' : ''; ?>" id="modeOfflineCard" onclick="setMode('offline')">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold"><i class="fas fa-building text-primary me-1"></i> Offline Mode (<?php echo htmlspecialchars($offlineLocation); ?>)</span>
+                        <span class="fw-bold"><i class="fas fa-building text-primary me-1"></i> Offline Classroom (<?php echo htmlspecialchars($offlineLocation); ?>)</span>
                         <span class="badge bg-primary">Batch 1 &amp; Batch 2</span>
                     </div>
                     <div class="small text-muted">
                         Schedule: <?php echo htmlspecialchars((string)($settings['offline_schedule_range'] ?? 'Campus / Center Batches')); ?><br>
-                        Classroom mentoring + Batch selection
+                        Classroom mentoring + Batch 1/2 seats
                     </div>
                 </div>
             </div>
@@ -658,24 +695,42 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             </div>
         </div>
 
-        <!-- Topic Selection -->
+        <!-- SELECTED TUITION (Multi-Select Checkboxes + Other) -->
         <div class="reg-card">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div class="section-heading mb-0">
-                    <i class="fas fa-book-open text-info"></i> Select Your Tuition Subject / Program <span class="text-danger">*</span>
+                    <i class="fas fa-book-open text-info"></i> SELECTED TUITION <span class="text-danger">*</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="selectedCountBadge">0 Selected</span>
                 </div>
-                <div style="min-width:220px;flex:0 1 260px;">
-                    <input type="text" id="topicSearchInput" class="form-control form-control-sm" placeholder="Search tuition subject..." oninput="renderTopics()">
+                <div style="min-width:210px;flex:0 1 250px;">
+                    <input type="text" id="topicSearchInput" class="form-control form-control-sm" placeholder="Search subject code or name..." oninput="renderTopics()">
                 </div>
             </div>
+            <p class="small text-muted mb-3">
+                Select one or more tuition subjects below (for Single Subject, Any 2 Subjects, or 3-Subject Combo Offers), or use <strong>Other</strong> if your subject isn't listed.
+            </p>
+
             <div id="topicsGrid" class="topic-grid"></div>
             <div id="noTopicsMsg" class="alert alert-warning d-none mt-2 mb-0 small">
-                No tuition topics are currently enabled for this mode or matching your search.
+                No tuition subjects are currently enabled for this mode or matching your search.
             </div>
-            <!-- Selected Tuition Full Details Box -->
+
+            <!-- "Other" Tuition Option matching Google Form screenshot -->
+            <div class="mt-3 p-3 rounded border" style="background:#f8fafc;">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="otherTuitionToggle" onchange="toggleOtherTuition()">
+                    <label class="form-check-label small fw-bold text-dark" for="otherTuitionToggle">
+                        Other Tuition Subject (Specify if not listed above)
+                    </label>
+                </div>
+                <input type="text" class="form-control form-control-sm d-none" id="otherTuitionInput" placeholder="Enter your custom Tuition Subject name / code..." oninput="onOtherTuitionInput()">
+            </div>
+
+            <!-- Selected Tuition Poster & Course Highlights Box -->
             <div id="selectedTopicDetailsBox" class="info-alert-box mt-3 d-none">
-                <div class="fw-bold mb-1"><i class="fas fa-list-ul me-1"></i> Selected Tuition Details: <span id="selectedTopicDetailTitle"></span></div>
+                <div class="fw-bold mb-1"><i class="fas fa-info-circle me-1"></i> TUITION DETAILS &amp; COURSE HIGHLIGHTS: <span id="selectedTopicDetailTitle"></span></div>
                 <div id="selectedTopicDetailBody" style="white-space:pre-line;"></div>
+                <div id="selectedTopicPosterWrap"></div>
             </div>
         </div>
 
@@ -687,11 +742,14 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             <div class="batch-grid" id="batchGrid"></div>
         </div>
 
-        <!-- Fee Package Selection -->
+        <!-- WHICH ? / SELECT ANY (Fee Package Selection) -->
         <div class="reg-card" id="packageSectionCard">
             <div class="section-heading">
-                <i class="fas fa-tags text-info"></i> Select Tuition Fee Package <span class="text-danger">*</span>
+                <i class="fas fa-tags text-info"></i> WHICH ? / SELECT YOUR TUITION OPTION <span class="text-danger">*</span>
             </div>
+            <p class="small text-muted mb-2">
+                Choose whether you want <strong>TUITION ONLY</strong>, <strong>TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)</strong>, or a <strong>Multi-Subject Combo</strong> option configured below:
+            </p>
             <div id="packagesList"></div>
             <div id="groupActionRow" class="mt-3 d-none">
                 <button type="button" class="btn btn-warning btn-lg w-100 fw-bold" onclick="submitGroupEnquiry()" id="groupSubmitBtn">
@@ -702,7 +760,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 
         <div class="d-flex justify-content-end" id="step1NextRow">
             <button type="button" class="btn btn-primary btn-lg px-4 fw-bold" onclick="goToStep2()">
-                Continue to Payment <i class="fas fa-arrow-right ms-2"></i>
+                Continue to Section 2 (Fee Details &amp; QR Payment) <i class="fas fa-arrow-right ms-2"></i>
             </button>
         </div>
     </div>
@@ -711,43 +769,40 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     <div id="step2Pane" class="d-none">
         <div class="reg-card">
             <div class="section-heading">
-                <i class="fas fa-receipt text-info"></i> Enrollment Summary &amp; QR Payment
+                <i class="fas fa-receipt text-info"></i> Section 2: REGISTRATION FEE DETAILS &amp; QR PAYMENT
             </div>
+
+            <!-- Fee Schedule Callout matching Google Form Section 2 -->
+            <div class="info-alert-box mb-4">
+                <div class="fw-bold mb-1">REGISTRATION FEE DETAILS (Current Active Options)</div>
+                <div class="small mb-2"><?php echo htmlspecialchars((string)($settings['referral_note'] ?? 'Payment amount depends on the tuition option you select:')); ?></div>
+                <ul class="mb-2 ps-3 small" id="feeScheduleBulletList"></ul>
+                <div class="small">
+                    Please make the payment using the QR code / UPI ID below. After completing payment, upload your screenshot in Step 3 (or share screenshot with your <strong>Name, College Name, and Registered Tuition Name</strong> to <strong><?php echo htmlspecialchars($waDisplay); ?></strong>).
+                </div>
+            </div>
+
             <div class="row g-4 align-items-start">
                 <div class="col-md-6">
                     <table class="table summary-table mb-3">
-                        <tr><td class="text-muted">Lead Student</td><td class="fw-semibold" id="sumName"></td></tr>
-                        <tr><td class="text-muted">College</td><td class="fw-semibold" id="sumCollege"></td></tr>
+                        <tr><td class="text-muted">Student Name</td><td class="fw-semibold" id="sumName"></td></tr>
+                        <tr><td class="text-muted">College Name</td><td class="fw-semibold" id="sumCollege"></td></tr>
                         <tr><td class="text-muted">Mode</td><td class="fw-semibold" id="sumMode"></td></tr>
-                        <tr><td class="text-muted">Tuition Subject</td><td class="fw-semibold" id="sumTopic"></td></tr>
-                        <tr><td class="text-muted">Schedule / Dates</td><td class="fw-semibold" id="sumDates"></td></tr>
+                        <tr><td class="text-muted">Selected Tuition(s)</td><td class="fw-semibold" id="sumTopic"></td></tr>
+                        <tr><td class="text-muted">Dates / Time</td><td class="fw-semibold" id="sumDates"></td></tr>
                         <tr id="sumBatchRow"><td class="text-muted">Offline Batch</td><td class="fw-semibold" id="sumBatch"></td></tr>
-                        <tr><td class="text-muted">Package</td><td class="fw-semibold" id="sumPkg"></td></tr>
-                        <tr><td class="text-muted">Students</td><td class="fw-semibold" id="sumTeam"></td></tr>
+                        <tr><td class="text-muted">Selected Plan</td><td class="fw-semibold" id="sumPkg"></td></tr>
+                        <tr><td class="text-muted">Team Size</td><td class="fw-semibold" id="sumTeam"></td></tr>
                         <tr><td class="text-muted">Fee Per Student</td><td class="fw-semibold" id="sumUnitFee"></td></tr>
-                        <tr id="sumDiscountRow" class="d-none"><td class="text-success fw-semibold">Instagram Discount</td><td class="text-success fw-bold" id="sumDiscountAmt"></td></tr>
+                        <tr id="sumDiscountRow" class="d-none"><td class="text-success fw-semibold">Instagram ₹40 Offer</td><td class="text-success fw-bold" id="sumDiscountAmt"></td></tr>
                         <tr>
                             <td class="fw-bold fs-6">Total Payable</td>
                             <td class="fw-bold fs-5 text-primary" id="sumTotalFee"></td>
                         </tr>
                     </table>
 
-                    <!-- Referral + Instagram Discount Option -->
-                    <div class="p-3 rounded border mb-3" style="background:#fdf2f8;border-color:#fbcfe8 !important;">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="instaFollowed" onchange="updateStep2Totals()">
-                            <label class="form-check-label fw-semibold small" for="instaFollowed">
-                                <i class="fab fa-instagram text-danger me-1"></i>
-                                I followed <strong><?php echo htmlspecialchars($instaHandle); ?></strong> on Instagram &mdash; Claim ₹<?php echo $instaDiscount; ?> off per student!
-                            </label>
-                        </div>
-                        <div class="mt-2">
-                            <input type="text" class="form-control form-control-sm" id="referralNote" placeholder="Optional: Referral name / Coupon / Comments">
-                        </div>
-                    </div>
-
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">UPI / Bank Transaction ID <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small">TRANSACTION ID OF PAYMENT <span class="text-danger">*</span></label>
                         <input type="text" class="form-control form-control-lg" id="transactionId" placeholder="Enter 12-digit UTR / UPI Transaction ID">
                         <div class="form-text">Duplicate Transaction IDs are automatically blocked.</div>
                     </div>
@@ -755,7 +810,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 
                 <div class="col-md-6">
                     <div class="qr-frame">
-                        <div class="small fw-bold text-uppercase text-muted mb-2">Scan &amp; Pay via any UPI App</div>
+                        <div class="small fw-bold text-uppercase text-muted mb-2">DO PAYMENT USING THE QR CODE</div>
                         <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Retechnox Tuition Payment QR Code">
                         <div class="mt-3 fw-bold text-dark"><?php echo htmlspecialchars($merchantName); ?></div>
                         <div class="d-flex justify-content-center align-items-center gap-2 mt-1 flex-wrap">
@@ -765,7 +820,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                             </button>
                         </div>
                         <div class="small text-muted mt-2">
-                            Pay exact total shown on the left, copy your UPI Transaction ID, and proceed to Step 3 to upload your screenshot.
+                            Scan &amp; pay the exact Total Payable shown on the left, enter your Transaction ID, and continue to Step 3.
                         </div>
                     </div>
                 </div>
@@ -777,7 +832,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                 <i class="fas fa-arrow-left me-1"></i> Back
             </button>
             <button type="button" class="btn btn-primary btn-lg px-4 fw-bold" onclick="goToStep3()">
-                Proceed to Step 3 (Screenshot &amp; WhatsApp Group) <i class="fas fa-arrow-right ms-2"></i>
+                Continue to Section 3 (Final Process) <i class="fas fa-arrow-right ms-2"></i>
             </button>
         </div>
     </div>
@@ -786,47 +841,97 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     <div id="step3Pane" class="d-none">
         <div class="reg-card">
             <div class="section-heading">
-                <i class="fas fa-cloud-upload-alt text-info"></i> Upload Payment Screenshot &amp; Join Tuition WhatsApp Group
+                <i class="fas fa-cloud-upload-alt text-info"></i> Section 3: FINAL PROCESS
             </div>
 
-            <div class="mb-4">
+            <!-- 1. Screenshot Upload + WhatsApp Proof Confirmation -->
+            <div class="mb-4 p-3 rounded border" style="background:#f8fafc;">
                 <label class="form-label fw-bold">1. Upload Payment Screenshot <span class="text-danger">*</span></label>
                 <p class="small text-muted mb-2">
-                    Your screenshot is compressed automatically in-browser and securely saved to Retechnox Google Drive along with your Tuition Excel sheet.
+                    Upload your payment screenshot here (automatically compressed and saved securely to Retechnox Google Drive &amp; Excel Sheet).
                 </p>
-                <input type="file" class="form-control" id="screenshotInput" accept="image/*" onchange="handleScreenshotSelect(this)">
+                <input type="file" class="form-control mb-2" id="screenshotInput" accept="image/*" onchange="handleScreenshotSelect(this)">
                 <div id="screenshotCompressNote" class="small text-success fw-semibold mt-1 d-none"></div>
-                <img id="screenshotPreview" class="preview-thumb" alt="Screenshot Preview">
+                <img id="screenshotPreview" class="preview-thumb mb-3" alt="Screenshot Preview">
+
+                <div class="pt-2 border-top mt-2">
+                    <div class="fw-semibold small mb-2">
+                        Send payment screenshot to <strong><?php echo htmlspecialchars($waDisplay); ?></strong>?
+                        <span class="text-muted fw-normal">(Must send your name, college name &amp; registered Tuition name in screenshot description)</span>
+                        <span class="text-danger">*</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="waProofSent" id="waProofYes" value="YES" checked>
+                            <label class="form-check-label small fw-semibold" for="waProofYes">YES</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="waProofSent" id="waProofNo" value="NO">
+                            <label class="form-check-label small fw-semibold" for="waProofNo">NO (Uploaded above)</label>
+                        </div>
+                        <a href="#" target="_blank" rel="noopener" id="step3WaDirectBtn" class="btn btn-sm btn-outline-success ms-auto">
+                            <i class="fab fa-whatsapp me-1"></i> Send Screenshot on WhatsApp Now
+                        </a>
+                    </div>
+                </div>
             </div>
 
+            <!-- 2. WhatsApp Group Links (for ALL selected topics & matching option) + DONE Checkbox -->
             <div class="wa-group-card mb-4">
                 <h6 class="fw-bold text-success mb-2">
-                    <i class="fab fa-whatsapp me-1"></i> 2. Your Tuition Batch WhatsApp Group Link
+                    <i class="fab fa-whatsapp me-1"></i> 2. Join Your Tuition WhatsApp Group(s) <span class="text-danger">*</span>
                 </h6>
-                <p class="small mb-2" style="color:#14532d;">
-                    <?php echo htmlspecialchars((string)($settings['whatsapp_instruction'] ?? 'Join the tuition WhatsApp group by copying the link below. Please request to join only after completing the payment. You will be accepted after verification within 24 hours.')); ?>
+                <p class="small mb-3" style="color:#14532d;">
+                    <?php echo htmlspecialchars((string)($settings['whatsapp_instruction'] ?? 'Join the WhatsApp group by copying the link below. Please request to join the group only after making the payment. You will be accepted into the group after verification within 24 hours.')); ?>
                 </p>
-                <div id="waTopicLinkBox" class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                    <code id="waTopicLinkText" class="px-2 py-1 rounded bg-white border text-success fw-semibold" style="word-break:break-all;"></code>
-                    <button type="button" class="btn btn-sm btn-success" onclick="copyTopicWaLink()" id="copyTopicWaBtn">
-                        <i class="fas fa-copy me-1"></i> Copy Group Link
-                    </button>
-                    <a href="#" target="_blank" rel="noopener" id="openTopicWaBtn" class="btn btn-sm btn-outline-success">
-                        <i class="fas fa-external-link-alt me-1"></i> Open WhatsApp Group
-                    </a>
+
+                <div id="waLinksContainer" class="d-flex flex-column gap-2 mb-3"></div>
+
+                <div id="waNoLinkNote" class="small text-muted d-none mb-2">
+                    WhatsApp group invite link for your selected tuition will be shared directly on WhatsApp after payment verification.
                 </div>
-                <div id="waNoLinkNote" class="small text-muted d-none">
-                    WhatsApp group invite link for this tuition will be shared with you on WhatsApp right after verification.
+
+                <div class="form-check pt-2 border-top border-success-subtle">
+                    <input class="form-check-input" type="checkbox" id="waGroupDoneCheck">
+                    <label class="form-check-label small fw-bold text-success" for="waGroupDoneCheck">
+                        DONE (I have copied / opened the WhatsApp group link(s) above) <span class="text-danger">*</span>
+                    </label>
                 </div>
-                <div class="small mt-2 text-dark">
-                    <i class="fas fa-headset me-1"></i> Need help? Message Support WhatsApp: <strong><?php echo htmlspecialchars($waDisplay); ?></strong>
+            </div>
+
+            <!-- 3. Want an Extra ₹40 Discount? (OK Checkbox) -->
+            <div class="p-3 rounded border mb-4" style="background:#fdf2f8;border-color:#fbcfe8 !important;">
+                <div class="fw-bold text-dark mb-1">Want an Extra ₹<?php echo $instaDiscount; ?> Discount?</div>
+                <p class="small text-muted mb-2">
+                    Share our tuition program poster on your <strong>Instagram Story</strong> and get rewarded!<br>
+                    &bull; <strong>Follow</strong> and <strong>Tag</strong> us on Instagram: <strong><?php echo htmlspecialchars($instaHandle); ?></strong><br>
+                    &bull; <strong>Send a Screenshot</strong> of your story to our WhatsApp number: <strong><?php echo htmlspecialchars($waDisplay); ?></strong><br>
+                    Once verified, you'll receive a <strong>₹<?php echo $instaDiscount; ?> discount / refund per student</strong>!
+                </p>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="instaFollowed" onchange="updateStep2Totals()">
+                    <label class="form-check-label fw-bold small text-dark" for="instaFollowed">
+                        <i class="fab fa-instagram text-danger me-1"></i> OK &mdash; Claim ₹<?php echo $instaDiscount; ?> Instagram Story Offer
+                    </label>
+                </div>
+            </div>
+
+            <!-- 4. Separate REFFERAL CODE and COMMENTS -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">REFERRAL CODE</label>
+                    <input type="text" class="form-control" id="referralCode" placeholder="Optional: Enter referral code if you have one">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">COMMENTS</label>
+                    <input type="text" class="form-control" id="commentsInput" placeholder="Optional: Any doubts, comments, or batch notes">
                 </div>
             </div>
 
             <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" id="confirmAccuracy">
                 <label class="form-check-label small fw-semibold" for="confirmAccuracy">
-                    I confirm that all entered student details and the uploaded payment screenshot are accurate, and I understand enrollment is confirmed upon payment verification.
+                    I confirm that my certificate name, college name, selected tuition(s), and payment screenshot are accurate.
                 </label>
             </div>
         </div>
@@ -850,28 +955,21 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                 </span>
             </div>
             <h2 class="fw-bold text-dark mb-1" id="successHeadline">Tuition Registration Confirmed!</h2>
-            <p class="text-muted mb-3" id="successSubtext">Your seat is reserved and your tuition record is queued for Google Drive &amp; Excel sync.</p>
+            <p class="text-muted mb-3" id="successSubtext">Your seat is reserved and your tuition record is synced to Google Drive &amp; Excel Sheets.</p>
             <div class="d-inline-block px-4 py-2 rounded-3 bg-light border mb-3">
                 <div class="small text-muted">Tuition Registration ID</div>
                 <div class="fs-4 fw-bold text-primary" id="successRegId">RTX-TUT-...</div>
             </div>
 
-            <div class="mx-auto text-start mt-2 mb-4" style="max-width:580px;">
+            <div class="mx-auto text-start mt-2 mb-4" style="max-width:620px;">
                 <div class="wa-group-card mb-3" id="successWaBox">
-                    <div class="fw-bold text-success mb-1"><i class="fab fa-whatsapp me-1"></i> Next Step: Join Your Tuition WhatsApp Group &amp; Verify</div>
+                    <div class="fw-bold text-success mb-1"><i class="fab fa-whatsapp me-1"></i> Join Your Tuition WhatsApp Group(s) &amp; Await Verification</div>
                     <p class="small mb-2" style="color:#14532d;" id="successWaInstr"></p>
-                    <div id="successWaLinkWrap" class="d-flex flex-wrap gap-2">
-                        <a href="#" target="_blank" rel="noopener" id="successWaOpenBtn" class="btn btn-success fw-semibold">
-                            <i class="fab fa-whatsapp me-1"></i> Open Tuition WhatsApp Group
-                        </a>
-                        <button type="button" class="btn btn-outline-success" onclick="copySuccessWaLink()" id="copySuccessWaBtn">
-                            <i class="fas fa-copy me-1"></i> Copy Link
-                        </button>
-                    </div>
+                    <div id="successWaLinksWrap" class="d-flex flex-column gap-2"></div>
                 </div>
                 <div class="text-center">
                     <a href="#" target="_blank" rel="noopener" id="sendPaymentProofWaBtn" class="btn btn-outline-primary">
-                        <i class="fab fa-whatsapp me-1"></i> Send Registration Details &amp; Confirmation on Support WhatsApp
+                        <i class="fab fa-whatsapp me-1"></i> Send Registration Details &amp; Screenshot Proof on WhatsApp
                     </a>
                 </div>
             </div>
@@ -884,11 +982,11 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     </div>
 </div>
 
-<!-- Professional Instant Submit Overlay -->
+<!-- Submit Loading Overlay -->
 <div id="rtxSubmitLoader" aria-hidden="true">
     <div class="rtx-submit-ring"></div>
     <h5 class="fw-bold text-dark mb-1" id="rtxSubmitLoaderTitle">Submitting Your Tuition Registration...</h5>
-    <p class="text-muted small mb-0 text-center px-3" id="rtxSubmitLoaderSub">Securing your batch seat &amp; preparing Google Drive confirmation.</p>
+    <p class="text-muted small mb-0 text-center px-3" id="rtxSubmitLoaderSub">Securing your seat &amp; syncing with Google Drive Excel Sheets.</p>
     <div class="rtx-submit-bar-wrap"><div class="rtx-submit-bar"></div></div>
 </div>
 
@@ -897,7 +995,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     <div class="rtx-exit-box">
         <div class="mb-2 text-warning" style="font-size:2rem;"><i class="fas fa-exclamation-triangle"></i></div>
         <h5 class="fw-bold text-dark mb-2" id="rtxExitTitle">Leave Tuition Registration?</h5>
-        <p class="text-muted small mb-3">Your entered student details, selected tuition, or payment progress will be cleared if you go back or leave this page now.</p>
+        <p class="text-muted small mb-3">Your entered student details, selected subjects, or payment progress will be cleared if you leave now.</p>
         <div class="d-flex justify-content-center gap-2">
             <button type="button" class="btn btn-outline-secondary px-3" onclick="closeExitModal()">Stay on Form</button>
             <button type="button" class="btn btn-danger px-3 fw-semibold" onclick="confirmLeavePage()">Yes, Leave Page</button>
@@ -912,12 +1010,14 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 const RTX_TOPICS = <?php echo json_encode($topics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 const RTX_PACKAGES = <?php echo json_encode($packages, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 const RTX_WA_SUPPORT = <?php echo json_encode($waSupportDigits); ?>;
-const RTX_WA_DISPLAY = <?php echo json_encode((string)($settings['support_whatsapp'] ?? '+91 6238795437')); ?>;
+const RTX_WA_DISPLAY = <?php echo json_encode($waDisplay); ?>;
 
 const state = {
     step: 1,
     mode: <?php echo json_encode($initialMode); ?>,
-    topicId: null,
+    topicIds: [],
+    otherChecked: false,
+    otherText: '',
     offlineBatch: '',
     packageId: null,
     teamSize: 1,
@@ -971,8 +1071,12 @@ function showError(msg, focusTarget) {
     }
 }
 
-function getSelectedTopic() {
-    return RTX_TOPICS.find(t => Number(t.id) === Number(state.topicId)) || null;
+function getSelectedTopics() {
+    return RTX_TOPICS.filter(t => state.topicIds.includes(Number(t.id)));
+}
+
+function getSelectedCount() {
+    return state.topicIds.length + (state.otherChecked && state.otherText.trim() !== '' ? 1 : 0);
 }
 
 function getSelectedPackage() {
@@ -985,7 +1089,7 @@ function isGroupEnquiryMode() {
 
 function showSubmitLoader(title, sub) {
     document.getElementById('rtxSubmitLoaderTitle').textContent = title || 'Submitting Your Tuition Registration...';
-    document.getElementById('rtxSubmitLoaderSub').textContent = sub || 'Securing your batch seat & preparing Google Drive confirmation.';
+    document.getElementById('rtxSubmitLoaderSub').textContent = sub || 'Securing your seat & syncing with Google Drive Excel Sheets.';
     document.getElementById('rtxSubmitLoader').classList.add('active');
 }
 
@@ -1013,32 +1117,32 @@ function renderTeamMemberInputs() {
         saved[idx] = { name: nm, college: col };
     });
 
-    const leadName = document.getElementById('studentName').value.trim();
-    const leadCollege = document.getElementById('collegeName').value.trim();
+    const leadName = document.getElementById('studentName').value.trim().toUpperCase();
+    const leadCollege = document.getElementById('collegeName').value.trim().toUpperCase();
 
     let html = '';
     for (let i = 0; i < count; i++) {
         const isLead = (i === 0);
-        const valName = isLead ? leadName : (saved[i]?.name || '');
-        const valCol = isLead ? leadCollege : (saved[i]?.college || leadCollege);
+        const valName = isLead ? leadName : (saved[i]?.name || '').toUpperCase();
+        const valCol = isLead ? leadCollege : (saved[i]?.college || leadCollege).toUpperCase();
         html += `
             <div class="col-12" data-member-idx="${i}">
                 <div class="p-2 rounded bg-white border">
-                    <div class="small fw-semibold text-primary mb-1">${isLead ? 'Student 1 (Team Lead)' : 'Student ' + (i + 1) + ' Details'}</div>
+                    <div class="small fw-semibold text-primary mb-1">${isLead ? 'Student 1 (Certificate Name & College)' : 'Student ' + (i + 1) + ' (Certificate Name & College)'}</div>
                     <div class="row g-2">
                         <div class="col-md-6">
-                            <input type="text" class="form-control form-control-sm tm-name-input"
+                            <input type="text" class="form-control form-control-sm cap-input tm-name-input"
                                 id="tmName_${i}"
                                 value="${esc(valName)}"
                                 ${isLead ? 'readonly style="background:#f1f5f9;"' : ''}
-                                placeholder="Student ${i + 1} Full Name *">
+                                placeholder="STUDENT ${i + 1} FULL NAME IN CAPITAL LETTERS *">
                         </div>
                         <div class="col-md-6">
-                            <input type="text" class="form-control form-control-sm tm-college-input"
+                            <input type="text" class="form-control form-control-sm cap-input tm-college-input"
                                 id="tmCollege_${i}"
                                 value="${esc(valCol)}"
                                 ${isLead ? 'readonly style="background:#f1f5f9;"' : ''}
-                                placeholder="Student ${i + 1} College / School Name *">
+                                placeholder="STUDENT ${i + 1} COLLEGE NAME IN CAPITAL LETTERS *">
                         </div>
                     </div>
                 </div>
@@ -1051,24 +1155,49 @@ function renderTeamMemberInputs() {
 function syncLeadToMemberZero() {
     const nm0 = document.getElementById('tmName_0');
     const col0 = document.getElementById('tmCollege_0');
-    if (nm0) nm0.value = document.getElementById('studentName').value.trim();
-    if (col0) col0.value = document.getElementById('collegeName').value.trim();
+    if (nm0) nm0.value = document.getElementById('studentName').value.trim().toUpperCase();
+    if (col0) col0.value = document.getElementById('collegeName').value.trim().toUpperCase();
 }
 
 function collectTeamMembers() {
     const count = isGroupEnquiryMode() ? 1 : Math.max(1, Math.min(15, state.teamSize));
-    const leadName = document.getElementById('studentName').value.trim();
-    const leadCollege = document.getElementById('collegeName').value.trim();
+    const leadName = document.getElementById('studentName').value.trim().toUpperCase();
+    const leadCollege = document.getElementById('collegeName').value.trim().toUpperCase();
     const list = [{ name: leadName, college: leadCollege }];
     for (let i = 1; i < count; i++) {
         const nmEl = document.getElementById(`tmName_${i}`);
         const colEl = document.getElementById(`tmCollege_${i}`);
         list.push({
-            name: nmEl ? nmEl.value.trim() : '',
-            college: colEl ? colEl.value.trim() : ''
+            name: (nmEl ? nmEl.value.trim() : '').toUpperCase(),
+            college: (colEl ? colEl.value.trim() : '').toUpperCase()
         });
     }
     return list;
+}
+
+function toggleOtherTuition() {
+    state.otherChecked = document.getElementById('otherTuitionToggle').checked;
+    const inp = document.getElementById('otherTuitionInput');
+    inp.classList.toggle('d-none', !state.otherChecked);
+    if (!state.otherChecked) {
+        state.otherText = '';
+        inp.value = '';
+    } else {
+        inp.focus();
+    }
+    updateSelectedBadge();
+    renderPackages();
+}
+
+function onOtherTuitionInput() {
+    state.otherText = document.getElementById('otherTuitionInput').value;
+    updateSelectedBadge();
+    renderPackages();
+}
+
+function updateSelectedBadge() {
+    const count = getSelectedCount();
+    document.getElementById('selectedCountBadge').textContent = count === 1 ? '1 Subject Selected' : `${count} Subjects Selected`;
 }
 
 function setMode(mode) {
@@ -1078,13 +1207,11 @@ function setMode(mode) {
     document.getElementById('modeOfflineCard').classList.toggle('active', state.mode === 'offline');
     document.getElementById('onlineTimingNote').classList.toggle('d-none', state.mode !== 'online');
 
-    const curTopic = getSelectedTopic();
-    if (curTopic) {
-        const enabled = state.mode === 'online' ? Number(curTopic.online_enabled) === 1 : Number(curTopic.offline_enabled) === 1;
-        if (!enabled) {
-            state.topicId = null;
-        }
-    }
+    state.topicIds = state.topicIds.filter(tid => {
+        const t = RTX_TOPICS.find(x => Number(x.id) === Number(tid));
+        if (!t) return false;
+        return state.mode === 'online' ? Number(t.online_enabled) === 1 : Number(t.offline_enabled) === 1;
+    });
     state.packageId = null;
     renderTopics();
     renderBatches();
@@ -1099,7 +1226,7 @@ function renderTopics() {
         const modeOk = state.mode === 'online' ? Number(t.online_enabled) === 1 : Number(t.offline_enabled) === 1;
         if (!modeOk) return false;
         if (searchQ !== '') {
-            const hay = `${t.topic_name || ''} ${t.details || ''}`.toLowerCase();
+            const hay = `${t.topic_name || ''} ${t.program_group || ''} ${t.details || ''}`.toLowerCase();
             if (!hay.includes(searchQ)) return false;
         }
         return true;
@@ -1123,7 +1250,7 @@ function renderTopics() {
             const open = t.online_status === 'open' && seats > 0;
             disabled = !open && !isGroupEnquiryMode();
             seatBadge = open
-                ? `<span class="badge bg-success-subtle text-success border border-success-subtle">${seats} Seats Left</span>`
+                ? `<span class="badge bg-success-subtle text-success border border-success-subtle">${seats} Seats Open</span>`
                 : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Closed</span>`;
         } else {
             dateText = t.offline_dates || '';
@@ -1135,21 +1262,24 @@ function renderTopics() {
                 ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">B1: ${t.offline_batch1_seats} | B2: ${t.offline_batch2_seats} (${totalSeats} Left)</span>`
                 : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Both Batches Closed</span>`;
         }
-        const selected = Number(state.topicId) === Number(t.id);
+        const selected = state.topicIds.includes(Number(t.id));
         const detailPreview = (t.details || '').trim();
+        const grpLabel = (t.program_group || '').trim();
         return `
             <div class="topic-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
-                 onclick="${disabled ? '' : 'selectTopic(' + Number(t.id) + ')'}">
-                <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
+                 onclick="${disabled ? '' : 'toggleTopic(' + Number(t.id) + ')'}">
+                <span class="rtx-choice-check"><i class="fas fa-check"></i></span>
                 <div class="topic-info-col">
+                    ${grpLabel ? `<div class="mb-1"><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">${esc(grpLabel)}</span></div>` : ''}
                     <div class="fw-bold small text-dark">${esc(t.topic_name)}</div>
-                    <div class="text-muted" style="font-size:0.75rem;"><i class="far fa-calendar-alt me-1"></i>${esc(dateText)}</div>
+                    <div class="text-muted" style="font-size:0.75rem;"><i class="far fa-calendar-alt me-1"></i>${esc(dateText || 'Scheduled Live Batch')}</div>
                     ${detailPreview ? `<div class="topic-details-snippet">${esc(detailPreview)}</div>` : ''}
                 </div>
                 <div class="text-end">${seatBadge}</div>
             </div>
         `;
     }).join('');
+    updateSelectedBadge();
     updateSelectedTopicDetailBox();
 }
 
@@ -1157,53 +1287,81 @@ function updateSelectedTopicDetailBox() {
     const box = document.getElementById('selectedTopicDetailsBox');
     const titleEl = document.getElementById('selectedTopicDetailTitle');
     const bodyEl = document.getElementById('selectedTopicDetailBody');
-    const t = getSelectedTopic();
-    if (!t || !(t.details || '').trim()) {
+    const posterWrap = document.getElementById('selectedTopicPosterWrap');
+    const selected = getSelectedTopics();
+    const withDetailsOrPoster = selected.filter(t => (t.details || '').trim() !== '' || (t.poster_data || '').trim() !== '');
+    if (withDetailsOrPoster.length === 0) {
         box.classList.add('d-none');
+        posterWrap.innerHTML = '';
         return;
     }
-    titleEl.textContent = t.topic_name || '';
-    bodyEl.textContent = (t.details || '').trim();
+    titleEl.textContent = selected.map(t => t.topic_name).join(' + ');
+    bodyEl.innerHTML = withDetailsOrPoster.map(t => {
+        const d = (t.details || '').trim();
+        return d ? `<div class="mb-2"><strong>${esc(t.topic_name)}:</strong><br>${esc(d)}</div>` : '';
+    }).join('');
+
+    const posterTopic = withDetailsOrPoster.find(t => (t.poster_data || '').trim() !== '');
+    if (posterTopic) {
+        posterWrap.innerHTML = `<img src="${posterTopic.poster_data}" alt="${esc(posterTopic.topic_name)} Poster" class="tuition-poster-preview">`;
+    } else {
+        posterWrap.innerHTML = '';
+    }
     box.classList.remove('d-none');
 }
 
-function selectTopic(id) {
+function toggleTopic(id) {
     clearMissingHighlight();
-    state.topicId = Number(id);
-    state.offlineBatch = '';
-    const t = getSelectedTopic();
-    if (state.mode === 'offline' && t) {
-        const b1Open = t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0;
-        const b2Open = t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0;
-        if (b1Open && !b2Open) state.offlineBatch = 'Batch 1';
-        else if (!b1Open && b2Open) state.offlineBatch = 'Batch 2';
+    const numId = Number(id);
+    const idx = state.topicIds.indexOf(numId);
+    if (idx === -1) {
+        state.topicIds.push(numId);
+    } else {
+        state.topicIds.splice(idx, 1);
+    }
+
+    if (state.mode === 'offline' && state.topicIds.length > 0 && !state.offlineBatch) {
+        const firstT = getSelectedTopics()[0];
+        if (firstT) {
+            const b1Open = firstT.offline_batch1_status === 'open' && Number(firstT.offline_batch1_seats) > 0;
+            const b2Open = firstT.offline_batch2_status === 'open' && Number(firstT.offline_batch2_seats) > 0;
+            if (b1Open && !b2Open) state.offlineBatch = 'Batch 1';
+            else if (!b1Open && b2Open) state.offlineBatch = 'Batch 2';
+        }
     }
     renderTopics();
     renderBatches();
+    renderPackages(true);
 }
 
 function renderBatches() {
     const card = document.getElementById('batchSectionCard');
     const grid = document.getElementById('batchGrid');
-    const t = getSelectedTopic();
+    const selected = getSelectedTopics();
 
-    if (state.mode !== 'offline' || !t || isGroupEnquiryMode()) {
+    if (state.mode !== 'offline' || selected.length === 0 || isGroupEnquiryMode()) {
         card.classList.add('d-none');
         grid.innerHTML = '';
         return;
     }
     card.classList.remove('d-none');
 
+    const minB1 = Math.min(...selected.map(t => Number(t.offline_batch1_seats)));
+    const minB2 = Math.min(...selected.map(t => Number(t.offline_batch2_seats)));
+    const b1Open = selected.every(t => t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0);
+    const b2Open = selected.every(t => t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0);
+    const datesSummary = selected.map(t => t.offline_dates).filter(Boolean).join(' • ');
+
     const batches = [
-        { key: 'Batch 1', seats: Number(t.offline_batch1_seats), open: t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0 },
-        { key: 'Batch 2', seats: Number(t.offline_batch2_seats), open: t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0 },
+        { key: 'Batch 1', seats: minB1, open: b1Open },
+        { key: 'Batch 2', seats: minB2, open: b2Open },
     ];
 
     grid.innerHTML = batches.map(b => {
-        const selected = state.offlineBatch === b.key;
+        const selectedCard = state.offlineBatch === b.key;
         const disabled = !b.open;
         return `
-            <div class="batch-card ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
+            <div class="batch-card ${selectedCard ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
                  onclick="${disabled ? '' : 'selectBatch(\'' + b.key + '\')'}">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="d-inline-flex align-items-center gap-2 fw-bold">
@@ -1214,7 +1372,7 @@ function renderBatches() {
                         ? `<span class="badge bg-success">${b.seats} Seats Left</span>`
                         : `<span class="badge bg-danger">Closed</span>`}
                 </div>
-                <div class="small text-muted">${esc(t.offline_dates || '')}</div>
+                <div class="small text-muted">${esc(datesSummary || 'Scheduled Campus Batch')}</div>
             </div>
         `;
     }).join('');
@@ -1226,14 +1384,14 @@ function selectBatch(batchKey) {
     renderBatches();
 }
 
-function renderPackages() {
+function renderPackages(autoSuggest) {
     const list = document.getElementById('packagesList');
     const card = document.getElementById('packageSectionCard');
     const nextRow = document.getElementById('step1NextRow');
     const groupRow = document.getElementById('groupActionRow');
 
     if (isGroupEnquiryMode()) {
-        list.innerHTML = '<div class="small text-muted">Custom group tuition pricing will be finalized by our coordinator.</div>';
+        list.innerHTML = '<div class="small text-muted">Custom 20+ group tuition pricing will be finalized by our coordinator.</div>';
         nextRow.classList.add('d-none');
         groupRow.classList.remove('d-none');
         return;
@@ -1249,14 +1407,32 @@ function renderPackages() {
         return;
     }
 
-    const eligiblePkgs = filtered.filter(p => state.teamSize >= Number(p.min_team_size));
+    const subjCount = getSelectedCount();
+    const isPkgEligible = (p) => {
+        const teamOk = state.teamSize >= Number(p.min_team_size);
+        const reqSub = Number(p.subject_count || 0);
+        const subOk = reqSub === 0 || subjCount >= reqSub || subjCount === 0;
+        return teamOk && subOk;
+    };
+
+    const eligiblePkgs = filtered.filter(isPkgEligible);
+    if (autoSuggest && subjCount > 0) {
+        const exactSubMatch = eligiblePkgs.find(p => Number(p.subject_count || 0) === subjCount);
+        if (exactSubMatch) {
+            state.packageId = Number(exactSubMatch.id);
+        }
+    }
     if (!eligiblePkgs.some(p => Number(p.id) === Number(state.packageId))) {
         state.packageId = eligiblePkgs.length > 0 ? Number(eligiblePkgs[0].id) : null;
     }
 
     list.innerHTML = filtered.map(p => {
-        const eligible = state.teamSize >= Number(p.min_team_size);
+        const teamOk = state.teamSize >= Number(p.min_team_size);
+        const reqSub = Number(p.subject_count || 0);
+        const subOk = reqSub === 0 || subjCount >= reqSub || subjCount === 0;
+        const eligible = teamOk && subOk;
         const selected = Number(state.packageId) === Number(p.id);
+        const hasIntern = Number(p.includes_internship || 0) === 1;
         return `
             <div class="pkg-item ${selected ? 'selected' : ''} ${eligible ? '' : 'opacity-50'}"
                  style="${eligible ? '' : 'cursor:not-allowed;'}"
@@ -1264,8 +1440,12 @@ function renderPackages() {
                 <div class="d-flex align-items-center gap-2">
                     <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
                     <div>
-                        <div class="fw-bold small text-dark">${esc(p.label)}</div>
+                        <div class="fw-bold small text-dark">
+                            ${esc(p.label)}
+                            ${hasIntern ? '<span class="badge bg-warning text-dark ms-1">10 Activity Points</span>' : ''}
+                        </div>
                         ${Number(p.min_team_size) > 1 ? `<div class="small text-warning fw-semibold">Requires ${p.min_team_size}+ students</div>` : ''}
+                        ${reqSub > 1 && subjCount < reqSub ? `<div class="small text-info fw-semibold">Select at least ${reqSub} subjects above to unlock</div>` : ''}
                     </div>
                 </div>
                 <div class="text-end">
@@ -1280,53 +1460,64 @@ function renderPackages() {
 function selectPackage(id) {
     clearMissingHighlight();
     state.packageId = Number(id);
-    renderPackages();
+    renderPackages(false);
 }
 
 function validateStep1() {
     const name = document.getElementById('studentName').value.trim();
     const college = document.getElementById('collegeName').value.trim();
     const wa = document.getElementById('whatsappNumber').value.trim().replace(/\s+/g, '');
+    const email = document.getElementById('emailAddress').value.trim();
     const sem = document.getElementById('semester').value;
     const branch = document.getElementById('branch').value;
-    const email = document.getElementById('emailAddress').value.trim();
 
-    if (name.length < 2) return ['Please enter the lead student full name.', 'studentName'];
-    if (college.length < 2) return ['Please enter your college or institution name.', 'collegeName'];
-    if (!/^\+?[0-9]{10,15}$/.test(wa)) return ['Please enter a valid 10-digit WhatsApp number.', 'whatsappNumber'];
-    if (!sem) return ['Please select your current semester or class.', 'semester'];
-    if (!branch) return ['Please select your branch or stream.', 'branch'];
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return ['Please enter a valid email address.', 'emailAddress'];
+    if (name.length < 2) return ['Please enter YOUR NAME (in CAPITAL LETTERS for your certificate).', 'studentName'];
+    if (college.length < 2) return ['Please enter NAME OF COLLEGE (in CAPITAL LETTERS for your certificate).', 'collegeName'];
+    if (!/^\+?[0-9]{10,15}$/.test(wa)) return ['Please enter a valid 10-digit WHATSAPP NUMBER.', 'whatsappNumber'];
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return ['Please enter a valid MAIL ID.', 'emailAddress'];
+    if (!sem) return ['Please select your Semester.', 'semester'];
+    if (!branch) return ['Please select your Branch.', 'branch'];
 
     if (!isGroupEnquiryMode()) {
         for (let i = 1; i < state.teamSize; i++) {
             const mName = (document.getElementById(`tmName_${i}`)?.value || '').trim();
             const mCol = (document.getElementById(`tmCollege_${i}`)?.value || '').trim();
             if (mName.length < 2) return [`Please enter the full name of Student #${i + 1}.`, `tmName_${i}`];
-            if (mCol.length < 2) return [`Please enter the college / school name of Student #${i + 1}.`, `tmCollege_${i}`];
+            if (mCol.length < 2) return [`Please enter the college name of Student #${i + 1}.`, `tmCollege_${i}`];
         }
     }
 
-    const t = getSelectedTopic();
-    if (!t) return ['Please select a tuition subject / program.', 'topicsGrid'];
+    const selectedTopics = getSelectedTopics();
+    const hasOther = state.otherChecked && state.otherText.trim().length >= 2;
+    if (selectedTopics.length === 0 && !hasOther) {
+        return ['Please select at least one tuition subject (or specify Other tuition).', 'topicsGrid'];
+    }
 
     if (!isGroupEnquiryMode()) {
         if (state.mode === 'online') {
-            if (t.online_status !== 'open' || Number(t.online_seats) < state.teamSize) {
-                return [`Only ${t.online_seats} online seat(s) left for "${t.topic_name}".`, 'topicsGrid'];
+            for (const t of selectedTopics) {
+                if (t.online_status !== 'open' || Number(t.online_seats) < state.teamSize) {
+                    return [`Only ${t.online_seats} online seat(s) left for "${t.topic_name}".`, 'topicsGrid'];
+                }
             }
-        } else {
+        } else if (selectedTopics.length > 0) {
             if (!state.offlineBatch) return ['Please select Batch 1 or Batch 2 for offline classroom tuition.', 'batchGrid'];
-            const avail = state.offlineBatch === 'Batch 1' ? Number(t.offline_batch1_seats) : Number(t.offline_batch2_seats);
-            const st = state.offlineBatch === 'Batch 1' ? t.offline_batch1_status : t.offline_batch2_status;
-            if (st !== 'open' || avail < state.teamSize) {
-                return [`Only ${avail} seat(s) left in ${state.offlineBatch} for "${t.topic_name}".`, 'batchGrid'];
+            for (const t of selectedTopics) {
+                const avail = state.offlineBatch === 'Batch 1' ? Number(t.offline_batch1_seats) : Number(t.offline_batch2_seats);
+                const st = state.offlineBatch === 'Batch 1' ? t.offline_batch1_status : t.offline_batch2_status;
+                if (st !== 'open' || avail < state.teamSize) {
+                    return [`Only ${avail} seat(s) left in ${state.offlineBatch} for "${t.topic_name}".`, 'batchGrid'];
+                }
             }
         }
         const pkg = getSelectedPackage();
-        if (!pkg) return ['Please select a tuition fee package.', 'packagesList'];
+        if (!pkg) return ['Please select your tuition option / fee package.', 'packagesList'];
         if (state.teamSize < Number(pkg.min_team_size)) {
             return [`"${pkg.label}" requires at least ${pkg.min_team_size} students.`, 'packagesList'];
+        }
+        const reqSub = Number(pkg.subject_count || 0);
+        if (reqSub > 0 && getSelectedCount() < reqSub) {
+            return [`"${pkg.label}" requires selecting at least ${reqSub} tuition subjects.`, 'topicsGrid'];
         }
     }
     return null;
@@ -1362,6 +1553,14 @@ function updateStep2Totals() {
     document.getElementById('sumTotalFee').textContent = `₹${total}`;
 }
 
+function getJoinedTopicsText() {
+    const names = getSelectedTopics().map(t => t.topic_name);
+    if (state.otherChecked && state.otherText.trim() !== '') {
+        names.push('Other: ' + state.otherText.trim());
+    }
+    return names.join(', ');
+}
+
 function goToStep2() {
     const err = validateStep1();
     if (err) {
@@ -1370,15 +1569,22 @@ function goToStep2() {
     }
     showError('');
 
-    const t = getSelectedTopic();
+    const selectedTopics = getSelectedTopics();
     const pkg = getSelectedPackage();
     const members = collectTeamMembers();
-    document.getElementById('sumName').textContent = document.getElementById('studentName').value.trim();
-    document.getElementById('sumCollege').textContent = document.getElementById('collegeName').value.trim();
-    document.getElementById('sumMode').textContent = state.mode === 'online' ? 'Online Tuition (Live + Recorded)' : 'Offline Classroom (<?php echo htmlspecialchars($offlineLocation); ?>)';
-    document.getElementById('sumTopic').textContent = t.topic_name;
-    document.getElementById('sumDates').textContent = state.mode === 'online' ? t.online_dates : t.offline_dates;
-    document.getElementById('sumBatchRow').classList.toggle('d-none', state.mode !== 'offline');
+
+    const modePkgs = RTX_PACKAGES.filter(p => p.mode === state.mode);
+    document.getElementById('feeScheduleBulletList').innerHTML = modePkgs.map(p =>
+        `<li><strong>${esc(p.label)}</strong> : Rs ${Number(p.amount)}</li>`
+    ).join('');
+
+    document.getElementById('sumName').textContent = document.getElementById('studentName').value.trim().toUpperCase();
+    document.getElementById('sumCollege').textContent = document.getElementById('collegeName').value.trim().toUpperCase();
+    document.getElementById('sumMode').textContent = state.mode === 'online' ? 'Online Tuition (Live Meet + Recorded)' : 'Offline Classroom (<?php echo htmlspecialchars($offlineLocation); ?>)';
+    document.getElementById('sumTopic').textContent = getJoinedTopicsText();
+    const datesText = selectedTopics.map(t => state.mode === 'online' ? t.online_dates : t.offline_dates).filter(Boolean).join(' | ');
+    document.getElementById('sumDates').textContent = datesText || 'Flexible / Scheduled';
+    document.getElementById('sumBatchRow').classList.toggle('d-none', state.mode !== 'offline' || selectedTopics.length === 0);
     document.getElementById('sumBatch').textContent = state.offlineBatch || 'N/A';
     document.getElementById('sumPkg').textContent = pkg.label;
     document.getElementById('sumTeam').innerHTML = `${state.teamSize} Student(s)<br><span class="small text-muted">${members.map(m => esc(m.name)).join(', ')}</span>`;
@@ -1387,27 +1593,60 @@ function goToStep2() {
     goToStep(2);
 }
 
+function buildSelectedWhatsAppLinks() {
+    const pkg = getSelectedPackage();
+    const includesIntern = pkg && Number(pkg.includes_internship || 0) === 1;
+    const selectedTopics = getSelectedTopics();
+    const items = [];
+    selectedTopics.forEach(t => {
+        const regular = (t.whatsapp_link || '').trim();
+        const intern = (t.whatsapp_link_internship || '').trim();
+        const chosen = (includesIntern && intern !== '') ? intern : regular;
+        const variantLabel = (includesIntern && intern !== '') ? 'TUITION WITH INTERNSHIP' : 'TUITION ONLY';
+        if (chosen !== '') {
+            items.push({ topic: t.topic_name, variant: variantLabel, url: chosen });
+        }
+    });
+    return items;
+}
+
 function goToStep3() {
     const txId = document.getElementById('transactionId').value.trim();
     if (txId.length < 5) {
-        showError('Please enter your valid UPI / Bank Transaction ID before continuing.', 'transactionId');
+        showError('Please enter your TRANSACTION ID OF PAYMENT before continuing.', 'transactionId');
         return;
     }
     showError('');
 
-    const t = getSelectedTopic();
-    const waLink = (t && t.whatsapp_link) ? t.whatsapp_link.trim() : '';
-    const linkBox = document.getElementById('waTopicLinkBox');
+    const waItems = buildSelectedWhatsAppLinks();
+    const container = document.getElementById('waLinksContainer');
     const noLinkNote = document.getElementById('waNoLinkNote');
-    if (waLink) {
-        linkBox.classList.remove('d-none');
+    if (waItems.length > 0) {
         noLinkNote.classList.add('d-none');
-        document.getElementById('waTopicLinkText').textContent = waLink;
-        document.getElementById('openTopicWaBtn').href = waLink;
+        container.innerHTML = waItems.map((item, idx) => `
+            <div class="p-2 px-3 rounded bg-white border border-success-subtle">
+                <div class="small fw-bold text-dark mb-1">${esc(item.topic)} <span class="badge bg-success-subtle text-success">${esc(item.variant)}</span></div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <code id="waUrl_${idx}" class="px-2 py-1 rounded bg-light border text-success small fw-semibold" style="word-break:break-all;">${esc(item.url)}</code>
+                    <button type="button" class="btn btn-sm btn-success" onclick="copyTextById('waUrl_${idx}', this)">
+                        <i class="fas fa-copy me-1"></i> Copy Link
+                    </button>
+                    <a href="${esc(item.url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
+                        <i class="fas fa-external-link-alt me-1"></i> Open Group
+                    </a>
+                </div>
+            </div>
+        `).join('');
     } else {
-        linkBox.classList.add('d-none');
+        container.innerHTML = '';
         noLinkNote.classList.remove('d-none');
     }
+
+    const stuName = document.getElementById('studentName').value.trim().toUpperCase();
+    const colName = document.getElementById('collegeName').value.trim().toUpperCase();
+    const topicsStr = getJoinedTopicsText();
+    const proofMsg = `Hello Retechnox! Payment done for Tuition.\nName: ${stuName}\nCollege: ${colName}\nTuition: ${topicsStr}\nTransaction ID: ${txId}`;
+    document.getElementById('step3WaDirectBtn').href = `https://wa.me/${RTX_WA_SUPPORT}?text=${encodeURIComponent(proofMsg)}`;
 
     goToStep(3);
 }
@@ -1421,21 +1660,13 @@ function copyUpiId() {
     });
 }
 
-function copyTopicWaLink() {
-    const txt = document.getElementById('waTopicLinkText').textContent.trim();
+function copyTextById(elId, btn) {
+    const txt = document.getElementById(elId)?.textContent.trim() || '';
+    if (!txt) return;
     navigator.clipboard.writeText(txt).then(() => {
-        const btn = document.getElementById('copyTopicWaBtn');
-        btn.innerHTML = '<i class="fas fa-check me-1"></i> Link Copied!';
-        setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Group Link'; }, 2200);
-    });
-}
-
-function copySuccessWaLink() {
-    const href = document.getElementById('successWaOpenBtn').href;
-    navigator.clipboard.writeText(href).then(() => {
-        const btn = document.getElementById('copySuccessWaBtn');
+        const orig = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
-        setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Link'; }, 2000);
+        setTimeout(() => { btn.innerHTML = orig; }, 2200);
     });
 }
 
@@ -1487,6 +1718,10 @@ async function submitFinalRegistration() {
         showError('Please upload your payment screenshot before submitting.', 'screenshotInput');
         return;
     }
+    if (!document.getElementById('waGroupDoneCheck').checked) {
+        showError('Please tick "DONE" after copying/joining your WhatsApp group link(s).', 'waGroupDoneCheck');
+        return;
+    }
     if (!document.getElementById('confirmAccuracy').checked) {
         showError('Please tick the confirmation checkbox above.', 'confirmAccuracy');
         return;
@@ -1498,22 +1733,26 @@ async function submitFinalRegistration() {
     showSubmitLoader('Submitting Your Tuition Registration...', 'Reserving your seats & uploading screenshot to Google Drive.');
 
     try {
+        const waProofEl = document.querySelector('input[name="waProofSent"]:checked');
         const payload = {
-            student_name: document.getElementById('studentName').value.trim(),
-            college_name: document.getElementById('collegeName').value.trim(),
+            student_name: document.getElementById('studentName').value.trim().toUpperCase(),
+            college_name: document.getElementById('collegeName').value.trim().toUpperCase(),
             whatsapp_number: document.getElementById('whatsappNumber').value.trim(),
             semester: document.getElementById('semester').value,
             branch: document.getElementById('branch').value,
             email: document.getElementById('emailAddress').value.trim(),
             mode: state.mode,
-            topic_id: state.topicId,
+            topic_ids: state.topicIds,
+            other_tuition: state.otherChecked ? state.otherText.trim() : '',
             offline_batch: state.offlineBatch,
             package_id: state.packageId,
             team_size: state.teamSize,
             team_members: collectTeamMembers(),
             transaction_id: document.getElementById('transactionId').value.trim(),
+            wa_proof_confirmed: waProofEl ? waProofEl.value : 'YES',
             insta_followed: document.getElementById('instaFollowed').checked,
-            referral_note: document.getElementById('referralNote').value.trim(),
+            referral_code: document.getElementById('referralCode').value.trim(),
+            comments: document.getElementById('commentsInput').value.trim(),
             screenshot_base64: state.screenshotBase64,
             legacy_tut_id: <?php echo (int)$legacyTutId; ?>,
         };
@@ -1553,14 +1792,15 @@ async function submitGroupEnquiry() {
 
     try {
         const payload = {
-            student_name: document.getElementById('studentName').value.trim(),
-            college_name: document.getElementById('collegeName').value.trim(),
+            student_name: document.getElementById('studentName').value.trim().toUpperCase(),
+            college_name: document.getElementById('collegeName').value.trim().toUpperCase(),
             whatsapp_number: document.getElementById('whatsappNumber').value.trim(),
             semester: document.getElementById('semester').value,
             branch: document.getElementById('branch').value,
             email: document.getElementById('emailAddress').value.trim(),
             mode: 'group_enquiry',
-            topic_id: state.topicId,
+            topic_ids: state.topicIds,
+            other_tuition: state.otherChecked ? state.otherText.trim() : '',
             team_size: state.teamSize,
             preferred_dates: document.getElementById('preferredGroupDates').value.trim(),
             group_notes: document.getElementById('groupNotes').value.trim(),
@@ -1596,15 +1836,28 @@ function renderSuccessScreen(data) {
     document.getElementById('successRegId').textContent = data.reg_id || '';
     if (data.is_group_enquiry) {
         document.getElementById('successHeadline').textContent = 'Group Tuition Enquiry Received!';
-        document.getElementById('successSubtext').textContent = 'Our academic coordinator will reach out on WhatsApp to finalize your custom batch dates & group fee.';
+        document.getElementById('successSubtext').textContent = 'Our academic coordinator will reach out on WhatsApp to finalize your custom batch & group fee.';
         document.getElementById('successWaBox').classList.add('d-none');
     } else {
         document.getElementById('successHeadline').textContent = 'Tuition Registration Confirmed!';
-        document.getElementById('successSubtext').textContent = 'Your tuition seat has been reserved and synced to Retechnox Google Drive & Excel Sheets.';
-        if (data.whatsapp_link) {
+        document.getElementById('successSubtext').textContent = 'Your tuition seat is reserved and synced to Retechnox Google Drive & Excel Sheets.';
+        const links = Array.isArray(data.whatsapp_links) ? data.whatsapp_links : [];
+        if (links.length > 0) {
             document.getElementById('successWaBox').classList.remove('d-none');
-            document.getElementById('successWaInstr').textContent = data.whatsapp_instruction || 'Join your tuition WhatsApp group and await verification.';
-            document.getElementById('successWaOpenBtn').href = data.whatsapp_link;
+            document.getElementById('successWaInstr').textContent = data.whatsapp_instruction || 'Join your tuition WhatsApp group(s) and await verification within 24 hours.';
+            document.getElementById('successWaLinksWrap').innerHTML = links.map((lk, idx) => `
+                <div class="p-2 rounded bg-white border border-success-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="small fw-bold text-dark">${esc(lk.topic)} <span class="badge bg-success-subtle text-success">${esc(lk.variant || 'TUITION')}</span></div>
+                    <div class="d-flex gap-2">
+                        <a href="${esc(lk.url)}" target="_blank" rel="noopener" class="btn btn-sm btn-success fw-semibold">
+                            <i class="fab fa-whatsapp me-1"></i> Open Group
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="navigator.clipboard.writeText('${esc(lk.url)}');this.textContent='Copied!';">
+                            Copy Link
+                        </button>
+                    </div>
+                </div>
+            `).join('');
         } else {
             document.getElementById('successWaBox').classList.add('d-none');
         }
@@ -1612,7 +1865,7 @@ function renderSuccessScreen(data) {
 
     const msgText = data.is_group_enquiry
         ? `Hello Retechnox! I submitted a 20+ Group Tuition Enquiry (Ref: ${data.reg_id}) for ${data.topic_name}.`
-        : `Hello Retechnox! I completed tuition registration ${data.reg_id} for ${data.topic_name} (${data.mode_label}, Total Paid: ₹${data.total_payable}). Please verify my enrollment.`;
+        : `Hello Retechnox! I completed tuition registration ${data.reg_id}.\nName: ${document.getElementById('studentName').value.trim().toUpperCase()}\nCollege: ${document.getElementById('collegeName').value.trim().toUpperCase()}\nTuition: ${data.topic_name}\nTotal Paid: ₹${data.total_payable}\nPlease verify my enrollment.`;
     document.getElementById('sendPaymentProofWaBtn').href = `https://wa.me/${RTX_WA_SUPPORT}?text=${encodeURIComponent(msgText)}`;
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1625,11 +1878,13 @@ document.getElementById('teamSize').addEventListener('change', function () {
     renderTeamMemberInputs();
     renderTopics();
     renderBatches();
-    renderPackages();
+    renderPackages(false);
 });
 
 document.getElementById('studentName').addEventListener('input', syncLeadToMemberZero);
 document.getElementById('collegeName').addEventListener('input', syncLeadToMemberZero);
+document.getElementById('studentName').addEventListener('blur', function () { this.value = this.value.toUpperCase(); syncLeadToMemberZero(); });
+document.getElementById('collegeName').addEventListener('blur', function () { this.value = this.value.toUpperCase(); syncLeadToMemberZero(); });
 
 // Preselect topic if passed via query string
 (function init() {
@@ -1643,7 +1898,7 @@ document.getElementById('collegeName').addEventListener('input', syncLeadToMembe
         match = RTX_TOPICS.find(t => t.topic_name.toLowerCase().includes(preTopic) || preTopic.includes(t.topic_name.toLowerCase())) || null;
     }
     if (match) {
-        state.topicId = Number(match.id);
+        state.topicIds = [Number(match.id)];
         if (state.mode === 'online' && Number(match.online_enabled) !== 1 && Number(match.offline_enabled) === 1) {
             state.mode = 'offline';
         } else if (state.mode === 'offline' && Number(match.offline_enabled) !== 1 && Number(match.online_enabled) === 1) {
@@ -1652,12 +1907,10 @@ document.getElementById('collegeName').addEventListener('input', syncLeadToMembe
     }
     setMode(state.mode);
     renderTeamMemberInputs();
-    if (match) {
-        selectTopic(match.id);
-    }
+    renderPackages(true);
 })();
 
-// Warn before leaving or pressing browser Back while registration is in progress
+// Warn before leaving while registration is in progress
 let rtxAllowUnload = false;
 let rtxPendingLeaveHref = '';
 
@@ -1666,7 +1919,7 @@ function isRegistrationDirty() {
     if (successVisible) return false;
     const hasName = document.getElementById('studentName').value.trim() !== '';
     const hasTx = document.getElementById('transactionId').value.trim() !== '';
-    return state.step > 1 || hasName || hasTx || state.topicId !== null;
+    return state.step > 1 || hasName || hasTx || state.topicIds.length > 0;
 }
 
 window.addEventListener('beforeunload', function (e) {
