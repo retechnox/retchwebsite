@@ -498,6 +498,16 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             text-align: center;
             border-top: 5px solid #f59e0b;
         }
+        @keyframes rtxFocusPulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(220, 38, 38, 0.16), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 12px 30px rgba(220, 38, 38, 0.24), 0 0 0 6px rgba(245, 158, 11, 0); }
+        }
+        .rtx-final-step-focus {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2.5px solid #dc2626;
+            border-radius: 14px;
+            animation: rtxFocusPulse 2.2s ease-in-out infinite;
+        }
     </style>
 </head>
 <body>
@@ -871,35 +881,55 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 
     <!-- SUCCESS SCREEN -->
     <div id="successPane" class="d-none">
-        <div class="reg-card text-center py-4">
-            <div class="mb-3">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white" style="width:68px;height:68px;font-size:2rem;">
-                    <i class="fas fa-check"></i>
-                </span>
-            </div>
-            <h2 class="fw-bold text-dark mb-1" id="successHeadline">Tuition Registration Confirmed!</h2>
-            <p class="text-muted mb-3" id="successSubtext">Your seat is reserved and your tuition record is synced to Google Drive &amp; Excel Sheets.</p>
-            <div class="d-inline-block px-4 py-2 rounded-3 bg-light border mb-3">
-                <div class="small text-muted">Tuition Registration ID</div>
-                <div class="fs-4 fw-bold text-primary" id="successRegId">RTX-TUT-...</div>
-            </div>
-
-            <div class="mx-auto text-start mt-2 mb-4" style="max-width:620px;">
-                <div class="wa-group-card mb-3" id="successWaBox">
-                    <div class="fw-bold text-success mb-1"><i class="fab fa-whatsapp me-1"></i> Join Your Tuition WhatsApp Group(s) &amp; Await Verification</div>
-                    <p class="small mb-2" style="color:#14532d;" id="successWaInstr"></p>
-                    <div id="successWaLinksWrap" class="d-flex flex-column gap-2"></div>
+        <div class="reg-card text-center py-3 py-md-4 px-3 px-md-5" style="border-top:5px solid #16a34a;">
+            <div class="d-flex flex-column align-items-center mb-3">
+                <div class="d-inline-flex align-items-center gap-2 mb-1">
+                    <span class="d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:1.25rem;">
+                        <i class="fas fa-check"></i>
+                    </span>
+                    <h2 class="fw-bold mb-0 fs-3" style="color:#0c1d33;" id="successHeadline">Registration Successful!</h2>
                 </div>
-                <div class="text-center">
-                    <a href="#" target="_blank" rel="noopener" id="sendPaymentProofWaBtn" class="btn btn-outline-primary">
-                        <i class="fab fa-whatsapp me-1"></i> Send Registration Details &amp; Screenshot Proof on WhatsApp
-                    </a>
+                <p class="text-secondary small mb-2" id="successSubtext">Your registration is confirmed! Complete the important final WhatsApp step below.</p>
+                <div class="d-inline-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1">
+                    <span class="text-secondary small">Reg ID:</span>
+                    <strong class="text-primary" id="successRegId">RTX-TUT-</strong>
+                    <button type="button" id="copySuccessRegIdBtn" class="btn btn-link btn-sm p-0 text-primary" onclick="copySuccessRegId()" title="Copy Registration ID">
+                        <i class="fas fa-copy"></i>
+                    </button>
                 </div>
             </div>
 
-            <div>
-                <a href="all_tut.php" class="btn btn-outline-secondary me-2">Browse All Tuitions</a>
-                <button type="button" class="btn btn-primary" onclick="window.location.reload()">Register Another Tuition</button>
+            <!-- FOCUSED IMPORTANT FINAL VERIFICATION STEP -->
+            <div id="successWaFocusBox" class="mx-auto text-start p-3 p-md-4 mb-4 rtx-final-step-focus" style="max-width:560px;">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <span class="badge bg-danger text-white px-2 py-1" style="font-size:0.75rem;letter-spacing:0.6px;">
+                        <i class="fas fa-exclamation-triangle me-1"></i> IMPORTANT — FINAL VERIFICATION STEP
+                    </span>
+                    <span class="small fw-bold text-danger" id="successWaReqLabel">Required for All Students</span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2" style="font-size:1rem;" id="successWaHeading">
+                    Send Payment Screenshot on WhatsApp to <span class="text-danger"><?php echo htmlspecialchars($waDisplay); ?></span>
+                </h5>
+                <ul class="small text-dark ps-3 mb-2" style="line-height:1.55;" id="successWaBullets">
+                    <li>Attach your <strong>Payment Screenshot</strong></li>
+                    <li>Include your <strong>Full Name</strong>, <strong>College Name</strong>, and <strong>Registered Tuition Subject(s)</strong></li>
+                    <li>Tap the green button below — your details are pre-filled automatically!</li>
+                </ul>
+                <div id="successWaBtnWrap" class="d-grid gap-2 mt-3"></div>
+            </div>
+
+            <div class="text-start mx-auto mb-3" style="max-width:560px;">
+                <div class="small fw-bold text-secondary mb-1 text-uppercase" style="letter-spacing:0.5px;">Registration Summary</div>
+                <div id="successDetailsBox" class="bg-light border rounded-3 p-3" style="font-size:0.85rem;"></div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 flex-wrap pt-2 border-top">
+                <button type="button" class="btn btn-outline-primary fw-semibold px-3" onclick="window.location.reload()">
+                    <i class="fas fa-plus-circle me-1"></i> Register Another Student
+                </button>
+                <a href="upcoming_events.php" class="btn btn-primary fw-semibold px-3">
+                    <i class="fas fa-calendar-alt me-1"></i> Back to Upcoming Events
+                </a>
             </div>
         </div>
     </div>
@@ -1753,6 +1783,20 @@ async function submitGroupEnquiry() {
     }
 }
 
+function copySuccessRegId() {
+    const val = (document.getElementById('successRegId').textContent || '').trim();
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+    }
+    const btn = document.getElementById('copySuccessRegIdBtn');
+    if (btn) {
+        const old = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check text-success"></i>';
+        setTimeout(() => { btn.innerHTML = old; }, 1400);
+    }
+}
+
 function renderSuccessScreen(data) {
     document.getElementById('step1Pane').classList.add('d-none');
     document.getElementById('step2Pane').classList.add('d-none');
@@ -1760,41 +1804,111 @@ function renderSuccessScreen(data) {
     document.getElementById('stepperBar').classList.add('d-none');
     document.getElementById('successPane').classList.remove('d-none');
 
-    document.getElementById('successRegId').textContent = data.reg_id || '';
+    const studentName = document.getElementById('studentName').value.trim().toUpperCase();
+    const collegeName = document.getElementById('collegeName').value.trim().toUpperCase();
+    const txId = document.getElementById('transactionId') ? document.getElementById('transactionId').value.trim() : '';
+    const regId = data.reg_id || '';
+    const topicName = data.topic_name || '';
+    const selectedDates = data.selected_dates || '';
+    const modeLabel = data.mode_label || 'Online Tuition';
+    const pkgLabel = data.package_label || '';
+    const totalPaid = Number(data.total_payable || 0);
+    const supportDisplay = data.support_whatsapp || RTX_WA_DISPLAY;
+
+    document.getElementById('successRegId').textContent = regId;
+
     if (data.is_group_enquiry) {
-        document.getElementById('successHeadline').textContent = 'Group Tuition Enquiry Received!';
-        document.getElementById('successSubtext').textContent = 'Our academic coordinator will reach out on WhatsApp to finalize your custom batch & group fee.';
-        document.getElementById('successWaBox').classList.add('d-none');
+        document.getElementById('successHeadline').textContent = 'Group Enquiry Received!';
+        document.getElementById('successSubtext').textContent = 'Our academic coordinator will reach out on WhatsApp to finalize your group batch & fee.';
+        document.getElementById('successWaReqLabel').textContent = '20+ Group Enquiry';
+        document.getElementById('successWaHeading').innerHTML = `Send Group Enquiry Details on WhatsApp to <span class="text-danger">${esc(supportDisplay)}</span>`;
+        document.getElementById('successWaBullets').innerHTML = `
+            <li>Include your <strong>College Name</strong>, <strong>Selected Tuition(s)</strong>, and <strong>Group Count</strong></li>
+            <li>Tap the green button below — your details are pre-filled automatically!</li>
+        `;
     } else {
-        document.getElementById('successHeadline').textContent = 'Tuition Registration Confirmed!';
-        document.getElementById('successSubtext').textContent = 'Your tuition seat is reserved and synced to Retechnox Google Drive & Excel Sheets.';
+        document.getElementById('successHeadline').textContent = 'Registration Successful!';
+        document.getElementById('successSubtext').textContent = 'Your registration is confirmed! Complete the important final WhatsApp step below.';
+        document.getElementById('successWaReqLabel').textContent = 'Required for All Students';
+        document.getElementById('successWaHeading').innerHTML = `Send Payment Screenshot on WhatsApp to <span class="text-danger">${esc(supportDisplay)}</span>`;
+        document.getElementById('successWaBullets').innerHTML = `
+            <li>Attach your <strong>Payment Screenshot</strong></li>
+            <li>Include your <strong>Full Name</strong>, <strong>College Name</strong>, and <strong>Registered Tuition Subject(s)</strong></li>
+            <li>Tap the green button below — your details are pre-filled automatically!</li>
+        `;
+    }
+
+    document.getElementById('successDetailsBox').innerHTML = `
+        <table class="w-100 summary-table mb-0">
+            <tr><td class="text-secondary">Student Name</td><td class="fw-semibold">${esc(studentName)}</td></tr>
+            ${collegeName ? `<tr><td class="text-secondary">College Name</td><td class="fw-semibold">${esc(collegeName)}</td></tr>` : ''}
+            <tr><td class="text-secondary">Mode</td><td class="fw-semibold">${esc(modeLabel)}</td></tr>
+            <tr><td class="text-secondary">Registered Tuition</td><td class="fw-semibold text-primary">${esc(topicName)}</td></tr>
+            ${pkgLabel ? `<tr><td class="text-secondary">Selected Plan</td><td class="fw-semibold">${esc(pkgLabel)}</td></tr>` : ''}
+            ${selectedDates ? `<tr><td class="text-secondary">Dates</td><td class="fw-semibold">${esc(selectedDates)}</td></tr>` : ''}
+            ${!data.is_group_enquiry ? `<tr><td class="text-secondary fw-bold">Total Paid</td><td class="fw-bold text-success">₹${totalPaid}</td></tr>` : ''}
+        </table>
+    `;
+
+    const waMsgLines = (data.is_group_enquiry
+        ? [
+            `Hello Retechnox! I submitted a 20+ Group Tuition Enquiry. Please find my details below:`,
+            ``,
+            `Enquiry ID: ${regId}`,
+            `Full Name: ${studentName}`,
+            collegeName ? `College Name: ${collegeName}` : '',
+            `Selected Tuition(s): ${topicName}`,
+        ]
+        : [
+            `Hello Retechnox, I have completed my tuition registration. Please find my details & payment screenshot below:`,
+            ``,
+            `Registration ID: ${regId}`,
+            `Full Name: ${studentName}`,
+            collegeName ? `College Name: ${collegeName}` : '',
+            `Registered Tuition(s): ${topicName}`,
+            pkgLabel ? `Plan: ${pkgLabel}` : '',
+            selectedDates ? `Dates: ${selectedDates}` : '',
+            txId ? `Transaction ID: ${txId}` : '',
+            `Amount Paid: ₹${totalPaid}`,
+        ]
+    ).filter(Boolean).join('\n');
+
+    const waSendUrl = `https://wa.me/${RTX_WA_SUPPORT}?text=` + encodeURIComponent(waMsgLines);
+    const waWrap = document.getElementById('successWaBtnWrap');
+    let btnsHtml = `
+        <a href="${waSendUrl}" target="_blank" rel="noopener" class="btn btn-success fw-bold py-2 px-3 shadow-sm">
+            <i class="fab fa-whatsapp me-1 fs-5 align-middle"></i> ${data.is_group_enquiry ? 'Send Group Enquiry Details' : 'Send Payment Screenshot &amp; Details'} (${esc(supportDisplay)})
+        </a>
+    `;
+
+    if (!data.is_group_enquiry) {
         const links = Array.isArray(data.whatsapp_links) ? data.whatsapp_links : [];
-        if (links.length > 0) {
-            document.getElementById('successWaBox').classList.remove('d-none');
-            document.getElementById('successWaInstr').textContent = data.whatsapp_instruction || 'Join your tuition WhatsApp group(s) and await verification within 24 hours.';
-            document.getElementById('successWaLinksWrap').innerHTML = links.map((lk, idx) => `
-                <div class="p-2 rounded bg-white border border-success-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="small fw-bold text-dark">${esc(lk.topic)} <span class="badge bg-success-subtle text-success">${esc(lk.variant || 'TUITION')}</span></div>
-                    <div class="d-flex gap-2">
-                        <a href="${esc(lk.url)}" target="_blank" rel="noopener" class="btn btn-sm btn-success fw-semibold">
-                            <i class="fab fa-whatsapp me-1"></i> Open Group
-                        </a>
-                        <button type="button" class="btn btn-sm btn-outline-success" onclick="navigator.clipboard.writeText('${esc(lk.url)}');this.textContent='Copied!';">
-                            Copy Link
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        } else {
-            document.getElementById('successWaBox').classList.add('d-none');
+        if (links.length === 1 && links[0] && links[0].url) {
+            btnsHtml += `
+                <a href="${esc(links[0].url)}" target="_blank" rel="noopener" class="btn btn-outline-success fw-semibold py-2 px-3 bg-white">
+                    <i class="fas fa-users me-1"></i> Join Tuition WhatsApp Group
+                </a>
+            `;
+        } else if (links.length > 1) {
+            links.forEach(lk => {
+                if (!lk || !lk.url) return;
+                const badgeTxt = lk.variant ? ` (${lk.variant})` : '';
+                btnsHtml += `
+                    <a href="${esc(lk.url)}" target="_blank" rel="noopener" class="btn btn-outline-success fw-semibold py-2 px-3 bg-white">
+                        <i class="fas fa-users me-1"></i> Join ${esc(lk.topic)}${esc(badgeTxt)} WhatsApp Group
+                    </a>
+                `;
+            });
+        } else if (data.whatsapp_link) {
+            btnsHtml += `
+                <a href="${esc(data.whatsapp_link)}" target="_blank" rel="noopener" class="btn btn-outline-success fw-semibold py-2 px-3 bg-white">
+                    <i class="fas fa-users me-1"></i> Join Tuition WhatsApp Group
+                </a>
+            `;
         }
     }
 
-    const msgText = data.is_group_enquiry
-        ? `Hello Retechnox! I submitted a 20+ Group Tuition Enquiry (Ref: ${data.reg_id}) for ${data.topic_name}.`
-        : `Hello Retechnox! I completed tuition registration ${data.reg_id}.\nName: ${document.getElementById('studentName').value.trim().toUpperCase()}\nCollege: ${document.getElementById('collegeName').value.trim().toUpperCase()}\nTuition: ${data.topic_name}\nTotal Paid: ₹${data.total_payable}\nPlease verify my enrollment.`;
-    document.getElementById('sendPaymentProofWaBtn').href = `https://wa.me/${RTX_WA_SUPPORT}?text=${encodeURIComponent(msgText)}`;
-
+    waWrap.innerHTML = btnsHtml;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
