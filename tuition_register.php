@@ -223,7 +223,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
         }
         .topic-grid {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
         .topic-item {
@@ -422,7 +422,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             .stepper { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
             .step-pill { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; font-size: 0.7rem; line-height: 1.2; }
             .step-pill .step-num { width: 24px; height: 24px; font-size: 0.75rem; }
-            .mode-grid, .batch-grid { grid-template-columns: 1fr; }
+            .mode-grid, .topic-grid, .batch-grid { grid-template-columns: 1fr; }
             .reg-card { padding: 16px 14px; border-radius: 14px; }
             .topic-item { padding: 11px 12px; flex-wrap: wrap; }
         }
@@ -1323,6 +1323,9 @@ function renderTopics() {
         const selected = state.topicIds.includes(Number(t.id));
         const detailPreview = (t.details || '').trim();
         const grpLabel = (t.program_group || '').trim();
+        const feeTag = Number(t.tuition_only_fee || 0) > 0
+            ? `<span class="badge bg-light text-dark border mt-1" style="font-size:0.68rem;">₹${Number(t.tuition_only_fee)}${Number(t.allow_internship || 0) === 1 && Number(t.tuition_internship_fee || 0) > 0 ? ' • +Intern ₹' + Number(t.tuition_internship_fee) : ''}</span>`
+            : '';
         return `
             <div class="topic-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
                  onclick="${disabled ? '' : 'toggleTopic(' + Number(t.id) + ')'}">
@@ -1333,7 +1336,7 @@ function renderTopics() {
                     <div class="text-muted" style="font-size:0.75rem;"><i class="far fa-calendar-alt me-1"></i>${esc(dateText || 'Scheduled Live Batch')}</div>
                     ${detailPreview ? `<div class="topic-details-snippet">${esc(detailPreview)}</div>` : ''}
                 </div>
-                <div class="text-end">${seatBadge}</div>
+                <div class="text-end">${seatBadge}${feeTag ? '<br>' + feeTag : ''}</div>
             </div>
         `;
     }).join('');

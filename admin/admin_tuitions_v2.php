@@ -594,11 +594,11 @@ $readyGasCode = str_replace(
         <div class="card-panel">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h5 class="fw-bold mb-0">Manage Tuition Subjects, Syllabus Details, Seats &amp; WhatsApp Groups</h5>
-                    <small class="text-muted">Every tuition you add here appears live on the public Tuition Registration form &amp; Tuitions page with countdown timers and seat tracking.</small>
+                    <h5 class="fw-bold mb-0">Online &amp; Offline Tuition Schedules</h5>
+                    <small class="text-muted">Manage Online dates/seats, Offline Batch 1 &amp; Batch 2 seats, Open/Closed state, Tuition Only / +Internship options, and WhatsApp links &mdash; all synced into one registration form &amp; Master Excel.</small>
                 </div>
                 <button type="button" class="btn btn-primary fw-semibold" onclick="openTopicModal(null)">
-                    <i class="fas fa-plus me-1"></i> Add Tuition Subject
+                    <i class="fas fa-plus me-1"></i> Add Topic
                 </button>
             </div>
 
@@ -606,82 +606,109 @@ $readyGasCode = str_replace(
                 <div class="text-center py-5 text-muted">
                     <i class="fas fa-chalkboard-teacher fa-3x mb-2 text-info"></i>
                     <p class="mb-2">No tuition subjects added yet.</p>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openTopicModal(null)">Add Your First Tuition Subject</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openTopicModal(null)">Add Your First Topic</button>
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
-                        <thead class="table-light">
+                        <thead class="table-light text-uppercase" style="font-size:0.76rem;letter-spacing:0.4px;color:#475569;">
                             <tr>
-                                <th>Order</th>
-                                <th>Tuition Subject &amp; Details</th>
-                                <th>Online Seats</th>
-                                <th>Offline Batch 1 &amp; 2</th>
+                                <th>Topic Name</th>
+                                <th>Online Track</th>
+                                <th>Offline (<?php echo htmlspecialchars(strtoupper((string)($settings['offline_location'] ?? 'Ernakulam'))); ?>)</th>
                                 <th>WhatsApp Group</th>
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($topics as $t): ?>
+                        <?php foreach ($topics as $t):
+                            $onOpen = ((int)$t['online_enabled'] === 1 && $t['online_status'] === 'open' && (int)$t['online_seats'] > 0);
+                            $offEnabled = ((int)$t['offline_enabled'] === 1);
+                            $b1Open = ($t['offline_batch1_status'] === 'open' && (int)$t['offline_batch1_seats'] > 0);
+                            $b2Open = ($t['offline_batch2_status'] === 'open' && (int)$t['offline_batch2_seats'] > 0);
+                            $hasWa = !empty($t['whatsapp_link']);
+                            $hasWaIntern = !empty($t['whatsapp_link_internship']);
+                            $allowIntern = !empty($t['allow_internship']);
+                        ?>
                             <tr>
-                                <td><span class="badge bg-secondary"><?php echo (int)$t['sort_order']; ?></span></td>
                                 <td>
                                     <div class="fw-bold text-dark"><?php echo htmlspecialchars($t['topic_name']); ?></div>
-                                    <?php if (!empty($t['details'])): ?>
-                                        <div class="details-preview" title="<?php echo htmlspecialchars($t['details']); ?>">
-                                            <?php echo htmlspecialchars($t['details']); ?>
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="small text-muted fst-italic">No syllabus details added</div>
-                                    <?php endif; ?>
+                                    <div class="small text-muted">
+                                        Order: <?php echo (int)$t['sort_order']; ?>
+                                        <?php if (!empty($t['program_group'])): ?>
+                                            &bull; <span class="text-info fw-semibold"><?php echo htmlspecialchars($t['program_group']); ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="mt-1 d-flex flex-wrap gap-1">
+                                        <?php if (!empty($t['allow_tuition_only']) || !isset($t['allow_tuition_only'])): ?>
+                                            <span class="badge bg-light text-dark border" style="font-size:0.68rem;">
+                                                Tuition Only<?php echo (int)($t['tuition_only_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_only_fee'] : ''; ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <?php if ($allowIntern): ?>
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.68rem;">
+                                                +Internship<?php echo (int)($t['tuition_internship_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_internship_fee'] : ''; ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                                 <td>
                                     <?php if ((int)$t['online_enabled'] === 1): ?>
-                                        <div class="small fw-semibold"><?php echo htmlspecialchars($t['online_dates'] ?: 'Flexible'); ?></div>
-                                        <span class="badge <?php echo $t['online_status'] === 'open' && (int)$t['online_seats'] > 0 ? 'bg-success' : 'bg-danger'; ?>">
-                                            <?php echo (int)$t['online_seats']; ?> Seats (<?php echo strtoupper($t['online_status']); ?>)
-                                        </span>
+                                        <div>
+                                            <span class="badge <?php echo $onOpen ? 'bg-success' : 'bg-danger'; ?> me-1"><?php echo $onOpen ? 'OPEN' : 'CLOSED'; ?></span>
+                                            <strong class="small text-dark"><?php echo (int)$t['online_seats']; ?> seats</strong>
+                                        </div>
+                                        <div class="small text-muted mt-1"><?php echo htmlspecialchars($t['online_dates'] ?: 'Flexible Schedule'); ?></div>
                                     <?php else: ?>
-                                        <span class="badge bg-light text-muted border">Disabled</span>
+                                        <span class="badge bg-secondary">Offline Only</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <?php if ((int)$t['offline_enabled'] === 1): ?>
-                                        <div class="small fw-semibold"><?php echo htmlspecialchars($t['offline_dates'] ?: 'Campus Batch'); ?></div>
-                                        <span class="badge <?php echo $t['offline_batch1_status'] === 'open' ? 'bg-primary' : 'bg-secondary'; ?>">
-                                            B1: <?php echo (int)$t['offline_batch1_seats']; ?>
-                                        </span>
-                                        <span class="badge <?php echo $t['offline_batch2_status'] === 'open' ? 'bg-info text-dark' : 'bg-secondary'; ?>">
-                                            B2: <?php echo (int)$t['offline_batch2_seats']; ?>
-                                        </span>
+                                    <?php if ($offEnabled): ?>
+                                        <div class="small text-muted mb-1">
+                                            <i class="far fa-calendar-alt me-1"></i><?php echo htmlspecialchars($t['offline_dates'] ?: 'Campus Batch'); ?>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <span class="badge <?php echo $b1Open ? 'bg-primary' : 'bg-danger'; ?>">
+                                                B1: <?php echo (int)$t['offline_batch1_seats']; ?> (<?php echo $b1Open ? 'open' : 'closed'; ?>)
+                                            </span>
+                                            <span class="badge <?php echo $b2Open ? 'bg-info text-dark' : 'bg-danger'; ?>">
+                                                B2: <?php echo (int)$t['offline_batch2_seats']; ?> (<?php echo $b2Open ? 'open' : 'closed'; ?>)
+                                            </span>
+                                        </div>
                                     <?php else: ?>
-                                        <span class="badge bg-light text-muted border">Disabled</span>
+                                        <span class="badge bg-secondary">Online Only</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <?php if (!empty($t['whatsapp_link'])): ?>
-                                        <a href="<?php echo htmlspecialchars($t['whatsapp_link']); ?>" target="_blank" class="btn btn-sm btn-outline-success mb-1">
-                                            <i class="fab fa-whatsapp me-1"></i> Tuition
-                                        </a>
-                                    <?php endif; ?>
-                                    <?php if (!empty($t['whatsapp_link_internship'])): ?>
-                                        <a href="<?php echo htmlspecialchars($t['whatsapp_link_internship']); ?>" target="_blank" class="btn btn-sm btn-outline-warning text-dark mb-1">
-                                            <i class="fab fa-whatsapp me-1"></i> +Internship
-                                        </a>
-                                    <?php endif; ?>
-                                    <?php if (empty($t['whatsapp_link']) && empty($t['whatsapp_link_internship'])): ?>
-                                        <span class="small text-muted">Not set</span>
-                                    <?php endif; ?>
+                                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                                        <?php if ($hasWa): ?>
+                                            <a href="<?php echo htmlspecialchars($t['whatsapp_link']); ?>" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:0.76rem;border-radius:8px;">
+                                                <i class="fab fa-whatsapp me-1"></i> Link Set
+                                            </a>
+                                        <?php else: ?>
+                                            <span class="badge bg-warning text-dark">Link Missing</span>
+                                        <?php endif; ?>
+                                        <?php if ($allowIntern): ?>
+                                            <?php if ($hasWaIntern): ?>
+                                                <a href="<?php echo htmlspecialchars($t['whatsapp_link_internship']); ?>" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.74rem;border-radius:8px;">
+                                                    +Intern Set
+                                                </a>
+                                            <?php else: ?>
+                                                <span class="badge bg-warning-subtle text-dark border">+Intern Missing</span>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-primary me-1" title="Edit Tuition"
                                             onclick='openTopicModal(<?php echo json_encode($t, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
-                                        <i class="fas fa-edit"></i> Edit
+                                        <i class="fas fa-edit"></i>
                                     </button>
-                                    <form method="POST" class="d-inline" onsubmit="return confirm('Delete this tuition subject?');">
+                                    <form method="POST" class="d-inline" onsubmit="return confirm('Delete this tuition topic?');">
                                         <input type="hidden" name="action" value="delete_topic">
                                         <input type="hidden" name="id" value="<?php echo (int)$t['id']; ?>">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Tuition"><i class="fas fa-trash"></i></button>
                                     </form>
                                 </td>
                             </tr>
@@ -740,8 +767,8 @@ $readyGasCode = str_replace(
         <div class="card-panel">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h5 class="fw-bold mb-0"><i class="fas fa-file-excel text-success me-1"></i> Master Tuition Workbook &amp; Topic-Wise Drive Sheets</h5>
-                    <small class="text-muted">18-column Excel format synced inside <code>Retechnox Tuition Data</code> Google Drive folder.</small>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-file-excel text-success me-1"></i> All Tuitions Master Excel Workbook &amp; Topic-Wise Sheets</h5>
+                    <small class="text-muted">All tuition registrations combine into ONE Master Excel workbook (<code>Retechnox Master Tuitions</code>) inside <code>Retechnox Tuition Data</code> Drive folder.</small>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <form method="POST" class="d-inline">
