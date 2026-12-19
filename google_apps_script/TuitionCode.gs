@@ -61,22 +61,36 @@ function doGet(e) {
     const action = params.action || 'ping';
     if (action === 'ping') {
       const ctx = ensureDriveContext();
+      const gids = getTabGids(ctx.masterSs);
+      const sheets = listTopicSheetsInFolder(ctx.topicFolder);
       return jsonOut({
         ok: true,
         message: 'Connected to Tuition Google Drive & Sheets successfully.',
         masterSheetUrl: ctx.masterSs.getUrl(),
-        tabs: getTabGids(ctx.masterSs),
-        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+        tabs: gids,
+        onlineGid: gids.onlineGid,
+        offlineGid: gids.offlineGid,
+        batch1Gid: gids.batch1Gid,
+        batch2Gid: gids.batch2Gid,
+        driveSheets: sheets,
+        topicSheets: sheets
       });
     }
 
     if (action === 'list_drive_sheets') {
       const ctx = ensureDriveContext();
+      const gids = getTabGids(ctx.masterSs);
+      const sheets = listTopicSheetsInFolder(ctx.topicFolder);
       return jsonOut({
         ok: true,
         masterSheetUrl: ctx.masterSs.getUrl(),
-        tabs: getTabGids(ctx.masterSs),
-        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+        tabs: gids,
+        onlineGid: gids.onlineGid,
+        offlineGid: gids.offlineGid,
+        batch1Gid: gids.batch1Gid,
+        batch2Gid: gids.batch2Gid,
+        driveSheets: sheets,
+        topicSheets: sheets
       });
     }
 
@@ -163,6 +177,25 @@ function doGet(e) {
       });
     }
 
+    if (action === 'init_all_topic_sheets') {
+      ['All Registrations', 'Online', 'Offline', 'Batch 1', 'Batch 2', 'Group Enquiries'].forEach(function (tabName) {
+        ensureTab(ctx.masterSs, tabName, HEADERS);
+      });
+      const gids = getTabGids(ctx.masterSs);
+      const sheets = listTopicSheetsInFolder(ctx.topicFolder);
+      return jsonOut({
+        ok: true,
+        masterSheetUrl: ctx.masterSs.getUrl(),
+        tabs: gids,
+        onlineGid: gids.onlineGid,
+        offlineGid: gids.offlineGid,
+        batch1Gid: gids.batch1Gid,
+        batch2Gid: gids.batch2Gid,
+        driveSheets: sheets,
+        topicSheets: sheets
+      });
+    }
+
     return jsonOut({ ok: false, error: 'Unsupported action: ' + action });
   } catch (err) {
     return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
@@ -215,11 +248,18 @@ function doPost(e) {
         const tSs = SpreadsheetApp.openById(tInfo.id);
         ensureTab(tSs, 'Registrations', HEADERS);
       });
+      const gids = getTabGids(ctx.masterSs);
+      const sheets = listTopicSheetsInFolder(ctx.topicFolder);
       return jsonOut({
         ok: true,
         masterSheetUrl: ctx.masterSs.getUrl(),
-        tabs: getTabGids(ctx.masterSs),
-        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+        tabs: gids,
+        onlineGid: gids.onlineGid,
+        offlineGid: gids.offlineGid,
+        batch1Gid: gids.batch1Gid,
+        batch2Gid: gids.batch2Gid,
+        driveSheets: sheets,
+        topicSheets: sheets
       });
     }
 

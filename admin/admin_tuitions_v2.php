@@ -204,13 +204,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($res['masterSheetUrl'])) {
                     rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
                 }
+                $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
                 foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
-                    if (isset($res[$rk]) && (string)$res[$rk] !== '') {
-                        rtxTutSetSetting($pdo, $sk, (string)$res[$sk]);
+                    $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
+                    if ((string)$gidVal !== '') {
+                        rtxTutSetSetting($pdo, $sk, (string)$gidVal);
+                    }
+                }
+                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
+                if (!empty($sheets)) {
+                    $up = $pdo->prepare("
+                        INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
+                        VALUES (?, ?, ?, ?)
+                        ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url)
+                    ");
+                    foreach ($sheets as $sh) {
+                        $up->execute([
+                            (string)($sh['name'] ?? ''),
+                            (string)($sh['id'] ?? ''),
+                            (string)($sh['url'] ?? ''),
+                            (int)($sh['rowCount'] ?? 0)
+                        ]);
                     }
                 }
                 rtxTutAdminClearCaches();
-                $flashSuccess = 'Connected to Tuition Google Apps Script & Google Drive successfully!';
+                $flashSuccess = 'Connected to Tuition Google Apps Script! Drive folder "Retechnox Tuition Data" & Master Excel "Retechnox Master Tuitions" are ready.';
             } else {
                 $flashError = (string)($res['error'] ?? 'Could not connect to Tuition Google Apps Script.');
             }
@@ -221,12 +239,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($res['masterSheetUrl'])) {
                     rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
                 }
+                $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
                 foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
-                    if (isset($res[$rk]) && (string)$res[$rk] !== '') {
-                        rtxTutSetSetting($pdo, $sk, (string)$res[$sk]);
+                    $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
+                    if ((string)$gidVal !== '') {
+                        rtxTutSetSetting($pdo, $sk, (string)$gidVal);
                     }
                 }
-                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : [];
+                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
                 $up = $pdo->prepare("
                     INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
                     VALUES (?, ?, ?, ?)
@@ -241,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
                 rtxTutAdminClearCaches();
-                $flashSuccess = 'Discovered ' . count($sheets) . ' Tuition Drive Excel sheets successfully!';
+                $flashSuccess = 'Connected Master Workbook & discovered ' . count($sheets) . ' Tuition Drive Excel sheet(s)!';
             } else {
                 $flashError = (string)($res['error'] ?? 'Drive discovery failed.');
             }
@@ -262,7 +282,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($res['masterSheetUrl'])) {
                     rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
                 }
-                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : [];
+                $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
+                foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
+                    $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
+                    if ((string)$gidVal !== '') {
+                        rtxTutSetSetting($pdo, $sk, (string)$gidVal);
+                    }
+                }
+                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
                 $up = $pdo->prepare("
                     INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
                     VALUES (?, ?, ?, ?)
@@ -277,9 +304,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
                 rtxTutAdminClearCaches();
-                $flashSuccess = 'Initialized ' . count($sheets) . ' tuition topic Excel files in Google Drive!';
+                $flashSuccess = 'Initialized Master Excel & ' . count($sheets) . ' tuition topic Excel files in Google Drive!';
             } else {
-                $flashError = (string)($res['error'] ?? 'Failed to initialize Drive Excel sheets.');
+                $errMsg = (string)($res['error'] ?? 'Failed to initialize Drive Excel sheets.');
+                if (stripos($errMsg, 'Unsupported action') !== false) {
+                    $pingRes = rtxTutCallGas($pdo, [], ['action' => 'list_drive_sheets'], 18);
+                    if (!empty($pingRes['ok']) && !empty($pingRes['masterSheetUrl'])) {
+                        rtxTutSetSetting($pdo, 'master_sheet_url', (string)$pingRes['masterSheetUrl']);
+                        rtxTutAdminClearCaches();
+                    }
+                    $errMsg = 'Your Google Apps Script Web App URL returned "Unsupported action: init_all_topic_sheets" because it is running an older script version (without TuitionCode.gs). Go to script.google.com, paste the code from "Fees, QR & Google Drive Setup -> Copy Ready TuitionCode.gs", click Deploy -> New deployment (or Manage deployments -> Edit -> choose "New version") -> Deploy, and save the /exec URL!';
+                }
+                $flashError = $errMsg;
             }
             $activeTab = 'sheets';
         } elseif ($action === 'retry_queue') {
