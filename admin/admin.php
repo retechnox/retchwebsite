@@ -238,6 +238,9 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                 <a href="admin_internships_v2.php" class="btn-rtx-primary">
                     <i class="fas fa-file-excel"></i> Internship Reg &amp; Excel Sync
                 </a>
+                <a href="admin_tuitions_v2.php" class="btn-rtx-primary">
+                    <i class="fas fa-chalkboard-teacher"></i> Tuition Reg &amp; Excel Sync
+                </a>
                 <a href="admin_events.php" class="btn-rtx-light">
                     <i class="fas fa-plus-circle"></i> Post Event
                 </a>
@@ -393,15 +396,23 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                         Add tuition batches, approve student enrollments, download registration sheets, or close batches.
                     </p>
                     <div class="box-actions">
-                        <a href="tut/admin_tuitions.php" class="btn-rtx-primary">
-                            <i class="fas fa-plus-circle"></i> Add &amp; Approve Tuitions
+                        <a href="admin_tuitions_v2.php" class="btn-rtx-primary">
+                            <i class="fas fa-file-excel"></i> Tuition Reg, Details &amp; Drive Sync
                         </a>
+                        <div class="action-row-2">
+                            <a href="../tuition_register.php" target="_blank" class="btn-rtx-light">
+                                <i class="fas fa-external-link-alt"></i> Tuition Reg Form
+                            </a>
+                            <a href="tut/admin_tuitions.php" class="btn-rtx-light">
+                                <i class="fas fa-plus-circle"></i> Legacy Tuitions
+                            </a>
+                        </div>
                         <div class="action-row-2">
                             <a href="tut/viewtut.php" class="btn-rtx-light">
                                 <i class="fas fa-list"></i> Active List
                             </a>
                             <a href="tut/viewanddowntut.php" class="btn-rtx-light">
-                                <i class="fas fa-download"></i> Registrations
+                                <i class="fas fa-download"></i> Legacy Sheets
                             </a>
                         </div>
                         <div class="action-row-2">

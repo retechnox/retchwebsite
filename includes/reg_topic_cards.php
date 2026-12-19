@@ -626,9 +626,19 @@ if (!function_exists('rtxResolveTopicCountdown')) {
 }
 
 if (!function_exists('rtxBuildRegTopicCards')) {
-    function rtxBuildRegTopicCards(?PDO $pdo = null): array
+    function rtxBuildRegTopicCards(?PDO $pdo = null, array $options = []): array
     {
-        $bundle = rtxRegGetPublicData($pdo);
+        $bundle = isset($options['bundle']) && is_array($options['bundle'])
+            ? $options['bundle']
+            : rtxRegGetPublicData($pdo);
+        $regBase = (string)($options['regBase'] ?? 'internship_register.php');
+        $typeLabel = (string)($options['typeLabel'] ?? 'Internship');
+        $anchorPrefix = (string)($options['anchorPrefix'] ?? 'REG-TOPIC-');
+        $defaultDateSummary = (string)($options['defaultDateSummary'] ?? 'Dec 2026 – Jan 2027');
+        $trackPrefix = (string)($options['trackPrefix'] ?? 'Live Registration Track');
+        $defaultModeSubtitle = (string)($options['onlineModeSubtitle'] ?? 'Online Live Meet (After 7 PM)');
+        $benefitLine = (string)($options['benefitLine'] ?? '• Verified Certificates & Direct WhatsApp Topic Group included upon registration.');
+
         $topics = $bundle['topics'] ?? [];
         $packages = $bundle['packages'] ?? [];
         $settings = $bundle['settings'] ?? [];
@@ -656,6 +666,7 @@ if (!function_exists('rtxBuildRegTopicCards')) {
         foreach ($topics as $tp) {
             $topicId = (int)($tp['id'] ?? 0);
             $topicName = trim((string)($tp['topic_name'] ?? ''));
+            $customDetails = trim((string)($tp['details'] ?? ''));
             if ($topicId <= 0 || $topicName === '') {
                 continue;
             }
@@ -683,14 +694,17 @@ if (!function_exists('rtxBuildRegTopicCards')) {
             } elseif ($offEnabled) {
                 $modeLabel = 'Offline (' . $offlineLoc . ')';
             } else {
-                $modeLabel = 'Online Live Meet (After 7 PM)';
+                $modeLabel = $defaultModeSubtitle;
             }
 
             $dateParts = array_values(array_unique(array_filter([$onDates, $offDates], static fn($d) => $d !== '')));
-            $dateSummary = !empty($dateParts) ? implode(' • ', $dateParts) : 'Dec 2026 – Jan 2027';
+            $dateSummary = !empty($dateParts) ? implode(' • ', $dateParts) : $defaultDateSummary;
 
             $modeRows = [];
             $descLines = [];
+            if ($customDetails !== '') {
+                $descLines[] = $customDetails;
+            }
             if ($onEnabled) {
                 $onStatusStr = $onOpen ? ($onSeats . ' Seats Open') : 'Closed';
                 $modeRows[] = [
@@ -699,7 +713,7 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                     'seatsText' => $onStatusStr,
                     'open' => $onOpen,
                 ];
-                $descLines[] = '• Online Mode (Live after 7:00 PM): ' . ($onDates ?: 'Upcoming') . ' — ' . $onStatusStr;
+                $descLines[] = '• Online Mode: ' . ($onDates ?: 'Upcoming') . ' — ' . $onStatusStr;
             }
             if ($offEnabled) {
                 $offSeatsStr = $offOpen
@@ -733,11 +747,11 @@ if (!function_exists('rtxBuildRegTopicCards')) {
             }
 
             $defaultMode = $onOpen ? 'online' : ($offOpen ? 'offline' : ($onEnabled ? 'online' : 'offline'));
-            $regHref = 'internship_register.php?topic_id=' . $topicId . '&mode=' . $defaultMode;
+            $regHref = $regBase . '?topic_id=' . $topicId . '&mode=' . $defaultMode;
 
-            $descText = "Live Registration Track: {$topicName}\n\n"
+            $descText = "{$trackPrefix}: {$topicName}\n\n"
                 . implode("\n", $descLines)
-                . "\n\n• Verified Certificates & Direct WhatsApp Topic Group included upon registration.";
+                . "\n\n" . $benefitLine;
 
             $countdown = rtxResolveTopicCountdown(
                 $onEnabled,
@@ -752,8 +766,10 @@ if (!function_exists('rtxBuildRegTopicCards')) {
 
             $cards[] = [
                 'topic_id' => $topicId,
-                'anchor' => 'REG-TOPIC-' . $topicId,
+                'anchor' => $anchorPrefix . $topicId,
                 'title' => $topicName,
+                'details' => $customDetails,
+                'typeLabel' => $typeLabel,
                 'iconClass' => $iconClass,
                 'subTag' => $subTag,
                 'dateSummary' => $dateSummary,
@@ -793,12 +809,13 @@ if (!function_exists('rtxRenderRegTopicCards')) {
     /**
      * Renders dynamic registration topic cards.
      *
-     * @param string $context 'program' (all_internship.php) or 'event' (upcoming_events.php)
+     * @param string $context 'program' (all_internship.php / all_tut.php) or 'event' (upcoming_events.php)
      */
-    function rtxRenderRegTopicCards(string $context = 'program', ?PDO $pdo = null, ?array $preloadedCards = null): void
+    function rtxRenderRegTopicCards(string $context = 'program', ?PDO $pdo = null, ?array $preloadedCards = null, array $options = []): void
     {
-        $cards = $preloadedCards !== null ? $preloadedCards : rtxBuildRegTopicCards($pdo);
+        $cards = $preloadedCards !== null ? $preloadedCards : rtxBuildRegTopicCards($pdo, $options);
         foreach ($cards as $card) {
+            $cardTypeLabel = (string)($card['typeLabel'] ?? ($options['typeLabel'] ?? 'Internship'));
             $isOpen = $card['isOpen'];
             $plans = $card['plans'];
             $previewPlans = $card['previewPlans'];
@@ -821,7 +838,7 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'id' => 200000 + $card['topic_id'],
                     'anchor' => $anchor,
                     'title' => $card['title'],
-                    'category' => 'Internship',
+                    'category' => $cardTypeLabel,
                     'date' => $card['dateSummary'],
                     'dateLabel' => 'Dates',
                     'isoDate' => $cdStartIso,
@@ -844,14 +861,14 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'plans' => $plans,
                 ];
                 $payloadJson = htmlspecialchars(json_encode($payloadArr, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
-                $wrapAttrs = 'class="col-12 col-md-6 col-lg-4 event-item" id="' . htmlspecialchars($anchor) . '" data-category="Internship"';
+                $wrapAttrs = 'class="col-12 col-md-6 col-lg-4 event-item" id="' . htmlspecialchars($anchor) . '" data-category="' . htmlspecialchars($cardTypeLabel) . '"';
                 $detailAttr = 'data-event="' . $payloadJson . '"';
                 $shareCall = "shareEvent('" . htmlspecialchars($anchor, ENT_QUOTES) . "', '" . htmlspecialchars($card['title'], ENT_QUOTES) . "', '" . htmlspecialchars($card['dateSummary'], ENT_QUOTES) . "', " . (int)$card['totalSeats'] . ")";
             } else {
                 $payloadArr = [
                     'id' => 200000 + $card['topic_id'],
                     'anchor' => $anchor,
-                    'type' => 'Internship',
+                    'type' => $cardTypeLabel,
                     'title' => $card['title'],
                     'description' => $card['description'],
                     'status' => $statusLabel,
@@ -878,7 +895,7 @@ if (!function_exists('rtxRenderRegTopicCards')) {
             <div <?php echo $wrapAttrs; ?>>
                 <article class="event-card rtx-topic-card">
                     <div class="event-card-top">
-                        <span class="event-badge-cat">Internship</span>
+                        <span class="event-badge-cat"><?php echo htmlspecialchars($cardTypeLabel); ?></span>
                         <?php if ($isOpen): ?>
                             <span class="rtx-badge-live-open"><span class="rtx-live-pulse"></span> Live Open</span>
                         <?php else: ?>

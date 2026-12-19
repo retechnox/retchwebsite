@@ -23,6 +23,7 @@
 
 date_default_timezone_set('Asia/Kolkata');
 require_once __DIR__ . '/reg_topic_cards.php';
+require_once __DIR__ . '/tut_system.php';
 require_once __DIR__ . '/seo_head.php';
 
 if (!function_exists('decodeProgramPlans')) {
@@ -988,6 +989,15 @@ $seoCfg['canonical'] = $seoCanonical;
                         <i class="fas fa-building me-1"></i> Register Offline Internship – Ernakulam (Dec 20–30)
                     </a>
                 </div>
+                <?php elseif (($cfg['activeNav'] ?? '') === 'all_tut.php'): ?>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                    <a href="tuition_register.php?mode=online" class="btn btn-primary fw-bold px-3 py-2" style="border-radius:10px;background:#0ea5e9;border-color:#0ea5e9;">
+                        <i class="fas fa-laptop-house me-1"></i> Register Online Tuition (Live + Recorded)
+                    </a>
+                    <a href="tuition_register.php?mode=offline" class="btn btn-outline-primary fw-bold px-3 py-2" style="border-radius:10px;">
+                        <i class="fas fa-building me-1"></i> Register Offline Tuition – Ernakulam
+                    </a>
+                </div>
                 <?php endif; ?>
                 <div class="rtx-page-search-wrap">
                     <i class="fas fa-search rtx-page-search-icon" aria-hidden="true"></i>
@@ -1014,7 +1024,9 @@ $seoCfg['canonical'] = $seoCanonical;
         <div class="container">
             <?php
                 $showRegTopics = !empty($cfg['showRegTopicCards']);
-                if ($showRegTopics) {
+                $showTutTopics = !empty($cfg['showTutTopicCards']);
+                $hasDynamicTopics = ($showRegTopics || $showTutTopics);
+                if ($hasDynamicTopics) {
                     $featuredPosterItems = [];
                     $catalogItems = [];
                     foreach ($items as $itRow) {
@@ -1032,7 +1044,7 @@ $seoCfg['canonical'] = $seoCanonical;
                     $renderItems = $items;
                 }
             ?>
-            <?php if (empty($items) && !$showRegTopics): ?>
+            <?php if (empty($items) && !$hasDynamicTopics): ?>
                 <div class="empty-state">
                     <i class="fas fa-folder-open fa-3x text-info mb-3"></i>
                     <h3 class="text-white mb-2"><?php echo htmlspecialchars($cfg['emptyTitle']); ?></h3>
@@ -1047,7 +1059,21 @@ $seoCfg['canonical'] = $seoCanonical;
                     <?php foreach ($renderItems as $row): ?>
                         <?php
                             if (!empty($row['__rtx_reg_topics_slot'])) {
-                                rtxRenderRegTopicCards('program');
+                                if ($showTutTopics) {
+                                    $tutOpts = [
+                                        'bundle' => rtxTutGetPublicData(),
+                                        'regBase' => 'tuition_register.php',
+                                        'typeLabel' => 'Live Tuition',
+                                        'anchorPrefix' => 'TUT-TOPIC-',
+                                        'defaultDateSummary' => 'Upcoming Batches',
+                                        'trackPrefix' => 'Live Tuition Track',
+                                        'onlineModeSubtitle' => 'Online Live + Recorded Tuition',
+                                        'benefitLine' => '• Live Interactive Classes, Recorded Backup & Direct WhatsApp Tuition Group included.',
+                                    ];
+                                    rtxRenderRegTopicCards('program', null, null, $tutOpts);
+                                } else {
+                                    rtxRenderRegTopicCards('program');
+                                }
                                 continue;
                             }
                             $isFirstPoster = ($progIndex === 0);

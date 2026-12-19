@@ -17,6 +17,7 @@
     RewriteRule ^kerala-internships/?$ kerala_internships.php [NC,L,QSA]
     RewriteRule ^internship-in-([a-zA-Z-]+)/?$ kerala_internships.php?district=$1 [NC,L,QSA]
     RewriteRule ^register/?$ internship_register.php [L,QSA]
+RewriteRule ^tuition-register/?$ tuition_register.php [L,QSA]
     RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
 </IfModule>
 

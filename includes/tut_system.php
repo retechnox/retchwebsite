@@ -1,0 +1,409 @@
+<?php
+/**
+ * Retechnox Online & Offline Tuition Registration System Core
+ * Manages dynamic tuition subjects/topics, details, Batch 1/2 seats, fee packages,
+ * low-footprint temp queue, deduplication keys, and Google Apps Script synchronization.
+ */
+
+date_default_timezone_set('Asia/Kolkata');
+require_once __DIR__ . '/data_cache.php';
+
+function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
+{
+    static $initialized = false;
+    if ($initialized && !$force) {
+        return;
+    }
+    if (!$force && rtxCacheGet('tut_schema_ready', 86400) !== null) {
+        $initialized = true;
+        return;
+    }
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_topics (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            topic_name VARCHAR(180) NOT NULL UNIQUE,
+            details TEXT DEFAULT NULL,
+            whatsapp_link VARCHAR(500) DEFAULT '',
+            online_enabled TINYINT(1) NOT NULL DEFAULT 1,
+            online_dates VARCHAR(100) DEFAULT '',
+            online_seats INT NOT NULL DEFAULT 0,
+            online_status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+            offline_enabled TINYINT(1) NOT NULL DEFAULT 0,
+            offline_dates VARCHAR(100) DEFAULT '',
+            offline_batch1_seats INT NOT NULL DEFAULT 0,
+            offline_batch1_status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+            offline_batch2_seats INT NOT NULL DEFAULT 0,
+            offline_batch2_status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+            sort_order INT NOT NULL DEFAULT 100,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    try {
+        if (!$pdo->query("SHOW COLUMNS FROM tut_topics LIKE 'details'")->fetch()) {
+            $pdo->exec("ALTER TABLE tut_topics ADD COLUMN details TEXT DEFAULT NULL AFTER topic_name");
+        }
+    } catch (Throwable $e) {}
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_fee_packages (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            mode ENUM('online', 'offline') NOT NULL DEFAULT 'online',
+            label VARCHAR(200) NOT NULL,
+            amount INT NOT NULL DEFAULT 499,
+            min_team_size INT NOT NULL DEFAULT 1,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 10
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_settings (
+            setting_key VARCHAR(100) PRIMARY KEY,
+            setting_value LONGTEXT DEFAULT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_temp_queue (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            reg_id VARCHAR(40) NOT NULL UNIQUE,
+            dedup_hash VARCHAR(64) NOT NULL,
+            payload_json LONGTEXT NOT NULL,
+            sync_status ENUM('pending', 'failed') NOT NULL DEFAULT 'pending',
+            retry_count INT NOT NULL DEFAULT 0,
+            last_error TEXT DEFAULT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_dedup_keys (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            dedup_hash VARCHAR(64) NOT NULL UNIQUE,
+            reg_id VARCHAR(40) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_topic_sheets (
+            topic_name VARCHAR(180) PRIMARY KEY,
+            sheet_id VARCHAR(120) NOT NULL,
+            sheet_url VARCHAR(255) NOT NULL,
+            reg_count INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS tut_group_enquiries (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            reg_id VARCHAR(40) NOT NULL,
+            student_name VARCHAR(160) NOT NULL,
+            college_name VARCHAR(200) NOT NULL,
+            whatsapp_number VARCHAR(40) NOT NULL,
+            email VARCHAR(180) NOT NULL,
+            team_size INT NOT NULL DEFAULT 8,
+            preferred_topic VARCHAR(180) NOT NULL,
+            preferred_dates VARCHAR(160) NOT NULL,
+            batch_type VARCHAR(100) DEFAULT 'Group Tuition Batch',
+            notes TEXT DEFAULT NULL,
+            status ENUM('new', 'contacted', 'confirmed') NOT NULL DEFAULT 'new',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    // Seed default tuition fee packages when empty (editable in Admin -> Settings)
+    $pkgCount = (int)$pdo->query("SELECT COUNT(*) FROM tut_fee_packages")->fetchColumn();
+    if ($pkgCount === 0) {
+        $seedPkgs = [
+            ['online', 'Single Subject Live + Recorded Tuition', 499, 1, 1, 1],
+            ['online', '2 Subjects Combo (Live + Recorded Access)', 899, 1, 1, 2],
+            ['online', 'Full Semester Exam Booster Pack', 1299, 1, 1, 3],
+            ['offline', 'Offline Classroom Tuition + Recorded Backup', 999, 1, 1, 1],
+            ['offline', 'Group Classroom Tuition Batch (Teams 8+)', 799, 8, 1, 2],
+        ];
+        $pkgIns = $pdo->prepare("
+            INSERT INTO tut_fee_packages (mode, label, amount, min_team_size, is_active, sort_order)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+        foreach ($seedPkgs as $p) {
+            $pkgIns->execute($p);
+        }
+    }
+
+    // Inherit payment QR / UPI / WhatsApp defaults from reg_settings if available
+    $sharedUpi = 'techtopservice1@oksbi';
+    $sharedMerchant = 'Tech Top';
+    $sharedSupportWa = '+91 6238795437';
+    $sharedQrData = '';
+    try {
+        $regSet = $pdo->query("SELECT setting_key, setting_value FROM reg_settings WHERE setting_key IN ('upi_id','qr_merchant_name','support_whatsapp','qr_image_data')")->fetchAll(PDO::FETCH_KEY_PAIR);
+        if (!empty($regSet['upi_id'])) $sharedUpi = (string)$regSet['upi_id'];
+        if (!empty($regSet['qr_merchant_name'])) $sharedMerchant = (string)$regSet['qr_merchant_name'];
+        if (!empty($regSet['support_whatsapp'])) $sharedSupportWa = (string)$regSet['support_whatsapp'];
+        if (!empty($regSet['qr_image_data'])) $sharedQrData = (string)$regSet['qr_image_data'];
+    } catch (Throwable $e) {}
+
+    $defaults = [
+        'banner_title' => 'ONLINE / OFFLINE LIVE & RECORDED TUITIONS 2026–2027',
+        'online_schedule_range' => 'Evening Live Batches + Recorded Access',
+        'offline_schedule_range' => 'Campus / Center Batches',
+        'offline_location' => 'Ernakulam',
+        'online_time_note' => 'Tuition classes include live interactive Google Meet doubt-clearing sessions and recorded video access.',
+        'upi_id' => $sharedUpi,
+        'qr_merchant_name' => $sharedMerchant,
+        'support_whatsapp' => $sharedSupportWa,
+        'insta_handle' => '@retechnox',
+        'insta_discount_amount' => '40',
+        'referral_note' => 'Referral code and classmate group discounts available.',
+        'whatsapp_instruction' => 'Join the tuition WhatsApp group by copying the link below. Please request to join only after completing the payment. You will be accepted after verification within 24 hours.',
+        'gas_web_app_url' => '',
+        'gas_secret' => bin2hex(random_bytes(12)),
+        'qr_image_data' => $sharedQrData,
+        'master_sheet_url' => '',
+        'online_sheet_gid' => '',
+        'offline_sheet_gid' => '',
+        'batch1_sheet_gid' => '',
+        'batch2_sheet_gid' => '',
+    ];
+    $setIns = $pdo->prepare("INSERT IGNORE INTO tut_settings (setting_key, setting_value) VALUES (?, ?)");
+    foreach ($defaults as $k => $v) {
+        $setIns->execute([$k, $v]);
+    }
+
+    rtxCacheSet('tut_schema_ready', ['ok' => 1]);
+    $initialized = true;
+}
+
+function rtxTutGetSettings(PDO $pdo): array
+{
+    rtxTutEnsureSchema($pdo);
+    $rows = $pdo->query("SELECT setting_key, setting_value FROM tut_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $envUrl = trim((string)(getenv('RTX_TUT_GAS_WEBAPP_URL') ?: ''));
+    $envSecret = trim((string)(getenv('RTX_TUT_GAS_SECRET') ?: ''));
+    if ($envUrl !== '' && trim((string)($rows['gas_web_app_url'] ?? '')) === '') {
+        $rows['gas_web_app_url'] = $envUrl;
+    }
+    if ($envSecret !== '') {
+        $rows['gas_secret'] = $envSecret;
+    }
+    return $rows;
+}
+
+function rtxTutSetSetting(PDO $pdo, string $key, ?string $value): void
+{
+    $stmt = $pdo->prepare("
+        INSERT INTO tut_settings (setting_key, setting_value) VALUES (?, ?)
+        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
+    ");
+    $stmt->execute([$key, $value ?? '']);
+}
+
+function rtxTutGetPublicData(?PDO $existingPdo = null): array
+{
+    $cached = rtxCacheGet('tut_public_bundle', 3600);
+    if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings'])) {
+        return $cached;
+    }
+
+    $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
+    rtxTutEnsureSchema($pdo);
+    $topics = $pdo->query("SELECT * FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $packages = $pdo->query("SELECT * FROM tut_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $allSettings = rtxTutGetSettings($pdo);
+    unset($allSettings['gas_secret'], $allSettings['gas_web_app_url']);
+
+    $bundle = [
+        'topics' => $topics,
+        'packages' => $packages,
+        'settings' => $allSettings,
+    ];
+    rtxCacheSet('tut_public_bundle', $bundle);
+    return $bundle;
+}
+
+function rtxTutGetLegacySummary(int $tutId, ?PDO $existingPdo = null): ?array
+{
+    if ($tutId <= 0) {
+        return null;
+    }
+    try {
+        $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
+        $stmt = $pdo->prepare("SELECT id, title, description, amount FROM tuitions WHERE id = ? LIMIT 1");
+        $stmt->execute([$tutId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function rtxTutGetQrSrc(array $settings, string $pathPrefix = ''): string
+{
+    $dataUri = trim((string)($settings['qr_image_data'] ?? ''));
+    if ($dataUri !== '' && strpos($dataUri, 'data:image/') === 0) {
+        return $dataUri;
+    }
+    return $pathPrefix . 'admin/intern/uploads/DIBIN SBI QR.jpg';
+}
+
+function rtxTutBuildSheetExportUrl(string $sheetUrl, string $gid = ''): string
+{
+    if (preg_match('/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/', $sheetUrl, $m)) {
+        $url = 'https://docs.google.com/spreadsheets/d/' . $m[1] . '/export?format=xlsx';
+        if ($gid !== '') {
+            $url .= '&gid=' . urlencode($gid);
+        }
+        return $url;
+    }
+    return '';
+}
+
+function rtxTutSpawnBackgroundSync(int $queueId): bool
+{
+    if ($queueId <= 0 || !function_exists('exec')) {
+        return false;
+    }
+    $worker = __DIR__ . '/../sync_tut_worker.php';
+    if (!is_file($worker)) {
+        return false;
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        $phpBin = is_executable('/usr/local/bin/php') ? '/usr/local/bin/php' : 'php';
+        $cmd = $phpBin . ' ' . escapeshellarg($worker) . ' ' . $queueId . ' < /dev/null > /dev/null 2>&1 & echo 1';
+        $out = [];
+        $code = 1;
+        @exec($cmd, $out, $code);
+        return ($code === 0 && !empty($out));
+    }
+    return false;
+}
+
+function rtxTutCallGas(PDO $pdo, array $postBody, ?array $getParams = null, int $timeout = 18): array
+{
+    $settings = rtxTutGetSettings($pdo);
+    $url = trim((string)($settings['gas_web_app_url'] ?? ''));
+    $secret = trim((string)($settings['gas_secret'] ?? ''));
+
+    if ($url === '') {
+        return ['ok' => false, 'error' => 'Tuition Google Apps Script Web App URL is not configured yet in Admin Settings.'];
+    }
+
+    if ($getParams !== null) {
+        $getParams['secret'] = $secret;
+        $sep = (strpos($url, '?') === false) ? '?' : '&';
+        $targetUrl = $url . $sep . http_build_query($getParams);
+    } else {
+        $targetUrl = $url;
+        $postBody['secret'] = $secret;
+    }
+
+    $ch = curl_init($targetUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
+    if ($getParams === null) {
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postBody, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    $raw = curl_exec($ch);
+    $err = curl_error($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($raw === false || $err !== '') {
+        return ['ok' => false, 'error' => 'Network error connecting to Google Apps Script: ' . $err];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return ['ok' => false, 'error' => 'Invalid JSON from Google Apps Script (HTTP ' . $httpCode . ').'];
+    }
+    if (empty($decoded['ok'])) {
+        return ['ok' => false, 'error' => (string)($decoded['error'] ?? 'Unknown Apps Script error')];
+    }
+    return $decoded;
+}
+
+function rtxTutSyncQueueRow(PDO $pdo, array $queueRow): array
+{
+    $payload = json_decode((string)$queueRow['payload_json'], true);
+    if (!is_array($payload)) {
+        return ['ok' => false, 'error' => 'Corrupt queued payload.'];
+    }
+
+    $res = rtxTutCallGas($pdo, [
+        'action' => 'submit_registration',
+        'registration' => $payload,
+    ], null, 20);
+
+    if (!empty($res['ok'])) {
+        $sheetKey = !empty($res['topicSheetName']) ? (string)$res['topicSheetName'] : (string)($payload['topic_name'] ?? '');
+        if (!empty($res['topicSheetId']) && !empty($res['topicSheetUrl']) && $sheetKey !== '') {
+            $memberCount = max(1, (int)($payload['team_size'] ?? 1));
+            $up = $pdo->prepare("
+                INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
+                VALUES (?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    sheet_id = VALUES(sheet_id),
+                    sheet_url = VALUES(sheet_url),
+                    reg_count = reg_count + VALUES(reg_count)
+            ");
+            $up->execute([$sheetKey, $res['topicSheetId'], $res['topicSheetUrl'], $memberCount]);
+        }
+
+        $mapKeys = [
+            'masterSheetUrl' => 'master_sheet_url',
+            'onlineGid' => 'online_sheet_gid',
+            'offlineGid' => 'offline_sheet_gid',
+            'batch1Gid' => 'batch1_sheet_gid',
+            'batch2Gid' => 'batch2_sheet_gid',
+        ];
+        foreach ($mapKeys as $resKey => $settingKey) {
+            if (isset($res[$resKey]) && (string)$res[$resKey] !== '') {
+                rtxTutSetSetting($pdo, $settingKey, (string)$res[$resKey]);
+            }
+        }
+
+        $del = $pdo->prepare("DELETE FROM tut_temp_queue WHERE id = ?");
+        $del->execute([(int)$queueRow['id']]);
+        return ['ok' => true, 'response' => $res];
+    }
+
+    $upd = $pdo->prepare("
+        UPDATE tut_temp_queue
+        SET sync_status = 'failed', retry_count = retry_count + 1, last_error = ?
+        WHERE id = ?
+    ");
+    $upd->execute([substr((string)($res['error'] ?? 'Sync failed'), 0, 1000), (int)$queueRow['id']]);
+    return ['ok' => false, 'error' => (string)($res['error'] ?? 'Sync failed')];
+}
+
+function rtxTutFlushPendingQueue(PDO $pdo, int $maxRows = 5): array
+{
+    $stmt = $pdo->prepare("SELECT * FROM tut_temp_queue ORDER BY created_at ASC LIMIT ?");
+    $stmt->bindValue(1, $maxRows, PDO::PARAM_INT);
+    $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $synced = 0;
+    $failed = 0;
+    $lastError = '';
+    foreach ($rows as $row) {
+        $r = rtxTutSyncQueueRow($pdo, $row);
+        if (!empty($r['ok'])) {
+            $synced++;
+        } else {
+            $failed++;
+            $lastError = (string)($r['error'] ?? '');
+        }
+    }
+    return ['checked' => count($rows), 'synced' => $synced, 'failed' => $failed, 'lastError' => $lastError];
+}

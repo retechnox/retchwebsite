@@ -1,0 +1,1727 @@
+<?php
+require_once __DIR__ . '/includes/tut_system.php';
+require_once __DIR__ . '/includes/seo.php';
+$activeNav = 'all_tut.php';
+
+$bundle = rtxTutGetPublicData();
+$topics = $bundle['topics'];
+$packages = $bundle['packages'];
+$settings = $bundle['settings'];
+
+$legacyTutId = isset($_GET['tut_id']) ? (int)$_GET['tut_id'] : (isset($_GET['id']) ? (int)$_GET['id'] : 0);
+$legacySummary = rtxTutGetLegacySummary($legacyTutId);
+$preselectTopicId = isset($_GET['topic_id']) ? (int)$_GET['topic_id'] : 0;
+$preselectTopic = trim((string)($_GET['topic'] ?? ($legacySummary['title'] ?? '')));
+$initialMode = strtolower(trim((string)($_GET['mode'] ?? 'online')));
+if ($initialMode !== 'offline') {
+    $initialMode = 'online';
+}
+
+$qrSrc = rtxTutGetQrSrc($settings);
+$upiId = trim((string)($settings['upi_id'] ?? 'techtopservice1@oksbi'));
+$merchantName = trim((string)($settings['qr_merchant_name'] ?? 'Tech Top'));
+$instaHandle = trim((string)($settings['insta_handle'] ?? '@retechnox'));
+$instaDiscount = (int)($settings['insta_discount_amount'] ?? 40);
+$waDisplay = trim((string)($settings['support_whatsapp'] ?? '+91 6238795437'));
+$waSupportDigits = preg_replace('/\D+/', '', $waDisplay);
+if ($waSupportDigits === '') {
+    $waSupportDigits = '916238795437';
+}
+$offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
+    <meta name="supported-color-schemes" content="<?php echo stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'SamsungBrowser') !== false ? 'light dark' : 'only light'; ?>">
+    <meta name="darkreader-lock">
+    <meta name="theme-color" content="#ffffff">
+    <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.classList.add('rtx-samsung-browser');}</script>
+<?php
+    $regSeoTitle = $preselectTopic !== ''
+        ? ('Register for ' . $preselectTopic . ' Tuition | Retechnox Technologies LLP')
+        : 'Online & Offline KTU Tuition Registration | Retechnox Technologies LLP';
+    $regSeoDesc = $preselectTopic !== ''
+        ? ('Book your seat for the ' . $preselectTopic . ' online or offline tuition at Retechnox Technologies LLP (ISO Certified & MSME Registered). Live interactive sessions, recorded backup & faculty support.')
+        : 'Register online or offline (' . $offlineLocation . ') for KTU B.Tech live & recorded tuitions at ISO Certified & MSME Registered Retechnox Technologies LLP.';
+    rtxRenderSeoHead([
+        'title' => $regSeoTitle,
+        'description' => $regSeoDesc,
+        'canonical' => 'https://retechnox.in/tuition_register.php',
+        'ogImage' => 'https://retechnox.in/img/2.jpg',
+        'breadcrumbs' => [
+            ['name' => 'Home', 'url' => 'https://retechnox.in/'],
+            ['name' => 'Tuitions', 'url' => 'https://retechnox.in/all_tut.php'],
+            ['name' => 'Register', 'url' => 'https://retechnox.in/tuition_register.php'],
+        ],
+    ]);
+?>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
+    <style>
+        :root {
+            --rtx-black: #050a14;
+            --rtx-dark-blue: #0c1d33;
+            --rtx-navy: #132f51;
+            --rtx-light-blue: #38bdf8;
+            --rtx-sky: #0ea5e9;
+            --rtx-ice: #e0f2fe;
+            --rtx-white: #ffffff;
+        }
+<?php include __DIR__ . '/includes/site_chrome_css.php'; ?>
+        body {
+            background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            color: #0c1d33;
+            font-family: 'Poppins', sans-serif;
+        }
+        .reg-shell {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 28px 16px 64px;
+        }
+        .reg-hero {
+            background: linear-gradient(135deg, #0b3c70 0%, #0ea5e9 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 26px 24px;
+            box-shadow: 0 14px 30px rgba(14, 165, 233, 0.22);
+            margin-bottom: 22px;
+        }
+        .reg-hero .badge-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .reg-hero h1 {
+            font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+        .schedule-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .schedule-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            color: #f8fafc;
+        }
+        .stepper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .step-pill {
+            background: #ffffff;
+            border: 1px solid #dbe7f3;
+            border-radius: 12px;
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+        .step-pill .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .step-pill.active {
+            border-color: #0ea5e9;
+            background: #e0f2fe;
+            color: #0c4a6e;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.15);
+        }
+        .step-pill.active .step-num {
+            background: #0ea5e9;
+            color: #ffffff;
+        }
+        .step-pill.done {
+            border-color: #22c55e;
+            background: #f0fdf4;
+            color: #166534;
+        }
+        .step-pill.done .step-num {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        .reg-card {
+            background: #ffffff;
+            border: 1px solid #dbe7f3;
+            border-top: 5px solid #0ea5e9;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(12, 29, 51, 0.05);
+            margin-bottom: 18px;
+        }
+        .section-heading {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0c1d33;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .mode-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        .mode-card:hover {
+            border-color: #38bdf8;
+        }
+        .mode-card.active {
+            border-color: #0ea5e9;
+            background: #f0f9ff;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.14);
+        }
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .topic-item {
+            border: 1.5px solid #dbe7f3;
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            background: #ffffff;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .topic-item:hover:not(.disabled) {
+            border-color: #0ea5e9;
+            background: #f8fbff;
+            transform: translateY(-1px);
+        }
+        .topic-item.selected {
+            border: 2px solid #0284c7;
+            background: #eff6ff;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16);
+        }
+        .topic-item.disabled {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            opacity: 0.62;
+            cursor: not-allowed;
+        }
+        .topic-details-snippet {
+            font-size: 0.75rem;
+            color: #475569;
+            margin-top: 4px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .rtx-choice-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #94a3b8;
+            background: #ffffff;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: all 0.16s ease;
+        }
+        .selected .rtx-choice-radio {
+            border-color: #0284c7;
+            background: #0284c7;
+            color: #ffffff;
+        }
+        .disabled .rtx-choice-radio {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+        }
+        .topic-info-col {
+            min-width: 0;
+            flex: 1;
+        }
+        .batch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .batch-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            background: #ffffff;
+        }
+        .batch-card.selected {
+            border-color: #0ea5e9;
+            background: #e0f2fe;
+        }
+        .batch-card.disabled {
+            background: #f1f5f9;
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .pkg-item {
+            border: 1.5px solid #dbe7f3;
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            transition: all 0.18s ease;
+        }
+        .pkg-item:hover {
+            border-color: #0ea5e9;
+            background: #f8fbff;
+        }
+        .pkg-item.selected {
+            border: 2px solid #0284c7;
+            background: #eff6ff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.14);
+        }
+        .info-alert-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-left: 4px solid #0284c7;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.84rem;
+            color: #0c4a6e;
+        }
+        .group-alert-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #d97706;
+            border-radius: 12px;
+            padding: 16px;
+            color: #78350f;
+        }
+        .qr-frame {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+        .qr-frame img {
+            max-width: 240px;
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            padding: 6px;
+        }
+        .summary-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.88rem;
+        }
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+        .wa-group-card {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid #16a34a;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .preview-thumb {
+            max-width: 240px;
+            max-height: 220px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            display: none;
+            margin-top: 10px;
+        }
+        .rtx-field-missing {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+        }
+        @media (max-width: 680px) {
+            .reg-shell { padding: 14px 12px 54px; }
+            .reg-hero { padding: 18px 16px; border-radius: 14px; margin-bottom: 14px; }
+            .stepper { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+            .step-pill { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; font-size: 0.7rem; line-height: 1.2; }
+            .step-pill .step-num { width: 24px; height: 24px; font-size: 0.75rem; }
+            .mode-grid, .topic-grid, .batch-grid { grid-template-columns: 1fr; }
+            .reg-card { padding: 16px 14px; border-radius: 14px; }
+            .topic-item { padding: 11px 12px; }
+        }
+        #rtxSubmitLoader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        #rtxSubmitLoader.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .rtx-submit-ring {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 4px solid #dcfce7;
+            border-top-color: #16a34a;
+            border-right-color: #0ea5e9;
+            animation: rtxRegSpin 0.75s linear infinite;
+            margin-bottom: 14px;
+        }
+        .rtx-submit-bar-wrap {
+            width: 230px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        .rtx-submit-bar {
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, #16a34a, #0ea5e9);
+            border-radius: 999px;
+            animation: rtxRegSweep 1.1s ease-in-out infinite;
+        }
+        @keyframes rtxRegSpin { to { transform: rotate(360deg); } }
+        @keyframes rtxRegSweep {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(240%); }
+        }
+        #rtxExitModal {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(12, 29, 51, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #rtxExitModal.active {
+            display: flex;
+        }
+        .rtx-exit-box {
+            background: #ffffff;
+            border-radius: 18px;
+            max-width: 420px;
+            width: 100%;
+            padding: 24px 22px;
+            box-shadow: 0 22px 48px rgba(12, 29, 51, 0.25);
+            text-align: center;
+            border-top: 5px solid #f59e0b;
+        }
+    </style>
+</head>
+<body>
+<?php include __DIR__ . '/includes/site_navbar.php'; ?>
+
+<div class="reg-shell">
+    <div class="reg-hero">
+        <span class="badge-pill"><i class="fas fa-chalkboard-teacher me-1"></i> RETECHNOX TECHNOLOGIES LLP</span>
+        <h1><?php echo htmlspecialchars((string)($settings['banner_title'] ?? 'ONLINE / OFFLINE LIVE & RECORDED TUITIONS 2026–2027')); ?></h1>
+        <p class="mb-0" style="opacity:0.94;font-size:0.92rem;">
+            Choose your preferred tuition subject &amp; batch, check live seat availability, review subject details, pay via UPI/QR, and upload your confirmation screenshot for instant enrollment.
+        </p>
+        <div class="schedule-pills">
+            <div class="schedule-pill">
+                <i class="fas fa-laptop-house me-1"></i>
+                <strong>Online:</strong> <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Evening Live Batches + Recorded Access')); ?>
+            </div>
+            <div class="schedule-pill">
+                <i class="fas fa-map-marker-alt me-1"></i>
+                <strong>Offline (<?php echo htmlspecialchars($offlineLocation); ?>):</strong> <?php echo htmlspecialchars((string)($settings['offline_schedule_range'] ?? 'Campus / Center Batches')); ?>
+            </div>
+        </div>
+        <?php if ($legacySummary): ?>
+            <div class="mt-3 p-2 px-3 rounded" style="background:rgba(255,255,255,0.16);font-size:0.85rem;">
+                Selected Program Link: <strong><?php echo htmlspecialchars($legacySummary['title']); ?></strong>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper" id="stepperBar">
+        <div class="step-pill active" id="pillStep1">
+            <span class="step-num">1</span>
+            <span>Student, Subject &amp; Batch</span>
+        </div>
+        <div class="step-pill" id="pillStep2">
+            <span class="step-num">2</span>
+            <span>Review &amp; QR Payment</span>
+        </div>
+        <div class="step-pill" id="pillStep3">
+            <span class="step-num">3</span>
+            <span>Screenshot &amp; WhatsApp Group</span>
+        </div>
+    </div>
+
+    <div id="globalError" class="alert alert-danger d-none" role="alert"></div>
+
+    <!-- STEP 1 -->
+    <div id="step1Pane">
+        <div class="reg-card">
+            <div class="section-heading">
+                <i class="fas fa-user-graduate text-info"></i> Student Details
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="studentName" placeholder="Lead student full name" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">College / School / Institution Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="collegeName" placeholder="e.g., CUSAT / Govt Engineering College / College Name" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">WhatsApp Number <span class="text-danger">*</span></label>
+                    <input type="tel" class="form-control" id="whatsappNumber" placeholder="10-digit WhatsApp number" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Semester / Class <span class="text-danger">*</span></label>
+                    <select class="form-select" id="semester" required>
+                        <option value="">Select Semester / Class</option>
+                        <option value="S1">S1 (First Semester)</option>
+                        <option value="S2">S2 (Second Semester)</option>
+                        <option value="S3">S3 (Third Semester)</option>
+                        <option value="S4">S4 (Fourth Semester)</option>
+                        <option value="S5">S5 (Fifth Semester)</option>
+                        <option value="S6">S6 (Sixth Semester)</option>
+                        <option value="S7">S7 (Seventh Semester)</option>
+                        <option value="S8">S8 (Eighth Semester)</option>
+                        <option value="Polytechnic / Diploma">Polytechnic / Diploma</option>
+                        <option value="Plus One / Plus Two">Plus One / Plus Two</option>
+                        <option value="Other / Passout">Other / Passout</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Branch / Stream <span class="text-danger">*</span></label>
+                    <select class="form-select" id="branch" required>
+                        <option value="">Select Branch / Stream</option>
+                        <option value="CSE">Computer Science (CSE)</option>
+                        <option value="ECE">Electronics &amp; Communication (ECE)</option>
+                        <option value="EEE">Electrical &amp; Electronics (EEE)</option>
+                        <option value="ME">Mechanical Engineering (ME)</option>
+                        <option value="CE">Civil Engineering (CE)</option>
+                        <option value="AI & ML / Data Science">AI &amp; ML / Data Science</option>
+                        <option value="IT">Information Technology (IT)</option>
+                        <option value="Robotics / Automation">Robotics / Automation</option>
+                        <option value="Science / Mathematics">Science / Mathematics</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="emailAddress" placeholder="you@example.com" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Number of Students Enrolling Together <span class="text-danger">*</span></label>
+                    <select class="form-select" id="teamSize">
+                        <?php for ($i = 1; $i <= 15; $i++): ?>
+                            <option value="<?php echo $i; ?>"><?php echo $i; ?> <?php echo $i === 1 ? 'Student (Individual)' : 'Students (Team/Friends)'; ?></option>
+                        <?php endfor; ?>
+                        <option value="20">20+ Students (Class Group Tuition Enquiry)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Team Member Details (always collects all member names & colleges) -->
+            <div id="teamMembersSection" class="mt-3 p-3 rounded border" style="background:#f8fafc;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="fw-bold small text-dark">
+                        <i class="fas fa-users text-info me-1"></i> Student List for Tuition Enrollment (<span id="teamMembersCountLabel">1</span>)
+                    </div>
+                    <small class="text-muted">Every enrolled student name will appear on your tuition sheet &amp; WhatsApp batch list.</small>
+                </div>
+                <div id="teamMembersContainer" class="row g-2"></div>
+            </div>
+
+            <!-- 8+ Group Note -->
+            <div id="groupDiscountNote" class="group-alert-box mt-3 d-none">
+                <strong><i class="fas fa-users me-1"></i> 8+ Group Tuition Advantage:</strong>
+                Classmates or teams of 8+ members qualify for group tuition discounts &amp; dedicated batch scheduling!
+            </div>
+
+            <!-- 20+ Group Enquiry Section -->
+            <div id="groupEnquiryBox" class="group-alert-box mt-3 d-none">
+                <h6 class="fw-bold mb-1"><i class="fas fa-handshake me-1"></i> Custom Class Group Tuition Request (20+ Students)</h6>
+                <p class="small mb-2">
+                    For batches with more than 15 students, you do not need to pay right now. Select your preferred tuition subject below and submit your enquiry &mdash; our academic coordinator will arrange your custom class schedule and discounted fee!
+                </p>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Preferred Batch Timing / Dates</label>
+                        <input type="text" class="form-control form-control-sm" id="preferredGroupDates" placeholder="e.g., Mon-Fri 7 PM or Weekend Batch">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Special Requirements / Syllabus Focus</label>
+                        <input type="text" class="form-control form-control-sm" id="groupNotes" placeholder="Module priority, exam dates, or college batch info">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div class="reg-card">
+            <div class="section-heading">
+                <i class="fas fa-sliders-h text-info"></i> Choose Tuition Mode
+            </div>
+            <div class="mode-grid">
+                <div class="mode-card <?php echo $initialMode === 'online' ? 'active' : ''; ?>" id="modeOnlineCard" onclick="setMode('online')">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold"><i class="fas fa-video text-info me-1"></i> Online Mode</span>
+                        <span class="badge bg-info text-dark">Live + Recorded</span>
+                    </div>
+                    <div class="small text-muted">
+                        Schedule: <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Evening Live Batches + Recorded Access')); ?><br>
+                        Interactive Google Meet classes + recorded backup
+                    </div>
+                </div>
+                <div class="mode-card <?php echo $initialMode === 'offline' ? 'active' : ''; ?>" id="modeOfflineCard" onclick="setMode('offline')">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold"><i class="fas fa-building text-primary me-1"></i> Offline Mode (<?php echo htmlspecialchars($offlineLocation); ?>)</span>
+                        <span class="badge bg-primary">Batch 1 &amp; Batch 2</span>
+                    </div>
+                    <div class="small text-muted">
+                        Schedule: <?php echo htmlspecialchars((string)($settings['offline_schedule_range'] ?? 'Campus / Center Batches')); ?><br>
+                        Classroom mentoring + Batch selection
+                    </div>
+                </div>
+            </div>
+
+            <div id="onlineTimingNote" class="info-alert-box mt-3 <?php echo $initialMode === 'online' ? '' : 'd-none'; ?>">
+                <i class="fas fa-clock me-1"></i>
+                <strong>Online Learning Note:</strong> <?php echo htmlspecialchars((string)($settings['online_time_note'] ?? 'Tuition classes include live interactive Google Meet doubt-clearing sessions and recorded video access.')); ?>
+            </div>
+        </div>
+
+        <!-- Topic Selection -->
+        <div class="reg-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="section-heading mb-0">
+                    <i class="fas fa-book-open text-info"></i> Select Your Tuition Subject / Program <span class="text-danger">*</span>
+                </div>
+                <div style="min-width:220px;flex:0 1 260px;">
+                    <input type="text" id="topicSearchInput" class="form-control form-control-sm" placeholder="Search tuition subject..." oninput="renderTopics()">
+                </div>
+            </div>
+            <div id="topicsGrid" class="topic-grid"></div>
+            <div id="noTopicsMsg" class="alert alert-warning d-none mt-2 mb-0 small">
+                No tuition topics are currently enabled for this mode or matching your search.
+            </div>
+            <!-- Selected Tuition Full Details Box -->
+            <div id="selectedTopicDetailsBox" class="info-alert-box mt-3 d-none">
+                <div class="fw-bold mb-1"><i class="fas fa-list-ul me-1"></i> Selected Tuition Details: <span id="selectedTopicDetailTitle"></span></div>
+                <div id="selectedTopicDetailBody" style="white-space:pre-line;"></div>
+            </div>
+        </div>
+
+        <!-- Offline Batch Selection (Shown when Offline Mode + Topic chosen) -->
+        <div class="reg-card d-none" id="batchSectionCard">
+            <div class="section-heading">
+                <i class="fas fa-layer-group text-info"></i> Select Offline Classroom Batch <span class="text-danger">*</span>
+            </div>
+            <div class="batch-grid" id="batchGrid"></div>
+        </div>
+
+        <!-- Fee Package Selection -->
+        <div class="reg-card" id="packageSectionCard">
+            <div class="section-heading">
+                <i class="fas fa-tags text-info"></i> Select Tuition Fee Package <span class="text-danger">*</span>
+            </div>
+            <div id="packagesList"></div>
+            <div id="groupActionRow" class="mt-3 d-none">
+                <button type="button" class="btn btn-warning btn-lg w-100 fw-bold" onclick="submitGroupEnquiry()" id="groupSubmitBtn">
+                    <i class="fas fa-paper-plane me-2"></i> Submit 20+ Group Tuition Enquiry (No Payment Required)
+                </button>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end" id="step1NextRow">
+            <button type="button" class="btn btn-primary btn-lg px-4 fw-bold" onclick="goToStep2()">
+                Continue to Payment <i class="fas fa-arrow-right ms-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2Pane" class="d-none">
+        <div class="reg-card">
+            <div class="section-heading">
+                <i class="fas fa-receipt text-info"></i> Enrollment Summary &amp; QR Payment
+            </div>
+            <div class="row g-4 align-items-start">
+                <div class="col-md-6">
+                    <table class="table summary-table mb-3">
+                        <tr><td class="text-muted">Lead Student</td><td class="fw-semibold" id="sumName"></td></tr>
+                        <tr><td class="text-muted">College</td><td class="fw-semibold" id="sumCollege"></td></tr>
+                        <tr><td class="text-muted">Mode</td><td class="fw-semibold" id="sumMode"></td></tr>
+                        <tr><td class="text-muted">Tuition Subject</td><td class="fw-semibold" id="sumTopic"></td></tr>
+                        <tr><td class="text-muted">Schedule / Dates</td><td class="fw-semibold" id="sumDates"></td></tr>
+                        <tr id="sumBatchRow"><td class="text-muted">Offline Batch</td><td class="fw-semibold" id="sumBatch"></td></tr>
+                        <tr><td class="text-muted">Package</td><td class="fw-semibold" id="sumPkg"></td></tr>
+                        <tr><td class="text-muted">Students</td><td class="fw-semibold" id="sumTeam"></td></tr>
+                        <tr><td class="text-muted">Fee Per Student</td><td class="fw-semibold" id="sumUnitFee"></td></tr>
+                        <tr id="sumDiscountRow" class="d-none"><td class="text-success fw-semibold">Instagram Discount</td><td class="text-success fw-bold" id="sumDiscountAmt"></td></tr>
+                        <tr>
+                            <td class="fw-bold fs-6">Total Payable</td>
+                            <td class="fw-bold fs-5 text-primary" id="sumTotalFee"></td>
+                        </tr>
+                    </table>
+
+                    <!-- Referral + Instagram Discount Option -->
+                    <div class="p-3 rounded border mb-3" style="background:#fdf2f8;border-color:#fbcfe8 !important;">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="instaFollowed" onchange="updateStep2Totals()">
+                            <label class="form-check-label fw-semibold small" for="instaFollowed">
+                                <i class="fab fa-instagram text-danger me-1"></i>
+                                I followed <strong><?php echo htmlspecialchars($instaHandle); ?></strong> on Instagram &mdash; Claim ₹<?php echo $instaDiscount; ?> off per student!
+                            </label>
+                        </div>
+                        <div class="mt-2">
+                            <input type="text" class="form-control form-control-sm" id="referralNote" placeholder="Optional: Referral name / Coupon / Comments">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">UPI / Bank Transaction ID <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-lg" id="transactionId" placeholder="Enter 12-digit UTR / UPI Transaction ID">
+                        <div class="form-text">Duplicate Transaction IDs are automatically blocked.</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="qr-frame">
+                        <div class="small fw-bold text-uppercase text-muted mb-2">Scan &amp; Pay via any UPI App</div>
+                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Retechnox Tuition Payment QR Code">
+                        <div class="mt-3 fw-bold text-dark"><?php echo htmlspecialchars($merchantName); ?></div>
+                        <div class="d-flex justify-content-center align-items-center gap-2 mt-1 flex-wrap">
+                            <code id="upiCodeText" class="px-2 py-1 rounded bg-white border text-primary fw-bold"><?php echo htmlspecialchars($upiId); ?></code>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyUpiId()" id="copyUpiBtn">
+                                <i class="fas fa-copy me-1"></i> Copy UPI ID
+                            </button>
+                        </div>
+                        <div class="small text-muted mt-2">
+                            Pay exact total shown on the left, copy your UPI Transaction ID, and proceed to Step 3 to upload your screenshot.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="goToStep(1)">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-primary btn-lg px-4 fw-bold" onclick="goToStep3()">
+                Proceed to Step 3 (Screenshot &amp; WhatsApp Group) <i class="fas fa-arrow-right ms-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step3Pane" class="d-none">
+        <div class="reg-card">
+            <div class="section-heading">
+                <i class="fas fa-cloud-upload-alt text-info"></i> Upload Payment Screenshot &amp; Join Tuition WhatsApp Group
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">1. Upload Payment Screenshot <span class="text-danger">*</span></label>
+                <p class="small text-muted mb-2">
+                    Your screenshot is compressed automatically in-browser and securely saved to Retechnox Google Drive along with your Tuition Excel sheet.
+                </p>
+                <input type="file" class="form-control" id="screenshotInput" accept="image/*" onchange="handleScreenshotSelect(this)">
+                <div id="screenshotCompressNote" class="small text-success fw-semibold mt-1 d-none"></div>
+                <img id="screenshotPreview" class="preview-thumb" alt="Screenshot Preview">
+            </div>
+
+            <div class="wa-group-card mb-4">
+                <h6 class="fw-bold text-success mb-2">
+                    <i class="fab fa-whatsapp me-1"></i> 2. Your Tuition Batch WhatsApp Group Link
+                </h6>
+                <p class="small mb-2" style="color:#14532d;">
+                    <?php echo htmlspecialchars((string)($settings['whatsapp_instruction'] ?? 'Join the tuition WhatsApp group by copying the link below. Please request to join only after completing the payment. You will be accepted after verification within 24 hours.')); ?>
+                </p>
+                <div id="waTopicLinkBox" class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <code id="waTopicLinkText" class="px-2 py-1 rounded bg-white border text-success fw-semibold" style="word-break:break-all;"></code>
+                    <button type="button" class="btn btn-sm btn-success" onclick="copyTopicWaLink()" id="copyTopicWaBtn">
+                        <i class="fas fa-copy me-1"></i> Copy Group Link
+                    </button>
+                    <a href="#" target="_blank" rel="noopener" id="openTopicWaBtn" class="btn btn-sm btn-outline-success">
+                        <i class="fas fa-external-link-alt me-1"></i> Open WhatsApp Group
+                    </a>
+                </div>
+                <div id="waNoLinkNote" class="small text-muted d-none">
+                    WhatsApp group invite link for this tuition will be shared with you on WhatsApp right after verification.
+                </div>
+                <div class="small mt-2 text-dark">
+                    <i class="fas fa-headset me-1"></i> Need help? Message Support WhatsApp: <strong><?php echo htmlspecialchars($waDisplay); ?></strong>
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="confirmAccuracy">
+                <label class="form-check-label small fw-semibold" for="confirmAccuracy">
+                    I confirm that all entered student details and the uploaded payment screenshot are accurate, and I understand enrollment is confirmed upon payment verification.
+                </label>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="goToStep(2)">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-success btn-lg px-4 fw-bold" id="finalSubmitBtn" onclick="submitFinalRegistration()">
+                <i class="fas fa-check-circle me-2"></i> Submit Tuition Registration
+            </button>
+        </div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div id="successPane" class="d-none">
+        <div class="reg-card text-center py-4">
+            <div class="mb-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white" style="width:68px;height:68px;font-size:2rem;">
+                    <i class="fas fa-check"></i>
+                </span>
+            </div>
+            <h2 class="fw-bold text-dark mb-1" id="successHeadline">Tuition Registration Confirmed!</h2>
+            <p class="text-muted mb-3" id="successSubtext">Your seat is reserved and your tuition record is queued for Google Drive &amp; Excel sync.</p>
+            <div class="d-inline-block px-4 py-2 rounded-3 bg-light border mb-3">
+                <div class="small text-muted">Tuition Registration ID</div>
+                <div class="fs-4 fw-bold text-primary" id="successRegId">RTX-TUT-...</div>
+            </div>
+
+            <div class="mx-auto text-start mt-2 mb-4" style="max-width:580px;">
+                <div class="wa-group-card mb-3" id="successWaBox">
+                    <div class="fw-bold text-success mb-1"><i class="fab fa-whatsapp me-1"></i> Next Step: Join Your Tuition WhatsApp Group &amp; Verify</div>
+                    <p class="small mb-2" style="color:#14532d;" id="successWaInstr"></p>
+                    <div id="successWaLinkWrap" class="d-flex flex-wrap gap-2">
+                        <a href="#" target="_blank" rel="noopener" id="successWaOpenBtn" class="btn btn-success fw-semibold">
+                            <i class="fab fa-whatsapp me-1"></i> Open Tuition WhatsApp Group
+                        </a>
+                        <button type="button" class="btn btn-outline-success" onclick="copySuccessWaLink()" id="copySuccessWaBtn">
+                            <i class="fas fa-copy me-1"></i> Copy Link
+                        </button>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <a href="#" target="_blank" rel="noopener" id="sendPaymentProofWaBtn" class="btn btn-outline-primary">
+                        <i class="fab fa-whatsapp me-1"></i> Send Registration Details &amp; Confirmation on Support WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <a href="all_tut.php" class="btn btn-outline-secondary me-2">Browse All Tuitions</a>
+                <button type="button" class="btn btn-primary" onclick="window.location.reload()">Register Another Tuition</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Professional Instant Submit Overlay -->
+<div id="rtxSubmitLoader" aria-hidden="true">
+    <div class="rtx-submit-ring"></div>
+    <h5 class="fw-bold text-dark mb-1" id="rtxSubmitLoaderTitle">Submitting Your Tuition Registration...</h5>
+    <p class="text-muted small mb-0 text-center px-3" id="rtxSubmitLoaderSub">Securing your batch seat &amp; preparing Google Drive confirmation.</p>
+    <div class="rtx-submit-bar-wrap"><div class="rtx-submit-bar"></div></div>
+</div>
+
+<!-- Back / Leave Confirmation Modal -->
+<div id="rtxExitModal" role="dialog" aria-modal="true" aria-labelledby="rtxExitTitle">
+    <div class="rtx-exit-box">
+        <div class="mb-2 text-warning" style="font-size:2rem;"><i class="fas fa-exclamation-triangle"></i></div>
+        <h5 class="fw-bold text-dark mb-2" id="rtxExitTitle">Leave Tuition Registration?</h5>
+        <p class="text-muted small mb-3">Your entered student details, selected tuition, or payment progress will be cleared if you go back or leave this page now.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-outline-secondary px-3" onclick="closeExitModal()">Stay on Form</button>
+            <button type="button" class="btn btn-danger px-3 fw-semibold" onclick="confirmLeavePage()">Yes, Leave Page</button>
+        </div>
+    </div>
+</div>
+
+<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/social_modal.php'; ?>
+
+<script>
+const RTX_TOPICS = <?php echo json_encode($topics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+const RTX_PACKAGES = <?php echo json_encode($packages, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+const RTX_WA_SUPPORT = <?php echo json_encode($waSupportDigits); ?>;
+const RTX_WA_DISPLAY = <?php echo json_encode((string)($settings['support_whatsapp'] ?? '+91 6238795437')); ?>;
+
+const state = {
+    step: 1,
+    mode: <?php echo json_encode($initialMode); ?>,
+    topicId: null,
+    offlineBatch: '',
+    packageId: null,
+    teamSize: 1,
+    screenshotBase64: '',
+};
+
+function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function clearMissingHighlight() {
+    document.querySelectorAll('.rtx-field-missing').forEach(node => node.classList.remove('rtx-field-missing'));
+    document.querySelectorAll('.rtx-inline-err').forEach(node => node.remove());
+}
+
+function showError(msg, focusTarget) {
+    const el = document.getElementById('globalError');
+    clearMissingHighlight();
+    if (!msg) {
+        el.classList.add('d-none');
+        el.textContent = '';
+        return;
+    }
+    el.textContent = msg;
+    el.classList.remove('d-none');
+
+    const targetEl = typeof focusTarget === 'string'
+        ? document.getElementById(focusTarget)
+        : (focusTarget && focusTarget.nodeType === 1 ? focusTarget : null);
+
+    if (targetEl) {
+        targetEl.classList.add('rtx-field-missing');
+        const note = document.createElement('div');
+        note.className = 'rtx-inline-err text-danger small fw-semibold mt-1';
+        note.innerHTML = `<i class="fas fa-exclamation-circle me-1"></i> ${esc(msg)}`;
+        if (targetEl.type === 'checkbox' && targetEl.parentNode) {
+            targetEl.parentNode.appendChild(note);
+        } else if (targetEl.parentNode) {
+            targetEl.parentNode.insertBefore(note, targetEl.nextSibling);
+        }
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof targetEl.focus === 'function') {
+            try { targetEl.focus({ preventScroll: true }); } catch (ignore) {}
+        }
+        const onceClear = () => { clearMissingHighlight(); };
+        targetEl.addEventListener('input', onceClear, { once: true });
+        targetEl.addEventListener('change', onceClear, { once: true });
+        targetEl.addEventListener('click', onceClear, { once: true });
+    } else {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function getSelectedTopic() {
+    return RTX_TOPICS.find(t => Number(t.id) === Number(state.topicId)) || null;
+}
+
+function getSelectedPackage() {
+    return RTX_PACKAGES.find(p => Number(p.id) === Number(state.packageId)) || null;
+}
+
+function isGroupEnquiryMode() {
+    return state.teamSize > 15;
+}
+
+function showSubmitLoader(title, sub) {
+    document.getElementById('rtxSubmitLoaderTitle').textContent = title || 'Submitting Your Tuition Registration...';
+    document.getElementById('rtxSubmitLoaderSub').textContent = sub || 'Securing your batch seat & preparing Google Drive confirmation.';
+    document.getElementById('rtxSubmitLoader').classList.add('active');
+}
+
+function hideSubmitLoader() {
+    document.getElementById('rtxSubmitLoader').classList.remove('active');
+}
+
+function renderTeamMemberInputs() {
+    const count = isGroupEnquiryMode() ? 1 : Math.max(1, Math.min(15, state.teamSize));
+    const countLabel = document.getElementById('teamMembersCountLabel');
+    const container = document.getElementById('teamMembersContainer');
+    const section = document.getElementById('teamMembersSection');
+    if (isGroupEnquiryMode()) {
+        section.classList.add('d-none');
+        return;
+    }
+    section.classList.remove('d-none');
+    countLabel.textContent = count === 1 ? '1 Student' : `${count} Students`;
+
+    const saved = [];
+    container.querySelectorAll('[data-member-idx]').forEach(row => {
+        const idx = Number(row.getAttribute('data-member-idx'));
+        const nm = row.querySelector('.tm-name-input')?.value || '';
+        const col = row.querySelector('.tm-college-input')?.value || '';
+        saved[idx] = { name: nm, college: col };
+    });
+
+    const leadName = document.getElementById('studentName').value.trim();
+    const leadCollege = document.getElementById('collegeName').value.trim();
+
+    let html = '';
+    for (let i = 0; i < count; i++) {
+        const isLead = (i === 0);
+        const valName = isLead ? leadName : (saved[i]?.name || '');
+        const valCol = isLead ? leadCollege : (saved[i]?.college || leadCollege);
+        html += `
+            <div class="col-12" data-member-idx="${i}">
+                <div class="p-2 rounded bg-white border">
+                    <div class="small fw-semibold text-primary mb-1">${isLead ? 'Student 1 (Team Lead)' : 'Student ' + (i + 1) + ' Details'}</div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm tm-name-input"
+                                id="tmName_${i}"
+                                value="${esc(valName)}"
+                                ${isLead ? 'readonly style="background:#f1f5f9;"' : ''}
+                                placeholder="Student ${i + 1} Full Name *">
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm tm-college-input"
+                                id="tmCollege_${i}"
+                                value="${esc(valCol)}"
+                                ${isLead ? 'readonly style="background:#f1f5f9;"' : ''}
+                                placeholder="Student ${i + 1} College / School Name *">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    container.innerHTML = html;
+}
+
+function syncLeadToMemberZero() {
+    const nm0 = document.getElementById('tmName_0');
+    const col0 = document.getElementById('tmCollege_0');
+    if (nm0) nm0.value = document.getElementById('studentName').value.trim();
+    if (col0) col0.value = document.getElementById('collegeName').value.trim();
+}
+
+function collectTeamMembers() {
+    const count = isGroupEnquiryMode() ? 1 : Math.max(1, Math.min(15, state.teamSize));
+    const leadName = document.getElementById('studentName').value.trim();
+    const leadCollege = document.getElementById('collegeName').value.trim();
+    const list = [{ name: leadName, college: leadCollege }];
+    for (let i = 1; i < count; i++) {
+        const nmEl = document.getElementById(`tmName_${i}`);
+        const colEl = document.getElementById(`tmCollege_${i}`);
+        list.push({
+            name: nmEl ? nmEl.value.trim() : '',
+            college: colEl ? colEl.value.trim() : ''
+        });
+    }
+    return list;
+}
+
+function setMode(mode) {
+    state.mode = mode === 'offline' ? 'offline' : 'online';
+    state.offlineBatch = '';
+    document.getElementById('modeOnlineCard').classList.toggle('active', state.mode === 'online');
+    document.getElementById('modeOfflineCard').classList.toggle('active', state.mode === 'offline');
+    document.getElementById('onlineTimingNote').classList.toggle('d-none', state.mode !== 'online');
+
+    const curTopic = getSelectedTopic();
+    if (curTopic) {
+        const enabled = state.mode === 'online' ? Number(curTopic.online_enabled) === 1 : Number(curTopic.offline_enabled) === 1;
+        if (!enabled) {
+            state.topicId = null;
+        }
+    }
+    state.packageId = null;
+    renderTopics();
+    renderBatches();
+    renderPackages();
+}
+
+function renderTopics() {
+    const grid = document.getElementById('topicsGrid');
+    const emptyMsg = document.getElementById('noTopicsMsg');
+    const searchQ = (document.getElementById('topicSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = RTX_TOPICS.filter(t => {
+        const modeOk = state.mode === 'online' ? Number(t.online_enabled) === 1 : Number(t.offline_enabled) === 1;
+        if (!modeOk) return false;
+        if (searchQ !== '') {
+            const hay = `${t.topic_name || ''} ${t.details || ''}`.toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyMsg.classList.remove('d-none');
+        updateSelectedTopicDetailBox();
+        return;
+    }
+    emptyMsg.classList.add('d-none');
+
+    grid.innerHTML = filtered.map(t => {
+        let seatBadge = '';
+        let disabled = false;
+        let dateText = '';
+        if (state.mode === 'online') {
+            dateText = t.online_dates || '';
+            const seats = Number(t.online_seats);
+            const open = t.online_status === 'open' && seats > 0;
+            disabled = !open && !isGroupEnquiryMode();
+            seatBadge = open
+                ? `<span class="badge bg-success-subtle text-success border border-success-subtle">${seats} Seats Left</span>`
+                : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Closed</span>`;
+        } else {
+            dateText = t.offline_dates || '';
+            const b1Open = t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0;
+            const b2Open = t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0;
+            const totalSeats = Number(t.offline_batch1_seats) + Number(t.offline_batch2_seats);
+            disabled = (!b1Open && !b2Open) && !isGroupEnquiryMode();
+            seatBadge = (b1Open || b2Open)
+                ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">B1: ${t.offline_batch1_seats} | B2: ${t.offline_batch2_seats} (${totalSeats} Left)</span>`
+                : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Both Batches Closed</span>`;
+        }
+        const selected = Number(state.topicId) === Number(t.id);
+        const detailPreview = (t.details || '').trim();
+        return `
+            <div class="topic-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
+                 onclick="${disabled ? '' : 'selectTopic(' + Number(t.id) + ')'}">
+                <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
+                <div class="topic-info-col">
+                    <div class="fw-bold small text-dark">${esc(t.topic_name)}</div>
+                    <div class="text-muted" style="font-size:0.75rem;"><i class="far fa-calendar-alt me-1"></i>${esc(dateText)}</div>
+                    ${detailPreview ? `<div class="topic-details-snippet">${esc(detailPreview)}</div>` : ''}
+                </div>
+                <div class="text-end">${seatBadge}</div>
+            </div>
+        `;
+    }).join('');
+    updateSelectedTopicDetailBox();
+}
+
+function updateSelectedTopicDetailBox() {
+    const box = document.getElementById('selectedTopicDetailsBox');
+    const titleEl = document.getElementById('selectedTopicDetailTitle');
+    const bodyEl = document.getElementById('selectedTopicDetailBody');
+    const t = getSelectedTopic();
+    if (!t || !(t.details || '').trim()) {
+        box.classList.add('d-none');
+        return;
+    }
+    titleEl.textContent = t.topic_name || '';
+    bodyEl.textContent = (t.details || '').trim();
+    box.classList.remove('d-none');
+}
+
+function selectTopic(id) {
+    clearMissingHighlight();
+    state.topicId = Number(id);
+    state.offlineBatch = '';
+    const t = getSelectedTopic();
+    if (state.mode === 'offline' && t) {
+        const b1Open = t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0;
+        const b2Open = t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0;
+        if (b1Open && !b2Open) state.offlineBatch = 'Batch 1';
+        else if (!b1Open && b2Open) state.offlineBatch = 'Batch 2';
+    }
+    renderTopics();
+    renderBatches();
+}
+
+function renderBatches() {
+    const card = document.getElementById('batchSectionCard');
+    const grid = document.getElementById('batchGrid');
+    const t = getSelectedTopic();
+
+    if (state.mode !== 'offline' || !t || isGroupEnquiryMode()) {
+        card.classList.add('d-none');
+        grid.innerHTML = '';
+        return;
+    }
+    card.classList.remove('d-none');
+
+    const batches = [
+        { key: 'Batch 1', seats: Number(t.offline_batch1_seats), open: t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0 },
+        { key: 'Batch 2', seats: Number(t.offline_batch2_seats), open: t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0 },
+    ];
+
+    grid.innerHTML = batches.map(b => {
+        const selected = state.offlineBatch === b.key;
+        const disabled = !b.open;
+        return `
+            <div class="batch-card ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
+                 onclick="${disabled ? '' : 'selectBatch(\'' + b.key + '\')'}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="d-inline-flex align-items-center gap-2 fw-bold">
+                        <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
+                        ${esc(b.key)}
+                    </span>
+                    ${b.open
+                        ? `<span class="badge bg-success">${b.seats} Seats Left</span>`
+                        : `<span class="badge bg-danger">Closed</span>`}
+                </div>
+                <div class="small text-muted">${esc(t.offline_dates || '')}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function selectBatch(batchKey) {
+    clearMissingHighlight();
+    state.offlineBatch = batchKey;
+    renderBatches();
+}
+
+function renderPackages() {
+    const list = document.getElementById('packagesList');
+    const card = document.getElementById('packageSectionCard');
+    const nextRow = document.getElementById('step1NextRow');
+    const groupRow = document.getElementById('groupActionRow');
+
+    if (isGroupEnquiryMode()) {
+        list.innerHTML = '<div class="small text-muted">Custom group tuition pricing will be finalized by our coordinator.</div>';
+        nextRow.classList.add('d-none');
+        groupRow.classList.remove('d-none');
+        return;
+    }
+
+    nextRow.classList.remove('d-none');
+    groupRow.classList.add('d-none');
+    card.classList.remove('d-none');
+
+    const filtered = RTX_PACKAGES.filter(p => p.mode === state.mode);
+    if (filtered.length === 0) {
+        list.innerHTML = '<div class="alert alert-warning small mb-0">No tuition fee packages configured for this mode yet.</div>';
+        return;
+    }
+
+    const eligiblePkgs = filtered.filter(p => state.teamSize >= Number(p.min_team_size));
+    if (!eligiblePkgs.some(p => Number(p.id) === Number(state.packageId))) {
+        state.packageId = eligiblePkgs.length > 0 ? Number(eligiblePkgs[0].id) : null;
+    }
+
+    list.innerHTML = filtered.map(p => {
+        const eligible = state.teamSize >= Number(p.min_team_size);
+        const selected = Number(state.packageId) === Number(p.id);
+        return `
+            <div class="pkg-item ${selected ? 'selected' : ''} ${eligible ? '' : 'opacity-50'}"
+                 style="${eligible ? '' : 'cursor:not-allowed;'}"
+                 onclick="${eligible ? 'selectPackage(' + Number(p.id) + ')' : ''}">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
+                    <div>
+                        <div class="fw-bold small text-dark">${esc(p.label)}</div>
+                        ${Number(p.min_team_size) > 1 ? `<div class="small text-warning fw-semibold">Requires ${p.min_team_size}+ students</div>` : ''}
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="fs-5 fw-bold text-primary">₹${Number(p.amount)}</span>
+                    <div class="text-muted" style="font-size:0.72rem;">per student</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function selectPackage(id) {
+    clearMissingHighlight();
+    state.packageId = Number(id);
+    renderPackages();
+}
+
+function validateStep1() {
+    const name = document.getElementById('studentName').value.trim();
+    const college = document.getElementById('collegeName').value.trim();
+    const wa = document.getElementById('whatsappNumber').value.trim().replace(/\s+/g, '');
+    const sem = document.getElementById('semester').value;
+    const branch = document.getElementById('branch').value;
+    const email = document.getElementById('emailAddress').value.trim();
+
+    if (name.length < 2) return ['Please enter the lead student full name.', 'studentName'];
+    if (college.length < 2) return ['Please enter your college or institution name.', 'collegeName'];
+    if (!/^\+?[0-9]{10,15}$/.test(wa)) return ['Please enter a valid 10-digit WhatsApp number.', 'whatsappNumber'];
+    if (!sem) return ['Please select your current semester or class.', 'semester'];
+    if (!branch) return ['Please select your branch or stream.', 'branch'];
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return ['Please enter a valid email address.', 'emailAddress'];
+
+    if (!isGroupEnquiryMode()) {
+        for (let i = 1; i < state.teamSize; i++) {
+            const mName = (document.getElementById(`tmName_${i}`)?.value || '').trim();
+            const mCol = (document.getElementById(`tmCollege_${i}`)?.value || '').trim();
+            if (mName.length < 2) return [`Please enter the full name of Student #${i + 1}.`, `tmName_${i}`];
+            if (mCol.length < 2) return [`Please enter the college / school name of Student #${i + 1}.`, `tmCollege_${i}`];
+        }
+    }
+
+    const t = getSelectedTopic();
+    if (!t) return ['Please select a tuition subject / program.', 'topicsGrid'];
+
+    if (!isGroupEnquiryMode()) {
+        if (state.mode === 'online') {
+            if (t.online_status !== 'open' || Number(t.online_seats) < state.teamSize) {
+                return [`Only ${t.online_seats} online seat(s) left for "${t.topic_name}".`, 'topicsGrid'];
+            }
+        } else {
+            if (!state.offlineBatch) return ['Please select Batch 1 or Batch 2 for offline classroom tuition.', 'batchGrid'];
+            const avail = state.offlineBatch === 'Batch 1' ? Number(t.offline_batch1_seats) : Number(t.offline_batch2_seats);
+            const st = state.offlineBatch === 'Batch 1' ? t.offline_batch1_status : t.offline_batch2_status;
+            if (st !== 'open' || avail < state.teamSize) {
+                return [`Only ${avail} seat(s) left in ${state.offlineBatch} for "${t.topic_name}".`, 'batchGrid'];
+            }
+        }
+        const pkg = getSelectedPackage();
+        if (!pkg) return ['Please select a tuition fee package.', 'packagesList'];
+        if (state.teamSize < Number(pkg.min_team_size)) {
+            return [`"${pkg.label}" requires at least ${pkg.min_team_size} students.`, 'packagesList'];
+        }
+    }
+    return null;
+}
+
+function goToStep(stepNum) {
+    state.step = stepNum;
+    document.getElementById('step1Pane').classList.toggle('d-none', stepNum !== 1);
+    document.getElementById('step2Pane').classList.toggle('d-none', stepNum !== 2);
+    document.getElementById('step3Pane').classList.toggle('d-none', stepNum !== 3);
+
+    ['pillStep1', 'pillStep2', 'pillStep3'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.classList.remove('active', 'done');
+        if (idx + 1 < stepNum) el.classList.add('done');
+        if (idx + 1 === stepNum) el.classList.add('active');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStep2Totals() {
+    const pkg = getSelectedPackage();
+    if (!pkg) return;
+    const unit = Number(pkg.amount);
+    const instaChecked = document.getElementById('instaFollowed').checked;
+    const perInstaDisc = <?php echo $instaDiscount; ?>;
+    const discTotal = instaChecked ? (perInstaDisc * state.teamSize) : 0;
+    const total = Math.max(0, (unit * state.teamSize) - discTotal);
+
+    document.getElementById('sumUnitFee').textContent = `₹${unit}`;
+    document.getElementById('sumDiscountRow').classList.toggle('d-none', !instaChecked);
+    document.getElementById('sumDiscountAmt').textContent = `-₹${discTotal}`;
+    document.getElementById('sumTotalFee').textContent = `₹${total}`;
+}
+
+function goToStep2() {
+    const err = validateStep1();
+    if (err) {
+        showError(err[0], err[1]);
+        return;
+    }
+    showError('');
+
+    const t = getSelectedTopic();
+    const pkg = getSelectedPackage();
+    const members = collectTeamMembers();
+    document.getElementById('sumName').textContent = document.getElementById('studentName').value.trim();
+    document.getElementById('sumCollege').textContent = document.getElementById('collegeName').value.trim();
+    document.getElementById('sumMode').textContent = state.mode === 'online' ? 'Online Tuition (Live + Recorded)' : 'Offline Classroom (<?php echo htmlspecialchars($offlineLocation); ?>)';
+    document.getElementById('sumTopic').textContent = t.topic_name;
+    document.getElementById('sumDates').textContent = state.mode === 'online' ? t.online_dates : t.offline_dates;
+    document.getElementById('sumBatchRow').classList.toggle('d-none', state.mode !== 'offline');
+    document.getElementById('sumBatch').textContent = state.offlineBatch || 'N/A';
+    document.getElementById('sumPkg').textContent = pkg.label;
+    document.getElementById('sumTeam').innerHTML = `${state.teamSize} Student(s)<br><span class="small text-muted">${members.map(m => esc(m.name)).join(', ')}</span>`;
+
+    updateStep2Totals();
+    goToStep(2);
+}
+
+function goToStep3() {
+    const txId = document.getElementById('transactionId').value.trim();
+    if (txId.length < 5) {
+        showError('Please enter your valid UPI / Bank Transaction ID before continuing.', 'transactionId');
+        return;
+    }
+    showError('');
+
+    const t = getSelectedTopic();
+    const waLink = (t && t.whatsapp_link) ? t.whatsapp_link.trim() : '';
+    const linkBox = document.getElementById('waTopicLinkBox');
+    const noLinkNote = document.getElementById('waNoLinkNote');
+    if (waLink) {
+        linkBox.classList.remove('d-none');
+        noLinkNote.classList.add('d-none');
+        document.getElementById('waTopicLinkText').textContent = waLink;
+        document.getElementById('openTopicWaBtn').href = waLink;
+    } else {
+        linkBox.classList.add('d-none');
+        noLinkNote.classList.remove('d-none');
+    }
+
+    goToStep(3);
+}
+
+function copyUpiId() {
+    const txt = document.getElementById('upiCodeText').textContent.trim();
+    navigator.clipboard.writeText(txt).then(() => {
+        const btn = document.getElementById('copyUpiBtn');
+        btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy UPI ID'; }, 2000);
+    });
+}
+
+function copyTopicWaLink() {
+    const txt = document.getElementById('waTopicLinkText').textContent.trim();
+    navigator.clipboard.writeText(txt).then(() => {
+        const btn = document.getElementById('copyTopicWaBtn');
+        btn.innerHTML = '<i class="fas fa-check me-1"></i> Link Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Group Link'; }, 2200);
+    });
+}
+
+function copySuccessWaLink() {
+    const href = document.getElementById('successWaOpenBtn').href;
+    navigator.clipboard.writeText(href).then(() => {
+        const btn = document.getElementById('copySuccessWaBtn');
+        btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Link'; }, 2000);
+    });
+}
+
+function handleScreenshotSelect(input) {
+    const file = input.files && input.files[0];
+    const preview = document.getElementById('screenshotPreview');
+    const note = document.getElementById('screenshotCompressNote');
+    if (!file) {
+        state.screenshotBase64 = '';
+        preview.style.display = 'none';
+        note.classList.add('d-none');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+            const maxDim = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            state.screenshotBase64 = compressedDataUrl;
+            preview.src = compressedDataUrl;
+            preview.style.display = 'block';
+            const kb = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+            note.textContent = `Ready! Optimized screenshot (${kb} KB) for fast Google Drive upload.`;
+            note.classList.remove('d-none');
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+async function submitFinalRegistration() {
+    showError('');
+    if (!state.screenshotBase64) {
+        showError('Please upload your payment screenshot before submitting.', 'screenshotInput');
+        return;
+    }
+    if (!document.getElementById('confirmAccuracy').checked) {
+        showError('Please tick the confirmation checkbox above.', 'confirmAccuracy');
+        return;
+    }
+
+    const btn = document.getElementById('finalSubmitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+    showSubmitLoader('Submitting Your Tuition Registration...', 'Reserving your seats & uploading screenshot to Google Drive.');
+
+    try {
+        const payload = {
+            student_name: document.getElementById('studentName').value.trim(),
+            college_name: document.getElementById('collegeName').value.trim(),
+            whatsapp_number: document.getElementById('whatsappNumber').value.trim(),
+            semester: document.getElementById('semester').value,
+            branch: document.getElementById('branch').value,
+            email: document.getElementById('emailAddress').value.trim(),
+            mode: state.mode,
+            topic_id: state.topicId,
+            offline_batch: state.offlineBatch,
+            package_id: state.packageId,
+            team_size: state.teamSize,
+            team_members: collectTeamMembers(),
+            transaction_id: document.getElementById('transactionId').value.trim(),
+            insta_followed: document.getElementById('instaFollowed').checked,
+            referral_note: document.getElementById('referralNote').value.trim(),
+            screenshot_base64: state.screenshotBase64,
+            legacy_tut_id: <?php echo (int)$legacyTutId; ?>,
+        };
+
+        const res = await fetch('tuition_submit.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Submission failed.');
+        }
+
+        renderSuccessScreen(data);
+    } catch (e) {
+        showError(e.message || 'Network error while submitting registration.');
+    } finally {
+        hideSubmitLoader();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-circle me-2"></i> Submit Tuition Registration';
+    }
+}
+
+async function submitGroupEnquiry() {
+    const err = validateStep1();
+    if (err) {
+        showError(err[0], err[1]);
+        return;
+    }
+    showError('');
+
+    const btn = document.getElementById('groupSubmitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting Group Enquiry...';
+    showSubmitLoader('Sending 20+ Group Tuition Enquiry...', 'Logging your class request for our coordinator.');
+
+    try {
+        const payload = {
+            student_name: document.getElementById('studentName').value.trim(),
+            college_name: document.getElementById('collegeName').value.trim(),
+            whatsapp_number: document.getElementById('whatsappNumber').value.trim(),
+            semester: document.getElementById('semester').value,
+            branch: document.getElementById('branch').value,
+            email: document.getElementById('emailAddress').value.trim(),
+            mode: 'group_enquiry',
+            topic_id: state.topicId,
+            team_size: state.teamSize,
+            preferred_dates: document.getElementById('preferredGroupDates').value.trim(),
+            group_notes: document.getElementById('groupNotes').value.trim(),
+        };
+
+        const res = await fetch('tuition_submit.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Could not submit group enquiry.');
+        }
+
+        renderSuccessScreen(data);
+    } catch (e) {
+        showError(e.message || 'Network error while submitting group enquiry.');
+    } finally {
+        hideSubmitLoader();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i> Submit 20+ Group Tuition Enquiry (No Payment Required)';
+    }
+}
+
+function renderSuccessScreen(data) {
+    document.getElementById('step1Pane').classList.add('d-none');
+    document.getElementById('step2Pane').classList.add('d-none');
+    document.getElementById('step3Pane').classList.add('d-none');
+    document.getElementById('stepperBar').classList.add('d-none');
+    document.getElementById('successPane').classList.remove('d-none');
+
+    document.getElementById('successRegId').textContent = data.reg_id || '';
+    if (data.is_group_enquiry) {
+        document.getElementById('successHeadline').textContent = 'Group Tuition Enquiry Received!';
+        document.getElementById('successSubtext').textContent = 'Our academic coordinator will reach out on WhatsApp to finalize your custom batch dates & group fee.';
+        document.getElementById('successWaBox').classList.add('d-none');
+    } else {
+        document.getElementById('successHeadline').textContent = 'Tuition Registration Confirmed!';
+        document.getElementById('successSubtext').textContent = 'Your tuition seat has been reserved and synced to Retechnox Google Drive & Excel Sheets.';
+        if (data.whatsapp_link) {
+            document.getElementById('successWaBox').classList.remove('d-none');
+            document.getElementById('successWaInstr').textContent = data.whatsapp_instruction || 'Join your tuition WhatsApp group and await verification.';
+            document.getElementById('successWaOpenBtn').href = data.whatsapp_link;
+        } else {
+            document.getElementById('successWaBox').classList.add('d-none');
+        }
+    }
+
+    const msgText = data.is_group_enquiry
+        ? `Hello Retechnox! I submitted a 20+ Group Tuition Enquiry (Ref: ${data.reg_id}) for ${data.topic_name}.`
+        : `Hello Retechnox! I completed tuition registration ${data.reg_id} for ${data.topic_name} (${data.mode_label}, Total Paid: ₹${data.total_payable}). Please verify my enrollment.`;
+    document.getElementById('sendPaymentProofWaBtn').href = `https://wa.me/${RTX_WA_SUPPORT}?text=${encodeURIComponent(msgText)}`;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('teamSize').addEventListener('change', function () {
+    state.teamSize = Number(this.value) || 1;
+    document.getElementById('groupDiscountNote').classList.toggle('d-none', state.teamSize < 8 || state.teamSize > 15);
+    document.getElementById('groupEnquiryBox').classList.toggle('d-none', state.teamSize <= 15);
+    renderTeamMemberInputs();
+    renderTopics();
+    renderBatches();
+    renderPackages();
+});
+
+document.getElementById('studentName').addEventListener('input', syncLeadToMemberZero);
+document.getElementById('collegeName').addEventListener('input', syncLeadToMemberZero);
+
+// Preselect topic if passed via query string
+(function init() {
+    const preId = <?php echo (int)$preselectTopicId; ?>;
+    const preTopic = <?php echo json_encode($preselectTopic); ?>.toLowerCase();
+    let match = null;
+    if (preId > 0) {
+        match = RTX_TOPICS.find(t => Number(t.id) === preId) || null;
+    }
+    if (!match && preTopic) {
+        match = RTX_TOPICS.find(t => t.topic_name.toLowerCase().includes(preTopic) || preTopic.includes(t.topic_name.toLowerCase())) || null;
+    }
+    if (match) {
+        state.topicId = Number(match.id);
+        if (state.mode === 'online' && Number(match.online_enabled) !== 1 && Number(match.offline_enabled) === 1) {
+            state.mode = 'offline';
+        } else if (state.mode === 'offline' && Number(match.offline_enabled) !== 1 && Number(match.online_enabled) === 1) {
+            state.mode = 'online';
+        }
+    }
+    setMode(state.mode);
+    renderTeamMemberInputs();
+    if (match) {
+        selectTopic(match.id);
+    }
+})();
+
+// Warn before leaving or pressing browser Back while registration is in progress
+let rtxAllowUnload = false;
+let rtxPendingLeaveHref = '';
+
+function isRegistrationDirty() {
+    const successVisible = !document.getElementById('successPane').classList.contains('d-none');
+    if (successVisible) return false;
+    const hasName = document.getElementById('studentName').value.trim() !== '';
+    const hasTx = document.getElementById('transactionId').value.trim() !== '';
+    return state.step > 1 || hasName || hasTx || state.topicId !== null;
+}
+
+window.addEventListener('beforeunload', function (e) {
+    if (!rtxAllowUnload && isRegistrationDirty()) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+(function setupBackGuard() {
+    if (window.history && window.history.pushState) {
+        window.history.pushState({ rtxGuard: 1 }, '', window.location.href);
+        window.addEventListener('popstate', function () {
+            if (!rtxAllowUnload && isRegistrationDirty()) {
+                window.history.pushState({ rtxGuard: 1 }, '', window.location.href);
+                openExitModal('');
+            } else {
+                rtxAllowUnload = true;
+                window.history.back();
+            }
+        });
+    }
+})();
+
+document.addEventListener('click', function (ev) {
+    const link = ev.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (!href || href.startsWith('#') || link.target === '_blank') return;
+    if (!rtxAllowUnload && isRegistrationDirty()) {
+        ev.preventDefault();
+        openExitModal(link.href);
+    }
+});
+
+function openExitModal(targetHref) {
+    rtxPendingLeaveHref = targetHref || '';
+    document.getElementById('rtxExitModal').classList.add('active');
+}
+
+function closeExitModal() {
+    rtxPendingLeaveHref = '';
+    document.getElementById('rtxExitModal').classList.remove('active');
+}
+
+function confirmLeavePage() {
+    rtxAllowUnload = true;
+    document.getElementById('rtxExitModal').classList.remove('active');
+    if (rtxPendingLeaveHref) {
+        window.location.href = rtxPendingLeaveHref;
+    } else {
+        window.location.href = 'all_tut.php';
+    }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
+</body>
+</html>
