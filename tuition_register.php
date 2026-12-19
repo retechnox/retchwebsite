@@ -506,20 +506,14 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 <div class="reg-shell">
     <div class="reg-hero">
         <span class="badge-pill"><i class="fas fa-chalkboard-teacher me-1"></i> RETECHNOX TECHNOLOGIES LLP • ISO CERTIFIED &amp; MSME REGISTERED</span>
-        <h1><?php echo htmlspecialchars((string)($settings['banner_title'] ?? 'RETECHNOX ONLINE / OFFLINE TUITION PROGRAMS')); ?></h1>
+        <?php
+            $displayBannerTitle = trim((string)($settings['banner_title'] ?? 'LIVE & RECORDED TUITIONS 2026–2027'));
+            $displayBannerTitle = preg_replace('/\bONLINE\s*\/\s*OFFLINE\s+/i', '', $displayBannerTitle);
+        ?>
+        <h1><?php echo htmlspecialchars($displayBannerTitle); ?></h1>
         <p class="mb-0" style="opacity:0.95;font-size:0.9rem;">
             100% Exam-Oriented Preparation • Starts from Absolute Basics • Repeated Topics &amp; PYQ Discussions • Recorded Class &amp; Study Notes Provided.
         </p>
-        <div class="schedule-pills">
-            <div class="schedule-pill">
-                <i class="fas fa-laptop-house me-1"></i>
-                <strong>Online:</strong> <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Live Google Meet + Recorded Backup')); ?>
-            </div>
-            <div class="schedule-pill">
-                <i class="fas fa-map-marker-alt me-1"></i>
-                <strong>Offline (<?php echo htmlspecialchars($offlineLocation); ?>):</strong> <?php echo htmlspecialchars((string)($settings['offline_schedule_range'] ?? 'Campus / Center Batches')); ?>
-            </div>
-        </div>
         <?php if ($legacySummary): ?>
             <div class="mt-3 p-2 px-3 rounded" style="background:rgba(255,255,255,0.16);font-size:0.85rem;">
                 Selected Program Link: <strong><?php echo htmlspecialchars($legacySummary['title']); ?></strong>
@@ -554,13 +548,13 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small">
-                        YOUR NAME <span class="text-muted fw-normal fst-italic">- FULL NAME AS REQUIRED FOR YOUR CERTIFICATE (IN CAPITAL LETTERS)</span> <span class="text-danger">*</span>
+                        YOUR NAME <span class="text-muted fw-normal">(IN CAPITAL LETTERS)</span> <span class="text-danger">*</span>
                     </label>
                     <input type="text" class="form-control cap-input" id="studentName" placeholder="FULL NAME IN CAPITAL LETTERS" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small">
-                        NAME OF COLLEGE <span class="text-muted fw-normal fst-italic">- FULL NAME OF THE COLLEGE AS REQUIRED FOR YOUR CERTIFICATE (IN CAPITAL LETTERS)</span> <span class="text-danger">*</span>
+                        NAME OF COLLEGE <span class="text-muted fw-normal">(IN CAPITAL LETTERS)</span> <span class="text-danger">*</span>
                     </label>
                     <input type="text" class="form-control cap-input" id="collegeName" placeholder="FULL COLLEGE NAME IN CAPITAL LETTERS" required>
                 </div>
@@ -625,13 +619,13 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                 </div>
             </div>
 
-            <!-- Dynamic Team Member Details -->
-            <div id="teamMembersSection" class="mt-3 p-3 rounded border" style="background:#f8fafc;">
+            <!-- Dynamic Team Member Details (shown only when 2–15 students join together) -->
+            <div id="teamMembersSection" class="mt-3 p-3 rounded border d-none" style="background:#f8fafc;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <div class="fw-bold small text-dark">
-                        <i class="fas fa-users text-info me-1"></i> Student Details for Certificates (<span id="teamMembersCountLabel">1 Student</span>)
+                        <i class="fas fa-users text-info me-1"></i> Additional Team Students (<span id="teamMembersCountLabel"></span>)
                     </div>
-                    <small class="text-muted">All names &amp; colleges are automatically formatted in CAPITAL LETTERS for certificates.</small>
+                    <small class="text-muted">Enter name &amp; college for your other team members.</small>
                 </div>
                 <div id="teamMembersContainer" class="row g-2"></div>
             </div>
@@ -658,40 +652,6 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                         <input type="text" class="form-control form-control-sm" id="groupNotes" placeholder="Module priority, exam date, or college details">
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Mode Selection -->
-        <div class="reg-card">
-            <div class="section-heading">
-                <i class="fas fa-sliders-h text-info"></i> Tuition Mode
-            </div>
-            <div class="mode-grid">
-                <div class="mode-card <?php echo $initialMode === 'online' ? 'active' : ''; ?>" id="modeOnlineCard" onclick="setMode('online')">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold"><i class="fas fa-video text-info me-1"></i> Online Live Classes (Google Meet)</span>
-                        <span class="badge bg-info text-dark">Recorded Included</span>
-                    </div>
-                    <div class="small text-muted">
-                        Schedule: <?php echo htmlspecialchars((string)($settings['online_schedule_range'] ?? 'Evening Live Batches + Recorded Access')); ?><br>
-                        Study notes + Previous Year QP discussions
-                    </div>
-                </div>
-                <div class="mode-card <?php echo $initialMode === 'offline' ? 'active' : ''; ?>" id="modeOfflineCard" onclick="setMode('offline')">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold"><i class="fas fa-building text-primary me-1"></i> Offline Classroom (<?php echo htmlspecialchars($offlineLocation); ?>)</span>
-                        <span class="badge bg-primary">Batch 1 &amp; Batch 2</span>
-                    </div>
-                    <div class="small text-muted">
-                        Schedule: <?php echo htmlspecialchars((string)($settings['offline_schedule_range'] ?? 'Campus / Center Batches')); ?><br>
-                        Classroom mentoring + Batch 1/2 seats
-                    </div>
-                </div>
-            </div>
-
-            <div id="onlineTimingNote" class="info-alert-box mt-3 <?php echo $initialMode === 'online' ? '' : 'd-none'; ?>">
-                <i class="fas fa-clock me-1"></i>
-                <strong>Online Learning Note:</strong> <?php echo htmlspecialchars((string)($settings['online_time_note'] ?? 'Tuition classes include live interactive Google Meet doubt-clearing sessions and recorded video access.')); ?>
             </div>
         </div>
 
@@ -732,14 +692,6 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                 <div id="selectedTopicDetailBody" style="white-space:pre-line;"></div>
                 <div id="selectedTopicPosterWrap"></div>
             </div>
-        </div>
-
-        <!-- Offline Batch Selection (Shown when Offline Mode + Topic chosen) -->
-        <div class="reg-card d-none" id="batchSectionCard">
-            <div class="section-heading">
-                <i class="fas fa-layer-group text-info"></i> Select Offline Classroom Batch <span class="text-danger">*</span>
-            </div>
-            <div class="batch-grid" id="batchGrid"></div>
         </div>
 
         <!-- WHICH ? / SELECT ANY (Fee Package Selection) -->
@@ -787,10 +739,8 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                     <table class="table summary-table mb-3">
                         <tr><td class="text-muted">Student Name</td><td class="fw-semibold" id="sumName"></td></tr>
                         <tr><td class="text-muted">College Name</td><td class="fw-semibold" id="sumCollege"></td></tr>
-                        <tr><td class="text-muted">Mode</td><td class="fw-semibold" id="sumMode"></td></tr>
                         <tr><td class="text-muted">Selected Tuition(s)</td><td class="fw-semibold" id="sumTopic"></td></tr>
                         <tr><td class="text-muted">Dates / Time</td><td class="fw-semibold" id="sumDates"></td></tr>
-                        <tr id="sumBatchRow"><td class="text-muted">Offline Batch</td><td class="fw-semibold" id="sumBatch"></td></tr>
                         <tr><td class="text-muted">Selected Plan</td><td class="fw-semibold" id="sumPkg"></td></tr>
                         <tr><td class="text-muted">Team Size</td><td class="fw-semibold" id="sumTeam"></td></tr>
                         <tr><td class="text-muted">Fee Per Student</td><td class="fw-semibold" id="sumUnitFee"></td></tr>
@@ -1160,12 +1110,13 @@ function renderTeamMemberInputs() {
     const countLabel = document.getElementById('teamMembersCountLabel');
     const container = document.getElementById('teamMembersContainer');
     const section = document.getElementById('teamMembersSection');
-    if (isGroupEnquiryMode()) {
+    if (isGroupEnquiryMode() || count <= 1) {
         section.classList.add('d-none');
+        container.innerHTML = '';
         return;
     }
     section.classList.remove('d-none');
-    countLabel.textContent = count === 1 ? '1 Student' : `${count} Students`;
+    countLabel.textContent = `${count - 1} Additional`;
 
     const saved = [];
     container.querySelectorAll('[data-member-idx]').forEach(row => {
@@ -1175,31 +1126,27 @@ function renderTeamMemberInputs() {
         saved[idx] = { name: nm, college: col };
     });
 
-    const leadName = document.getElementById('studentName').value.trim().toUpperCase();
     const leadCollege = document.getElementById('collegeName').value.trim().toUpperCase();
 
     let html = '';
-    for (let i = 0; i < count; i++) {
-        const isLead = (i === 0);
-        const valName = isLead ? leadName : (saved[i]?.name || '').toUpperCase();
-        const valCol = isLead ? leadCollege : (saved[i]?.college || leadCollege).toUpperCase();
+    for (let i = 1; i < count; i++) {
+        const valName = (saved[i]?.name || '').toUpperCase();
+        const valCol = (saved[i]?.college || leadCollege).toUpperCase();
         html += `
             <div class="col-12" data-member-idx="${i}">
                 <div class="p-2 rounded bg-white border">
-                    <div class="small fw-semibold text-primary mb-1">${isLead ? 'Student 1 (Certificate Name & College)' : 'Student ' + (i + 1) + ' (Certificate Name & College)'}</div>
+                    <div class="small fw-semibold text-primary mb-1">Student ${i + 1} Details</div>
                     <div class="row g-2">
                         <div class="col-md-6">
                             <input type="text" class="form-control form-control-sm cap-input tm-name-input"
                                 id="tmName_${i}"
                                 value="${esc(valName)}"
-                                ${isLead ? 'readonly style="background:#f1f5f9;"' : ''}
                                 placeholder="STUDENT ${i + 1} FULL NAME IN CAPITAL LETTERS *">
                         </div>
                         <div class="col-md-6">
                             <input type="text" class="form-control form-control-sm cap-input tm-college-input"
                                 id="tmCollege_${i}"
                                 value="${esc(valCol)}"
-                                ${isLead ? 'readonly style="background:#f1f5f9;"' : ''}
                                 placeholder="STUDENT ${i + 1} COLLEGE NAME IN CAPITAL LETTERS *">
                         </div>
                     </div>
@@ -1261,9 +1208,12 @@ function updateSelectedBadge() {
 function setMode(mode) {
     state.mode = mode === 'offline' ? 'offline' : 'online';
     state.offlineBatch = '';
-    document.getElementById('modeOnlineCard').classList.toggle('active', state.mode === 'online');
-    document.getElementById('modeOfflineCard').classList.toggle('active', state.mode === 'offline');
-    document.getElementById('onlineTimingNote').classList.toggle('d-none', state.mode !== 'online');
+    const onCard = document.getElementById('modeOnlineCard');
+    const offCard = document.getElementById('modeOfflineCard');
+    const timingNote = document.getElementById('onlineTimingNote');
+    if (onCard) onCard.classList.toggle('active', state.mode === 'online');
+    if (offCard) offCard.classList.toggle('active', state.mode === 'offline');
+    if (timingNote) timingNote.classList.toggle('d-none', state.mode !== 'online');
 
     state.topicIds = state.topicIds.filter(tid => {
         const t = RTX_TOPICS.find(x => Number(x.id) === Number(tid));
@@ -1398,6 +1348,7 @@ function toggleTopic(id) {
 function renderBatches() {
     const card = document.getElementById('batchSectionCard');
     const grid = document.getElementById('batchGrid');
+    if (!card || !grid) return;
     const selected = getSelectedTopics();
 
     if (state.mode !== 'offline' || selected.length === 0 || isGroupEnquiryMode()) {
@@ -1563,12 +1514,12 @@ function validateStep1() {
                 }
             }
         } else if (selectedTopics.length > 0) {
-            if (!state.offlineBatch) return ['Please select Batch 1 or Batch 2 for offline classroom tuition.', 'batchGrid'];
+            if (!state.offlineBatch) state.offlineBatch = 'Batch 1';
             for (const t of selectedTopics) {
                 const avail = state.offlineBatch === 'Batch 1' ? Number(t.offline_batch1_seats) : Number(t.offline_batch2_seats);
                 const st = state.offlineBatch === 'Batch 1' ? t.offline_batch1_status : t.offline_batch2_status;
                 if (st !== 'open' || avail < state.teamSize) {
-                    return [`Only ${avail} seat(s) left in ${state.offlineBatch} for "${t.topic_name}".`, 'batchGrid'];
+                    return [`Only ${avail} seat(s) left for "${t.topic_name}".`, 'topicsGrid'];
                 }
             }
         }
@@ -1642,12 +1593,9 @@ function goToStep2() {
 
     document.getElementById('sumName').textContent = document.getElementById('studentName').value.trim().toUpperCase();
     document.getElementById('sumCollege').textContent = document.getElementById('collegeName').value.trim().toUpperCase();
-    document.getElementById('sumMode').textContent = state.mode === 'online' ? 'Online Tuition (Live Meet + Recorded)' : 'Offline Classroom (<?php echo htmlspecialchars($offlineLocation); ?>)';
     document.getElementById('sumTopic').textContent = getJoinedTopicsText();
     const datesText = selectedTopics.map(t => state.mode === 'online' ? t.online_dates : t.offline_dates).filter(Boolean).join(' | ');
     document.getElementById('sumDates').textContent = datesText || 'Flexible / Scheduled';
-    document.getElementById('sumBatchRow').classList.toggle('d-none', state.mode !== 'offline' || selectedTopics.length === 0);
-    document.getElementById('sumBatch').textContent = state.offlineBatch || 'N/A';
     document.getElementById('sumPkg').textContent = pkg.label;
     document.getElementById('sumTeam').innerHTML = `${state.teamSize} Student(s)<br><span class="small text-muted">${members.map(m => esc(m.name)).join(', ')}</span>`;
 

@@ -991,11 +991,8 @@ $seoCfg['canonical'] = $seoCanonical;
                 </div>
                 <?php elseif (($cfg['activeNav'] ?? '') === 'all_tut.php'): ?>
                 <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-                    <a href="tuition_register.php?mode=online" class="btn btn-primary fw-bold px-3 py-2" style="border-radius:10px;background:#0ea5e9;border-color:#0ea5e9;">
-                        <i class="fas fa-laptop-house me-1"></i> Register Online Tuition (Live + Recorded)
-                    </a>
-                    <a href="tuition_register.php?mode=offline" class="btn btn-outline-primary fw-bold px-3 py-2" style="border-radius:10px;">
-                        <i class="fas fa-building me-1"></i> Register Offline Tuition – Ernakulam
+                    <a href="tuition_register.php" class="btn btn-primary fw-bold px-4 py-2" style="border-radius:10px;background:#0ea5e9;border-color:#0ea5e9;">
+                        <i class="fas fa-chalkboard-teacher me-1"></i> Register for Live &amp; Recorded Tuition
                     </a>
                 </div>
                 <?php endif; ?>
