@@ -143,13 +143,13 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     $pkgCount = (int)$pdo->query("SELECT COUNT(*) FROM tut_fee_packages")->fetchColumn();
     if ($pkgCount === 0) {
         $seedPkgs = [
-            ['online', 'TUITION ONLY (Regular Tuition)', 499, 1, 0, 1, 1],
-            ['online', 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)', 699, 1, 1, 1, 2],
-            ['online', 'SINGLE SUBJECT', 199, 1, 0, 1, 3],
-            ['online', 'ANY 2 SUBJECTS', 399, 2, 0, 1, 4],
-            ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 550, 3, 0, 1, 5],
-            ['offline', 'Offline Classroom Tuition + Recorded Backup', 999, 0, 0, 1, 6],
-            ['offline', 'Group Classroom Tuition Batch (Teams 10+)', 799, 0, 0, 10, 7],
+            ['online', 'TUITION ONLY (Regular Tuition)', 499, 1, 0, 1, 1, 1],
+            ['online', 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)', 699, 1, 1, 1, 1, 2],
+            ['online', 'SINGLE SUBJECT', 199, 1, 0, 1, 1, 3],
+            ['online', 'ANY 2 SUBJECTS', 399, 2, 0, 1, 1, 4],
+            ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 550, 3, 0, 1, 1, 5],
+            ['offline', 'Offline Classroom Tuition + Recorded Backup', 999, 0, 0, 1, 1, 6],
+            ['offline', 'Group Classroom Tuition Batch (Teams 10+)', 799, 0, 0, 10, 1, 7],
         ];
         $pkgIns = $pdo->prepare("
             INSERT INTO tut_fee_packages (mode, label, amount, subject_count, includes_internship, min_team_size, is_active, sort_order)
