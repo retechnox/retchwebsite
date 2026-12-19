@@ -451,9 +451,8 @@ if ($effectiveMode === 'offline') {
     $offlineBatch = 'N/A (Online)';
 }
 
-// Dedup protection on Transaction ID AND student identity + selected topics + mode + batch
+// Dedup protection on Transaction ID only (allows the same student to submit the same tuition 2+ times with different Transaction IDs)
 $txHash = hash('sha256', 'tut_tx|' . $transactionId);
-$stuHash = hash('sha256', 'tut_stu|' . strtolower($email) . '|' . $whatsappRaw . '|' . implode(',', $topicIds) . '|' . ($s2Selected ? 's2:' . $s2Option : '') . '|' . strtolower($otherTuition) . '|' . $effectiveMode . '|' . $offlineBatch);
 
 $regId = 'RTX-TUT-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
@@ -463,12 +462,12 @@ $includesInternship = !empty($pkgRow['includes_internship']);
 try {
     $pdo->beginTransaction();
 
-    $chk = $pdo->prepare("SELECT reg_id FROM tut_dedup_keys WHERE dedup_hash IN (?, ?) LIMIT 1");
-    $chk->execute([$txHash, $stuHash]);
+    $chk = $pdo->prepare("SELECT reg_id FROM tut_dedup_keys WHERE dedup_hash = ? LIMIT 1");
+    $chk->execute([$txHash]);
     $dup = $chk->fetch(PDO::FETCH_ASSOC);
     if ($dup) {
         $pdo->rollBack();
-        jsonFail('Duplicate registration detected! Either this Transaction ID was already used or you have already registered for this tuition & batch (Ref: ' . $dup['reg_id'] . ').', 409);
+        jsonFail('This Transaction ID was already used in another registration (Ref: ' . $dup['reg_id'] . '). Please use a different Transaction ID.', 409);
     }
 
     // Lock every selected tuition topic row in order to avoid deadlocks and deduct exact seats
@@ -534,10 +533,9 @@ try {
         }
     }
 
-    // Insert deduplication hashes
+    // Insert deduplication hash for Transaction ID
     $insDedup = $pdo->prepare("INSERT INTO tut_dedup_keys (dedup_hash, reg_id) VALUES (?, ?)");
     $insDedup->execute([$txHash, $regId]);
-    $insDedup->execute([$stuHash, $regId]);
 
     // Log 8+ or 10+ group tuition team in tut_group_enquiries for coordinator visibility
     if ($teamSize >= 8) {
