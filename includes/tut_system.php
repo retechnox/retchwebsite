@@ -155,7 +155,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
             ['online', 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)', 699, 1, 1, 1, 1, 2],
             ['online', 'SINGLE SUBJECT', 199, 1, 0, 1, 1, 3],
             ['online', 'ANY 2 SUBJECTS', 399, 2, 0, 1, 1, 4],
-            ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 550, 3, 0, 1, 1, 5],
+            ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 450, 3, 0, 1, 1, 5],
             ['offline', 'Offline Classroom Tuition + Recorded Backup', 999, 0, 0, 1, 1, 6],
             ['offline', 'Group Classroom Tuition Batch (Teams 10+)', 799, 0, 0, 10, 1, 7],
         ];
@@ -439,4 +439,20 @@ function rtxTutFlushPendingQueue(PDO $pdo, int $maxRows = 5): array
         }
     }
     return ['checked' => count($rows), 'synced' => $synced, 'failed' => $failed, 'lastError' => $lastError];
+}
+
+function rtxTutClassifyTopicSection(array $topic): string
+{
+    $grp = strtolower(trim((string)($topic['program_group'] ?? '')));
+    $name = strtolower(trim((string)($topic['topic_name'] ?? '')));
+    if (
+        strpos($grp, 's2') !== false
+        || preg_match('/\bs2\b/i', $name)
+        || strpos($name, 'gxest204') !== false
+        || strpos($name, 'programming in c') !== false
+        || !empty($topic['allow_internship'])
+    ) {
+        return 's2';
+    }
+    return 's1';
 }

@@ -655,54 +655,66 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             </div>
         </div>
 
-        <!-- SELECTED TUITION (Multi-Select Checkboxes + Other) -->
-        <div class="reg-card">
+        <!-- 1) S1 TUITION & 2) S2 TUITION (Direct Selection Below Student Details) -->
+        <div class="reg-card" id="s1SectionCard">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div class="section-heading mb-0">
-                    <i class="fas fa-book-open text-info"></i> SELECTED TUITION <span class="text-danger">*</span>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="selectedCountBadge">0 Selected</span>
+                    <i class="fas fa-layer-group text-info"></i> 1) S1 TUITION <span class="text-danger">*</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="s1CountBadge">0 Selected</span>
                 </div>
-                <div style="min-width:210px;flex:0 1 250px;">
-                    <input type="text" id="topicSearchInput" class="form-control form-control-sm" placeholder="Search subject code or name..." oninput="renderTopics()">
-                </div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                    1 Sub: ₹199 &bull; 2 Subs: ₹399 &bull; All 3 Offer: ₹450 Only
+                </span>
             </div>
             <p class="small text-muted mb-3">
-                Select one or more tuition subjects below (for Single Subject, Any 2 Subjects, or 3-Subject Combo Offers), or use <strong>Other</strong> if your subject isn't listed.
+                Tick the S1 subject(s) you want to join. Selecting all 3 automatically applies the <strong>₹450 Combo Offer</strong>.
             </p>
-
-            <div id="topicsGrid" class="topic-grid"></div>
-            <div id="noTopicsMsg" class="alert alert-warning d-none mt-2 mb-0 small">
-                No tuition subjects are currently enabled for this mode or matching your search.
-            </div>
-
-            <!-- "Other" Tuition Option matching Google Form screenshot -->
-            <div class="mt-3 p-3 rounded border" style="background:#f8fafc;">
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" id="otherTuitionToggle" onchange="toggleOtherTuition()">
-                    <label class="form-check-label small fw-bold text-dark" for="otherTuitionToggle">
-                        Other Tuition Subject (Specify if not listed above)
-                    </label>
-                </div>
-                <input type="text" class="form-control form-control-sm d-none" id="otherTuitionInput" placeholder="Enter your custom Tuition Subject name / code..." oninput="onOtherTuitionInput()">
-            </div>
-
-            <!-- Selected Tuition Poster & Course Highlights Box -->
-            <div id="selectedTopicDetailsBox" class="info-alert-box mt-3 d-none">
-                <div class="fw-bold mb-1"><i class="fas fa-info-circle me-1"></i> TUITION DETAILS &amp; COURSE HIGHLIGHTS: <span id="selectedTopicDetailTitle"></span></div>
-                <div id="selectedTopicDetailBody" style="white-space:pre-line;"></div>
-                <div id="selectedTopicPosterWrap"></div>
+            <div id="s1TopicsGrid" class="d-flex flex-column gap-2"></div>
+            <div id="s1PriceBanner" class="info-alert-box mt-3 mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="fas fa-tags me-1"></i> <span id="s1PriceBannerText">Select 1 subject (₹199), 2 subjects (₹399), or all 3 subjects (₹450 only).</span></span>
+                <strong class="text-primary fs-6" id="s1PriceTotalBadge">₹0</strong>
             </div>
         </div>
 
-        <!-- WHICH ? / SELECT ANY (Fee Package Selection) -->
-        <div class="reg-card" id="packageSectionCard">
-            <div class="section-heading">
-                <i class="fas fa-tags text-info"></i> WHICH ? / SELECT YOUR TUITION OPTION <span class="text-danger">*</span>
+        <div class="reg-card" id="s2SectionCard">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="section-heading mb-0">
+                    <i class="fas fa-laptop-code text-info"></i> 2) S2 TUITION
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle">10 Activity Points Option</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="clearS2Btn" onclick="clearS2Selection()">
+                    <i class="fas fa-times me-1"></i> Deselect S2
+                </button>
             </div>
-            <p class="small text-muted mb-2">
-                Choose whether you want <strong>TUITION ONLY</strong>, <strong>TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)</strong>, or a <strong>Multi-Subject Combo</strong> option configured below:
-            </p>
-            <div id="packagesList"></div>
+            <div id="s2TopicsWrap" class="d-flex flex-column gap-2"></div>
+        </div>
+
+        <!-- Optional Other + Selected Summary Strip -->
+        <div class="reg-card">
+            <div class="p-3 rounded border mb-3" style="background:#f8fafc;">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="otherTuitionToggle" onchange="toggleOtherTuition()">
+                    <label class="form-check-label small fw-bold text-dark" for="otherTuitionToggle">
+                        Other Tuition Subject (Specify if not listed in S1 / S2)
+                    </label>
+                </div>
+                <input type="text" class="form-control form-control-sm d-none" id="otherTuitionInput" placeholder="Enter custom Tuition Subject name / code..." oninput="onOtherTuitionInput()">
+            </div>
+
+            <div id="selectionSummaryBox" class="p-3 rounded border" style="background:#eff6ff;border-color:#bfdbfe !important;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="small text-muted fw-semibold">YOUR SELECTED TUITION &amp; PLAN</div>
+                        <div class="fw-bold text-dark" id="liveSummaryTitle">No tuition selected yet</div>
+                        <div class="small text-primary" id="liveSummaryPlan">Tick subject(s) in 1) S1 or choose an option in 2) S2 above</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">Fee Per Student</div>
+                        <div class="fs-4 fw-bold text-primary" id="liveSummaryFee">₹0</div>
+                    </div>
+                </div>
+            </div>
+
             <div id="groupActionRow" class="mt-3 d-none">
                 <button type="button" class="btn btn-warning btn-lg w-100 fw-bold" onclick="submitGroupEnquiry()" id="groupSubmitBtn">
                     <i class="fas fa-paper-plane me-2"></i> Submit 20+ Group Tuition Enquiry (No Payment Required)
@@ -956,6 +968,33 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 <?php include __DIR__ . '/includes/site_footer.php'; ?>
 <?php include __DIR__ . '/includes/social_modal.php'; ?>
 
+<!-- Subject Details Popup Modal -->
+<div class="modal fade" id="topicDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius:16px;border-top:5px solid #0ea5e9;">
+            <div class="modal-header">
+                <div>
+                    <span class="badge bg-info-subtle text-info-emphasis mb-1" id="tdModalGroup">KTU Tuition Details</span>
+                    <h5 class="modal-title fw-bold mb-0" id="tdModalTitle">Tuition Subject Details</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-light text-dark border" id="tdModalDates"></span>
+                    <span class="badge bg-primary" id="tdModalPrice"></span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" id="tdModalSeats"></span>
+                </div>
+                <div id="tdModalBody" class="p-3 rounded border bg-light small" style="white-space:pre-line;line-height:1.6;"></div>
+                <div id="tdModalPosterWrap" class="text-center"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary fw-semibold" data-bs-dismiss="modal">Close Details</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 const RTX_TOPICS = <?php echo json_encode($topics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 const RTX_PACKAGES = <?php echo json_encode($packages, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
@@ -964,12 +1003,13 @@ const RTX_WA_DISPLAY = <?php echo json_encode($waDisplay); ?>;
 
 const state = {
     step: 1,
-    mode: <?php echo json_encode($initialMode); ?>,
-    topicIds: [],
+    mode: 'online',
+    s1TopicIds: [],
+    s2Selected: false,
+    s2TopicId: 0,
+    s2Option: 'tuition_only', // 'tuition_only' | 'tuition_internship'
     otherChecked: false,
     otherText: '',
-    offlineBatch: '',
-    packageId: null,
     teamSize: 1,
     screenshotBase64: '',
 };
@@ -1021,74 +1061,148 @@ function showError(msg, focusTarget) {
     }
 }
 
-function getSelectedTopics() {
-    return RTX_TOPICS.filter(t => state.topicIds.includes(Number(t.id)));
+function classifyTopicSection(t) {
+    const grp = String(t.program_group || '').trim().toLowerCase();
+    const nm = String(t.topic_name || '').trim().toLowerCase();
+    if (
+        grp.includes('s2') ||
+        /\bs2\b/i.test(nm) ||
+        nm.includes('gxest204') ||
+        nm.includes('programming in c') ||
+        Number(t.allow_internship || 0) === 1
+    ) {
+        return 's2';
+    }
+    return 's1';
 }
 
-function getSelectedCount() {
-    return state.topicIds.length + (state.otherChecked && state.otherText.trim() !== '' ? 1 : 0);
+function getS1CatalogTopics() {
+    return RTX_TOPICS.filter(t => Number(t.online_enabled) === 1 && classifyTopicSection(t) === 's1');
 }
 
-function getEffectivePackagesForSelection() {
-    const selectedTopics = getSelectedTopics();
-    const hasCustomOther = state.otherChecked && state.otherText.trim() !== '';
-    const hasSelection = selectedTopics.length > 0 || hasCustomOther;
-    const allowTuitionOnly = !hasSelection || hasCustomOther || selectedTopics.some(t => Number(t.allow_tuition_only ?? 1) === 1);
-    const allowInternship = hasSelection && selectedTopics.some(t => Number(t.allow_internship ?? 0) === 1);
+function getS2CatalogTopics() {
+    const found = RTX_TOPICS.filter(t => Number(t.online_enabled) === 1 && classifyTopicSection(t) === 's2');
+    if (found.length > 0) {
+        return found.map(t => Object.assign({}, t, {
+            _isFallback: false,
+            tuition_only_fee: Number(t.tuition_only_fee || 0) > 0 ? Number(t.tuition_only_fee) : 499,
+            tuition_internship_fee: Number(t.tuition_internship_fee || 0) > 0 ? Number(t.tuition_internship_fee) : 699,
+        }));
+    }
+    // Always render S2 Programming in C option cleanly even if admin hasn't added it to DB yet
+    return [{
+        id: 0,
+        topic_name: 'S2 PROGRAMMING IN C - GXEST204 (2024 Scheme)',
+        program_group: '2) S2 TUITION',
+        details: '• 4 DAYS OF LIVE CLASSES (Google Meet)\n• LIVE CLASS DATES: JAN 11, 12, 13, 14\n• 100% Exam-Oriented Preparation from Absolute Basics\n• Repeated Topics & Previous Year QP Discussions\n• Recorded Class & Study Notes Provided',
+        online_dates: 'Jan 11 – 14',
+        online_seats: 50,
+        online_status: 'open',
+        allow_tuition_only: 1,
+        allow_internship: 1,
+        tuition_only_fee: 499,
+        tuition_internship_fee: 699,
+        whatsapp_link: '',
+        whatsapp_link_internship: '',
+        _isFallback: true
+    }];
+}
 
-    // If selected tuition(s) define dedicated per-topic fees (e.g. Tuition Only ₹499 / Tuition + Internship ₹699),
-    // show ONLY those topic-specific WHICH ? options for this tuition!
-    const hasTopicCustomPricing = selectedTopics.length > 0 && selectedTopics.some(t =>
-        Number(t.tuition_only_fee || 0) > 0 || (Number(t.allow_internship || 0) === 1 && Number(t.tuition_internship_fee || 0) > 0)
-    );
+function getSelectedS1Topics() {
+    return getS1CatalogTopics().filter(t => state.s1TopicIds.includes(Number(t.id)));
+}
 
-    if (hasTopicCustomPricing) {
-        const opts = [];
-        if (allowTuitionOnly) {
-            const sumTuitionFee = selectedTopics.reduce((sum, t) => sum + Number(t.tuition_only_fee || 0), 0);
-            opts.push({
-                id: 'topic_tuition_only',
-                mode: state.mode,
-                label: 'TUITION ONLY',
-                amount: sumTuitionFee > 0 ? sumTuitionFee : 499,
-                subject_count: 0,
-                includes_internship: 0,
-                min_team_size: 1,
-                is_topic_option: true
-            });
-        }
-        if (allowInternship) {
-            const sumInternFee = selectedTopics.reduce((sum, t) => {
-                if (Number(t.allow_internship || 0) === 1) {
-                    const f = Number(t.tuition_internship_fee || 0);
-                    return sum + (f > 0 ? f : (Number(t.tuition_only_fee || 0) > 0 ? Number(t.tuition_only_fee) + 200 : 699));
-                }
-                return sum + Number(t.tuition_only_fee || 0);
-            }, 0);
-            opts.push({
-                id: 'topic_tuition_internship',
-                mode: state.mode,
-                label: 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)',
-                amount: sumInternFee > 0 ? sumInternFee : 699,
-                subject_count: 0,
-                includes_internship: 1,
-                min_team_size: 1,
-                is_topic_option: true
-            });
-        }
-        return opts;
+function getActiveS2Topic() {
+    if (!state.s2Selected) return null;
+    const s2List = getS2CatalogTopics();
+    return s2List.find(t => Number(t.id) === Number(state.s2TopicId)) || s2List[0] || null;
+}
+
+function computeTuitionSelection() {
+    const s1List = getSelectedS1Topics();
+    const s2Topic = getActiveS2Topic();
+    const s1Count = s1List.length;
+
+    let s1Fee = 0;
+    let s1Label = '';
+    if (s1Count === 1) {
+        const customF = Number(s1List[0].tuition_only_fee || 0);
+        s1Fee = customF > 0 ? customF : 199;
+        s1Label = `S1 Single Subject (₹${s1Fee})`;
+    } else if (s1Count === 2) {
+        s1Fee = 399;
+        s1Label = 'S1 Any 2 Subjects (₹399)';
+    } else if (s1Count >= 3) {
+        s1Fee = 450 + Math.max(0, s1Count - 3) * 199;
+        s1Label = `S1 All ${s1Count} Subjects Combo Offer (₹${s1Fee})`;
     }
 
-    return RTX_PACKAGES.filter(p => {
-        if (p.mode !== state.mode) return false;
-        const isInternPkg = Number(p.includes_internship || 0) === 1;
-        return isInternPkg ? allowInternship : allowTuitionOnly;
-    });
+    let s2Fee = 0;
+    let s2Label = '';
+    let includesIntern = false;
+    if (s2Topic) {
+        if (state.s2Option === 'tuition_internship') {
+            s2Fee = Number(s2Topic.tuition_internship_fee || 699);
+            s2Label = `S2 Tuition + Internship (₹${s2Fee})`;
+            includesIntern = true;
+        } else {
+            s2Fee = Number(s2Topic.tuition_only_fee || 499);
+            s2Label = `S2 Tuition Only (₹${s2Fee})`;
+        }
+    }
+
+    const otherVal = (state.otherChecked && state.otherText.trim() !== '') ? state.otherText.trim() : '';
+    let otherFee = 0;
+    if (otherVal && s1Count === 0 && !s2Topic) {
+        otherFee = 199;
+    }
+
+    const totalUnitFee = s1Fee + s2Fee + otherFee;
+    const names = s1List.map(t => t.topic_name);
+    if (s2Topic) names.push(s2Topic.topic_name);
+    if (otherVal) names.push('Other: ' + otherVal);
+
+    const planParts = [];
+    if (s1Label) planParts.push(s1Label);
+    if (s2Label) planParts.push(s2Label);
+    if (otherVal && !s1Label && !s2Label) planParts.push('Custom Tuition (₹199)');
+
+    const dateParts = [];
+    s1List.forEach(t => { if (t.online_dates) dateParts.push(t.online_dates); });
+    if (s2Topic && s2Topic.online_dates) dateParts.push(s2Topic.online_dates);
+
+    const bulletLines = [];
+    if (s1Count > 0) bulletLines.push(`<li><strong>1) S1 (${s1Count} Subject${s1Count > 1 ? 's' : ''}):</strong> 1 Sub ₹199 • 2 Subs ₹399 • 3 Subs Offer ₹450 &rarr; Applied: <strong>₹${s1Fee}</strong></li>`);
+    if (s2Topic) bulletLines.push(`<li><strong>2) S2 (${esc(s2Topic.topic_name)}):</strong> ${esc(s2Label)}</li>`);
+    if (otherFee > 0) bulletLines.push(`<li><strong>Other Tuition:</strong> ₹${otherFee}</li>`);
+
+    return {
+        s1List,
+        s1Count,
+        s1Fee,
+        s2Topic,
+        s2Fee,
+        otherVal,
+        totalUnitFee,
+        includesIntern,
+        joinedTopics: names.join(', '),
+        planLabel: planParts.join(' + ') || 'No Option Selected',
+        datesText: dateParts.join(' | ') || 'Scheduled Live Classes',
+        bulletHtml: bulletLines.join(''),
+        hasSelection: (s1Count > 0 || !!s2Topic || otherVal.length >= 2)
+    };
 }
 
 function getSelectedPackage() {
-    const pkgs = getEffectivePackagesForSelection();
-    return pkgs.find(p => String(p.id) === String(state.packageId)) || null;
+    const sel = computeTuitionSelection();
+    if (!sel.hasSelection) return null;
+    return {
+        id: 's1_s2_unified',
+        label: sel.planLabel,
+        amount: sel.totalUnitFee,
+        includes_internship: sel.includesIntern ? 1 : 0,
+        min_team_size: 1
+    };
 }
 
 function isGroupEnquiryMode() {
@@ -1190,290 +1304,200 @@ function toggleOtherTuition() {
     } else {
         inp.focus();
     }
-    updateSelectedBadge();
-    renderPackages();
+    updateSelectionUI();
 }
 
 function onOtherTuitionInput() {
     state.otherText = document.getElementById('otherTuitionInput').value;
-    updateSelectedBadge();
-    renderPackages();
+    updateSelectionUI();
 }
 
-function updateSelectedBadge() {
-    const count = getSelectedCount();
-    document.getElementById('selectedCountBadge').textContent = count === 1 ? '1 Subject Selected' : `${count} Subjects Selected`;
-}
-
-function setMode(mode) {
-    state.mode = mode === 'offline' ? 'offline' : 'online';
-    state.offlineBatch = '';
-    const onCard = document.getElementById('modeOnlineCard');
-    const offCard = document.getElementById('modeOfflineCard');
-    const timingNote = document.getElementById('onlineTimingNote');
-    if (onCard) onCard.classList.toggle('active', state.mode === 'online');
-    if (offCard) offCard.classList.toggle('active', state.mode === 'offline');
-    if (timingNote) timingNote.classList.toggle('d-none', state.mode !== 'online');
-
-    state.topicIds = state.topicIds.filter(tid => {
-        const t = RTX_TOPICS.find(x => Number(x.id) === Number(tid));
-        if (!t) return false;
-        return state.mode === 'online' ? Number(t.online_enabled) === 1 : Number(t.offline_enabled) === 1;
-    });
-    state.packageId = null;
-    renderTopics();
-    renderBatches();
-    renderPackages();
-}
-
-function renderTopics() {
-    const grid = document.getElementById('topicsGrid');
-    const emptyMsg = document.getElementById('noTopicsMsg');
-    const searchQ = (document.getElementById('topicSearchInput')?.value || '').trim().toLowerCase();
-    const filtered = RTX_TOPICS.filter(t => {
-        const modeOk = state.mode === 'online' ? Number(t.online_enabled) === 1 : Number(t.offline_enabled) === 1;
-        if (!modeOk) return false;
-        if (searchQ !== '') {
-            const hay = `${t.topic_name || ''} ${t.program_group || ''} ${t.details || ''}`.toLowerCase();
-            if (!hay.includes(searchQ)) return false;
-        }
-        return true;
-    });
-
-    if (filtered.length === 0) {
-        grid.innerHTML = '';
-        emptyMsg.classList.remove('d-none');
-        updateSelectedTopicDetailBox();
-        return;
-    }
-    emptyMsg.classList.add('d-none');
-
-    grid.innerHTML = filtered.map(t => {
-        let seatBadge = '';
-        let disabled = false;
-        let dateText = '';
-        if (state.mode === 'online') {
-            dateText = t.online_dates || '';
-            const seats = Number(t.online_seats);
-            const open = t.online_status === 'open' && seats > 0;
-            disabled = !open && !isGroupEnquiryMode();
-            seatBadge = open
-                ? `<span class="badge bg-success-subtle text-success border border-success-subtle">${seats} Seats Open</span>`
-                : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Closed</span>`;
-        } else {
-            dateText = t.offline_dates || '';
-            const b1Open = t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0;
-            const b2Open = t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0;
-            const totalSeats = Number(t.offline_batch1_seats) + Number(t.offline_batch2_seats);
-            disabled = (!b1Open && !b2Open) && !isGroupEnquiryMode();
-            seatBadge = (b1Open || b2Open)
-                ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">B1: ${t.offline_batch1_seats} | B2: ${t.offline_batch2_seats} (${totalSeats} Left)</span>`
-                : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Both Batches Closed</span>`;
-        }
-        const selected = state.topicIds.includes(Number(t.id));
-        const detailPreview = (t.details || '').trim();
-        const grpLabel = (t.program_group || '').trim();
-        const feeTag = Number(t.tuition_only_fee || 0) > 0
-            ? `<span class="badge bg-light text-dark border mt-1" style="font-size:0.68rem;">₹${Number(t.tuition_only_fee)}${Number(t.allow_internship || 0) === 1 && Number(t.tuition_internship_fee || 0) > 0 ? ' • +Intern ₹' + Number(t.tuition_internship_fee) : ''}</span>`
-            : '';
-        return `
-            <div class="topic-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
-                 onclick="${disabled ? '' : 'toggleTopic(' + Number(t.id) + ')'}">
-                <span class="rtx-choice-check"><i class="fas fa-check"></i></span>
-                <div class="topic-info-col">
-                    ${grpLabel ? `<div class="mb-1"><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">${esc(grpLabel)}</span></div>` : ''}
-                    <div class="fw-bold small text-dark">${esc(t.topic_name)}</div>
-                    <div class="text-muted" style="font-size:0.75rem;"><i class="far fa-calendar-alt me-1"></i>${esc(dateText || 'Scheduled Live Batch')}</div>
-                    ${detailPreview ? `<div class="topic-details-snippet">${esc(detailPreview)}</div>` : ''}
-                </div>
-                <div class="text-end">${seatBadge}${feeTag ? '<br>' + feeTag : ''}</div>
-            </div>
-        `;
-    }).join('');
-    updateSelectedBadge();
-    updateSelectedTopicDetailBox();
-}
-
-function updateSelectedTopicDetailBox() {
-    const box = document.getElementById('selectedTopicDetailsBox');
-    const titleEl = document.getElementById('selectedTopicDetailTitle');
-    const bodyEl = document.getElementById('selectedTopicDetailBody');
-    const posterWrap = document.getElementById('selectedTopicPosterWrap');
-    const selected = getSelectedTopics();
-    const withDetailsOrPoster = selected.filter(t => (t.details || '').trim() !== '' || (t.poster_data || '').trim() !== '');
-    if (withDetailsOrPoster.length === 0) {
-        box.classList.add('d-none');
-        posterWrap.innerHTML = '';
-        return;
-    }
-    titleEl.textContent = selected.map(t => t.topic_name).join(' + ');
-    bodyEl.innerHTML = withDetailsOrPoster.map(t => {
-        const d = (t.details || '').trim();
-        return d ? `<div class="mb-2"><strong>${esc(t.topic_name)}:</strong><br>${esc(d)}</div>` : '';
-    }).join('');
-
-    const posterTopic = withDetailsOrPoster.find(t => (t.poster_data || '').trim() !== '');
-    if (posterTopic) {
-        posterWrap.innerHTML = `<img src="${posterTopic.poster_data}" alt="${esc(posterTopic.topic_name)} Poster" class="tuition-poster-preview">`;
-    } else {
-        posterWrap.innerHTML = '';
-    }
-    box.classList.remove('d-none');
-}
-
-function toggleTopic(id) {
+function toggleS1Topic(id) {
     clearMissingHighlight();
     const numId = Number(id);
-    const idx = state.topicIds.indexOf(numId);
+    const idx = state.s1TopicIds.indexOf(numId);
     if (idx === -1) {
-        state.topicIds.push(numId);
+        state.s1TopicIds.push(numId);
     } else {
-        state.topicIds.splice(idx, 1);
+        state.s1TopicIds.splice(idx, 1);
     }
-
-    if (state.mode === 'offline' && state.topicIds.length > 0 && !state.offlineBatch) {
-        const firstT = getSelectedTopics()[0];
-        if (firstT) {
-            const b1Open = firstT.offline_batch1_status === 'open' && Number(firstT.offline_batch1_seats) > 0;
-            const b2Open = firstT.offline_batch2_status === 'open' && Number(firstT.offline_batch2_seats) > 0;
-            if (b1Open && !b2Open) state.offlineBatch = 'Batch 1';
-            else if (!b1Open && b2Open) state.offlineBatch = 'Batch 2';
-        }
-    }
-    renderTopics();
-    renderBatches();
-    renderPackages(true);
+    renderS1AndS2();
 }
 
-function renderBatches() {
-    const card = document.getElementById('batchSectionCard');
-    const grid = document.getElementById('batchGrid');
-    if (!card || !grid) return;
-    const selected = getSelectedTopics();
+function selectS2Option(topicId, optKey) {
+    clearMissingHighlight();
+    state.s2Selected = true;
+    state.s2TopicId = Number(topicId);
+    state.s2Option = optKey === 'tuition_internship' ? 'tuition_internship' : 'tuition_only';
+    renderS1AndS2();
+}
 
-    if (state.mode !== 'offline' || selected.length === 0 || isGroupEnquiryMode()) {
-        card.classList.add('d-none');
-        grid.innerHTML = '';
-        return;
+function clearS2Selection() {
+    clearMissingHighlight();
+    state.s2Selected = false;
+    state.s2TopicId = 0;
+    renderS1AndS2();
+}
+
+function openTopicDetailModal(section, topicId) {
+    const list = section === 's2' ? getS2CatalogTopics() : getS1CatalogTopics();
+    const t = list.find(x => Number(x.id) === Number(topicId));
+    if (!t) return;
+
+    document.getElementById('tdModalGroup').textContent = (t.program_group || (section === 's2' ? '2) S2 TUITION' : '1) S1 TUITION')).toUpperCase();
+    document.getElementById('tdModalTitle').textContent = t.topic_name || '';
+    document.getElementById('tdModalDates').innerHTML = `<i class="far fa-calendar-alt me-1"></i> ${esc(t.online_dates || 'Scheduled Live Batch')}`;
+    document.getElementById('tdModalSeats').textContent = (t.online_status === 'open' && Number(t.online_seats) > 0) ? `${t.online_seats} Seats Open` : 'Closed';
+
+    if (section === 's2') {
+        document.getElementById('tdModalPrice').textContent = `Tuition Only: ₹${Number(t.tuition_only_fee || 499)} • +Internship: ₹${Number(t.tuition_internship_fee || 699)}`;
+    } else {
+        const unitP = Number(t.tuition_only_fee || 0) > 0 ? Number(t.tuition_only_fee) : 199;
+        document.getElementById('tdModalPrice').textContent = `Single: ₹${unitP} • 3-Sub Combo: ₹450`;
     }
-    card.classList.remove('d-none');
 
-    const minB1 = Math.min(...selected.map(t => Number(t.offline_batch1_seats)));
-    const minB2 = Math.min(...selected.map(t => Number(t.offline_batch2_seats)));
-    const b1Open = selected.every(t => t.offline_batch1_status === 'open' && Number(t.offline_batch1_seats) > 0);
-    const b2Open = selected.every(t => t.offline_batch2_status === 'open' && Number(t.offline_batch2_seats) > 0);
-    const datesSummary = selected.map(t => t.offline_dates).filter(Boolean).join(' • ');
+    const defaultHighlights = "• 100% Exam-Oriented Preparation from Absolute Basics\n• Repeated Topics & Previous Year QP Discussions\n• Live Interactive Google Meet + Recorded Video Access\n• Study Notes Provided";
+    document.getElementById('tdModalBody').textContent = (t.details || '').trim() || defaultHighlights;
 
-    const batches = [
-        { key: 'Batch 1', seats: minB1, open: b1Open },
-        { key: 'Batch 2', seats: minB2, open: b2Open },
-    ];
+    const pWrap = document.getElementById('tdModalPosterWrap');
+    pWrap.innerHTML = t.poster_data ? `<img src="${t.poster_data}" alt="${esc(t.topic_name)}" class="tuition-poster-preview">` : '';
 
-    grid.innerHTML = batches.map(b => {
-        const selectedCard = state.offlineBatch === b.key;
-        const disabled = !b.open;
-        return `
-            <div class="batch-card ${selectedCard ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
-                 onclick="${disabled ? '' : 'selectBatch(\'' + b.key + '\')'}">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="d-inline-flex align-items-center gap-2 fw-bold">
-                        <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
-                        ${esc(b.key)}
-                    </span>
-                    ${b.open
-                        ? `<span class="badge bg-success">${b.seats} Seats Left</span>`
-                        : `<span class="badge bg-danger">Closed</span>`}
+    if (window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(document.getElementById('topicDetailModal')).show();
+    }
+}
+
+function renderS1AndS2() {
+    const s1Grid = document.getElementById('s1TopicsGrid');
+    const s2Wrap = document.getElementById('s2TopicsWrap');
+    const s1Topics = getS1CatalogTopics();
+    const s2Topics = getS2CatalogTopics();
+
+    if (s1Topics.length === 0) {
+        s1Grid.innerHTML = '<div class="text-muted small py-2">No S1 tuition subjects added in Admin yet.</div>';
+    } else {
+        s1Grid.innerHTML = s1Topics.map(t => {
+            const seats = Number(t.online_seats || 0);
+            const open = t.online_status === 'open' && seats > 0;
+            const disabled = !open && !isGroupEnquiryMode();
+            const checked = state.s1TopicIds.includes(Number(t.id));
+            const unitFee = Number(t.tuition_only_fee || 0) > 0 ? Number(t.tuition_only_fee) : 199;
+            return `
+                <div class="topic-item ${checked ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
+                     onclick="${disabled ? '' : 'toggleS1Topic(' + Number(t.id) + ')'}">
+                    <span class="rtx-choice-check"><i class="fas fa-check"></i></span>
+                    <div class="topic-info-col">
+                        <div class="fw-bold small text-dark">${esc(t.topic_name)}</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                            <span class="text-muted" style="font-size:0.75rem;"><i class="far fa-calendar-alt me-1"></i>${esc(t.online_dates || 'Scheduled Batch')}</span>
+                            <span class="badge ${open ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger'}">${open ? seats + ' Seats' : 'Closed'}</span>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">₹${unitFee}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-info fw-semibold px-2 py-1 flex-shrink-0"
+                            onclick="event.stopPropagation(); openTopicDetailModal('s1', ${Number(t.id)})">
+                        <i class="fas fa-info-circle me-1"></i> Details
+                    </button>
                 </div>
-                <div class="small text-muted">${esc(datesSummary || 'Scheduled Campus Batch')}</div>
+            `;
+        }).join('');
+    }
+
+    s2Wrap.innerHTML = s2Topics.map(t => {
+        const seats = Number(t.online_seats || 0);
+        const open = t.online_status === 'open' && seats > 0;
+        const disabled = !open && !isGroupEnquiryMode();
+        const isActiveTopic = state.s2Selected && Number(state.s2TopicId) === Number(t.id);
+        const feeTuitionOnly = Number(t.tuition_only_fee || 499);
+        const feeIntern = Number(t.tuition_internship_fee || 699);
+        const allowTuitionOnly = Number(t.allow_tuition_only ?? 1) === 1;
+        const allowIntern = Number(t.allow_internship ?? 1) === 1;
+
+        return `
+            <div class="p-3 rounded-3 border ${isActiveTopic ? 'border-primary bg-light-subtle' : 'bg-white'}" style="${isActiveTopic ? 'border-width:2px !important;background:#eff6ff;' : ''}">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <div class="fw-bold text-dark">${esc(t.topic_name)}</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                            <span class="text-muted small"><i class="far fa-calendar-alt me-1"></i>${esc(t.online_dates || 'Jan 11 – 14')}</span>
+                            <span class="badge ${open ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger'}">${open ? seats + ' Seats Open' : 'Closed'}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-info fw-semibold"
+                            onclick="event.stopPropagation(); openTopicDetailModal('s2', ${Number(t.id)})">
+                        <i class="fas fa-info-circle me-1"></i> Details
+                    </button>
+                </div>
+                <div class="row g-2">
+                    ${allowTuitionOnly ? `
+                    <div class="col-md-6">
+                        <div class="pkg-item mb-0 ${isActiveTopic && state.s2Option === 'tuition_only' ? 'selected' : ''} ${disabled ? 'opacity-50' : ''}"
+                             onclick="${disabled ? '' : 'selectS2Option(' + Number(t.id) + ', \'tuition_only\')'}">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
+                                <div class="fw-bold small text-dark">Option 1 - Tuition Only</div>
+                            </div>
+                            <div class="fs-5 fw-bold text-primary">₹${feeTuitionOnly}</div>
+                        </div>
+                    </div>` : ''}
+                    ${allowIntern ? `
+                    <div class="col-md-6">
+                        <div class="pkg-item mb-0 ${isActiveTopic && state.s2Option === 'tuition_internship' ? 'selected' : ''} ${disabled ? 'opacity-50' : ''}"
+                             onclick="${disabled ? '' : 'selectS2Option(' + Number(t.id) + ', \'tuition_internship\')'}">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
+                                <div>
+                                    <div class="fw-bold small text-dark">Option 2 - Tuition with Internship</div>
+                                    <div class="text-warning fw-semibold" style="font-size:0.72rem;">10 Activity Points Assured</div>
+                                </div>
+                            </div>
+                            <div class="fs-5 fw-bold text-primary">₹${feeIntern}</div>
+                        </div>
+                    </div>` : ''}
+                </div>
             </div>
         `;
     }).join('');
+
+    document.getElementById('clearS2Btn').classList.toggle('d-none', !state.s2Selected);
+    updateSelectionUI();
 }
 
-function selectBatch(batchKey) {
-    clearMissingHighlight();
-    state.offlineBatch = batchKey;
-    renderBatches();
-}
+function updateSelectionUI() {
+    const sel = computeTuitionSelection();
+    const s1Badge = document.getElementById('s1CountBadge');
+    const s1BannerText = document.getElementById('s1PriceBannerText');
+    const s1TotalBadge = document.getElementById('s1PriceTotalBadge');
+    s1Badge.textContent = `${sel.s1Count} Selected`;
+    s1TotalBadge.textContent = `₹${sel.s1Fee}`;
 
-function renderPackages(autoSuggest) {
-    const list = document.getElementById('packagesList');
-    const card = document.getElementById('packageSectionCard');
+    if (sel.s1Count === 0) {
+        s1BannerText.textContent = 'Select 1 subject (₹199), 2 subjects (₹399), or all 3 subjects (₹450 only).';
+    } else if (sel.s1Count === 1) {
+        s1BannerText.textContent = '1 S1 subject selected (₹199). Select 2 more to unlock the ₹450 3-Subject Offer!';
+    } else if (sel.s1Count === 2) {
+        s1BannerText.textContent = '2 S1 subjects selected (₹399). Select 1 more subject to get all 3 for just ₹450!';
+    } else {
+        s1BannerText.innerHTML = '<strong>All 3 S1 Subjects Combo Offer Applied!</strong> Special price: ₹450 only.';
+    }
+
     const nextRow = document.getElementById('step1NextRow');
     const groupRow = document.getElementById('groupActionRow');
+    const sumBox = document.getElementById('selectionSummaryBox');
 
     if (isGroupEnquiryMode()) {
-        list.innerHTML = '<div class="small text-muted">Custom 20+ group tuition pricing will be finalized by our coordinator.</div>';
         nextRow.classList.add('d-none');
         groupRow.classList.remove('d-none');
-        return;
+        sumBox.classList.add('d-none');
+    } else {
+        nextRow.classList.remove('d-none');
+        groupRow.classList.add('d-none');
+        sumBox.classList.remove('d-none');
     }
 
-    nextRow.classList.remove('d-none');
-    groupRow.classList.add('d-none');
-    card.classList.remove('d-none');
-
-    const filtered = getEffectivePackagesForSelection();
-    if (filtered.length === 0) {
-        list.innerHTML = '<div class="alert alert-warning small mb-0">No tuition fee packages match the selected tuition option for this mode.</div>';
-        return;
-    }
-
-    const subjCount = getSelectedCount();
-    const isPkgEligible = (p) => {
-        const teamOk = state.teamSize >= Number(p.min_team_size);
-        const reqSub = Number(p.subject_count || 0);
-        const subOk = reqSub === 0 || subjCount >= reqSub || subjCount === 0;
-        return teamOk && subOk;
-    };
-
-    const eligiblePkgs = filtered.filter(isPkgEligible);
-    if (autoSuggest && subjCount > 0) {
-        const exactSubMatch = eligiblePkgs.find(p => Number(p.subject_count || 0) === subjCount);
-        if (exactSubMatch) {
-            state.packageId = exactSubMatch.id;
-        }
-    }
-    if (!eligiblePkgs.some(p => String(p.id) === String(state.packageId))) {
-        state.packageId = eligiblePkgs.length > 0 ? eligiblePkgs[0].id : null;
-    }
-
-    list.innerHTML = filtered.map(p => {
-        const teamOk = state.teamSize >= Number(p.min_team_size);
-        const reqSub = Number(p.subject_count || 0);
-        const subOk = reqSub === 0 || subjCount >= reqSub || subjCount === 0;
-        const eligible = teamOk && subOk;
-        const selected = String(state.packageId) === String(p.id);
-        const hasIntern = Number(p.includes_internship || 0) === 1;
-        const idAttr = esc(JSON.stringify(String(p.id)));
-        return `
-            <div class="pkg-item ${selected ? 'selected' : ''} ${eligible ? '' : 'opacity-50'}"
-                 style="${eligible ? '' : 'cursor:not-allowed;'}"
-                 onclick="${eligible ? 'selectPackage(' + idAttr + ')' : ''}">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
-                    <div>
-                        <div class="fw-bold small text-dark">
-                            ${esc(p.label)}
-                            ${hasIntern ? '<span class="badge bg-warning text-dark ms-1">10 Activity Points</span>' : ''}
-                        </div>
-                        ${Number(p.min_team_size) > 1 ? `<div class="small text-warning fw-semibold">Requires ${p.min_team_size}+ students</div>` : ''}
-                        ${reqSub > 1 && subjCount < reqSub ? `<div class="small text-info fw-semibold">Select at least ${reqSub} subjects above to unlock</div>` : ''}
-                    </div>
-                </div>
-                <div class="text-end">
-                    <span class="fs-5 fw-bold text-primary">₹${Number(p.amount)}</span>
-                    <div class="text-muted" style="font-size:0.72rem;">per student</div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function selectPackage(id) {
-    clearMissingHighlight();
-    state.packageId = id;
-    renderPackages(false);
+    document.getElementById('liveSummaryTitle').textContent = sel.hasSelection ? sel.joinedTopics : 'No tuition selected yet';
+    document.getElementById('liveSummaryPlan').textContent = sel.hasSelection ? sel.planLabel : 'Tick subject(s) in 1) S1 or choose an option in 2) S2 above';
+    document.getElementById('liveSummaryFee').textContent = `₹${sel.totalUnitFee}`;
 }
 
 function validateStep1() {
@@ -1484,8 +1508,8 @@ function validateStep1() {
     const sem = document.getElementById('semester').value;
     const branch = document.getElementById('branch').value;
 
-    if (name.length < 2) return ['Please enter YOUR NAME (in CAPITAL LETTERS for your certificate).', 'studentName'];
-    if (college.length < 2) return ['Please enter NAME OF COLLEGE (in CAPITAL LETTERS for your certificate).', 'collegeName'];
+    if (name.length < 2) return ['Please enter YOUR NAME (in CAPITAL LETTERS).', 'studentName'];
+    if (college.length < 2) return ['Please enter NAME OF COLLEGE (in CAPITAL LETTERS).', 'collegeName'];
     if (!/^\+?[0-9]{10,15}$/.test(wa)) return ['Please enter a valid 10-digit WHATSAPP NUMBER.', 'whatsappNumber'];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return ['Please enter a valid MAIL ID.', 'emailAddress'];
     if (!sem) return ['Please select your Semester.', 'semester'];
@@ -1500,37 +1524,21 @@ function validateStep1() {
         }
     }
 
-    const selectedTopics = getSelectedTopics();
-    const hasOther = state.otherChecked && state.otherText.trim().length >= 2;
-    if (selectedTopics.length === 0 && !hasOther) {
-        return ['Please select at least one tuition subject (or specify Other tuition).', 'topicsGrid'];
+    const sel = computeTuitionSelection();
+    if (!sel.hasSelection) {
+        return ['Please select at least one subject in 1) S1 Tuition or choose an option in 2) S2 Tuition.', 's1SectionCard'];
     }
 
     if (!isGroupEnquiryMode()) {
-        if (state.mode === 'online') {
-            for (const t of selectedTopics) {
-                if (t.online_status !== 'open' || Number(t.online_seats) < state.teamSize) {
-                    return [`Only ${t.online_seats} online seat(s) left for "${t.topic_name}".`, 'topicsGrid'];
-                }
-            }
-        } else if (selectedTopics.length > 0) {
-            if (!state.offlineBatch) state.offlineBatch = 'Batch 1';
-            for (const t of selectedTopics) {
-                const avail = state.offlineBatch === 'Batch 1' ? Number(t.offline_batch1_seats) : Number(t.offline_batch2_seats);
-                const st = state.offlineBatch === 'Batch 1' ? t.offline_batch1_status : t.offline_batch2_status;
-                if (st !== 'open' || avail < state.teamSize) {
-                    return [`Only ${avail} seat(s) left for "${t.topic_name}".`, 'topicsGrid'];
-                }
+        for (const t of sel.s1List) {
+            if (t.online_status !== 'open' || Number(t.online_seats) < state.teamSize) {
+                return [`Only ${t.online_seats} seat(s) left for "${t.topic_name}".`, 's1SectionCard'];
             }
         }
-        const pkg = getSelectedPackage();
-        if (!pkg) return ['Please select your tuition option / fee package.', 'packagesList'];
-        if (state.teamSize < Number(pkg.min_team_size)) {
-            return [`"${pkg.label}" requires at least ${pkg.min_team_size} students.`, 'packagesList'];
-        }
-        const reqSub = Number(pkg.subject_count || 0);
-        if (reqSub > 0 && getSelectedCount() < reqSub) {
-            return [`"${pkg.label}" requires selecting at least ${reqSub} tuition subjects.`, 'topicsGrid'];
+        if (sel.s2Topic && !sel.s2Topic._isFallback) {
+            if (sel.s2Topic.online_status !== 'open' || Number(sel.s2Topic.online_seats) < state.teamSize) {
+                return [`Only ${sel.s2Topic.online_seats} seat(s) left for "${sel.s2Topic.topic_name}".`, 's2SectionCard'];
+            }
         }
     }
     return null;
@@ -1552,9 +1560,8 @@ function goToStep(stepNum) {
 }
 
 function updateStep2Totals() {
-    const pkg = getSelectedPackage();
-    if (!pkg) return;
-    const unit = Number(pkg.amount);
+    const sel = computeTuitionSelection();
+    const unit = Number(sel.totalUnitFee);
     const instaChecked = document.getElementById('instaFollowed').checked;
     const perInstaDisc = <?php echo $instaDiscount; ?>;
     const discTotal = instaChecked ? (perInstaDisc * state.teamSize) : 0;
@@ -1567,11 +1574,7 @@ function updateStep2Totals() {
 }
 
 function getJoinedTopicsText() {
-    const names = getSelectedTopics().map(t => t.topic_name);
-    if (state.otherChecked && state.otherText.trim() !== '') {
-        names.push('Other: ' + state.otherText.trim());
-    }
-    return names.join(', ');
+    return computeTuitionSelection().joinedTopics;
 }
 
 function goToStep2() {
@@ -1582,21 +1585,15 @@ function goToStep2() {
     }
     showError('');
 
-    const selectedTopics = getSelectedTopics();
-    const pkg = getSelectedPackage();
+    const sel = computeTuitionSelection();
     const members = collectTeamMembers();
 
-    const modePkgs = getEffectivePackagesForSelection();
-    document.getElementById('feeScheduleBulletList').innerHTML = modePkgs.map(p =>
-        `<li><strong>${esc(p.label)}</strong> : Rs ${Number(p.amount)}</li>`
-    ).join('');
-
+    document.getElementById('feeScheduleBulletList').innerHTML = sel.bulletHtml || `<li><strong>${esc(sel.planLabel)}</strong> : ₹${sel.totalUnitFee}</li>`;
     document.getElementById('sumName').textContent = document.getElementById('studentName').value.trim().toUpperCase();
     document.getElementById('sumCollege').textContent = document.getElementById('collegeName').value.trim().toUpperCase();
-    document.getElementById('sumTopic').textContent = getJoinedTopicsText();
-    const datesText = selectedTopics.map(t => state.mode === 'online' ? t.online_dates : t.offline_dates).filter(Boolean).join(' | ');
-    document.getElementById('sumDates').textContent = datesText || 'Flexible / Scheduled';
-    document.getElementById('sumPkg').textContent = pkg.label;
+    document.getElementById('sumTopic').textContent = sel.joinedTopics;
+    document.getElementById('sumDates').textContent = sel.datesText;
+    document.getElementById('sumPkg').textContent = sel.planLabel;
     document.getElementById('sumTeam').innerHTML = `${state.teamSize} Student(s)<br><span class="small text-muted">${members.map(m => esc(m.name)).join(', ')}</span>`;
 
     updateStep2Totals();
@@ -1604,19 +1601,19 @@ function goToStep2() {
 }
 
 function buildSelectedWhatsAppLinks() {
-    const pkg = getSelectedPackage();
-    const includesIntern = pkg && Number(pkg.includes_internship || 0) === 1;
-    const selectedTopics = getSelectedTopics();
+    const sel = computeTuitionSelection();
     const items = [];
-    selectedTopics.forEach(t => {
-        const regular = (t.whatsapp_link || '').trim();
-        const intern = (t.whatsapp_link_internship || '').trim();
-        const chosen = (includesIntern && intern !== '') ? intern : regular;
-        const variantLabel = (includesIntern && intern !== '') ? 'TUITION WITH INTERNSHIP' : 'TUITION ONLY';
-        if (chosen !== '') {
-            items.push({ topic: t.topic_name, variant: variantLabel, url: chosen });
-        }
+    sel.s1List.forEach(t => {
+        const u = (t.whatsapp_link || '').trim();
+        if (u) items.push({ topic: t.topic_name, variant: 'S1 TUITION', url: u });
     });
+    if (sel.s2Topic) {
+        const reg = (sel.s2Topic.whatsapp_link || '').trim();
+        const intr = (sel.s2Topic.whatsapp_link_internship || '').trim();
+        const chosen = (sel.includesIntern && intr !== '') ? intr : reg;
+        const vLabel = (sel.includesIntern && intr !== '') ? 'TUITION WITH INTERNSHIP' : 'TUITION ONLY';
+        if (chosen) items.push({ topic: sel.s2Topic.topic_name, variant: vLabel, url: chosen });
+    }
     return items;
 }
 
@@ -1744,6 +1741,11 @@ async function submitFinalRegistration() {
 
     try {
         const waProofEl = document.querySelector('input[name="waProofSent"]:checked');
+        const sel = computeTuitionSelection();
+        const allTopicIds = sel.s1List.map(t => Number(t.id));
+        if (sel.s2Topic && !sel.s2Topic._isFallback && Number(sel.s2Topic.id) > 0) {
+            allTopicIds.push(Number(sel.s2Topic.id));
+        }
         const payload = {
             student_name: document.getElementById('studentName').value.trim().toUpperCase(),
             college_name: document.getElementById('collegeName').value.trim().toUpperCase(),
@@ -1751,12 +1753,16 @@ async function submitFinalRegistration() {
             semester: document.getElementById('semester').value,
             branch: document.getElementById('branch').value,
             email: document.getElementById('emailAddress').value.trim(),
-            mode: state.mode,
-            topic_ids: state.topicIds,
-            other_tuition: state.otherChecked ? state.otherText.trim() : '',
-            offline_batch: state.offlineBatch,
-            package_id: String(state.packageId || '').startsWith('topic_') ? 0 : Number(state.packageId || 0),
-            option_type: String(state.packageId || '').startsWith('topic_') ? String(state.packageId) : '',
+            mode: 'online',
+            topic_ids: allTopicIds,
+            s2_selected: !!sel.s2Topic,
+            s2_topic_id: sel.s2Topic && !sel.s2Topic._isFallback ? Number(sel.s2Topic.id) : 0,
+            s2_option: state.s2Option,
+            s2_fallback_title: sel.s2Topic && sel.s2Topic._isFallback ? sel.s2Topic.topic_name : '',
+            other_tuition: sel.otherVal,
+            offline_batch: '',
+            package_id: 0,
+            option_type: 's1_s2_unified',
             team_size: state.teamSize,
             team_members: collectTeamMembers(),
             transaction_id: document.getElementById('transactionId').value.trim(),
@@ -1802,6 +1808,11 @@ async function submitGroupEnquiry() {
     showSubmitLoader('Sending 20+ Group Tuition Enquiry...', 'Logging your class request for our coordinator.');
 
     try {
+        const sel = computeTuitionSelection();
+        const allTopicIds = sel.s1List.map(t => Number(t.id));
+        if (sel.s2Topic && !sel.s2Topic._isFallback && Number(sel.s2Topic.id) > 0) {
+            allTopicIds.push(Number(sel.s2Topic.id));
+        }
         const payload = {
             student_name: document.getElementById('studentName').value.trim().toUpperCase(),
             college_name: document.getElementById('collegeName').value.trim().toUpperCase(),
@@ -1810,8 +1821,10 @@ async function submitGroupEnquiry() {
             branch: document.getElementById('branch').value,
             email: document.getElementById('emailAddress').value.trim(),
             mode: 'group_enquiry',
-            topic_ids: state.topicIds,
-            other_tuition: state.otherChecked ? state.otherText.trim() : '',
+            topic_ids: allTopicIds,
+            s2_selected: !!sel.s2Topic,
+            s2_fallback_title: sel.s2Topic && sel.s2Topic._isFallback ? sel.s2Topic.topic_name : '',
+            other_tuition: sel.otherVal,
             team_size: state.teamSize,
             preferred_dates: document.getElementById('preferredGroupDates').value.trim(),
             group_notes: document.getElementById('groupNotes').value.trim(),
@@ -1887,9 +1900,7 @@ document.getElementById('teamSize').addEventListener('change', function () {
     document.getElementById('groupDiscountNote').classList.toggle('d-none', state.teamSize < 8 || state.teamSize > 15);
     document.getElementById('groupEnquiryBox').classList.toggle('d-none', state.teamSize <= 15);
     renderTeamMemberInputs();
-    renderTopics();
-    renderBatches();
-    renderPackages(false);
+    renderS1AndS2();
 });
 
 document.getElementById('studentName').addEventListener('input', syncLeadToMemberZero);
@@ -1909,16 +1920,15 @@ document.getElementById('collegeName').addEventListener('blur', function () { th
         match = RTX_TOPICS.find(t => t.topic_name.toLowerCase().includes(preTopic) || preTopic.includes(t.topic_name.toLowerCase())) || null;
     }
     if (match) {
-        state.topicIds = [Number(match.id)];
-        if (state.mode === 'online' && Number(match.online_enabled) !== 1 && Number(match.offline_enabled) === 1) {
-            state.mode = 'offline';
-        } else if (state.mode === 'offline' && Number(match.offline_enabled) !== 1 && Number(match.online_enabled) === 1) {
-            state.mode = 'online';
+        if (classifyTopicSection(match) === 's2') {
+            state.s2Selected = true;
+            state.s2TopicId = Number(match.id);
+        } else {
+            state.s1TopicIds = [Number(match.id)];
         }
     }
-    setMode(state.mode);
     renderTeamMemberInputs();
-    renderPackages(true);
+    renderS1AndS2();
 })();
 
 // Warn before leaving while registration is in progress
@@ -1930,7 +1940,7 @@ function isRegistrationDirty() {
     if (successVisible) return false;
     const hasName = document.getElementById('studentName').value.trim() !== '';
     const hasTx = document.getElementById('transactionId').value.trim() !== '';
-    return state.step > 1 || hasName || hasTx || state.topicIds.length > 0;
+    return state.step > 1 || hasName || hasTx || state.s1TopicIds.length > 0 || state.s2Selected;
 }
 
 window.addEventListener('beforeunload', function (e) {

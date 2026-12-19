@@ -72,6 +72,13 @@ foreach ($topicIdsRaw as $tid) {
     }
 }
 $otherTuition = trim((string)($data['other_tuition'] ?? ''));
+$s2Selected = !empty($data['s2_selected']);
+$s2TopicId = (int)($data['s2_topic_id'] ?? 0);
+$s2Option = trim((string)($data['s2_option'] ?? 'tuition_only'));
+if ($s2Option !== 'tuition_internship') {
+    $s2Option = 'tuition_only';
+}
+$s2FallbackTitle = trim((string)($data['s2_fallback_title'] ?? ''));
 
 $offlineBatch = trim((string)($data['offline_batch'] ?? '')); // Batch 1 | Batch 2
 $packageId = (int)($data['package_id'] ?? 0);
@@ -119,8 +126,8 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonFail('Please enter a valid email address (Mail ID).');
 }
 
-if (empty($topicIds) && $otherTuition === '') {
-    jsonFail('Please select at least one tuition subject (or specify Other tuition).');
+if (empty($topicIds) && !$s2Selected && $otherTuition === '') {
+    jsonFail('Please select at least one subject in 1) S1 Tuition or choose an option in 2) S2 Tuition.');
 }
 
 $topicRows = [];
@@ -135,6 +142,10 @@ if (!empty($topicIds)) {
 }
 
 $topicNamesList = array_map(static fn(array $r): string => (string)$r['topic_name'], $topicRows);
+if ($s2Selected && $s2TopicId <= 0) {
+    $s2Title = $s2FallbackTitle !== '' ? $s2FallbackTitle : 'S2 PROGRAMMING IN C - GXEST204 (2024 Scheme)';
+    $topicNamesList[] = $s2Title;
+}
 if ($otherTuition !== '') {
     $topicNamesList[] = 'Other: ' . $otherTuition;
 }
@@ -146,6 +157,9 @@ foreach ($topicRows as $tr) {
     if ($d !== '' && !in_array($d, $dateParts, true)) {
         $dateParts[] = $d;
     }
+}
+if ($s2Selected && $s2TopicId <= 0) {
+    $dateParts[] = 'Jan 11 - 14';
 }
 $selectedDates = !empty($dateParts) ? implode(' | ', $dateParts) : 'Flexible / Scheduled';
 
@@ -258,7 +272,67 @@ foreach ($teamMembers as $idx => $tm) {
     }
 }
 
-if ($packageId === 0 && ($optionType === 'topic_tuition_only' || $optionType === 'topic_tuition_internship') && !empty($topicRows)) {
+if ($optionType === 's1_s2_unified') {
+    $s1Rows = [];
+    $s2Row = null;
+    foreach ($topicRows as $tr) {
+        if (rtxTutClassifyTopicSection($tr) === 's2') {
+            $s2Row = $tr;
+        } else {
+            $s1Rows[] = $tr;
+        }
+    }
+
+    $s1Count = count($s1Rows);
+    $s1Fee = 0;
+    $s1Label = '';
+    if ($s1Count === 1) {
+        $f = (int)($s1Rows[0]['tuition_only_fee'] ?? 0);
+        $s1Fee = $f > 0 ? $f : 199;
+        $s1Label = "S1 Single Subject (₹{$s1Fee})";
+    } elseif ($s1Count === 2) {
+        $s1Fee = 399;
+        $s1Label = 'S1 Any 2 Subjects (₹399)';
+    } elseif ($s1Count >= 3) {
+        $s1Fee = 450 + (max(0, $s1Count - 3) * 199);
+        $s1Label = "S1 All {$s1Count} Subjects Combo Offer (₹{$s1Fee})";
+    }
+
+    $s2Fee = 0;
+    $s2Label = '';
+    $wantIntern = false;
+    if ($s2Selected || $s2Row !== null) {
+        if ($s2Row !== null && $s2Option === 'tuition_internship' && (int)($s2Row['allow_internship'] ?? 0) !== 1) {
+            jsonFail('Tuition + Internship is not enabled for the selected S2 subject.');
+        }
+        if ($s2Option === 'tuition_internship') {
+            $s2Fee = ($s2Row !== null && (int)($s2Row['tuition_internship_fee'] ?? 0) > 0)
+                ? (int)$s2Row['tuition_internship_fee']
+                : 699;
+            $s2Label = "S2 Tuition + Internship (₹{$s2Fee})";
+            $wantIntern = true;
+        } else {
+            $s2Fee = ($s2Row !== null && (int)($s2Row['tuition_only_fee'] ?? 0) > 0)
+                ? (int)$s2Row['tuition_only_fee']
+                : 499;
+            $s2Label = "S2 Tuition Only (₹{$s2Fee})";
+        }
+    }
+
+    $otherFee = ($otherTuition !== '' && $s1Count === 0 && !$s2Selected && $s2Row === null) ? 199 : 0;
+    $totalUnit = $s1Fee + $s2Fee + $otherFee;
+    $planParts = array_filter([$s1Label, $s2Label, ($otherFee > 0 ? 'Custom Tuition (₹199)' : '')]);
+
+    $pkgRow = [
+        'id' => 0,
+        'mode' => $effectiveMode,
+        'label' => implode(' + ', $planParts),
+        'amount' => $totalUnit,
+        'subject_count' => 0,
+        'includes_internship' => $wantIntern ? 1 : 0,
+        'min_team_size' => 1,
+    ];
+} elseif ($packageId === 0 && ($optionType === 'topic_tuition_only' || $optionType === 'topic_tuition_internship') && !empty($topicRows)) {
     $wantIntern = ($optionType === 'topic_tuition_internship');
     $computedFee = 0;
     foreach ($topicRows as $tr) {
@@ -296,7 +370,7 @@ if ($teamSize < (int)$pkgRow['min_team_size']) {
     jsonFail('This package requires a minimum team size of ' . (int)$pkgRow['min_team_size'] . ' students.');
 }
 $includesInternshipPkg = !empty($pkgRow['includes_internship']);
-if (!empty($topicRows)) {
+if ($optionType !== 's1_s2_unified' && !empty($topicRows)) {
     $anyAllowIntern = false;
     $anyAllowTuition = ($otherTuition !== '');
     foreach ($topicRows as $tr) {
@@ -349,7 +423,7 @@ if ($effectiveMode === 'offline') {
 
 // Dedup protection on Transaction ID AND student identity + selected topics + mode + batch
 $txHash = hash('sha256', 'tut_tx|' . $transactionId);
-$stuHash = hash('sha256', 'tut_stu|' . strtolower($email) . '|' . $whatsappRaw . '|' . implode(',', $topicIds) . '|' . strtolower($otherTuition) . '|' . $effectiveMode . '|' . $offlineBatch);
+$stuHash = hash('sha256', 'tut_stu|' . strtolower($email) . '|' . $whatsappRaw . '|' . implode(',', $topicIds) . '|' . ($s2Selected ? 's2:' . $s2Option : '') . '|' . strtolower($otherTuition) . '|' . $effectiveMode . '|' . $offlineBatch);
 
 $regId = 'RTX-TUT-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
