@@ -553,7 +553,48 @@ try {
         ]);
     }
 
+    $topicItems = [];
+    $s1FeeAssigned = false;
+    foreach ($topicRows as $tr) {
+        $sec = rtxTutClassifyTopicSection($tr);
+        $d = ($effectiveMode === 'online' ? trim((string)$tr['online_dates']) : trim((string)$tr['offline_dates'])) ?: 'Flexible / Scheduled';
+        if ($sec === 's2') {
+            $itemPkg = !empty($s2Label) ? $s2Label : (string)$pkgRow['label'];
+            $itemFee = isset($s2Fee) ? (int)$s2Fee : $feePerStudent;
+        } else {
+            $itemPkg = !empty($s1Label) ? $s1Label : (string)$pkgRow['label'];
+            $itemFee = !$s1FeeAssigned ? (isset($s1Fee) ? (int)$s1Fee : $feePerStudent) : 0;
+            $s1FeeAssigned = true;
+        }
+        $topicItems[] = [
+            'topic_name' => (string)$tr['topic_name'],
+            'section' => $sec,
+            'dates' => $d,
+            'package_label' => $itemPkg,
+            'section_fee' => $itemFee,
+        ];
+    }
+    if ($s2Selected && $s2TopicId <= 0) {
+        $topicItems[] = [
+            'topic_name' => ($s2FallbackTitle !== '' ? $s2FallbackTitle : 'S2 PROGRAMMING IN C - GXEST204 (2024 Scheme)'),
+            'section' => 's2',
+            'dates' => 'Jan 11 - 14',
+            'package_label' => !empty($s2Label) ? $s2Label : (string)$pkgRow['label'],
+            'section_fee' => isset($s2Fee) ? (int)$s2Fee : $feePerStudent,
+        ];
+    }
+    if ($otherTuition !== '') {
+        $topicItems[] = [
+            'topic_name' => 'Other: ' . $otherTuition,
+            'section' => 's1',
+            'dates' => $selectedDates,
+            'package_label' => !empty($s1Label) ? $s1Label : 'Custom Tuition (₹199)',
+            'section_fee' => !$s1FeeAssigned ? (isset($otherFee) && $otherFee > 0 ? (int)$otherFee : 199) : 0,
+        ];
+    }
+
     $payload = [
+        'is_tuition' => true,
         'reg_id' => $regId,
         'submitted_at' => date('Y-m-d H:i:s'),
         'student_name' => $studentName,
@@ -567,6 +608,7 @@ try {
         'mode_label' => ($effectiveMode === 'online' ? 'Online Tuition (Live + Recorded)' : 'Offline Classroom Tuition (' . ($settings['offline_location'] ?? 'Ernakulam') . ')'),
         'topic_id' => (int)($topicIds[0] ?? 0),
         'topic_names' => $topicNamesList,
+        'topic_items' => $topicItems,
         'topic_name' => $joinedTopicsLabel,
         'selected_dates' => $selectedDates,
         'offline_batch' => $offlineBatch,

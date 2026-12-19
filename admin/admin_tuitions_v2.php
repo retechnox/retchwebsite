@@ -203,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $flashSuccess = 'Tuition settings, QR & Google Drive configuration saved.';
             $activeTab = 'settings';
         } elseif ($action === 'test_gas') {
-            $res = rtxTutCallGas($pdo, [], ['action' => 'ping'], 15);
+            $res = rtxTutCallGas($pdo, [], ['action' => 'ping', 'scope' => 'tuition'], 15);
             if (!empty($res['ok'])) {
                 if (!empty($res['masterSheetUrl'])) {
                     rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
@@ -232,13 +232,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 rtxTutAdminClearCaches();
-                $flashSuccess = 'Connected to Tuition Google Apps Script! Drive folder "Retechnox Tuition Data" & Master Excel "Retechnox Master Tuitions" are ready.';
+                $flashSuccess = 'Connected to Tuition Google Apps Script! Folder "tuition dec jan 2027" (S1 Tuition & S2 Tuition) & Master Excel are ready.';
             } else {
                 $flashError = (string)($res['error'] ?? 'Could not connect to Tuition Google Apps Script.');
             }
             $activeTab = 'settings';
         } elseif ($action === 'sync_drive_sheets') {
-            $res = rtxTutCallGas($pdo, [], ['action' => 'list_drive_sheets'], 22);
+            $res = rtxTutCallGas($pdo, [], ['action' => 'list_drive_sheets', 'scope' => 'tuition'], 22);
             if (!empty($res['ok'])) {
                 if (!empty($res['masterSheetUrl'])) {
                     rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
@@ -280,6 +280,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }, $topicRows);
             $res = rtxTutCallGas($pdo, [
                 'action' => 'init_all_topic_sheets',
+                'scope' => 'tuition',
                 'topics' => $topicsArg,
             ], null, 30);
             if (!empty($res['ok'])) {
@@ -308,7 +309,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
                 rtxTutAdminClearCaches();
-                $flashSuccess = 'Initialized Master Excel & ' . count($sheets) . ' tuition topic Excel files in Google Drive!';
+                $flashSuccess = 'Initialized Master Excel & ' . count($sheets) . ' Excel file(s) (S1 Tuition & S2 Tuition) in Google Drive folder "tuition dec jan 2027"!';
             } else {
                 $errMsg = (string)($res['error'] ?? 'Failed to initialize Drive Excel sheets.');
                 if (stripos($errMsg, 'Unsupported action') !== false) {

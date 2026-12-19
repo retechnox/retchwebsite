@@ -19,7 +19,9 @@ const SECRET_TOKEN = 'PASTE_YOUR_ADMIN_SECRET_HERE';
 const ROOT_FOLDER_NAME = 'Retechnox Tuition Data';
 const MASTER_SHEET_NAME = 'Retechnox Master Tuitions';
 const SCREENSHOT_FOLDER_NAME = 'Tuition Payment Screenshots';
-const TOPIC_SHEETS_FOLDER_NAME = 'Tuition Wise Excel Sheets';
+const TOPIC_SHEETS_FOLDER_NAME = 'tuition dec jan 2027';
+const S1_SHEET_NAME = 'S1 Tuition';
+const S2_SHEET_NAME = 'S2 Tuition';
 
 const HEADERS = [
   'Timestamp',
@@ -29,6 +31,7 @@ const HEADERS = [
   'TRANSACTION ID OF PAYMENT',
   'SEMESTER & BRANCH',
   'SELECTED TUITION',
+  'Selected Dates',
   'WHICH ?',
   'HOW MANY STUDENTS',
   'MAIL ID',
@@ -181,6 +184,8 @@ function doGet(e) {
       ['All Registrations', 'Online', 'Offline', 'Batch 1', 'Batch 2', 'Group Enquiries'].forEach(function (tabName) {
         ensureTab(ctx.masterSs, tabName, HEADERS);
       });
+      ensureSectionSpreadsheet(ctx.topicFolder, 's1');
+      ensureSectionSpreadsheet(ctx.topicFolder, 's2');
       const gids = getTabGids(ctx.masterSs);
       const sheets = listTopicSheetsInFolder(ctx.topicFolder);
       return jsonOut({
@@ -227,13 +232,13 @@ function doPost(e) {
         if (sh) updateStatusInSheet(sh, regId, newStatus);
       });
 
-      if (topicName) {
-        const topicFile = findTopicFileMatch(ctx.topicFolder, topicName);
-        if (topicFile) {
-          const topicSs = SpreadsheetApp.openById(topicFile.getId());
-          updateStatusInSheet(topicSs.getSheets()[0], regId, newStatus);
+      [S1_SHEET_NAME, S2_SHEET_NAME].forEach(function (secFileName) {
+        const secFile = findSpreadsheetByName(ctx.topicFolder, secFileName);
+        if (secFile) {
+          const secSs = SpreadsheetApp.openById(secFile.getId());
+          updateStatusInSheet(secSs.getSheets()[0], regId, newStatus);
         }
-      }
+      });
       return jsonOut({ ok: true, reg_id: regId, status: newStatus });
     }
 
@@ -241,13 +246,9 @@ function doPost(e) {
       ['All Registrations', 'Online', 'Offline', 'Batch 1', 'Batch 2', 'Group Enquiries'].forEach(function (tabName) {
         ensureTab(ctx.masterSs, tabName, HEADERS);
       });
-      const list = Array.isArray(body.topics) ? body.topics : [];
-      list.forEach(function (item) {
-        if (!item || !item.topic_name) return;
-        const tInfo = ensureTopicSpreadsheet(ctx.topicFolder, String(item.topic_name), String(item.dates || ''), '');
-        const tSs = SpreadsheetApp.openById(tInfo.id);
-        ensureTab(tSs, 'Registrations', HEADERS);
-      });
+      // Only 2 Excel files inside "tuition dec jan 2027": S1 Tuition & S2 Tuition
+      ensureSectionSpreadsheet(ctx.topicFolder, 's1');
+      ensureSectionSpreadsheet(ctx.topicFolder, 's2');
       const gids = getTabGids(ctx.masterSs);
       const sheets = listTopicSheetsInFolder(ctx.topicFolder);
       return jsonOut({
@@ -268,17 +269,20 @@ function doPost(e) {
       const regId = String(reg.reg_id || '').trim();
       if (!regId) return jsonOut({ ok: false, error: 'Missing registration ID.' });
 
+      const topicItems = extractTuitionTopicItems(reg);
+      const firstSec = classifyTuitionSection(topicItems[0].topic_name, topicItems[0].section);
+
       const allSheet = ensureTab(ctx.masterSs, 'All Registrations', HEADERS);
       if (hasRegId(allSheet, regId)) {
-        const topicSsInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
+        const secSsInfo = ensureSectionSpreadsheet(ctx.topicFolder, firstSec);
         const gids = getTabGids(ctx.masterSs);
         return jsonOut({
           ok: true,
           duplicate: true,
           reg_id: regId,
-          topicSheetName: topicSsInfo.name,
-          topicSheetId: topicSsInfo.id,
-          topicSheetUrl: topicSsInfo.url,
+          topicSheetName: secSsInfo.name,
+          topicSheetId: secSsInfo.id,
+          topicSheetUrl: secSsInfo.url,
           masterSheetUrl: ctx.masterSs.getUrl(),
           onlineGid: gids.onlineGid,
           offlineGid: gids.offlineGid,
@@ -302,75 +306,132 @@ function doPost(e) {
       const waProofStr = String(reg.wa_proof_confirmed || 'YES');
       const waDoneStr = String(reg.wa_group_done || 'DONE');
       const instaStr = reg.insta_followed ? 'OK (₹40 Offer)' : '-';
+      const instaShortStr = reg.insta_discount ? 'Yes (Rs.40)' : 'No';
 
-      const rowMapsToAppend = membersArr.map(function (m, idx) {
+      const masterRowMaps = [];
+      const s1RowMaps = [];
+      const s2RowMaps = [];
+
+      membersArr.forEach(function (m, idx) {
         const isLead = idx === 0;
         const memberNum = idx + 1;
         const subRegId = isLead ? regId : (regId + '-M' + memberNum);
-        return {
-          'Timestamp': tsStr,
-          'YOUR NAME': String((m && m.name) ? m.name : leadNameStr),
-          'NAME OF COLLEGE': String((m && m.college) ? m.college : (reg.college_name || '')),
-          'WHATSAPP NUMBER': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
-          'TRANSACTION ID OF PAYMENT': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
-          'SEMESTER & BRANCH': semBranchStr,
-          'SELECTED TUITION': String(reg.topic_name || ''),
-          'WHICH ?': String(reg.package_label || ''),
-          'HOW MANY STUDENTS': teamSizeNum,
-          'MAIL ID': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
-          'Send payment screenshot to +91 6238795437 ?': waProofStr,
-          'Join the WhatsApp group (DONE)': waDoneStr,
-          'Want an Extra ₹40 Discount?': instaStr,
-          'REFFERAL CODE': String(reg.referral_code || ''),
-          'COMMENTS': String(reg.comments || ''),
-          'Screenshot URL': screenshotUrl,
-          'Registration ID': subRegId,
-          'Mode': String(reg.mode_label || reg.mode || ''),
-          'Offline Batch': String(reg.offline_batch || 'N/A'),
-          'Total Payable (INR)': isLead ? Number(reg.total_payable || 0) : 0,
-          'Status': String(reg.status || 'Pending Verification')
-        };
+        const sName = String((m && m.name) ? m.name : leadNameStr);
+        const cName = String((m && m.college) ? m.college : (reg.college_name || ''));
+        const waNum = isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || ''));
+        const txNum = isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')');
+        const mailAddr = isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || ''));
+        const s1Seen = {};
+        const s2Seen = {};
+
+        topicItems.forEach(function (tItem, tIdx) {
+          const itemTopic = String(tItem.topic_name || reg.topic_name || 'General');
+          const itemDates = String(tItem.dates || reg.selected_dates || '');
+          const itemPkg = String(tItem.package_label || reg.package_label || '');
+          const sec = classifyTuitionSection(itemTopic, tItem.section);
+          const masterPayable = (isLead && tIdx === 0) ? Number(reg.total_payable || 0) : 0;
+
+          let secPayable = 0;
+          if (isLead) {
+            if (sec === 's2' && !s2Seen[subRegId]) {
+              secPayable = Number(tItem.section_fee || reg.total_payable || 0);
+              s2Seen[subRegId] = true;
+            } else if (sec === 's1' && !s1Seen[subRegId]) {
+              secPayable = Number(tItem.section_fee || reg.total_payable || 0);
+              s1Seen[subRegId] = true;
+            }
+          }
+
+          const buildRowObj = function (payableAmount) {
+            return {
+              'Timestamp': tsStr,
+              'Timestamp (IST)': tsStr,
+              'YOUR NAME': sName,
+              'Student Name': sName,
+              'NAME OF COLLEGE': cName,
+              'College Name': cName,
+              'WHATSAPP NUMBER': waNum,
+              'WhatsApp Number': waNum,
+              'TRANSACTION ID OF PAYMENT': txNum,
+              'Transaction ID': txNum,
+              'SEMESTER & BRANCH': semBranchStr,
+              'Semester': String(reg.semester || ''),
+              'Branch': String(reg.branch || ''),
+              'SELECTED TUITION': itemTopic,
+              'Topic': itemTopic,
+              'Selected Dates': itemDates,
+              'WHICH ?': itemPkg,
+              'Package': itemPkg,
+              'HOW MANY STUDENTS': teamSizeNum,
+              'Team Size': teamSizeNum,
+              'MAIL ID': mailAddr,
+              'Email Address': mailAddr,
+              'Send payment screenshot to +91 6238795437 ?': waProofStr,
+              'Join the WhatsApp group (DONE)': waDoneStr,
+              'Want an Extra ₹40 Discount?': instaStr,
+              'Insta Rs.40 Discount': instaShortStr,
+              'REFFERAL CODE': String(reg.referral_code || ''),
+              'Referral Code': String(reg.referral_code || ''),
+              'COMMENTS': String(reg.comments || ''),
+              'Comments': String(reg.comments || ''),
+              'Screenshot URL': screenshotUrl,
+              'Registration ID': subRegId,
+              'Mode': String(reg.mode_label || reg.mode || ''),
+              'Offline Batch': String(reg.offline_batch || 'N/A'),
+              'Fee Per Student (INR)': Number(reg.fee_per_student || 0),
+              'Total Payable (INR)': payableAmount,
+              'Status': String(reg.status || 'Pending Verification')
+            };
+          };
+
+          masterRowMaps.push(buildRowObj(masterPayable));
+          if (sec === 's2') {
+            s2RowMaps.push(buildRowObj(secPayable));
+          } else {
+            s1RowMaps.push(buildRowObj(secPayable));
+          }
+        });
       });
 
-      appendRowsForSheet(allSheet, rowMapsToAppend);
+      appendRowsForSheet(allSheet, masterRowMaps);
 
       const modeLower = String(reg.mode || '').toLowerCase();
       if (modeLower === 'online') {
-        appendRowsForSheet(ensureTab(ctx.masterSs, 'Online', HEADERS), rowMapsToAppend);
+        appendRowsForSheet(ensureTab(ctx.masterSs, 'Online', HEADERS), masterRowMaps);
       } else if (modeLower === 'offline') {
-        appendRowsForSheet(ensureTab(ctx.masterSs, 'Offline', HEADERS), rowMapsToAppend);
+        appendRowsForSheet(ensureTab(ctx.masterSs, 'Offline', HEADERS), masterRowMaps);
         const batchLower = String(reg.offline_batch || '').toLowerCase();
         if (batchLower === 'batch 1') {
-          appendRowsForSheet(ensureTab(ctx.masterSs, 'Batch 1', HEADERS), rowMapsToAppend);
+          appendRowsForSheet(ensureTab(ctx.masterSs, 'Batch 1', HEADERS), masterRowMaps);
         } else if (batchLower === 'batch 2') {
-          appendRowsForSheet(ensureTab(ctx.masterSs, 'Batch 2', HEADERS), rowMapsToAppend);
+          appendRowsForSheet(ensureTab(ctx.masterSs, 'Batch 2', HEADERS), masterRowMaps);
         }
       }
 
       if (reg.is_group_enquiry) {
-        appendRowsForSheet(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowMapsToAppend);
+        appendRowsForSheet(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), masterRowMaps);
       }
 
-      const topicNamesArr = (Array.isArray(reg.topic_names) && reg.topic_names.length > 0)
-        ? reg.topic_names
-        : [String(reg.topic_name || 'General')];
-      let primaryTopicInfo = null;
-      topicNamesArr.forEach(function (tName, idx) {
-        const cleanTopic = String(tName || '').trim() || 'General';
-        const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, cleanTopic, reg.selected_dates || '', reg.submitted_at || '');
-        const topicSs = SpreadsheetApp.openById(topicInfo.id);
-        const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
-        const defaultSheet = topicSs.getSheetByName('Sheet1');
-        if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
-          topicSs.deleteSheet(defaultSheet);
+      // Only 2 Excel files inside "tuition dec jan 2027": S1 Tuition and S2 Tuition
+      let primarySectionInfo = null;
+      if (s1RowMaps.length > 0) {
+        const s1Info = ensureSectionSpreadsheet(ctx.topicFolder, 's1');
+        const s1Ss = SpreadsheetApp.openById(s1Info.id);
+        const s1Sheet = ensureTab(s1Ss, 'Registrations', HEADERS);
+        appendRowsForSheet(s1Sheet, s1RowMaps);
+        primarySectionInfo = s1Info;
+      }
+      if (s2RowMaps.length > 0) {
+        const s2Info = ensureSectionSpreadsheet(ctx.topicFolder, 's2');
+        const s2Ss = SpreadsheetApp.openById(s2Info.id);
+        const s2Sheet = ensureTab(s2Ss, 'Registrations', HEADERS);
+        appendRowsForSheet(s2Sheet, s2RowMaps);
+        if (!primarySectionInfo) {
+          primarySectionInfo = s2Info;
         }
-        appendRowsForSheet(topicSheet, rowMapsToAppend);
-        if (idx === 0) {
-          primaryTopicInfo = topicInfo;
-        }
-      });
-      if (!primaryTopicInfo) {
-        primaryTopicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
+      }
+      if (!primarySectionInfo) {
+        primarySectionInfo = ensureSectionSpreadsheet(ctx.topicFolder, firstSec);
       }
 
       SpreadsheetApp.flush();
@@ -380,9 +441,9 @@ function doPost(e) {
         ok: true,
         reg_id: regId,
         screenshotUrl: screenshotUrl,
-        topicSheetName: primaryTopicInfo.name,
-        topicSheetId: primaryTopicInfo.id,
-        topicSheetUrl: primaryTopicInfo.url,
+        topicSheetName: primarySectionInfo.name,
+        topicSheetId: primarySectionInfo.id,
+        topicSheetUrl: primarySectionInfo.url,
         masterSheetUrl: ctx.masterSs.getUrl(),
         onlineGid: gids.onlineGid,
         offlineGid: gids.offlineGid,
@@ -420,10 +481,10 @@ function ensureDriveContext() {
     props.setProperty('TUT_SCREENSHOT_FOLDER_ID', screenshotFolder.getId());
   }
 
-  let topicFolder = getFolderByIdSafe(props.getProperty('TUT_TOPIC_FOLDER_ID'));
+  let topicFolder = getFolderByIdSafe(props.getProperty('TUT_DEC_JAN_FOLDER_ID'));
   if (!topicFolder) {
-    topicFolder = getOrCreateFolder(rootFolder, TOPIC_SHEETS_FOLDER_NAME);
-    props.setProperty('TUT_TOPIC_FOLDER_ID', topicFolder.getId());
+    topicFolder = getOrCreateFolder(DriveApp.getRootFolder(), TOPIC_SHEETS_FOLDER_NAME);
+    props.setProperty('TUT_DEC_JAN_FOLDER_ID', topicFolder.getId());
   }
 
   let masterSs = null;
@@ -551,10 +612,45 @@ function listTopicSheetsInFolder(topicFolder) {
   return items;
 }
 
-function ensureTopicSpreadsheet(topicFolder, topicName, selectedDates, fallbackDate) {
-  const cleanName = buildMonthTopicFileName(topicName, selectedDates, fallbackDate);
+function classifyTuitionSection(topicName, explicitSec) {
+  const s = String(explicitSec || '').toLowerCase().trim();
+  if (s === 's1' || s === 's2') return s;
+  const n = String(topicName || '').toLowerCase();
+  if (/\bs2\b/.test(n) || n.indexOf('gxest204') !== -1 || n.indexOf('programming in c') !== -1) {
+    return 's2';
+  }
+  return 's1';
+}
+
+function extractTuitionTopicItems(reg) {
+  if (Array.isArray(reg.topic_items) && reg.topic_items.length > 0) {
+    return reg.topic_items;
+  }
+  if (Array.isArray(reg.topic_names) && reg.topic_names.length > 0) {
+    return reg.topic_names.map(function (tName) {
+      return {
+        topic_name: String(tName || 'General'),
+        section: classifyTuitionSection(tName, ''),
+        dates: String(reg.selected_dates || ''),
+        package_label: String(reg.package_label || ''),
+        section_fee: Number(reg.total_payable || 0)
+      };
+    });
+  }
+  return [{
+    topic_name: String(reg.topic_name || 'General'),
+    section: classifyTuitionSection(reg.topic_name, ''),
+    dates: String(reg.selected_dates || ''),
+    package_label: String(reg.package_label || ''),
+    section_fee: Number(reg.total_payable || 0)
+  }];
+}
+
+function ensureSectionSpreadsheet(topicFolder, sectionKey) {
+  const sec = String(sectionKey || '').toLowerCase() === 's2' ? 's2' : 's1';
+  const cleanName = sec === 's2' ? S2_SHEET_NAME : S1_SHEET_NAME;
   const props = PropertiesService.getScriptProperties();
-  const propKey = 'TUT_TOPIC_ID_' + cleanName;
+  const propKey = 'TUT_SEC_ID_' + sec;
   const cachedId = props.getProperty(propKey);
   if (cachedId) {
     try {
@@ -573,8 +669,16 @@ function ensureTopicSpreadsheet(topicFolder, topicName, selectedDates, fallbackD
   const file = DriveApp.getFileById(ss.getId());
   file.moveTo(topicFolder);
   ensureTab(ss, 'Registrations', HEADERS);
+  const def = ss.getSheetByName('Sheet1');
+  if (def && ss.getSheets().length > 1 && def.getLastRow() === 0) {
+    ss.deleteSheet(def);
+  }
   props.setProperty(propKey, ss.getId());
   return { name: cleanName, id: ss.getId(), url: ss.getUrl() };
+}
+
+function ensureTopicSpreadsheet(topicFolder, topicName, selectedDates, fallbackDate) {
+  return ensureSectionSpreadsheet(topicFolder, classifyTuitionSection(topicName, ''));
 }
 
 function ensureTab(ss, tabName, headers) {

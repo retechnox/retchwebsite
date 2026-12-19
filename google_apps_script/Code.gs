@@ -56,24 +56,35 @@ function doGet(e) {
     }
 
     const action = params.action || 'ping';
+    const isTuitionScope = String(params.scope || '').toLowerCase() === 'tuition';
     if (action === 'ping') {
       const ctx = ensureDriveContext();
+      const folder = isTuitionScope ? ensureTuitionDecJanFolder() : ctx.topicFolder;
+      if (isTuitionScope) {
+        ensureTuitionSectionSheet(folder, 's1');
+        ensureTuitionSectionSheet(folder, 's2');
+      }
       return jsonOut({
         ok: true,
         message: 'Connected to Google Drive & Sheets successfully.',
         masterSheetUrl: ctx.masterSs.getUrl(),
         tabs: getTabGids(ctx.masterSs),
-        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+        driveSheets: listTopicSheetsInFolder(folder)
       });
     }
 
     if (action === 'list_drive_sheets') {
       const ctx = ensureDriveContext();
+      const folder = isTuitionScope ? ensureTuitionDecJanFolder() : ctx.topicFolder;
+      if (isTuitionScope) {
+        ensureTuitionSectionSheet(folder, 's1');
+        ensureTuitionSectionSheet(folder, 's2');
+      }
       return jsonOut({
         ok: true,
         masterSheetUrl: ctx.masterSs.getUrl(),
         tabs: getTabGids(ctx.masterSs),
-        driveSheets: listTopicSheetsInFolder(ctx.topicFolder)
+        driveSheets: listTopicSheetsInFolder(folder)
       });
     }
 
@@ -202,6 +213,17 @@ function doPost(e) {
       ['All Registrations', 'Online', 'Offline', 'Batch 1', 'Batch 2', 'Group Enquiries'].forEach(function (tabName) {
         ensureTab(ctx.masterSs, tabName, HEADERS);
       });
+      if (String(body.scope || '').toLowerCase() === 'tuition') {
+        const tutFolder = ensureTuitionDecJanFolder();
+        ensureTuitionSectionSheet(tutFolder, 's1');
+        ensureTuitionSectionSheet(tutFolder, 's2');
+        return jsonOut({
+          ok: true,
+          masterSheetUrl: ctx.masterSs.getUrl(),
+          tabs: getTabGids(ctx.masterSs),
+          driveSheets: listTopicSheetsInFolder(tutFolder)
+        });
+      }
       const list = Array.isArray(body.topics) ? body.topics : [];
       list.forEach(function (item) {
         if (!item || !item.topic_name) return;
@@ -257,47 +279,130 @@ function doPost(e) {
       const leadNameStr = String(reg.student_name || '');
       const tsStr = String(reg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss'));
 
-      const rowMapsToAppend = membersArr.map(function (m, idx) {
-        const isLead = idx === 0;
-        const memberNum = idx + 1;
-        const subRegId = isLead ? regId : (regId + '-M' + memberNum);
-        const roleLabel = teamSizeNum <= 1
-          ? ('Individual | Group: ' + regId)
-          : (isLead
-              ? ('Team Lead (' + memberNum + '/' + teamSizeNum + ') | Group: ' + regId)
-              : ('Sub-Member ' + memberNum + '/' + teamSizeNum + ' (under ' + leadNameStr + ') | Group: ' + regId));
+      const isTuitionReg = Boolean(reg.is_tuition) || regId.indexOf('RTX-TUT-') === 0;
+      const rowMapsToAppend = [];
+      const s1RowMaps = [];
+      const s2RowMaps = [];
 
-        return {
-          'Registration ID': subRegId,
-          'Timestamp (IST)': tsStr,
-          'Student Name': String((m && m.name) ? m.name : leadNameStr),
-          'College Name': String((m && m.college) ? m.college : (reg.college_name || '')),
-          'WhatsApp Number': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
-          'Semester': String(reg.semester || ''),
-          'Transaction ID': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
-          'Branch': String(reg.branch || ''),
-          'Mode': String(reg.mode_label || reg.mode || ''),
-          'Topic': String(reg.topic_name || ''),
-          'Selected Dates': String(reg.selected_dates || ''),
-          'Package': String(reg.package_label || ''),
-          'Team Size': teamSizeNum,
-          'Offline Batch': String(reg.offline_batch || 'N/A'),
-          'Fee Per Student (INR)': Number(reg.fee_per_student || 0),
-          'Total Payable (INR)': isLead ? Number(reg.total_payable || 0) : 0,
-          'Email Address': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
-          'Screenshot URL': screenshotUrl,
-          'Insta Rs.40 Discount': reg.insta_discount ? 'Yes (Rs.40)' : 'No',
-          'Referral Code': String(reg.referral_code || ''),
-          'Comments': String(reg.comments || ''),
-          'Group Enquiry Details': String(reg.group_enquiry_summary || ''),
-          'Status': String(reg.status || 'Pending Verification'),
-          'Team Members (Names & Colleges for Certificate & Class Access)': isLead ? String(reg.team_members_details || '') : ('Sub of ' + leadNameStr + ' (' + regId + ')'),
-          'Team Name': teamNameStr,
-          'Team / Group ID & Role': roleLabel
-        };
-      });
+      if (isTuitionReg) {
+        const tItems = (Array.isArray(reg.topic_items) && reg.topic_items.length > 0)
+          ? reg.topic_items
+          : ((Array.isArray(reg.topic_names) && reg.topic_names.length > 0)
+              ? reg.topic_names.map(function (tn) { return { topic_name: String(tn || ''), dates: String(reg.selected_dates || ''), package_label: String(reg.package_label || ''), section: '' }; })
+              : [{ topic_name: String(reg.topic_name || 'General'), dates: String(reg.selected_dates || ''), package_label: String(reg.package_label || ''), section: '' }]);
 
-      // 3. Append all team member rows in batch to Master Workbook tabs
+        membersArr.forEach(function (m, idx) {
+          const isLead = idx === 0;
+          const memberNum = idx + 1;
+          const subRegId = isLead ? regId : (regId + '-M' + memberNum);
+          const roleLabel = teamSizeNum <= 1
+            ? ('Individual | Group: ' + regId)
+            : (isLead
+                ? ('Team Lead (' + memberNum + '/' + teamSizeNum + ') | Group: ' + regId)
+                : ('Sub-Member ' + memberNum + '/' + teamSizeNum + ' (under ' + leadNameStr + ') | Group: ' + regId));
+          const s1Seen = {};
+          const s2Seen = {};
+
+          tItems.forEach(function (tItem, tIdx) {
+            const itemTopic = String(tItem.topic_name || reg.topic_name || 'General');
+            const itemDates = String(tItem.dates || reg.selected_dates || '');
+            const itemPkg = String(tItem.package_label || reg.package_label || '');
+            const sec = classifyCodeTuitionSection(itemTopic, tItem.section);
+            const masterPayable = (isLead && tIdx === 0) ? Number(reg.total_payable || 0) : 0;
+
+            let secPayable = 0;
+            if (isLead) {
+              if (sec === 's2' && !s2Seen[subRegId]) {
+                secPayable = Number(tItem.section_fee || reg.total_payable || 0);
+                s2Seen[subRegId] = true;
+              } else if (sec === 's1' && !s1Seen[subRegId]) {
+                secPayable = Number(tItem.section_fee || reg.total_payable || 0);
+                s1Seen[subRegId] = true;
+              }
+            }
+
+            const makeRow = function (payableVal) {
+              return {
+                'Registration ID': subRegId,
+                'Timestamp (IST)': tsStr,
+                'Student Name': String((m && m.name) ? m.name : leadNameStr),
+                'College Name': String((m && m.college) ? m.college : (reg.college_name || '')),
+                'WhatsApp Number': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
+                'Semester': String(reg.semester || ''),
+                'Transaction ID': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
+                'Branch': String(reg.branch || ''),
+                'Mode': String(reg.mode_label || reg.mode || ''),
+                'Topic': itemTopic,
+                'Selected Dates': itemDates,
+                'Package': itemPkg,
+                'Team Size': teamSizeNum,
+                'Offline Batch': String(reg.offline_batch || 'N/A'),
+                'Fee Per Student (INR)': Number(reg.fee_per_student || 0),
+                'Total Payable (INR)': payableVal,
+                'Email Address': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
+                'Screenshot URL': screenshotUrl,
+                'Insta Rs.40 Discount': reg.insta_discount ? 'Yes (Rs.40)' : 'No',
+                'Referral Code': String(reg.referral_code || ''),
+                'Comments': String(reg.comments || ''),
+                'Group Enquiry Details': String(reg.group_enquiry_summary || ''),
+                'Status': String(reg.status || 'Pending Verification'),
+                'Team Members (Names & Colleges for Certificate & Class Access)': isLead ? String(reg.team_members_details || '') : ('Sub of ' + leadNameStr + ' (' + regId + ')'),
+                'Team Name': teamNameStr,
+                'Team / Group ID & Role': roleLabel
+              };
+            };
+
+            rowMapsToAppend.push(makeRow(masterPayable));
+            if (sec === 's2') {
+              s2RowMaps.push(makeRow(secPayable));
+            } else {
+              s1RowMaps.push(makeRow(secPayable));
+            }
+          });
+        });
+      } else {
+        membersArr.forEach(function (m, idx) {
+          const isLead = idx === 0;
+          const memberNum = idx + 1;
+          const subRegId = isLead ? regId : (regId + '-M' + memberNum);
+          const roleLabel = teamSizeNum <= 1
+            ? ('Individual | Group: ' + regId)
+            : (isLead
+                ? ('Team Lead (' + memberNum + '/' + teamSizeNum + ') | Group: ' + regId)
+                : ('Sub-Member ' + memberNum + '/' + teamSizeNum + ' (under ' + leadNameStr + ') | Group: ' + regId));
+
+          rowMapsToAppend.push({
+            'Registration ID': subRegId,
+            'Timestamp (IST)': tsStr,
+            'Student Name': String((m && m.name) ? m.name : leadNameStr),
+            'College Name': String((m && m.college) ? m.college : (reg.college_name || '')),
+            'WhatsApp Number': isLead ? String(reg.whatsapp_number || '') : ('Lead: ' + String(reg.whatsapp_number || '')),
+            'Semester': String(reg.semester || ''),
+            'Transaction ID': isLead ? String(reg.transaction_id || '') : ('Paid via Lead ' + regId + ' (' + String(reg.transaction_id || '') + ')'),
+            'Branch': String(reg.branch || ''),
+            'Mode': String(reg.mode_label || reg.mode || ''),
+            'Topic': String(reg.topic_name || ''),
+            'Selected Dates': String(reg.selected_dates || ''),
+            'Package': String(reg.package_label || ''),
+            'Team Size': teamSizeNum,
+            'Offline Batch': String(reg.offline_batch || 'N/A'),
+            'Fee Per Student (INR)': Number(reg.fee_per_student || 0),
+            'Total Payable (INR)': isLead ? Number(reg.total_payable || 0) : 0,
+            'Email Address': isLead ? String(reg.email || '') : ('Lead: ' + String(reg.email || '')),
+            'Screenshot URL': screenshotUrl,
+            'Insta Rs.40 Discount': reg.insta_discount ? 'Yes (Rs.40)' : 'No',
+            'Referral Code': String(reg.referral_code || ''),
+            'Comments': String(reg.comments || ''),
+            'Group Enquiry Details': String(reg.group_enquiry_summary || ''),
+            'Status': String(reg.status || 'Pending Verification'),
+            'Team Members (Names & Colleges for Certificate & Class Access)': isLead ? String(reg.team_members_details || '') : ('Sub of ' + leadNameStr + ' (' + regId + ')'),
+            'Team Name': teamNameStr,
+            'Team / Group ID & Role': roleLabel
+          });
+        });
+      }
+
+      // 3. Append all rows in batch to Master Workbook tabs
       appendRowsForSheet(allSheet, rowMapsToAppend);
 
       const modeLower = String(reg.mode || '').toLowerCase();
@@ -317,15 +422,35 @@ function doPost(e) {
         appendRowsForSheet(ensureTab(ctx.masterSs, 'Group Enquiries', HEADERS), rowMapsToAppend);
       }
 
-      // 4. Append all team member rows to Dedicated Month-Topic Google Sheet file
-      const topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
-      const topicSs = SpreadsheetApp.openById(topicInfo.id);
-      const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
-      const defaultSheet = topicSs.getSheetByName('Sheet1');
-      if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
-        topicSs.deleteSheet(defaultSheet);
+      // 4. For Tuitions -> folder "tuition dec jan 2027" with ONLY 2 Excels (S1 Tuition & S2 Tuition). Otherwise keep Internship per-topic sheet.
+      let topicInfo = null;
+      if (isTuitionReg) {
+        const tutFolder = ensureTuitionDecJanFolder();
+        if (s1RowMaps.length > 0) {
+          const s1Info = ensureTuitionSectionSheet(tutFolder, 's1');
+          const s1Ss = SpreadsheetApp.openById(s1Info.id);
+          appendRowsForSheet(ensureTab(s1Ss, 'Registrations', HEADERS), s1RowMaps);
+          topicInfo = s1Info;
+        }
+        if (s2RowMaps.length > 0) {
+          const s2Info = ensureTuitionSectionSheet(tutFolder, 's2');
+          const s2Ss = SpreadsheetApp.openById(s2Info.id);
+          appendRowsForSheet(ensureTab(s2Ss, 'Registrations', HEADERS), s2RowMaps);
+          if (!topicInfo) topicInfo = s2Info;
+        }
+        if (!topicInfo) {
+          topicInfo = ensureTuitionSectionSheet(tutFolder, 's1');
+        }
+      } else {
+        topicInfo = ensureTopicSpreadsheet(ctx.topicFolder, reg.topic_name || 'General', reg.selected_dates || '', reg.submitted_at || '');
+        const topicSs = SpreadsheetApp.openById(topicInfo.id);
+        const topicSheet = ensureTab(topicSs, 'Registrations', HEADERS);
+        const defaultSheet = topicSs.getSheetByName('Sheet1');
+        if (defaultSheet && topicSs.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
+          topicSs.deleteSheet(defaultSheet);
+        }
+        appendRowsForSheet(topicSheet, rowMapsToAppend);
       }
-      appendRowsForSheet(topicSheet, rowMapsToAppend);
 
       SpreadsheetApp.flush();
       const gids = getTabGids(ctx.masterSs);
@@ -634,4 +759,54 @@ function updateStatusInSheet(sheet, regId, newStatus) {
     }
   }
   return updated;
+}
+
+function classifyCodeTuitionSection(topicName, explicitSec) {
+  const s = String(explicitSec || '').toLowerCase().trim();
+  if (s === 's1' || s === 's2') return s;
+  const n = String(topicName || '').toLowerCase();
+  if (/\bs2\b/.test(n) || n.indexOf('gxest204') !== -1 || n.indexOf('programming in c') !== -1) {
+    return 's2';
+  }
+  return 's1';
+}
+
+function ensureTuitionDecJanFolder() {
+  const props = PropertiesService.getScriptProperties();
+  let folder = getFolderByIdSafe(props.getProperty('TUT_DEC_JAN_FOLDER_ID'));
+  if (!folder) {
+    folder = getOrCreateFolder(DriveApp.getRootFolder(), 'tuition dec jan 2027');
+    props.setProperty('TUT_DEC_JAN_FOLDER_ID', folder.getId());
+  }
+  return folder;
+}
+
+function ensureTuitionSectionSheet(tutFolder, sectionKey) {
+  const sec = String(sectionKey || '').toLowerCase() === 's2' ? 's2' : 's1';
+  const cleanName = sec === 's2' ? 'S2 Tuition' : 'S1 Tuition';
+  const props = PropertiesService.getScriptProperties();
+  const propKey = 'TUT_CODE_SEC_ID_' + sec;
+  const cachedId = props.getProperty(propKey);
+  if (cachedId) {
+    try {
+      const f = DriveApp.getFileById(cachedId);
+      if (!f.isTrashed()) {
+        return { name: cleanName, id: cachedId, url: 'https://docs.google.com/spreadsheets/d/' + cachedId + '/edit' };
+      }
+    } catch (ignore) {}
+  }
+  const existing = findSpreadsheetByName(tutFolder, cleanName);
+  if (existing) {
+    props.setProperty(propKey, existing.getId());
+    return { name: existing.getName(), id: existing.getId(), url: existing.getUrl() };
+  }
+  const ss = SpreadsheetApp.create(cleanName);
+  DriveApp.getFileById(ss.getId()).moveTo(tutFolder);
+  ensureTab(ss, 'Registrations', HEADERS);
+  const def = ss.getSheetByName('Sheet1');
+  if (def && ss.getSheets().length > 1 && def.getLastRow() === 0) {
+    ss.deleteSheet(def);
+  }
+  props.setProperty(propKey, ss.getId());
+  return { name: cleanName, id: ss.getId(), url: ss.getUrl() };
 }
