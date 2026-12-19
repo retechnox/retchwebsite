@@ -439,6 +439,7 @@ function doPost(e) {
 
       return jsonOut({
         ok: true,
+        multiTopicHandled: true,
         reg_id: regId,
         screenshotUrl: screenshotUrl,
         topicSheetName: primarySectionInfo.name,

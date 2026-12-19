@@ -426,12 +426,45 @@ function rtxTutSyncQueueRow(PDO $pdo, array $queueRow): array
         return ['ok' => false, 'error' => 'Corrupt queued payload.'];
     }
 
+    $topicItems = is_array($payload['topic_items'] ?? null) ? array_values($payload['topic_items']) : [];
+    $firstPayload = $payload;
+    if (count($topicItems) > 1) {
+        // Set top-level topic_name/dates to item 0 so even legacy Apps Script logs row 1 with single topic,
+        // while updated TuitionCode.gs/Code.gs reads topic_items[] to write all rows in one call.
+        $firstPayload['topic_name'] = (string)($topicItems[0]['topic_name'] ?? $payload['topic_name'] ?? '');
+        $firstPayload['selected_dates'] = (string)($topicItems[0]['dates'] ?? $payload['selected_dates'] ?? '');
+    }
+
     $res = rtxTutCallGas($pdo, [
         'action' => 'submit_registration',
-        'registration' => $payload,
+        'registration' => $firstPayload,
     ], null, 20);
 
     if (!empty($res['ok'])) {
+        // Legacy Apps Script fallback: if GAS did not expand topic_items[] itself, send remaining topics individually
+        if (count($topicItems) > 1 && empty($res['multiTopicHandled'])) {
+            $baseRegId = (string)($payload['reg_id'] ?? '');
+            for ($i = 1; $i < count($topicItems); $i++) {
+                $tItem = $topicItems[$i];
+                $subPayload = $payload;
+                $subPayload['reg_id'] = $baseRegId . '-T' . ($i + 1);
+                $subPayload['topic_name'] = (string)($tItem['topic_name'] ?? '');
+                $subPayload['topic_names'] = [(string)($tItem['topic_name'] ?? '')];
+                $subPayload['topic_items'] = [$tItem];
+                $subPayload['selected_dates'] = (string)($tItem['dates'] ?? $payload['selected_dates'] ?? '');
+                if (!empty($tItem['package_label'])) {
+                    $subPayload['package_label'] = (string)$tItem['package_label'];
+                }
+                $subPayload['total_payable'] = 0;
+                $subPayload['fee_per_student'] = 0;
+                $subPayload['screenshot_base64'] = '';
+                $subPayload['comments'] = trim(((string)($payload['comments'] ?? '')) . (!empty($res['screenshotUrl']) ? (' | Screenshot: ' . (string)$res['screenshotUrl']) : ''));
+                rtxTutCallGas($pdo, [
+                    'action' => 'submit_registration',
+                    'registration' => $subPayload,
+                ], null, 18);
+            }
+        }
         $sheetKey = !empty($res['topicSheetName']) ? (string)$res['topicSheetName'] : (string)($payload['topic_name'] ?? '');
         if (!empty($res['topicSheetId']) && !empty($res['topicSheetUrl']) && $sheetKey !== '') {
             $memberCount = max(1, (int)($payload['team_size'] ?? 1));
