@@ -266,6 +266,26 @@ if (!$pkgRow || strtolower((string)$pkgRow['mode']) !== $effectiveMode) {
 if ($teamSize < (int)$pkgRow['min_team_size']) {
     jsonFail('This package requires a minimum team size of ' . (int)$pkgRow['min_team_size'] . ' students.');
 }
+$includesInternshipPkg = !empty($pkgRow['includes_internship']);
+if (!empty($topicRows)) {
+    $anyAllowIntern = false;
+    $anyAllowTuition = ($otherTuition !== '');
+    foreach ($topicRows as $tr) {
+        if ((int)($tr['allow_internship'] ?? 0) === 1) {
+            $anyAllowIntern = true;
+        }
+        if ((int)($tr['allow_tuition_only'] ?? 1) === 1) {
+            $anyAllowTuition = true;
+        }
+    }
+    if ($includesInternshipPkg && !$anyAllowIntern) {
+        jsonFail('Selected tuition subject(s) only offer Tuition Only (Internship Certificate is not enabled for them).');
+    }
+    if (!$includesInternshipPkg && !$anyAllowTuition) {
+        jsonFail('Selected tuition subject(s) require the Tuition + Internship Certificate option.');
+    }
+}
+
 $reqSubCount = (int)($pkgRow['subject_count'] ?? 0);
 $selectedCount = count($topicIds) + ($otherTuition !== '' ? 1 : 0);
 if ($reqSubCount > 0 && $selectedCount < $reqSubCount) {

@@ -1401,9 +1401,19 @@ function renderPackages(autoSuggest) {
     groupRow.classList.add('d-none');
     card.classList.remove('d-none');
 
-    const filtered = RTX_PACKAGES.filter(p => p.mode === state.mode);
+    const selectedTopics = getSelectedTopics();
+    const hasCustomOther = state.otherChecked && state.otherText.trim() !== '';
+    const hasSelection = selectedTopics.length > 0 || hasCustomOther;
+    const allowTuitionOnly = !hasSelection || hasCustomOther || selectedTopics.some(t => Number(t.allow_tuition_only ?? 1) === 1);
+    const allowInternship = hasSelection && selectedTopics.some(t => Number(t.allow_internship ?? 0) === 1);
+
+    const filtered = RTX_PACKAGES.filter(p => {
+        if (p.mode !== state.mode) return false;
+        const isInternPkg = Number(p.includes_internship || 0) === 1;
+        return isInternPkg ? allowInternship : allowTuitionOnly;
+    });
     if (filtered.length === 0) {
-        list.innerHTML = '<div class="alert alert-warning small mb-0">No tuition fee packages configured for this mode yet.</div>';
+        list.innerHTML = '<div class="alert alert-warning small mb-0">No tuition fee packages match the selected tuition option for this mode.</div>';
         return;
     }
 
@@ -1573,7 +1583,14 @@ function goToStep2() {
     const pkg = getSelectedPackage();
     const members = collectTeamMembers();
 
-    const modePkgs = RTX_PACKAGES.filter(p => p.mode === state.mode);
+    const hasCustomOther = state.otherChecked && state.otherText.trim() !== '';
+    const allowTuitionOnly = hasCustomOther || selectedTopics.length === 0 || selectedTopics.some(t => Number(t.allow_tuition_only ?? 1) === 1);
+    const allowInternship = selectedTopics.some(t => Number(t.allow_internship ?? 0) === 1);
+    const modePkgs = RTX_PACKAGES.filter(p => {
+        if (p.mode !== state.mode) return false;
+        const isInternPkg = Number(p.includes_internship || 0) === 1;
+        return isInternPkg ? allowInternship : allowTuitionOnly;
+    });
     document.getElementById('feeScheduleBulletList').innerHTML = modePkgs.map(p =>
         `<li><strong>${esc(p.label)}</strong> : Rs ${Number(p.amount)}</li>`
     ).join('');

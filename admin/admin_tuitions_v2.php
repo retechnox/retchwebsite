@@ -34,8 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $topicName = trim((string)($_POST['topic_name'] ?? ''));
             $programGroup = trim((string)($_POST['program_group'] ?? ''));
             $details = trim((string)($_POST['details'] ?? ''));
-            $whatsappLink = trim((string)($_POST['whatsapp_link'] ?? ''));
-            $whatsappLinkIntern = trim((string)($_POST['whatsapp_link_internship'] ?? ''));
+            $allowTuitionOnly = !empty($_POST['allow_tuition_only']) ? 1 : 0;
+            $allowInternship = !empty($_POST['allow_internship']) ? 1 : 0;
+            $whatsappLink = $allowTuitionOnly ? trim((string)($_POST['whatsapp_link'] ?? '')) : '';
+            $whatsappLinkIntern = $allowInternship ? trim((string)($_POST['whatsapp_link_internship'] ?? '')) : '';
             $posterB64 = trim((string)($_POST['poster_data_base64'] ?? ''));
             $clearPoster = !empty($_POST['clear_poster']);
             $onlineEnabled = !empty($_POST['online_enabled']) ? 1 : 0;
@@ -53,6 +55,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($topicName === '') {
                 throw new RuntimeException('Tuition subject / topic name is required.');
             }
+            if (!$allowTuitionOnly && !$allowInternship) {
+                throw new RuntimeException('Please tick at least one option: Tuition Only or With Internship Certificate.');
+            }
             if ($posterB64 !== '' && strpos($posterB64, 'data:image/') !== 0) {
                 $posterB64 = '';
             }
@@ -63,7 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id > 0) {
                 $posterSqlPart = '';
                 $params = [
-                    $topicName, $programGroup, $details, $whatsappLink, $whatsappLinkIntern,
+                    $topicName, $programGroup, $details,
+                    $allowTuitionOnly, $allowInternship, $whatsappLink, $whatsappLinkIntern,
                     $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
                     $offlineEnabled, $offlineDates,
                     $b1Seats, $b1Status, $b2Seats, $b2Status,
@@ -78,7 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $params[] = $id;
                 $stmt = $pdo->prepare("
                     UPDATE tut_topics SET
-                        topic_name = ?, program_group = ?, details = ?, whatsapp_link = ?, whatsapp_link_internship = ?,
+                        topic_name = ?, program_group = ?, details = ?,
+                        allow_tuition_only = ?, allow_internship = ?, whatsapp_link = ?, whatsapp_link_internship = ?,
                         online_enabled = ?, online_dates = ?, online_seats = ?, online_status = ?,
                         offline_enabled = ?, offline_dates = ?,
                         offline_batch1_seats = ?, offline_batch1_status = ?,
@@ -91,14 +98,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $stmt = $pdo->prepare("
                     INSERT INTO tut_topics
-                    (topic_name, program_group, details, whatsapp_link, whatsapp_link_internship, poster_data,
+                    (topic_name, program_group, details, allow_tuition_only, allow_internship, whatsapp_link, whatsapp_link_internship, poster_data,
                      online_enabled, online_dates, online_seats, online_status,
                      offline_enabled, offline_dates, offline_batch1_seats, offline_batch1_status,
                      offline_batch2_seats, offline_batch2_status, sort_order)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
                 $stmt->execute([
-                    $topicName, $programGroup, $details, $whatsappLink, $whatsappLinkIntern, ($posterB64 !== '' ? $posterB64 : null),
+                    $topicName, $programGroup, $details,
+                    $allowTuitionOnly, $allowInternship, $whatsappLink, $whatsappLinkIntern, ($posterB64 !== '' ? $posterB64 : null),
                     $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
                     $offlineEnabled, $offlineDates,
                     $b1Seats, $b1Status, $b2Seats, $b2Status, $sortOrder
@@ -1156,13 +1164,36 @@ $readyGasCode = str_replace(
                         <label class="form-label small fw-semibold">Tuition Details / Syllabus / Highlights &amp; Timings</label>
                         <textarea name="details" id="tm_details" rows="3" class="form-control" placeholder="e.g., 4 Days Live Classes (8:00 PM - 9:30 PM Google Meet) • 2024 Scheme Syllabus • Repeated Topics & PYQ Discussion • Recorded Class & Study Notes Provided"></textarea>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">WhatsApp Group Link (Tuition Only / Default)</label>
-                        <input type="url" name="whatsapp_link" id="tm_wa" class="form-control" placeholder="https://chat.whatsapp.com/...">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">WhatsApp Group Link (Tuition + Internship Certificate)</label>
-                        <input type="url" name="whatsapp_link_internship" id="tm_wa_intern" class="form-control" placeholder="Optional: https://chat.whatsapp.com/...">
+                    <div class="col-12">
+                        <div class="p-3 rounded border bg-light">
+                            <div class="fw-bold small mb-2">Available Options &amp; WhatsApp Group Links <span class="text-muted fw-normal">(Tick only what applies to this tuition)</span></div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="allow_tuition_only" id="tm_allow_tuition" value="1" checked onchange="toggleTopicOptionInputs()">
+                                        <label class="form-check-label fw-bold text-dark" for="tm_allow_tuition">
+                                            Tuition Only
+                                        </label>
+                                    </div>
+                                    <div id="tm_wa_wrap">
+                                        <label class="form-label small fw-semibold mb-1">WhatsApp Group Link (Tuition Only)</label>
+                                        <input type="url" name="whatsapp_link" id="tm_wa" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/...">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="allow_internship" id="tm_allow_intern" value="1" onchange="toggleTopicOptionInputs()">
+                                        <label class="form-check-label fw-bold text-primary" for="tm_allow_intern">
+                                            With Internship Certificate (10 Activity Points)
+                                        </label>
+                                    </div>
+                                    <div id="tm_wa_intern_wrap" class="d-none">
+                                        <label class="form-label small fw-semibold mb-1">WhatsApp Group Link (Tuition + Internship Certificate)</label>
+                                        <input type="url" name="whatsapp_link_internship" id="tm_wa_intern" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/..." disabled>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-semibold">Tuition Poster Image (Optional &mdash; Auto-compressed)</label>
@@ -1314,8 +1345,11 @@ function openTopicModal(t) {
     document.getElementById('tm_group').value = t ? (t.program_group || '') : '';
     document.getElementById('tm_details').value = t ? (t.details || '') : '';
     document.getElementById('tm_sort').value = t ? (t.sort_order || 100) : 100;
+    document.getElementById('tm_allow_tuition').checked = t ? Number(t.allow_tuition_only ?? 1) === 1 : true;
+    document.getElementById('tm_allow_intern').checked = t ? (Number(t.allow_internship ?? 0) === 1 || !!(t.whatsapp_link_internship || '').trim()) : false;
     document.getElementById('tm_wa').value = t ? (t.whatsapp_link || '') : '';
     document.getElementById('tm_wa_intern').value = t ? (t.whatsapp_link_internship || '') : '';
+    toggleTopicOptionInputs();
     document.getElementById('tm_poster_b64').value = '';
     document.getElementById('tm_poster_file').value = '';
     document.getElementById('tm_clear_poster').checked = false;
@@ -1339,6 +1373,19 @@ function openTopicModal(t) {
     document.getElementById('tm_b2_seats').value = t ? (t.offline_batch2_seats ?? 20) : 20;
     document.getElementById('tm_b2_status').value = t ? (t.offline_batch2_status || 'open') : 'open';
     topicModal.show();
+}
+
+function toggleTopicOptionInputs() {
+    const tOn = document.getElementById('tm_allow_tuition').checked;
+    const iOn = document.getElementById('tm_allow_intern').checked;
+    const tWrap = document.getElementById('tm_wa_wrap');
+    const iWrap = document.getElementById('tm_wa_intern_wrap');
+    const tInp = document.getElementById('tm_wa');
+    const iInp = document.getElementById('tm_wa_intern');
+    tWrap.classList.toggle('d-none', !tOn);
+    tInp.disabled = !tOn;
+    iWrap.classList.toggle('d-none', !iOn);
+    iInp.disabled = !iOn;
 }
 
 function compressTopicPoster(input) {

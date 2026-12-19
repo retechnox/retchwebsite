@@ -14,7 +14,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     if ($initialized && !$force) {
         return;
     }
-    if (!$force && rtxCacheGet('tut_schema_ready_v2', 86400) !== null) {
+    if (!$force && rtxCacheGet('tut_schema_ready_v3', 86400) !== null) {
         $initialized = true;
         return;
     }
@@ -25,6 +25,8 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
             topic_name VARCHAR(180) NOT NULL UNIQUE,
             program_group VARCHAR(180) DEFAULT '',
             details TEXT DEFAULT NULL,
+            allow_tuition_only TINYINT(1) NOT NULL DEFAULT 1,
+            allow_internship TINYINT(1) NOT NULL DEFAULT 0,
             whatsapp_link VARCHAR(500) DEFAULT '',
             whatsapp_link_internship VARCHAR(500) DEFAULT '',
             poster_data LONGTEXT DEFAULT NULL,
@@ -46,6 +48,8 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     foreach ([
         'program_group' => "ALTER TABLE tut_topics ADD COLUMN program_group VARCHAR(180) DEFAULT '' AFTER topic_name",
         'details' => "ALTER TABLE tut_topics ADD COLUMN details TEXT DEFAULT NULL AFTER program_group",
+        'allow_tuition_only' => "ALTER TABLE tut_topics ADD COLUMN allow_tuition_only TINYINT(1) NOT NULL DEFAULT 1 AFTER details",
+        'allow_internship' => "ALTER TABLE tut_topics ADD COLUMN allow_internship TINYINT(1) NOT NULL DEFAULT 0 AFTER allow_tuition_only",
         'whatsapp_link_internship' => "ALTER TABLE tut_topics ADD COLUMN whatsapp_link_internship VARCHAR(500) DEFAULT '' AFTER whatsapp_link",
         'poster_data' => "ALTER TABLE tut_topics ADD COLUMN poster_data LONGTEXT DEFAULT NULL AFTER whatsapp_link_internship",
     ] as $colName => $alterSql) {
@@ -200,7 +204,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
         $setIns->execute([$k, $v]);
     }
 
-    rtxCacheSet('tut_schema_ready_v2', ['ok' => 1]);
+    rtxCacheSet('tut_schema_ready_v3', ['ok' => 1]);
     $initialized = true;
 }
 
