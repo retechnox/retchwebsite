@@ -642,7 +642,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div class="section-heading mb-0">
                     <i class="fas fa-laptop-code text-info"></i> 2) S2 TUITION
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Basic &amp; Premium Plans</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Basic &amp; Offer Plans</span>
                 </div>
                 <button type="button" class="btn btn-sm fw-bold px-3 d-none" id="clearS2Btn" onclick="clearS2Selection()" style="background:#ef4444;color:#ffffff;border:none;border-radius:999px;box-shadow:0 4px 12px rgba(239,68,68,0.35);">
                     <i class="fas fa-times-circle me-1"></i> Deselect S2
@@ -1104,7 +1104,7 @@ function computeTuitionSelection() {
     if (s2Topic) {
         if (state.s2Option === 'tuition_internship') {
             s2Fee = Number(s2Topic.tuition_internship_fee || 699);
-            s2Label = `S2 Premium Plan - Tuition + Internship (Certificate + 10 KTU Activity Points) (₹${s2Fee})`;
+            s2Label = `S2 Offer Plan - Internship with Certificate + 10 KTU Activity Points (₹${s2Fee})`;
             includesIntern = true;
         } else {
             s2Fee = Number(s2Topic.tuition_only_fee || 499);
@@ -1350,9 +1350,9 @@ function renderS1AndS2() {
                             <div class="d-flex align-items-center gap-2">
                                 <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
                                 <div>
-                                    <span class="badge bg-warning text-dark mb-1" style="font-size:0.65rem;">PREMIUM PLAN</span>
-                                    <div class="fw-bold small text-dark">Option 2 &mdash; Premium Plan</div>
-                                    <div class="text-primary fw-semibold" style="font-size:0.72rem;">Certificate + 10 KTU Activity Points</div>
+                                    <span class="badge bg-warning text-dark mb-1" style="font-size:0.65rem;">OFFER PLAN</span>
+                                    <div class="fw-bold small text-dark">Option 2 &mdash; Offer Plan</div>
+                                    <div class="text-primary fw-semibold" style="font-size:0.72rem;">Internship with Certificate + 10 KTU Activity Points</div>
                                 </div>
                             </div>
                             <div class="fs-5 fw-bold text-primary">₹${feeIntern}</div>

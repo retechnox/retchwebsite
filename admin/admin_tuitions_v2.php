@@ -647,7 +647,7 @@ $readyGasCode = str_replace(
                                         <?php endif; ?>
                                         <?php if ($allowIntern): ?>
                                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.68rem;">
-                                                Premium Plan (+10 Pts)<?php echo (int)($t['tuition_internship_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_internship_fee'] : ''; ?>
+                                                Offer Plan (+10 Pts)<?php echo (int)($t['tuition_internship_fee'] ?? 0) > 0 ? ': ₹' . (int)$t['tuition_internship_fee'] : ''; ?>
                                             </span>
                                         <?php endif; ?>
                                     </div>
@@ -1189,7 +1189,7 @@ $readyGasCode = str_replace(
                         <label class="form-label small fw-semibold">Section / Scheme Group</label>
                         <select name="program_group" id="tm_group" class="form-select" onchange="onGroupPresetChange()">
                             <option value="1) S1 TUITION">1) S1 TUITION (199 / 399 / 550 Combo)</option>
-                            <option value="2) S2 TUITION">2) S2 TUITION (Basic Plan / Premium Plan)</option>
+                            <option value="2) S2 TUITION">2) S2 TUITION (Basic Plan / Offer Plan)</option>
                             <option value="2024 SCHEME S1 TUITION">2024 SCHEME S1 TUITION</option>
                             <option value="2024 SCHEME S2 TUITION">2024 SCHEME S2 TUITION</option>
                         </select>
@@ -1224,13 +1224,13 @@ $readyGasCode = str_replace(
                                     <div class="form-check mb-2">
                                         <input class="form-check-input" type="checkbox" name="allow_internship" id="tm_allow_intern" value="1" onchange="toggleTopicOptionInputs()">
                                         <label class="form-check-label fw-bold text-primary" for="tm_allow_intern">
-                                            Option 2 &mdash; Premium Plan (Certificate + 10 KTU Activity Points)
+                                            Option 2 &mdash; Offer Plan (Internship with Certificate + 10 KTU Activity Points)
                                         </label>
                                     </div>
                                     <div id="tm_wa_intern_wrap" class="d-none">
-                                        <label class="form-label small fw-semibold mb-1">Premium Plan Fee ₹ <span class="text-muted fw-normal">(e.g. 699)</span></label>
+                                        <label class="form-label small fw-semibold mb-1">Offer Plan Fee ₹ <span class="text-muted fw-normal">(e.g. 699)</span></label>
                                         <input type="number" name="tuition_internship_fee" id="tm_fee_intern" class="form-control form-control-sm mb-2" value="699" min="0" placeholder="e.g. 699" disabled>
-                                        <label class="form-label small fw-semibold mb-1">Premium Plan WhatsApp Group Link</label>
+                                        <label class="form-label small fw-semibold mb-1">Offer Plan WhatsApp Group Link</label>
                                         <input type="url" name="whatsapp_link_internship" id="tm_wa_intern" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/..." disabled>
                                     </div>
                                 </div>

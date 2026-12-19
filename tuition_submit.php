@@ -309,7 +309,7 @@ if ($optionType === 's1_s2_unified') {
             $s2Fee = ($s2Row !== null && (int)($s2Row['tuition_internship_fee'] ?? 0) > 0)
                 ? (int)$s2Row['tuition_internship_fee']
                 : 699;
-            $s2Label = "S2 Premium Plan - Certificate + 10 KTU Activity Points (₹{$s2Fee})";
+            $s2Label = "S2 Offer Plan - Internship with Certificate + 10 KTU Activity Points (₹{$s2Fee})";
             $wantIntern = true;
         } else {
             $s2Fee = ($s2Row !== null && (int)($s2Row['tuition_only_fee'] ?? 0) > 0)
@@ -352,7 +352,7 @@ if ($optionType === 's1_s2_unified') {
     $pkgRow = [
         'id' => 0,
         'mode' => $effectiveMode,
-        'label' => $wantIntern ? 'Premium Plan - Certificate + 10 KTU Activity Points' : 'Basic Plan - Tuition Only',
+        'label' => $wantIntern ? 'Offer Plan - Internship with Certificate + 10 KTU Activity Points' : 'Basic Plan - Tuition Only',
         'amount' => $computedFee,
         'subject_count' => 0,
         'includes_internship' => $wantIntern ? 1 : 0,

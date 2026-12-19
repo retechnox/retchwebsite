@@ -743,7 +743,7 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 }
                 if ($tpAllowIntern && $tpInternFee > 0) {
                     $plans[] = [
-                        'label' => 'Premium Plan (Certificate + 10 KTU Points)',
+                        'label' => 'Offer Plan (Internship with Certificate + 10 KTU Points)',
                         'amount' => (string)$tpInternFee,
                         'mode' => $planMode,
                     ];

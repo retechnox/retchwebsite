@@ -152,7 +152,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     if ($pkgCount === 0) {
         $seedPkgs = [
             ['online', 'Option 1 - Basic Plan (Tuition Only)', 499, 1, 0, 1, 1, 1],
-            ['online', 'Option 2 - Premium Plan (Certificate + 10 KTU Activity Points)', 699, 1, 1, 1, 1, 2],
+            ['online', 'Option 2 - Offer Plan (Internship with Certificate + 10 KTU Activity Points)', 699, 1, 1, 1, 1, 2],
             ['online', 'SINGLE SUBJECT', 199, 1, 0, 1, 1, 3],
             ['online', 'ANY 2 SUBJECTS', 399, 2, 0, 1, 1, 4],
             ['online', 'COMBO OFFER : ALL 3 SUBJECTS', 550, 3, 0, 1, 1, 5],
