@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/tut_system.php';
-require_once __DIR__ . '/includes/seo.php';
+require_once __DIR__ . '/includes/seo_head.php';
 $activeNav = 'all_tut.php';
 
 $bundle = rtxTutGetPublicData();
@@ -501,7 +501,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     </style>
 </head>
 <body>
-<?php include __DIR__ . '/includes/site_navbar.php'; ?>
+<?php include __DIR__ . '/includes/site_header.php'; ?>
 
 <div class="reg-shell">
     <div class="reg-hero">
