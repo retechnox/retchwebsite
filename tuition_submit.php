@@ -294,7 +294,7 @@ if ($optionType === 's1_s2_unified') {
         $s1Fee = 399;
         $s1Label = 'S1 Any 2 Subjects (₹399)';
     } elseif ($s1Count >= 3) {
-        $s1Fee = 450 + (max(0, $s1Count - 3) * 199);
+        $s1Fee = 550 + (max(0, $s1Count - 3) * 199);
         $s1Label = "S1 All {$s1Count} Subjects Combo Offer (₹{$s1Fee})";
     }
 

@@ -625,15 +625,15 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="s1CountBadge">0 Selected</span>
                 </div>
                 <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                    1 Sub: ₹199 &bull; 2 Subs: ₹399 &bull; All 3 Offer: ₹450 Only
+                    1 Sub: ₹199 &bull; 2 Subs: ₹399 &bull; All 3 Offer: ₹550 Only
                 </span>
             </div>
             <p class="small text-muted mb-3">
-                Tick the S1 subject(s) you want to join. Selecting all 3 automatically applies the <strong>₹450 Combo Offer</strong>.
+                Tick the S1 subject(s) you want to join. Selecting all 3 automatically applies the <strong>₹550 Combo Offer</strong>.
             </p>
             <div id="s1TopicsGrid" class="d-flex flex-column gap-2"></div>
             <div id="s1PriceBanner" class="info-alert-box mt-3 mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span><i class="fas fa-tags me-1"></i> <span id="s1PriceBannerText">Select 1 subject (₹199), 2 subjects (₹399), or all 3 subjects (₹450 only).</span></span>
+                <span><i class="fas fa-tags me-1"></i> <span id="s1PriceBannerText">Select 1 subject (₹199), 2 subjects (₹399), or all 3 subjects (₹550 only).</span></span>
                 <strong class="text-primary fs-6" id="s1PriceTotalBadge">₹0</strong>
             </div>
         </div>
@@ -1094,7 +1094,7 @@ function computeTuitionSelection() {
         s1Fee = 399;
         s1Label = 'S1 Any 2 Subjects (₹399)';
     } else if (s1Count >= 3) {
-        s1Fee = 450 + Math.max(0, s1Count - 3) * 199;
+        s1Fee = 550 + Math.max(0, s1Count - 3) * 199;
         s1Label = `S1 All ${s1Count} Subjects Combo Offer (₹${s1Fee})`;
     }
 
@@ -1133,7 +1133,7 @@ function computeTuitionSelection() {
     if (s2Topic && s2Topic.online_dates) dateParts.push(s2Topic.online_dates);
 
     const bulletLines = [];
-    if (s1Count > 0) bulletLines.push(`<li><strong>1) S1 (${s1Count} Subject${s1Count > 1 ? 's' : ''}):</strong> 1 Sub ₹199 • 2 Subs ₹399 • 3 Subs Offer ₹450 &rarr; Applied: <strong>₹${s1Fee}</strong></li>`);
+    if (s1Count > 0) bulletLines.push(`<li><strong>1) S1 (${s1Count} Subject${s1Count > 1 ? 's' : ''}):</strong> 1 Sub ₹199 • 2 Subs ₹399 • 3 Subs Offer ₹550 &rarr; Applied: <strong>₹${s1Fee}</strong></li>`);
     if (s2Topic) bulletLines.push(`<li><strong>2) S2 (${esc(s2Topic.topic_name)}):</strong> ${esc(s2Label)}</li>`);
     if (otherFee > 0) bulletLines.push(`<li><strong>Other Tuition:</strong> ₹${otherFee}</li>`);
 
@@ -1252,7 +1252,7 @@ function openTopicDetailModal(section, topicId) {
         document.getElementById('tdModalPrice').textContent = `Tuition Only: ₹${Number(t.tuition_only_fee || 499)} • +Internship: ₹${Number(t.tuition_internship_fee || 699)}`;
     } else {
         const unitP = Number(t.tuition_only_fee || 0) > 0 ? Number(t.tuition_only_fee) : 199;
-        document.getElementById('tdModalPrice').textContent = `Single: ₹${unitP} • 3-Sub Combo: ₹450`;
+        document.getElementById('tdModalPrice').textContent = `Single: ₹${unitP} • 3-Sub Combo: ₹550`;
     }
 
     const defaultHighlights = "• 100% Exam-Oriented Preparation from Absolute Basics\n• Repeated Topics & Previous Year QP Discussions\n• Live Interactive Google Meet + Recorded Video Access\n• Study Notes Provided";
@@ -1376,13 +1376,13 @@ function updateSelectionUI() {
     s1TotalBadge.textContent = `₹${sel.s1Fee}`;
 
     if (sel.s1Count === 0) {
-        s1BannerText.textContent = 'Select 1 subject (₹199), 2 subjects (₹399), or all 3 subjects (₹450 only).';
+        s1BannerText.textContent = 'Select 1 subject (₹199), 2 subjects (₹399), or all 3 subjects (₹550 only).';
     } else if (sel.s1Count === 1) {
-        s1BannerText.textContent = '1 S1 subject selected (₹199). Select 2 more to unlock the ₹450 3-Subject Offer!';
+        s1BannerText.textContent = '1 S1 subject selected (₹199). Select 2 more to unlock the ₹550 3-Subject Offer!';
     } else if (sel.s1Count === 2) {
-        s1BannerText.textContent = '2 S1 subjects selected (₹399). Select 1 more subject to get all 3 for just ₹450!';
+        s1BannerText.textContent = '2 S1 subjects selected (₹399). Select 1 more subject to get all 3 for just ₹550!';
     } else {
-        s1BannerText.innerHTML = '<strong>All 3 S1 Subjects Combo Offer Applied!</strong> Special price: ₹450 only.';
+        s1BannerText.innerHTML = '<strong>All 3 S1 Subjects Combo Offer Applied!</strong> Special price: ₹550 only.';
     }
 
     const nextRow = document.getElementById('step1NextRow');

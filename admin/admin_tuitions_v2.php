@@ -1188,7 +1188,7 @@ $readyGasCode = str_replace(
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold">Section / Scheme Group</label>
                         <select name="program_group" id="tm_group" class="form-select" onchange="onGroupPresetChange()">
-                            <option value="1) S1 TUITION">1) S1 TUITION (199 / 399 / 450 Combo)</option>
+                            <option value="1) S1 TUITION">1) S1 TUITION (199 / 399 / 550 Combo)</option>
                             <option value="2) S2 TUITION">2) S2 TUITION (Basic Plan / Premium Plan)</option>
                             <option value="2024 SCHEME S1 TUITION">2024 SCHEME S1 TUITION</option>
                             <option value="2024 SCHEME S2 TUITION">2024 SCHEME S2 TUITION</option>
@@ -1214,7 +1214,7 @@ $readyGasCode = str_replace(
                                         </label>
                                     </div>
                                     <div id="tm_wa_wrap">
-                                        <label class="form-label small fw-semibold mb-1">Basic Plan Fee ₹ <span class="text-muted fw-normal">(0 = S1 auto 199/399/450; S2 e.g. 499)</span></label>
+                                        <label class="form-label small fw-semibold mb-1">Basic Plan Fee ₹ <span class="text-muted fw-normal">(0 = S1 auto 199/399/550; S2 e.g. 499)</span></label>
                                         <input type="number" name="tuition_only_fee" id="tm_fee_tuition" class="form-control form-control-sm mb-2" value="0" min="0" placeholder="e.g. 199 or 499">
                                         <label class="form-label small fw-semibold mb-1">Basic Plan WhatsApp Group Link</label>
                                         <input type="url" name="whatsapp_link" id="tm_wa" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/...">
