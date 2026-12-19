@@ -18,6 +18,7 @@ if (!in_array($activeTab, $allowedTabs, true)) {
 
 $flashSuccess = '';
 $flashError = '';
+$needsGasRedeployWarning = false;
 
 function rtxTutAdminClearCaches(?PDO $pdo = null): void
 {
@@ -27,6 +28,37 @@ function rtxTutAdminClearCaches(?PDO $pdo = null): void
             rtxTutGetPublicData($pdo, true);
         } catch (Throwable $e) {}
     }
+}
+
+function rtxTutSaveGasDriveResponse(PDO $pdo, array $res): array
+{
+    if (!empty($res['masterSheetUrl'])) {
+        rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
+    }
+    $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
+    foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
+        $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
+        if ((string)$gidVal !== '') {
+            rtxTutSetSetting($pdo, $sk, (string)$gidVal);
+        }
+    }
+    $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
+    if (!empty($sheets)) {
+        $up = $pdo->prepare("
+            INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
+            VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url), reg_count = GREATEST(reg_count, VALUES(reg_count))
+        ");
+        foreach ($sheets as $sh) {
+            $up->execute([
+                (string)($sh['name'] ?? ''),
+                (string)($sh['id'] ?? ''),
+                (string)($sh['url'] ?? ''),
+                (int)($sh['rowCount'] ?? 0)
+            ]);
+        }
+    }
+    return $sheets;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -205,32 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'test_gas') {
             $res = rtxTutCallGas($pdo, [], ['action' => 'ping', 'scope' => 'tuition'], 15);
             if (!empty($res['ok'])) {
-                if (!empty($res['masterSheetUrl'])) {
-                    rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
-                }
-                $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
-                foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
-                    $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
-                    if ((string)$gidVal !== '') {
-                        rtxTutSetSetting($pdo, $sk, (string)$gidVal);
-                    }
-                }
-                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
-                if (!empty($sheets)) {
-                    $up = $pdo->prepare("
-                        INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
-                        VALUES (?, ?, ?, ?)
-                        ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url)
-                    ");
-                    foreach ($sheets as $sh) {
-                        $up->execute([
-                            (string)($sh['name'] ?? ''),
-                            (string)($sh['id'] ?? ''),
-                            (string)($sh['url'] ?? ''),
-                            (int)($sh['rowCount'] ?? 0)
-                        ]);
-                    }
-                }
+                rtxTutSaveGasDriveResponse($pdo, $res);
                 rtxTutAdminClearCaches();
                 $flashSuccess = 'Connected to Tuition Google Apps Script! Folder "tuition dec jan 2027" (S1 Tuition & S2 Tuition) & Master Excel are ready.';
             } else {
@@ -240,30 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'sync_drive_sheets') {
             $res = rtxTutCallGas($pdo, [], ['action' => 'list_drive_sheets', 'scope' => 'tuition'], 22);
             if (!empty($res['ok'])) {
-                if (!empty($res['masterSheetUrl'])) {
-                    rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
-                }
-                $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
-                foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
-                    $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
-                    if ((string)$gidVal !== '') {
-                        rtxTutSetSetting($pdo, $sk, (string)$gidVal);
-                    }
-                }
-                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
-                $up = $pdo->prepare("
-                    INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
-                    VALUES (?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url), reg_count = GREATEST(reg_count, VALUES(reg_count))
-                ");
-                foreach ($sheets as $sh) {
-                    $up->execute([
-                        (string)($sh['name'] ?? ''),
-                        (string)($sh['id'] ?? ''),
-                        (string)($sh['url'] ?? ''),
-                        (int)($sh['rowCount'] ?? 0)
-                    ]);
-                }
+                $sheets = rtxTutSaveGasDriveResponse($pdo, $res);
                 rtxTutAdminClearCaches();
                 $flashSuccess = 'Connected Master Workbook & discovered ' . count($sheets) . ' Tuition Drive Excel sheet(s)!';
             } else {
@@ -283,44 +267,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'scope' => 'tuition',
                 'topics' => $topicsArg,
             ], null, 30);
+            if (empty($res['ok']) && stripos((string)($res['error'] ?? ''), 'Unsupported action') !== false) {
+                $res = rtxTutCallGas($pdo, [], ['action' => 'init_all_topic_sheets', 'scope' => 'tuition'], 25);
+            }
             if (!empty($res['ok'])) {
-                if (!empty($res['masterSheetUrl'])) {
-                    rtxTutSetSetting($pdo, 'master_sheet_url', (string)$res['masterSheetUrl']);
-                }
-                $tabsMap = is_array($res['tabs'] ?? null) ? $res['tabs'] : [];
-                foreach (['onlineGid' => 'online_sheet_gid', 'offlineGid' => 'offline_sheet_gid', 'batch1Gid' => 'batch1_sheet_gid', 'batch2Gid' => 'batch2_sheet_gid'] as $rk => $sk) {
-                    $gidVal = $res[$rk] ?? ($tabsMap[$rk] ?? '');
-                    if ((string)$gidVal !== '') {
-                        rtxTutSetSetting($pdo, $sk, (string)$gidVal);
-                    }
-                }
-                $sheets = is_array($res['topicSheets'] ?? null) ? $res['topicSheets'] : (is_array($res['driveSheets'] ?? null) ? $res['driveSheets'] : []);
-                $up = $pdo->prepare("
-                    INSERT INTO tut_topic_sheets (topic_name, sheet_id, sheet_url, reg_count)
-                    VALUES (?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE sheet_id = VALUES(sheet_id), sheet_url = VALUES(sheet_url)
-                ");
-                foreach ($sheets as $sh) {
-                    $up->execute([
-                        (string)($sh['name'] ?? ''),
-                        (string)($sh['id'] ?? ''),
-                        (string)($sh['url'] ?? ''),
-                        (int)($sh['rowCount'] ?? 0)
-                    ]);
-                }
+                $sheets = rtxTutSaveGasDriveResponse($pdo, $res);
                 rtxTutAdminClearCaches();
                 $flashSuccess = 'Initialized Master Excel & ' . count($sheets) . ' Excel file(s) (S1 Tuition & S2 Tuition) in Google Drive folder "tuition dec jan 2027"!';
             } else {
                 $errMsg = (string)($res['error'] ?? 'Failed to initialize Drive Excel sheets.');
                 if (stripos($errMsg, 'Unsupported action') !== false) {
-                    $pingRes = rtxTutCallGas($pdo, [], ['action' => 'list_drive_sheets'], 18);
-                    if (!empty($pingRes['ok']) && !empty($pingRes['masterSheetUrl'])) {
-                        rtxTutSetSetting($pdo, 'master_sheet_url', (string)$pingRes['masterSheetUrl']);
-                        rtxTutAdminClearCaches();
+                    $pingRes = rtxTutCallGas($pdo, [], ['action' => 'list_drive_sheets', 'scope' => 'tuition'], 18);
+                    if (empty($pingRes['ok'])) {
+                        $pingRes = rtxTutCallGas($pdo, [], ['action' => 'ping', 'scope' => 'tuition'], 15);
                     }
-                    $errMsg = 'Your Google Apps Script Web App URL returned "Unsupported action: init_all_topic_sheets" because it is running an older script version (without TuitionCode.gs). Go to script.google.com, paste the code from "Fees, QR & Google Drive Setup -> Copy Ready TuitionCode.gs", click Deploy -> New deployment (or Manage deployments -> Edit -> choose "New version") -> Deploy, and save the /exec URL!';
+                    if (!empty($pingRes['ok'])) {
+                        $sheets = rtxTutSaveGasDriveResponse($pdo, $pingRes);
+                        rtxTutAdminClearCaches();
+                        $flashSuccess = 'Master Tuition Workbook connected (' . count($sheets) . ' sheet(s) found)!';
+                        $needsGasRedeployWarning = true;
+                    } else {
+                        $flashError = $errMsg;
+                    }
+                } else {
+                    $flashError = $errMsg;
                 }
-                $flashError = $errMsg;
             }
             $activeTab = 'sheets';
         } elseif ($action === 'retry_queue') {
@@ -568,6 +539,23 @@ $readyGasCode = str_replace(
         <div class="alert alert-danger alert-dismissible fade show">
             <i class="fas fa-exclamation-triangle me-1"></i> <?php echo htmlspecialchars($flashError); ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; ?>
+    <?php if ($needsGasRedeployWarning): ?>
+        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="small">
+                <strong>One-time Google Apps Script update needed in <code>script.google.com</code>:</strong>
+                Your connected Apps Script deployment is running an older version without <code>tuition dec jan 2027</code> (<code>S1 Tuition</code> &amp; <code>S2 Tuition</code>) &amp; 3-row multi-topic split.
+                Click <strong>Copy Updated TuitionCode.gs</strong>, paste into <code>Code.gs</code> at <code>script.google.com</code>, and click <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; Version: New version &rarr; Deploy</strong>.
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="copyReadyGasCode(this)">
+                    <i class="fas fa-copy me-1"></i> Copy Updated TuitionCode.gs
+                </button>
+                <a href="https://script.google.com/" target="_blank" class="btn btn-sm btn-dark fw-semibold">
+                    <i class="fas fa-external-link-alt me-1"></i> Open script.google.com
+                </a>
+            </div>
         </div>
     <?php endif; ?>
 
@@ -1571,13 +1559,15 @@ function filterLiveRows() {
     });
 }
 
-function copyReadyGasCode() {
+function copyReadyGasCode(triggerBtn) {
     const code = document.getElementById('readyGasCodePre').textContent;
     navigator.clipboard.writeText(code).then(() => {
-        const btn = document.getElementById('copyGasBtn');
+        const btn = triggerBtn || document.getElementById('copyGasBtn');
+        if (!btn) return;
+        const orig = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied TuitionCode.gs!';
         setTimeout(() => {
-            btn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Ready TuitionCode.gs (With Your Secret)';
+            btn.innerHTML = orig;
         }, 2500);
     });
 }
