@@ -182,7 +182,7 @@ function rtxTutEnsureSchema(PDO $pdo, bool $force = false): void
     } catch (Throwable $e) {}
 
     $defaults = [
-        'banner_title' => 'LIVE & RECORDED TUITIONS 2026–2027',
+        'banner_title' => 'KTU TUITION — LIVE & RECORDED CLASSES 2026–2027',
         'online_schedule_range' => 'Evening Live Batches + Recorded Access',
         'offline_schedule_range' => 'Campus / Center Batches',
         'offline_location' => 'Ernakulam',

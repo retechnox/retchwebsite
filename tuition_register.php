@@ -507,8 +507,11 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
     <div class="reg-hero">
         <span class="badge-pill"><i class="fas fa-chalkboard-teacher me-1"></i> RETECHNOX TECHNOLOGIES LLP • ISO CERTIFIED &amp; MSME REGISTERED</span>
         <?php
-            $displayBannerTitle = trim((string)($settings['banner_title'] ?? 'LIVE & RECORDED TUITIONS 2026–2027'));
+            $displayBannerTitle = trim((string)($settings['banner_title'] ?? 'KTU TUITION — LIVE & RECORDED CLASSES 2026–2027'));
             $displayBannerTitle = preg_replace('/\bONLINE\s*\/\s*OFFLINE\s+/i', '', $displayBannerTitle);
+            if (stripos($displayBannerTitle, 'KTU') === false) {
+                $displayBannerTitle = 'KTU TUITION — ' . $displayBannerTitle;
+            }
         ?>
         <h1><?php echo htmlspecialchars($displayBannerTitle); ?></h1>
         <p class="mb-0" style="opacity:0.95;font-size:0.9rem;">
@@ -597,61 +600,6 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                         </select>
                     </div>
                 </div>
-                <div class="col-12">
-                    <label class="form-label fw-semibold small">
-                        HOW MANY STUDENTS INCLUDED IN YOUR TEAM FOR JOINING THIS TUITION?
-                        <span class="text-primary fst-italic fw-normal">(If 10 or more students there will be an offer!)</span>
-                        <span class="text-danger">*</span>
-                    </label>
-                    <select class="form-select" id="teamSize">
-                        <option value="1">1 (Individual Student)</option>
-                        <?php for ($i = 2; $i <= 5; $i++): ?>
-                            <option value="<?php echo $i; ?>"><?php echo $i; ?> Students (2 to 5 Team)</option>
-                        <?php endfor; ?>
-                        <?php for ($i = 6; $i <= 10; $i++): ?>
-                            <option value="<?php echo $i; ?>"><?php echo $i; ?> Students <?php echo $i === 10 ? '(6 to 10 • Eligible for 10+ Offer!)' : '(6 to 10 Team)'; ?></option>
-                        <?php endfor; ?>
-                        <?php for ($i = 11; $i <= 15; $i++): ?>
-                            <option value="<?php echo $i; ?>"><?php echo $i; ?> Students (10+ Group Offer Eligible)</option>
-                        <?php endfor; ?>
-                        <option value="20">20+ Students (Other / Custom Class Group Batch Enquiry)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Dynamic Team Member Details (shown only when 2–15 students join together) -->
-            <div id="teamMembersSection" class="mt-3 p-3 rounded border d-none" style="background:#f8fafc;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <div class="fw-bold small text-dark">
-                        <i class="fas fa-users text-info me-1"></i> Additional Team Students (<span id="teamMembersCountLabel"></span>)
-                    </div>
-                    <small class="text-muted">Enter name &amp; college for your other team members.</small>
-                </div>
-                <div id="teamMembersContainer" class="row g-2"></div>
-            </div>
-
-            <!-- 10+ / 8+ Group Offer Note -->
-            <div id="groupDiscountNote" class="group-alert-box mt-3 d-none">
-                <strong><i class="fas fa-gift me-1"></i> 10+ / 8+ Group Tuition Offer Eligible:</strong>
-                Since you have 8+ / 10+ students joining together, choose our Group Offer package or message support on <strong><?php echo htmlspecialchars($waDisplay); ?></strong> after registration for group rebates!
-            </div>
-
-            <!-- 20+ Group Enquiry Section -->
-            <div id="groupEnquiryBox" class="group-alert-box mt-3 d-none">
-                <h6 class="fw-bold mb-1"><i class="fas fa-handshake me-1"></i> Custom Class Group Tuition Request (20+ Students)</h6>
-                <p class="small mb-2">
-                    For 20+ students, you do not need to pay right now. Select your tuition subject(s) below and submit your enquiry &mdash; our academic coordinator will arrange your custom class schedule &amp; group discount!
-                </p>
-                <div class="row g-2">
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Preferred Batch Timing / Dates</label>
-                        <input type="text" class="form-control form-control-sm" id="preferredGroupDates" placeholder="e.g., 8:00 PM - 9:30 PM or Weekend">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Special Requirements / Syllabus Focus</label>
-                        <input type="text" class="form-control form-control-sm" id="groupNotes" placeholder="Module priority, exam date, or college details">
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -709,7 +657,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                         <div class="small text-primary" id="liveSummaryPlan">Tick subject(s) in 1) S1 or choose an option in 2) S2 above</div>
                     </div>
                     <div class="text-end">
-                        <div class="small text-muted">Fee Per Student</div>
+                        <div class="small text-muted">Tuition Fee</div>
                         <div class="fs-4 fw-bold text-primary" id="liveSummaryFee">₹0</div>
                     </div>
                 </div>
@@ -754,8 +702,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                         <tr><td class="text-muted">Selected Tuition(s)</td><td class="fw-semibold" id="sumTopic"></td></tr>
                         <tr><td class="text-muted">Dates / Time</td><td class="fw-semibold" id="sumDates"></td></tr>
                         <tr><td class="text-muted">Selected Plan</td><td class="fw-semibold" id="sumPkg"></td></tr>
-                        <tr><td class="text-muted">Team Size</td><td class="fw-semibold" id="sumTeam"></td></tr>
-                        <tr><td class="text-muted">Fee Per Student</td><td class="fw-semibold" id="sumUnitFee"></td></tr>
+                        <tr><td class="text-muted">Tuition Fee</td><td class="fw-semibold" id="sumUnitFee"></td></tr>
                         <tr id="sumDiscountRow" class="d-none"><td class="text-success fw-semibold">Instagram ₹40 Offer</td><td class="text-success fw-bold" id="sumDiscountAmt"></td></tr>
                         <tr>
                             <td class="fw-bold fs-6">Total Payable</td>
@@ -1220,78 +1167,16 @@ function hideSubmitLoader() {
 }
 
 function renderTeamMemberInputs() {
-    const count = isGroupEnquiryMode() ? 1 : Math.max(1, Math.min(15, state.teamSize));
-    const countLabel = document.getElementById('teamMembersCountLabel');
-    const container = document.getElementById('teamMembersContainer');
-    const section = document.getElementById('teamMembersSection');
-    if (isGroupEnquiryMode() || count <= 1) {
-        section.classList.add('d-none');
-        container.innerHTML = '';
-        return;
-    }
-    section.classList.remove('d-none');
-    countLabel.textContent = `${count - 1} Additional`;
-
-    const saved = [];
-    container.querySelectorAll('[data-member-idx]').forEach(row => {
-        const idx = Number(row.getAttribute('data-member-idx'));
-        const nm = row.querySelector('.tm-name-input')?.value || '';
-        const col = row.querySelector('.tm-college-input')?.value || '';
-        saved[idx] = { name: nm, college: col };
-    });
-
-    const leadCollege = document.getElementById('collegeName').value.trim().toUpperCase();
-
-    let html = '';
-    for (let i = 1; i < count; i++) {
-        const valName = (saved[i]?.name || '').toUpperCase();
-        const valCol = (saved[i]?.college || leadCollege).toUpperCase();
-        html += `
-            <div class="col-12" data-member-idx="${i}">
-                <div class="p-2 rounded bg-white border">
-                    <div class="small fw-semibold text-primary mb-1">Student ${i + 1} Details</div>
-                    <div class="row g-2">
-                        <div class="col-md-6">
-                            <input type="text" class="form-control form-control-sm cap-input tm-name-input"
-                                id="tmName_${i}"
-                                value="${esc(valName)}"
-                                placeholder="STUDENT ${i + 1} FULL NAME IN CAPITAL LETTERS *">
-                        </div>
-                        <div class="col-md-6">
-                            <input type="text" class="form-control form-control-sm cap-input tm-college-input"
-                                id="tmCollege_${i}"
-                                value="${esc(valCol)}"
-                                placeholder="STUDENT ${i + 1} COLLEGE NAME IN CAPITAL LETTERS *">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-    container.innerHTML = html;
+    // Individual single-student tuition registration (team size selector removed)
 }
 
 function syncLeadToMemberZero() {
-    const nm0 = document.getElementById('tmName_0');
-    const col0 = document.getElementById('tmCollege_0');
-    if (nm0) nm0.value = document.getElementById('studentName').value.trim().toUpperCase();
-    if (col0) col0.value = document.getElementById('collegeName').value.trim().toUpperCase();
 }
 
 function collectTeamMembers() {
-    const count = isGroupEnquiryMode() ? 1 : Math.max(1, Math.min(15, state.teamSize));
     const leadName = document.getElementById('studentName').value.trim().toUpperCase();
     const leadCollege = document.getElementById('collegeName').value.trim().toUpperCase();
-    const list = [{ name: leadName, college: leadCollege }];
-    for (let i = 1; i < count; i++) {
-        const nmEl = document.getElementById(`tmName_${i}`);
-        const colEl = document.getElementById(`tmCollege_${i}`);
-        list.push({
-            name: (nmEl ? nmEl.value.trim() : '').toUpperCase(),
-            college: (colEl ? colEl.value.trim() : '').toUpperCase()
-        });
-    }
-    return list;
+    return [{ name: leadName, college: leadCollege }];
 }
 
 function toggleOtherTuition() {
@@ -1594,7 +1479,6 @@ function goToStep2() {
     document.getElementById('sumTopic').textContent = sel.joinedTopics;
     document.getElementById('sumDates').textContent = sel.datesText;
     document.getElementById('sumPkg').textContent = sel.planLabel;
-    document.getElementById('sumTeam').innerHTML = `${state.teamSize} Student(s)<br><span class="small text-muted">${members.map(m => esc(m.name)).join(', ')}</span>`;
 
     updateStep2Totals();
     goToStep(2);
@@ -1895,13 +1779,14 @@ function renderSuccessScreen(data) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-document.getElementById('teamSize').addEventListener('change', function () {
-    state.teamSize = Number(this.value) || 1;
-    document.getElementById('groupDiscountNote').classList.toggle('d-none', state.teamSize < 8 || state.teamSize > 15);
-    document.getElementById('groupEnquiryBox').classList.toggle('d-none', state.teamSize <= 15);
-    renderTeamMemberInputs();
-    renderS1AndS2();
-});
+const teamSizeEl = document.getElementById('teamSize');
+if (teamSizeEl) {
+    teamSizeEl.addEventListener('change', function () {
+        state.teamSize = Number(this.value) || 1;
+        renderTeamMemberInputs();
+        renderS1AndS2();
+    });
+}
 
 document.getElementById('studentName').addEventListener('input', syncLeadToMemberZero);
 document.getElementById('collegeName').addEventListener('input', syncLeadToMemberZero);
