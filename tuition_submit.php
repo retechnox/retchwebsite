@@ -75,6 +75,7 @@ $otherTuition = trim((string)($data['other_tuition'] ?? ''));
 
 $offlineBatch = trim((string)($data['offline_batch'] ?? '')); // Batch 1 | Batch 2
 $packageId = (int)($data['package_id'] ?? 0);
+$optionType = trim((string)($data['option_type'] ?? ''));
 $teamSize = max(1, min(100, (int)($data['team_size'] ?? 1)));
 $transactionId = strtoupper(trim((string)($data['transaction_id'] ?? '')));
 $instaFollowed = !empty($data['insta_followed']);
@@ -257,11 +258,39 @@ foreach ($teamMembers as $idx => $tm) {
     }
 }
 
-$stmtPkg = $pdo->prepare("SELECT * FROM tut_fee_packages WHERE id = ? AND is_active = 1 LIMIT 1");
-$stmtPkg->execute([$packageId]);
-$pkgRow = $stmtPkg->fetch(PDO::FETCH_ASSOC);
-if (!$pkgRow || strtolower((string)$pkgRow['mode']) !== $effectiveMode) {
-    jsonFail('Please select a valid tuition package matching your chosen mode.');
+if ($packageId === 0 && ($optionType === 'topic_tuition_only' || $optionType === 'topic_tuition_internship') && !empty($topicRows)) {
+    $wantIntern = ($optionType === 'topic_tuition_internship');
+    $computedFee = 0;
+    foreach ($topicRows as $tr) {
+        if ($wantIntern) {
+            $tIntern = (int)($tr['allow_internship'] ?? 0) === 1;
+            $f = $tIntern
+                ? ((int)($tr['tuition_internship_fee'] ?? 0) > 0
+                    ? (int)$tr['tuition_internship_fee']
+                    : ((int)($tr['tuition_only_fee'] ?? 0) > 0 ? (int)$tr['tuition_only_fee'] + 200 : 699))
+                : (int)($tr['tuition_only_fee'] ?? 0);
+            $computedFee += $f;
+        } else {
+            $f = (int)($tr['tuition_only_fee'] ?? 0);
+            $computedFee += ($f > 0 ? $f : 499);
+        }
+    }
+    $pkgRow = [
+        'id' => 0,
+        'mode' => $effectiveMode,
+        'label' => $wantIntern ? 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)' : 'TUITION ONLY',
+        'amount' => $computedFee,
+        'subject_count' => 0,
+        'includes_internship' => $wantIntern ? 1 : 0,
+        'min_team_size' => 1,
+    ];
+} else {
+    $stmtPkg = $pdo->prepare("SELECT * FROM tut_fee_packages WHERE id = ? AND is_active = 1 LIMIT 1");
+    $stmtPkg->execute([$packageId]);
+    $pkgRow = $stmtPkg->fetch(PDO::FETCH_ASSOC);
+    if (!$pkgRow || strtolower((string)$pkgRow['mode']) !== $effectiveMode) {
+        jsonFail('Please select a valid tuition package matching your chosen mode.');
+    }
 }
 if ($teamSize < (int)$pkgRow['min_team_size']) {
     jsonFail('This package requires a minimum team size of ' . (int)$pkgRow['min_team_size'] . ' students.');

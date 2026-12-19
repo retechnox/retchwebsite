@@ -35,7 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $programGroup = trim((string)($_POST['program_group'] ?? ''));
             $details = trim((string)($_POST['details'] ?? ''));
             $allowTuitionOnly = !empty($_POST['allow_tuition_only']) ? 1 : 0;
+            $tuitionOnlyFee = $allowTuitionOnly ? max(0, (int)($_POST['tuition_only_fee'] ?? 0)) : 0;
             $allowInternship = !empty($_POST['allow_internship']) ? 1 : 0;
+            $tuitionInternFee = $allowInternship ? max(0, (int)($_POST['tuition_internship_fee'] ?? 0)) : 0;
             $whatsappLink = $allowTuitionOnly ? trim((string)($_POST['whatsapp_link'] ?? '')) : '';
             $whatsappLinkIntern = $allowInternship ? trim((string)($_POST['whatsapp_link_internship'] ?? '')) : '';
             $posterB64 = trim((string)($_POST['poster_data_base64'] ?? ''));
@@ -69,7 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $posterSqlPart = '';
                 $params = [
                     $topicName, $programGroup, $details,
-                    $allowTuitionOnly, $allowInternship, $whatsappLink, $whatsappLinkIntern,
+                    $allowTuitionOnly, $tuitionOnlyFee, $allowInternship, $tuitionInternFee,
+                    $whatsappLink, $whatsappLinkIntern,
                     $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
                     $offlineEnabled, $offlineDates,
                     $b1Seats, $b1Status, $b2Seats, $b2Status,
@@ -85,7 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("
                     UPDATE tut_topics SET
                         topic_name = ?, program_group = ?, details = ?,
-                        allow_tuition_only = ?, allow_internship = ?, whatsapp_link = ?, whatsapp_link_internship = ?,
+                        allow_tuition_only = ?, tuition_only_fee = ?, allow_internship = ?, tuition_internship_fee = ?,
+                        whatsapp_link = ?, whatsapp_link_internship = ?,
                         online_enabled = ?, online_dates = ?, online_seats = ?, online_status = ?,
                         offline_enabled = ?, offline_dates = ?,
                         offline_batch1_seats = ?, offline_batch1_status = ?,
@@ -98,15 +102,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $stmt = $pdo->prepare("
                     INSERT INTO tut_topics
-                    (topic_name, program_group, details, allow_tuition_only, allow_internship, whatsapp_link, whatsapp_link_internship, poster_data,
+                    (topic_name, program_group, details, allow_tuition_only, tuition_only_fee, allow_internship, tuition_internship_fee,
+                     whatsapp_link, whatsapp_link_internship, poster_data,
                      online_enabled, online_dates, online_seats, online_status,
                      offline_enabled, offline_dates, offline_batch1_seats, offline_batch1_status,
                      offline_batch2_seats, offline_batch2_status, sort_order)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
                 $stmt->execute([
                     $topicName, $programGroup, $details,
-                    $allowTuitionOnly, $allowInternship, $whatsappLink, $whatsappLinkIntern, ($posterB64 !== '' ? $posterB64 : null),
+                    $allowTuitionOnly, $tuitionOnlyFee, $allowInternship, $tuitionInternFee,
+                    $whatsappLink, $whatsappLinkIntern, ($posterB64 !== '' ? $posterB64 : null),
                     $onlineEnabled, $onlineDates, $onlineSeats, $onlineStatus,
                     $offlineEnabled, $offlineDates,
                     $b1Seats, $b1Status, $b2Seats, $b2Status, $sortOrder
@@ -1176,6 +1182,8 @@ $readyGasCode = str_replace(
                                         </label>
                                     </div>
                                     <div id="tm_wa_wrap">
+                                        <label class="form-label small fw-semibold mb-1">Tuition Only Fee ₹ <span class="text-muted fw-normal">(0 = global combo packages)</span></label>
+                                        <input type="number" name="tuition_only_fee" id="tm_fee_tuition" class="form-control form-control-sm mb-2" value="0" min="0" placeholder="e.g. 499 (or 0 for combo)">
                                         <label class="form-label small fw-semibold mb-1">WhatsApp Group Link (Tuition Only)</label>
                                         <input type="url" name="whatsapp_link" id="tm_wa" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/...">
                                     </div>
@@ -1188,6 +1196,8 @@ $readyGasCode = str_replace(
                                         </label>
                                     </div>
                                     <div id="tm_wa_intern_wrap" class="d-none">
+                                        <label class="form-label small fw-semibold mb-1">Tuition + Internship Fee ₹ <span class="text-muted fw-normal">(e.g. 699)</span></label>
+                                        <input type="number" name="tuition_internship_fee" id="tm_fee_intern" class="form-control form-control-sm mb-2" value="699" min="0" placeholder="e.g. 699" disabled>
                                         <label class="form-label small fw-semibold mb-1">WhatsApp Group Link (Tuition + Internship Certificate)</label>
                                         <input type="url" name="whatsapp_link_internship" id="tm_wa_intern" class="form-control form-control-sm" placeholder="https://chat.whatsapp.com/..." disabled>
                                     </div>
@@ -1346,7 +1356,9 @@ function openTopicModal(t) {
     document.getElementById('tm_details').value = t ? (t.details || '') : '';
     document.getElementById('tm_sort').value = t ? (t.sort_order || 100) : 100;
     document.getElementById('tm_allow_tuition').checked = t ? Number(t.allow_tuition_only ?? 1) === 1 : true;
+    document.getElementById('tm_fee_tuition').value = t ? (t.tuition_only_fee ?? 0) : 0;
     document.getElementById('tm_allow_intern').checked = t ? (Number(t.allow_internship ?? 0) === 1 || !!(t.whatsapp_link_internship || '').trim()) : false;
+    document.getElementById('tm_fee_intern').value = t ? (t.tuition_internship_fee > 0 ? t.tuition_internship_fee : 699) : 699;
     document.getElementById('tm_wa').value = t ? (t.whatsapp_link || '') : '';
     document.getElementById('tm_wa_intern').value = t ? (t.whatsapp_link_internship || '') : '';
     toggleTopicOptionInputs();
@@ -1381,11 +1393,15 @@ function toggleTopicOptionInputs() {
     const tWrap = document.getElementById('tm_wa_wrap');
     const iWrap = document.getElementById('tm_wa_intern_wrap');
     const tInp = document.getElementById('tm_wa');
+    const tFee = document.getElementById('tm_fee_tuition');
     const iInp = document.getElementById('tm_wa_intern');
+    const iFee = document.getElementById('tm_fee_intern');
     tWrap.classList.toggle('d-none', !tOn);
     tInp.disabled = !tOn;
+    tFee.disabled = !tOn;
     iWrap.classList.toggle('d-none', !iOn);
     iInp.disabled = !iOn;
+    iFee.disabled = !iOn;
 }
 
 function compressTopicPoster(input) {

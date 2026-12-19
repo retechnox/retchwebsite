@@ -1079,8 +1079,66 @@ function getSelectedCount() {
     return state.topicIds.length + (state.otherChecked && state.otherText.trim() !== '' ? 1 : 0);
 }
 
+function getEffectivePackagesForSelection() {
+    const selectedTopics = getSelectedTopics();
+    const hasCustomOther = state.otherChecked && state.otherText.trim() !== '';
+    const hasSelection = selectedTopics.length > 0 || hasCustomOther;
+    const allowTuitionOnly = !hasSelection || hasCustomOther || selectedTopics.some(t => Number(t.allow_tuition_only ?? 1) === 1);
+    const allowInternship = hasSelection && selectedTopics.some(t => Number(t.allow_internship ?? 0) === 1);
+
+    // If selected tuition(s) define dedicated per-topic fees (e.g. Tuition Only ₹499 / Tuition + Internship ₹699),
+    // show ONLY those topic-specific WHICH ? options for this tuition!
+    const hasTopicCustomPricing = selectedTopics.length > 0 && selectedTopics.some(t =>
+        Number(t.tuition_only_fee || 0) > 0 || (Number(t.allow_internship || 0) === 1 && Number(t.tuition_internship_fee || 0) > 0)
+    );
+
+    if (hasTopicCustomPricing) {
+        const opts = [];
+        if (allowTuitionOnly) {
+            const sumTuitionFee = selectedTopics.reduce((sum, t) => sum + Number(t.tuition_only_fee || 0), 0);
+            opts.push({
+                id: 'topic_tuition_only',
+                mode: state.mode,
+                label: 'TUITION ONLY',
+                amount: sumTuitionFee > 0 ? sumTuitionFee : 499,
+                subject_count: 0,
+                includes_internship: 0,
+                min_team_size: 1,
+                is_topic_option: true
+            });
+        }
+        if (allowInternship) {
+            const sumInternFee = selectedTopics.reduce((sum, t) => {
+                if (Number(t.allow_internship || 0) === 1) {
+                    const f = Number(t.tuition_internship_fee || 0);
+                    return sum + (f > 0 ? f : (Number(t.tuition_only_fee || 0) > 0 ? Number(t.tuition_only_fee) + 200 : 699));
+                }
+                return sum + Number(t.tuition_only_fee || 0);
+            }, 0);
+            opts.push({
+                id: 'topic_tuition_internship',
+                mode: state.mode,
+                label: 'TUITION + INTERNSHIP CERTIFICATE (10 Activity Points Assured)',
+                amount: sumInternFee > 0 ? sumInternFee : 699,
+                subject_count: 0,
+                includes_internship: 1,
+                min_team_size: 1,
+                is_topic_option: true
+            });
+        }
+        return opts;
+    }
+
+    return RTX_PACKAGES.filter(p => {
+        if (p.mode !== state.mode) return false;
+        const isInternPkg = Number(p.includes_internship || 0) === 1;
+        return isInternPkg ? allowInternship : allowTuitionOnly;
+    });
+}
+
 function getSelectedPackage() {
-    return RTX_PACKAGES.find(p => Number(p.id) === Number(state.packageId)) || null;
+    const pkgs = getEffectivePackagesForSelection();
+    return pkgs.find(p => String(p.id) === String(state.packageId)) || null;
 }
 
 function isGroupEnquiryMode() {
@@ -1401,17 +1459,7 @@ function renderPackages(autoSuggest) {
     groupRow.classList.add('d-none');
     card.classList.remove('d-none');
 
-    const selectedTopics = getSelectedTopics();
-    const hasCustomOther = state.otherChecked && state.otherText.trim() !== '';
-    const hasSelection = selectedTopics.length > 0 || hasCustomOther;
-    const allowTuitionOnly = !hasSelection || hasCustomOther || selectedTopics.some(t => Number(t.allow_tuition_only ?? 1) === 1);
-    const allowInternship = hasSelection && selectedTopics.some(t => Number(t.allow_internship ?? 0) === 1);
-
-    const filtered = RTX_PACKAGES.filter(p => {
-        if (p.mode !== state.mode) return false;
-        const isInternPkg = Number(p.includes_internship || 0) === 1;
-        return isInternPkg ? allowInternship : allowTuitionOnly;
-    });
+    const filtered = getEffectivePackagesForSelection();
     if (filtered.length === 0) {
         list.innerHTML = '<div class="alert alert-warning small mb-0">No tuition fee packages match the selected tuition option for this mode.</div>';
         return;
@@ -1429,11 +1477,11 @@ function renderPackages(autoSuggest) {
     if (autoSuggest && subjCount > 0) {
         const exactSubMatch = eligiblePkgs.find(p => Number(p.subject_count || 0) === subjCount);
         if (exactSubMatch) {
-            state.packageId = Number(exactSubMatch.id);
+            state.packageId = exactSubMatch.id;
         }
     }
-    if (!eligiblePkgs.some(p => Number(p.id) === Number(state.packageId))) {
-        state.packageId = eligiblePkgs.length > 0 ? Number(eligiblePkgs[0].id) : null;
+    if (!eligiblePkgs.some(p => String(p.id) === String(state.packageId))) {
+        state.packageId = eligiblePkgs.length > 0 ? eligiblePkgs[0].id : null;
     }
 
     list.innerHTML = filtered.map(p => {
@@ -1441,12 +1489,13 @@ function renderPackages(autoSuggest) {
         const reqSub = Number(p.subject_count || 0);
         const subOk = reqSub === 0 || subjCount >= reqSub || subjCount === 0;
         const eligible = teamOk && subOk;
-        const selected = Number(state.packageId) === Number(p.id);
+        const selected = String(state.packageId) === String(p.id);
         const hasIntern = Number(p.includes_internship || 0) === 1;
+        const idAttr = esc(JSON.stringify(String(p.id)));
         return `
             <div class="pkg-item ${selected ? 'selected' : ''} ${eligible ? '' : 'opacity-50'}"
                  style="${eligible ? '' : 'cursor:not-allowed;'}"
-                 onclick="${eligible ? 'selectPackage(' + Number(p.id) + ')' : ''}">
+                 onclick="${eligible ? 'selectPackage(' + idAttr + ')' : ''}">
                 <div class="d-flex align-items-center gap-2">
                     <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
                     <div>
@@ -1469,7 +1518,7 @@ function renderPackages(autoSuggest) {
 
 function selectPackage(id) {
     clearMissingHighlight();
-    state.packageId = Number(id);
+    state.packageId = id;
     renderPackages(false);
 }
 
@@ -1583,14 +1632,7 @@ function goToStep2() {
     const pkg = getSelectedPackage();
     const members = collectTeamMembers();
 
-    const hasCustomOther = state.otherChecked && state.otherText.trim() !== '';
-    const allowTuitionOnly = hasCustomOther || selectedTopics.length === 0 || selectedTopics.some(t => Number(t.allow_tuition_only ?? 1) === 1);
-    const allowInternship = selectedTopics.some(t => Number(t.allow_internship ?? 0) === 1);
-    const modePkgs = RTX_PACKAGES.filter(p => {
-        if (p.mode !== state.mode) return false;
-        const isInternPkg = Number(p.includes_internship || 0) === 1;
-        return isInternPkg ? allowInternship : allowTuitionOnly;
-    });
+    const modePkgs = getEffectivePackagesForSelection();
     document.getElementById('feeScheduleBulletList').innerHTML = modePkgs.map(p =>
         `<li><strong>${esc(p.label)}</strong> : Rs ${Number(p.amount)}</li>`
     ).join('');
@@ -1762,7 +1804,8 @@ async function submitFinalRegistration() {
             topic_ids: state.topicIds,
             other_tuition: state.otherChecked ? state.otherText.trim() : '',
             offline_batch: state.offlineBatch,
-            package_id: state.packageId,
+            package_id: String(state.packageId || '').startsWith('topic_') ? 0 : Number(state.packageId || 0),
+            option_type: String(state.packageId || '').startsWith('topic_') ? String(state.packageId) : '',
             team_size: state.teamSize,
             team_members: collectTeamMembers(),
             transaction_id: document.getElementById('transactionId').value.trim(),
