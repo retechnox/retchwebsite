@@ -647,18 +647,16 @@ if (!function_exists('rtxBuildRegTopicCards')) {
         $onlinePkgs = [];
         $offlinePkgs = [];
         foreach ($packages as $pkg) {
-            if (($pkg['mode'] ?? '') === 'offline') {
-                $offlinePkgs[] = [
-                    'label' => (string)$pkg['label'],
-                    'amount' => (string)$pkg['amount'],
-                    'mode' => 'offline',
-                ];
+            $item = [
+                'label' => (string)$pkg['label'],
+                'amount' => (string)$pkg['amount'],
+                'mode' => (($pkg['mode'] ?? '') === 'offline') ? 'offline' : 'online',
+                'includes_internship' => !empty($pkg['includes_internship']) ? 1 : 0,
+            ];
+            if ($item['mode'] === 'offline') {
+                $offlinePkgs[] = $item;
             } else {
-                $onlinePkgs[] = [
-                    'label' => (string)$pkg['label'],
-                    'amount' => (string)$pkg['amount'],
-                    'mode' => 'online',
-                ];
+                $onlinePkgs[] = $item;
             }
         }
 
@@ -728,22 +726,51 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 $descLines[] = '• Offline Mode (' . $offlineLoc . '): ' . ($offDates ?: 'Upcoming') . ' — Batch 1: ' . ($b1Open ? $b1Seats . ' seats' : 'Closed') . ', Batch 2: ' . ($b2Open ? $b2Seats . ' seats' : 'Closed');
             }
 
-            $plans = array_merge(
-                $onEnabled ? $onlinePkgs : [],
-                $offEnabled ? $offlinePkgs : []
-            );
+            $tpAllowTuitionOnly = isset($tp['allow_tuition_only']) ? ((int)$tp['allow_tuition_only'] === 1) : true;
+            $tpTuitionOnlyFee = (int)($tp['tuition_only_fee'] ?? 0);
+            $tpAllowIntern = !empty($tp['allow_internship']);
+            $tpInternFee = (int)($tp['tuition_internship_fee'] ?? 0);
 
-            // Pick up to 2 representative fee boxes for the card preview (1 Online + 1 Offline when both enabled)
-            $previewPlans = [];
-            if ($onEnabled && $offEnabled) {
-                if (!empty($onlinePkgs)) {
-                    $previewPlans[] = $onlinePkgs[0];
+            if ($tpTuitionOnlyFee > 0 || ($tpAllowIntern && $tpInternFee > 0)) {
+                $plans = [];
+                $planMode = $onEnabled ? 'online' : 'offline';
+                if ($tpAllowTuitionOnly && $tpTuitionOnlyFee > 0) {
+                    $plans[] = [
+                        'label' => 'TUITION ONLY',
+                        'amount' => (string)$tpTuitionOnlyFee,
+                        'mode' => $planMode,
+                    ];
                 }
-                if (!empty($offlinePkgs)) {
-                    $previewPlans[] = $offlinePkgs[0];
+                if ($tpAllowIntern && $tpInternFee > 0) {
+                    $plans[] = [
+                        'label' => 'TUITION + INTERNSHIP CERTIFICATE',
+                        'amount' => (string)$tpInternFee,
+                        'mode' => $planMode,
+                    ];
                 }
-            } else {
                 $previewPlans = array_slice($plans, 0, 2);
+            } else {
+                $filterByFlags = static function (array $pkgList) use ($tpAllowTuitionOnly, $tpAllowIntern): array {
+                    return array_values(array_filter($pkgList, static function (array $p) use ($tpAllowTuitionOnly, $tpAllowIntern): bool {
+                        $isIntern = !empty($p['includes_internship']);
+                        return $isIntern ? $tpAllowIntern : $tpAllowTuitionOnly;
+                    }));
+                };
+                $filteredOn = $onEnabled ? $filterByFlags($onlinePkgs) : [];
+                $filteredOff = $offEnabled ? $filterByFlags($offlinePkgs) : [];
+                $plans = array_merge($filteredOn, $filteredOff);
+
+                $previewPlans = [];
+                if ($onEnabled && $offEnabled) {
+                    if (!empty($filteredOn)) {
+                        $previewPlans[] = $filteredOn[0];
+                    }
+                    if (!empty($filteredOff)) {
+                        $previewPlans[] = $filteredOff[0];
+                    }
+                } else {
+                    $previewPlans = array_slice($plans, 0, 2);
+                }
             }
 
             $defaultMode = $onOpen ? 'online' : ($offOpen ? 'offline' : ($onEnabled ? 'online' : 'offline'));
