@@ -514,9 +514,23 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             }
         ?>
         <h1><?php echo htmlspecialchars($displayBannerTitle); ?></h1>
-        <p class="mb-0" style="opacity:0.95;font-size:0.9rem;">
-            100% Exam-Oriented Preparation • Starts from Absolute Basics • Repeated Topics &amp; PYQ Discussions • Recorded Class &amp; Study Notes Provided.
+        <p class="mb-2" style="opacity:0.96;font-size:0.92rem;">
+            100% KTU Exam-Oriented Crash &amp; Semester Tuitions &mdash; Even students with zero prior knowledge can understand &amp; score high!
         </p>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="px-2 py-1 rounded-pill fw-semibold" style="font-size:0.78rem;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.38);">
+                <i class="fas fa-bolt text-warning me-1"></i> Starts from Absolute Basics
+            </span>
+            <span class="px-2 py-1 rounded-pill fw-semibold" style="font-size:0.78rem;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.38);">
+                <i class="fas fa-bullseye text-warning me-1"></i> Repeated Topics &amp; PYQs
+            </span>
+            <span class="px-2 py-1 rounded-pill fw-semibold" style="font-size:0.78rem;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.38);">
+                <i class="fas fa-video me-1"></i> Live Google Meet + Recorded Classes
+            </span>
+            <span class="px-2 py-1 rounded-pill fw-semibold" style="font-size:0.78rem;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.38);">
+                <i class="fas fa-file-alt text-warning me-1"></i> Study Notes &amp; Doubt Sessions
+            </span>
+        </div>
         <?php if ($legacySummary): ?>
             <div class="mt-3 p-2 px-3 rounded" style="background:rgba(255,255,255,0.16);font-size:0.85rem;">
                 Selected Program Link: <strong><?php echo htmlspecialchars($legacySummary['title']); ?></strong>
@@ -628,10 +642,10 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div class="section-heading mb-0">
                     <i class="fas fa-laptop-code text-info"></i> 2) S2 TUITION
-                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle">10 Activity Points Option</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Basic &amp; Premium Plans</span>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="clearS2Btn" onclick="clearS2Selection()">
-                    <i class="fas fa-times me-1"></i> Deselect S2
+                <button type="button" class="btn btn-sm fw-bold px-3 d-none" id="clearS2Btn" onclick="clearS2Selection()" style="background:#ef4444;color:#ffffff;border:none;border-radius:999px;box-shadow:0 4px 12px rgba(239,68,68,0.35);">
+                    <i class="fas fa-times-circle me-1"></i> Deselect S2
                 </button>
             </div>
             <div id="s2TopicsWrap" class="d-flex flex-column gap-2"></div>
@@ -1090,11 +1104,11 @@ function computeTuitionSelection() {
     if (s2Topic) {
         if (state.s2Option === 'tuition_internship') {
             s2Fee = Number(s2Topic.tuition_internship_fee || 699);
-            s2Label = `S2 Tuition + Internship (₹${s2Fee})`;
+            s2Label = `S2 Premium Plan - Tuition + Internship (Certificate + 10 KTU Activity Points) (₹${s2Fee})`;
             includesIntern = true;
         } else {
             s2Fee = Number(s2Topic.tuition_only_fee || 499);
-            s2Label = `S2 Tuition Only (₹${s2Fee})`;
+            s2Label = `S2 Basic Plan - Tuition Only (₹${s2Fee})`;
         }
     }
 
@@ -1320,7 +1334,11 @@ function renderS1AndS2() {
                              onclick="${disabled ? '' : 'selectS2Option(' + Number(t.id) + ', \'tuition_only\')'}">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
-                                <div class="fw-bold small text-dark">Option 1 - Tuition Only</div>
+                                <div>
+                                    <span class="badge bg-secondary-subtle text-dark border mb-1" style="font-size:0.65rem;">BASIC PLAN</span>
+                                    <div class="fw-bold small text-dark">Option 1 &mdash; Basic Plan</div>
+                                    <div class="text-muted" style="font-size:0.72rem;">Tuition Only</div>
+                                </div>
                             </div>
                             <div class="fs-5 fw-bold text-primary">₹${feeTuitionOnly}</div>
                         </div>
@@ -1332,8 +1350,9 @@ function renderS1AndS2() {
                             <div class="d-flex align-items-center gap-2">
                                 <span class="rtx-choice-radio"><i class="fas fa-check"></i></span>
                                 <div>
-                                    <div class="fw-bold small text-dark">Option 2 - Tuition with Internship</div>
-                                    <div class="text-warning fw-semibold" style="font-size:0.72rem;">10 Activity Points Assured</div>
+                                    <span class="badge bg-warning text-dark mb-1" style="font-size:0.65rem;">PREMIUM PLAN</span>
+                                    <div class="fw-bold small text-dark">Option 2 &mdash; Premium Plan</div>
+                                    <div class="text-primary fw-semibold" style="font-size:0.72rem;">Certificate + 10 KTU Activity Points</div>
                                 </div>
                             </div>
                             <div class="fs-5 fw-bold text-primary">₹${feeIntern}</div>
