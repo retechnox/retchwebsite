@@ -860,13 +860,6 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                     <input type="text" class="form-control" id="commentsInput" placeholder="Optional: Any doubts, comments, or batch notes">
                 </div>
             </div>
-
-            <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" id="confirmAccuracy">
-                <label class="form-check-label small fw-semibold" for="confirmAccuracy">
-                    I confirm that my certificate name, college name, selected tuition(s), and payment screenshot are accurate.
-                </label>
-            </div>
         </div>
 
         <div class="d-flex justify-content-between">
@@ -1660,10 +1653,6 @@ async function submitFinalRegistration() {
     }
     if (!document.getElementById('waGroupDoneCheck').checked) {
         showError('Please tick "DONE" after copying/joining your WhatsApp group link(s).', 'waGroupDoneCheck');
-        return;
-    }
-    if (!document.getElementById('confirmAccuracy').checked) {
-        showError('Please tick the confirmation checkbox above.', 'confirmAccuracy');
         return;
     }
 
