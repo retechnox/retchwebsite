@@ -202,9 +202,14 @@ function rtxRegGetPublicData(?PDO $existingPdo = null): array
     }
 
     $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
-    rtxRegEnsureSchema($pdo);
-    $topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-    $packages = $pdo->query("SELECT * FROM reg_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    try {
+        $topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $packages = $pdo->query("SELECT * FROM reg_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        rtxRegEnsureSchema($pdo, true);
+        $topics = $pdo->query("SELECT * FROM reg_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $packages = $pdo->query("SELECT * FROM reg_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    }
     $allSettings = rtxRegGetSettings($pdo);
     unset($allSettings['gas_secret'], $allSettings['gas_web_app_url']);
 
@@ -249,19 +254,16 @@ function rtxRegGetEventSummary(int $eventId, ?PDO $existingPdo = null): ?array
     }
     $itemKey = 'reg_event_summary_' . $eventId;
     $cachedItem = rtxCacheGet($itemKey, 3600);
-    if (is_array($cachedItem) && !empty($cachedItem['id'])) {
-        return $cachedItem;
+    if (is_array($cachedItem)) {
+        return !empty($cachedItem['id']) ? $cachedItem : null;
     }
     try {
         $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
         $stmt = $pdo->prepare("SELECT id, title, category, event_datetime, venue_mode FROM upcoming_events WHERE id = ? LIMIT 1");
         $stmt->execute([$eventId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row) {
-            rtxCacheSet($itemKey, $row);
-            return $row;
-        }
-        return null;
+        rtxCacheSet($itemKey, $row ?: ['missing' => 1]);
+        return $row ?: null;
     } catch (Throwable $e) {
         return null;
     }
@@ -286,19 +288,16 @@ function rtxRegGetInternshipSummary(int $internId, ?PDO $existingPdo = null): ?a
     }
     $itemKey = 'reg_intern_summary_' . $internId;
     $cachedItem = rtxCacheGet($itemKey, 3600);
-    if (is_array($cachedItem) && !empty($cachedItem['id'])) {
-        return $cachedItem;
+    if (is_array($cachedItem)) {
+        return !empty($cachedItem['id']) ? $cachedItem : null;
     }
     try {
         $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
         $stmt = $pdo->prepare("SELECT id, title, status FROM internships WHERE id = ? LIMIT 1");
         $stmt->execute([$internId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row) {
-            rtxCacheSet($itemKey, $row);
-            return $row;
-        }
-        return null;
+        rtxCacheSet($itemKey, $row ?: ['missing' => 1]);
+        return $row ?: null;
     } catch (Throwable $e) {
         return null;
     }
@@ -326,8 +325,12 @@ function rtxRegSpawnBackgroundSync(int $queueId): bool
 
 function rtxRegGetSettings(PDO $pdo): array
 {
-    rtxRegEnsureSchema($pdo);
-    $rows = $pdo->query("SELECT setting_key, setting_value FROM reg_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    try {
+        $rows = $pdo->query("SELECT setting_key, setting_value FROM reg_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (PDOException $e) {
+        rtxRegEnsureSchema($pdo, true);
+        $rows = $pdo->query("SELECT setting_key, setting_value FROM reg_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
     $envUrl = trim((string)(getenv('RTX_GAS_WEBAPP_URL') ?: ''));
     $envSecret = trim((string)(getenv('RTX_GAS_SECRET') ?: ''));
     if ($envUrl !== '' && trim((string)($rows['gas_web_app_url'] ?? '')) === '') {

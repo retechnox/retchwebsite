@@ -243,12 +243,16 @@ function rtxTutTopicLightColumns(): string
 
 function rtxTutGetSettings(PDO $pdo, bool $bypassCache = false): array
 {
-    $cachedRows = $bypassCache ? null : rtxCacheGet('tut_settings_map', 300);
+    $cachedRows = $bypassCache ? null : rtxCacheGet('tut_settings_map', 3600);
     if (is_array($cachedRows) && !empty($cachedRows)) {
         $rows = $cachedRows;
     } else {
-        rtxTutEnsureSchema($pdo);
-        $rows = $pdo->query("SELECT setting_key, setting_value FROM tut_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+        try {
+            $rows = $pdo->query("SELECT setting_key, setting_value FROM tut_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+        } catch (PDOException $e) {
+            rtxTutEnsureSchema($pdo, true);
+            $rows = $pdo->query("SELECT setting_key, setting_value FROM tut_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+        }
         if (is_array($rows)) {
             rtxCacheSet('tut_settings_map', $rows);
         }
@@ -282,10 +286,15 @@ function rtxTutGetPublicData(?PDO $existingPdo = null, bool $forceRebuild = fals
     }
 
     $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
-    rtxTutEnsureSchema($pdo);
     $cols = rtxTutTopicLightColumns();
-    $topics = $pdo->query("SELECT {$cols} FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
-    $packages = $pdo->query("SELECT * FROM tut_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    try {
+        $topics = $pdo->query("SELECT {$cols} FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $packages = $pdo->query("SELECT * FROM tut_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        rtxTutEnsureSchema($pdo, true);
+        $topics = $pdo->query("SELECT {$cols} FROM tut_topics ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $packages = $pdo->query("SELECT * FROM tut_fee_packages WHERE is_active = 1 ORDER BY mode ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    }
     $allSettings = rtxTutGetSettings($pdo, $forceRebuild);
     unset($allSettings['gas_secret'], $allSettings['gas_web_app_url']);
 
