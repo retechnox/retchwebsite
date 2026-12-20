@@ -7,6 +7,7 @@
  */
 
 require_once __DIR__ . '/reg_system.php';
+require_once __DIR__ . '/tut_system.php';
 
 if (!function_exists('getProgramTopicVisual')) {
     function getProgramTopicVisual(string $title): array
@@ -730,16 +731,34 @@ if (!function_exists('rtxBuildRegTopicCards')) {
             $tpTuitionOnlyFee = (int)($tp['tuition_only_fee'] ?? 0);
             $tpAllowIntern = !empty($tp['allow_internship']);
             $tpInternFee = (int)($tp['tuition_internship_fee'] ?? 0);
+            $isTuitionFlow = (strpos($regBase, 'tuition') !== false) || isset($tp['allow_tuition_only']);
 
-            if ($tpTuitionOnlyFee > 0 || ($tpAllowIntern && $tpInternFee > 0)) {
+            if ($isTuitionFlow) {
                 $plans = [];
                 $planMode = $onEnabled ? 'online' : 'offline';
-                if ($tpAllowTuitionOnly && $tpTuitionOnlyFee > 0) {
-                    $plans[] = [
-                        'label' => 'Basic Plan (Tuition Only)',
-                        'amount' => (string)$tpTuitionOnlyFee,
-                        'mode' => $planMode,
-                    ];
+                $isS1Topic = function_exists('rtxTutClassifyTopicSection')
+                    ? (rtxTutClassifyTopicSection($tp) === 's1')
+                    : true;
+
+                if ($tpAllowTuitionOnly) {
+                    if ($tpTuitionOnlyFee > 0) {
+                        if ($isS1Topic && $tpTuitionOnlyFee === 199) {
+                            $plans[] = ['label' => 'SINGLE SUBJECT', 'amount' => '199', 'mode' => $planMode];
+                            $plans[] = ['label' => 'ANY 2 SUBJECTS', 'amount' => '399', 'mode' => $planMode];
+                            $plans[] = ['label' => 'COMBO OFFER : ALL 3 SUBJECTS', 'amount' => '550', 'mode' => $planMode];
+                        } else {
+                            $plans[] = [
+                                'label' => 'Basic Plan (Tuition Only)',
+                                'amount' => (string)$tpTuitionOnlyFee,
+                                'mode' => $planMode,
+                            ];
+                        }
+                    } elseif ($isS1Topic) {
+                        // S1 Admin auto pricing (0 = 199 / 399 / 550) — never show unrelated 499 package
+                        $plans[] = ['label' => 'SINGLE SUBJECT', 'amount' => '199', 'mode' => $planMode];
+                        $plans[] = ['label' => 'ANY 2 SUBJECTS', 'amount' => '399', 'mode' => $planMode];
+                        $plans[] = ['label' => 'COMBO OFFER : ALL 3 SUBJECTS', 'amount' => '550', 'mode' => $planMode];
+                    }
                 }
                 if ($tpAllowIntern && $tpInternFee > 0) {
                     $plans[] = [
