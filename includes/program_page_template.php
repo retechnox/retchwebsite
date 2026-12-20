@@ -1398,6 +1398,39 @@ $seoCfg['canonical'] = $seoCanonical;
                 programSearchInput.focus();
             });
         }
+        function sortProgramsByCountdown() {
+            const grid = document.getElementById('programsGrid');
+            if (!grid) return;
+            const now = Date.now();
+            const items = Array.from(grid.querySelectorAll(':scope > .program-item'));
+            const list = items.map((el, idx) => {
+                const isClosed = (el.getAttribute('data-status') === 'closed') || !!el.querySelector('.seats-closed, .btn-register.disabled');
+                const box = el.querySelector('.countdown-box');
+                let diff = Infinity;
+                if (box) {
+                    const startMs = Date.parse(box.getAttribute('data-countdown-start') || '');
+                    const endMs = Date.parse(box.getAttribute('data-countdown-end') || '');
+                    const targetMs = Date.parse(box.getAttribute('data-countdown') || '');
+                    if (!isNaN(endMs)) {
+                        if (!isNaN(startMs) && now < startMs) diff = startMs - now;
+                        else if (now <= endMs) diff = endMs - now;
+                    } else if (!isNaN(targetMs) && targetMs > now) {
+                        diff = targetMs - now;
+                    }
+                }
+                const hasTimer = Number.isFinite(diff) && diff >= 0;
+                return { el, idx, isClosed: isClosed ? 1 : 0, noTimer: hasTimer ? 0 : 1, diff };
+            });
+            list.sort((a, b) => {
+                if (a.isClosed !== b.isClosed) return a.isClosed - b.isClosed;
+                if (a.noTimer !== b.noTimer) return a.noTimer - b.noTimer;
+                if (a.diff !== b.diff) return a.diff - b.diff;
+                return a.idx - b.idx;
+            });
+            list.forEach(entry => grid.appendChild(entry.el));
+        }
+
+        sortProgramsByCountdown();
         applyProgramFilters();
 
         // Live countdown timers (pre-cached DOM references & timestamps for low CPU)

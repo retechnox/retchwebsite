@@ -895,10 +895,19 @@ if (!function_exists('rtxBuildRegTopicCards')) {
             ];
         }
 
-        // Open topics first in admin sort order, closed topics below
+        // Open topics first ordered by soonest timer (fewer days first, then increasing),
+        // followed by items without an active timer, then closed items.
         usort($cards, static function (array $a, array $b): int {
             if ($a['isOpen'] !== $b['isOpen']) {
                 return $a['isOpen'] ? -1 : 1;
+            }
+            $aActive = in_array((string)($a['countdownState'] ?? ''), ['upcoming', 'ongoing'], true) && (int)($a['countdownDiff'] ?? 0) > 0;
+            $bActive = in_array((string)($b['countdownState'] ?? ''), ['upcoming', 'ongoing'], true) && (int)($b['countdownDiff'] ?? 0) > 0;
+            if ($aActive !== $bActive) {
+                return $aActive ? -1 : 1;
+            }
+            if ($aActive && $bActive && (int)$a['countdownDiff'] !== (int)$b['countdownDiff']) {
+                return (int)$a['countdownDiff'] <=> (int)$b['countdownDiff'];
             }
             if ($a['sortOrder'] !== $b['sortOrder']) {
                 return $a['sortOrder'] <=> $b['sortOrder'];
@@ -966,7 +975,7 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'plans' => $plans,
                 ];
                 $payloadJson = htmlspecialchars(json_encode($payloadArr, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
-                $wrapAttrs = 'class="col-12 col-md-6 col-lg-4 event-item" id="' . htmlspecialchars($anchor) . '" data-category="' . htmlspecialchars($cardTypeLabel) . '"';
+                $wrapAttrs = 'class="col-12 col-md-6 col-lg-4 event-item" id="' . htmlspecialchars($anchor) . '" data-category="' . htmlspecialchars($cardTypeLabel) . '" data-status="' . ($isOpen ? 'open' : 'closed') . '"';
                 $detailAttr = 'data-event="' . $payloadJson . '"';
                 $shareCall = "shareEvent('" . htmlspecialchars($anchor, ENT_QUOTES) . "', '" . htmlspecialchars($card['title'], ENT_QUOTES) . "', '" . htmlspecialchars($card['dateSummary'], ENT_QUOTES) . "', " . (int)$card['totalSeats'] . ")";
             } else {

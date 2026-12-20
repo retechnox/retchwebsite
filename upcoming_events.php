@@ -1250,8 +1250,20 @@ if (!empty($events[0])) {
     <!-- Events Grid -->
     <main class="events-section">
         <div class="container">
-            <?php $regTopicCardsList = rtxBuildRegTopicCards($pdo ?? null); ?>
-            <?php if (empty($events) && empty($regTopicCardsList)): ?>
+            <?php
+                $regTopicCardsList = rtxBuildRegTopicCards($pdo ?? null);
+                $tutTopicCardsList = rtxBuildRegTopicCards($pdo ?? null, [
+                    'bundle' => rtxTutGetPublicData($pdo ?? null),
+                    'regBase' => 'tuition_register.php',
+                    'typeLabel' => 'Tuition',
+                    'anchorPrefix' => 'TUT-TOPIC-',
+                    'defaultDateSummary' => 'Upcoming Batches',
+                    'trackPrefix' => 'Live Tuition Track',
+                    'onlineModeSubtitle' => 'Online Live + Recorded Tuition',
+                    'benefitLine' => '• Live Interactive Classes, Recorded Backup & Direct WhatsApp Tuition Group included.',
+                ]);
+            ?>
+            <?php if (empty($events) && empty($regTopicCardsList) && empty($tutTopicCardsList)): ?>
                 <div class="empty-state">
                     <i class="far fa-calendar-alt fa-3x text-info mb-3"></i>
                     <h3 class="text-white mb-2">New Upcoming Event Dates Announcing Soon</h3>
@@ -1445,6 +1457,7 @@ if (!empty($events[0])) {
                         </div>
                     <?php endforeach; ?>
                     <?php rtxRenderRegTopicCards('event', $pdo ?? null, $regTopicCardsList); ?>
+                    <?php rtxRenderRegTopicCards('event', $pdo ?? null, $tutTopicCardsList); ?>
                 </div>
                 <div id="noFilterMatch" class="empty-state d-none mt-4">
                     <h4 class="text-white mb-2">No events found in this category</h4>
@@ -1582,6 +1595,39 @@ if (!empty($events[0])) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>
+        function sortGridByCountdown(gridId, itemSelector) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            const now = Date.now();
+            const items = Array.from(grid.querySelectorAll(':scope > ' + itemSelector));
+            const getMeta = (el, idx) => {
+                const isClosed = !!el.querySelector('.seats-closed, .btn-register.disabled');
+                const box = el.querySelector('.countdown-box');
+                let diff = Infinity;
+                if (box) {
+                    const startMs = Date.parse(box.getAttribute('data-countdown-start') || '');
+                    const endMs = Date.parse(box.getAttribute('data-countdown-end') || '');
+                    const targetMs = Date.parse(box.getAttribute('data-countdown') || '');
+                    if (!isNaN(endMs)) {
+                        if (!isNaN(startMs) && now < startMs) diff = startMs - now;
+                        else if (now <= endMs) diff = endMs - now;
+                    } else if (!isNaN(targetMs) && targetMs > now) {
+                        diff = targetMs - now;
+                    }
+                }
+                const hasTimer = Number.isFinite(diff) && diff >= 0;
+                return { el, idx, isClosed: isClosed ? 1 : 0, noTimer: hasTimer ? 0 : 1, diff };
+            };
+            const list = items.map(getMeta);
+            list.sort((a, b) => {
+                if (a.isClosed !== b.isClosed) return a.isClosed - b.isClosed;
+                if (a.noTimer !== b.noTimer) return a.noTimer - b.noTimer;
+                if (a.diff !== b.diff) return a.diff - b.diff;
+                return a.idx - b.idx;
+            });
+            list.forEach(entry => grid.appendChild(entry.el));
+        }
+
         // Category filter + live keyword search
         let activeEventFilter = 'all';
         const eventSearchInput = document.getElementById('eventSearchInput');
@@ -1640,6 +1686,7 @@ if (!empty($events[0])) {
                 eventSearchInput.focus();
             });
         }
+        sortGridByCountdown('eventsGrid', '.event-item');
         applyEventFilters();
 
         // Live countdown timers (pre-cached DOM references & timestamps for low CPU)
