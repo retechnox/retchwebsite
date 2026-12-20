@@ -318,9 +318,14 @@ if (!function_exists('rtxExtractDateRangeTokens')) {
      */
     function rtxExtractDateRangeTokens(string $raw): ?array
     {
-        $clean = str_replace(["\xE2\x80\x93", "\xE2\x80\x94", "\xE2\x88\x92", '–', '—', '−'], '-', trim($raw));
-        $clean = preg_replace('/\bto\b/i', '-', $clean);
+        $clean = trim((string)preg_replace('/\([^)]*\)/', ' ', trim($raw)));
+        $clean = str_replace(["\xE2\x80\x93", "\xE2\x80\x94", "\xE2\x88\x92", '–', '—', '−'], '-', $clean);
+        $clean = preg_replace('/\b(?:to|and)\b/i', '-', $clean);
+        $clean = str_replace('&', '-', (string)$clean);
+        // Convert comma-separated day lists like "Jan 11, 12, 13, 14" (without eating ", 2027" year)
+        $clean = preg_replace('/(\d{1,2})\s*,\s*(?=\d{1,2}(?:\D|$))/', '$1-', (string)$clean);
         $clean = preg_replace('/\s+/', ' ', (string)$clean);
+        $clean = trim((string)$clean);
         if ($clean === '') {
             return null;
         }
@@ -358,8 +363,8 @@ if (!function_exists('rtxExtractDateRangeTokens')) {
             }
         }
 
-        // Month Day - Day [, Year]
-        if (preg_match('/^' . $mRe . '\s+(\d{1,2})(?:st|nd|rd|th)?\s*-\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+        // Month Day [ - Day ... ] - Day [, Year]
+        if (preg_match('/^' . $mRe . '\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*-\s*\d{1,2}(?:st|nd|rd|th)?)*\s*-\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
             $sm = rtxParseMonthToken($m[1]);
             if ($sm !== null) {
                 $yr = !empty($m[4]) ? (int)$m[4] : null;
@@ -370,8 +375,8 @@ if (!function_exists('rtxExtractDateRangeTokens')) {
             }
         }
 
-        // Day - Day Month [, Year]
-        if (preg_match('/^(\d{1,2})(?:st|nd|rd|th)?\s*-\s*(\d{1,2})(?:st|nd|rd|th)?\s+' . $mRe . '(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
+        // Day [ - Day ... ] - Day Month [, Year]
+        if (preg_match('/^(\d{1,2})(?:st|nd|rd|th)?(?:\s*-\s*\d{1,2}(?:st|nd|rd|th)?)*\s*-\s*(\d{1,2})(?:st|nd|rd|th)?\s+' . $mRe . '(?:\s*,?\s*(\d{4}))?$/i', $clean, $m)) {
             $sm = rtxParseMonthToken($m[3]);
             if ($sm !== null) {
                 $yr = !empty($m[4]) ? (int)$m[4] : null;
