@@ -857,7 +857,9 @@ if (!function_exists('rtxBuildRegTopicCards')) {
             }
 
             $defaultMode = $onOpen ? 'online' : ($offOpen ? 'offline' : ($onEnabled ? 'online' : 'offline'));
-            $regHref = $regBase . '?topic_id=' . $topicId . '&mode=' . $defaultMode;
+            $regHref = ($isTuitionFlow && $topicId === 1 && $defaultMode === 'online')
+                ? 'Tuition_RegisterNow'
+                : ($regBase . '?topic_id=' . $topicId . '&mode=' . $defaultMode);
 
             $descText = "{$trackPrefix}: {$topicName}\n\n"
                 . implode("\n", $descLines)

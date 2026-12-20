@@ -69,7 +69,7 @@
         const href = a.getAttribute('href') || '';
         if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
 
-        if (href.indexOf('internship_register.php') !== -1 || href.indexOf('registerintern.php') !== -1) {
+        if (href.indexOf('internship_register.php') !== -1 || href.indexOf('registerintern.php') !== -1 || href.indexOf('tuition_register.php') !== -1 || href.indexOf('Tuition_RegisterNow') !== -1) {
             if (titleEl) titleEl.textContent = 'Opening Registration Form...';
             if (subEl) subEl.textContent = 'Preparing live seats & 3-step form';
             if (loader) loader.classList.add('active');
