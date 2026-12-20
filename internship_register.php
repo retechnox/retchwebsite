@@ -773,7 +773,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 <div class="col-md-5">
                     <div class="qr-frame">
                         <div class="fw-bold mb-2"><?php echo htmlspecialchars($settings['qr_merchant_name'] ?? 'Tech Top'); ?></div>
-                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Payment QR Code" loading="lazy" decoding="async">
+                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Payment QR Code" loading="lazy" decoding="async" fetchpriority="low">
                         <div class="mt-2 small fw-semibold">
                             UPI ID: <span class="text-primary" id="upiText"><?php echo htmlspecialchars($settings['upi_id'] ?? 'techtopservice1@oksbi'); ?></span>
                         </div>
@@ -964,7 +964,6 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
 </div>
 
 <?php include __DIR__ . '/includes/site_footer.php'; ?>
-<?php include __DIR__ . '/includes/social_modal.php'; ?>
 
 <script>
 const RTX_TOPICS = <?php echo json_encode($topics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;

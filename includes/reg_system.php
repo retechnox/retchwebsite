@@ -197,7 +197,7 @@ function rtxRegEnsureSchema(PDO $pdo, bool $force = false): void
 function rtxRegGetPublicData(?PDO $existingPdo = null): array
 {
     $cached = rtxCacheGet('reg_public_bundle', 3600);
-    if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings'])) {
+    if ($cached !== null && isset($cached['topics'], $cached['packages'], $cached['settings']) && (int)($cached['v'] ?? 0) === 2) {
         return $cached;
     }
 
@@ -208,7 +208,18 @@ function rtxRegGetPublicData(?PDO $existingPdo = null): array
     $allSettings = rtxRegGetSettings($pdo);
     unset($allSettings['gas_secret'], $allSettings['gas_web_app_url']);
 
+    $rawQr = trim((string)($allSettings['qr_image_data'] ?? ''));
+    if ($rawQr !== '' && strpos($rawQr, 'data:image/') === 0) {
+        $allSettings['qr_has_custom'] = 1;
+        $allSettings['qr_ver'] = sprintf('%u', crc32($rawQr));
+    } else {
+        $allSettings['qr_has_custom'] = 0;
+        $allSettings['qr_ver'] = '';
+    }
+    unset($allSettings['qr_image_data']);
+
     $bundle = [
+        'v' => 2,
         'topics' => $topics,
         'packages' => $packages,
         'settings' => $allSettings,
@@ -222,7 +233,7 @@ function rtxRegGetEventSummary(int $eventId, ?PDO $existingPdo = null): ?array
     if ($eventId <= 0) {
         return null;
     }
-    $cachedEvents = rtxCacheGet('upcoming_events', 120);
+    $cachedEvents = rtxCacheGet('upcoming_events', 3600);
     if (is_array($cachedEvents)) {
         foreach ($cachedEvents as $ev) {
             if ((int)($ev['id'] ?? 0) === $eventId) {
@@ -236,12 +247,21 @@ function rtxRegGetEventSummary(int $eventId, ?PDO $existingPdo = null): ?array
             }
         }
     }
+    $itemKey = 'reg_event_summary_' . $eventId;
+    $cachedItem = rtxCacheGet($itemKey, 3600);
+    if (is_array($cachedItem) && !empty($cachedItem['id'])) {
+        return $cachedItem;
+    }
     try {
         $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
         $stmt = $pdo->prepare("SELECT id, title, category, event_datetime, venue_mode FROM upcoming_events WHERE id = ? LIMIT 1");
         $stmt->execute([$eventId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
+        if ($row) {
+            rtxCacheSet($itemKey, $row);
+            return $row;
+        }
+        return null;
     } catch (Throwable $e) {
         return null;
     }
@@ -252,7 +272,7 @@ function rtxRegGetInternshipSummary(int $internId, ?PDO $existingPdo = null): ?a
     if ($internId <= 0) {
         return null;
     }
-    $cachedInterns = rtxCacheGet('all_internships', 120);
+    $cachedInterns = rtxCacheGet('all_internships', 3600);
     if (is_array($cachedInterns)) {
         foreach ($cachedInterns as $it) {
             if ((int)($it['id'] ?? 0) === $internId) {
@@ -264,12 +284,21 @@ function rtxRegGetInternshipSummary(int $internId, ?PDO $existingPdo = null): ?a
             }
         }
     }
+    $itemKey = 'reg_intern_summary_' . $internId;
+    $cachedItem = rtxCacheGet($itemKey, 3600);
+    if (is_array($cachedItem) && !empty($cachedItem['id'])) {
+        return $cachedItem;
+    }
     try {
         $pdo = $existingPdo ?: include __DIR__ . '/../db.php';
         $stmt = $pdo->prepare("SELECT id, title, status FROM internships WHERE id = ? LIMIT 1");
         $stmt->execute([$internId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row ?: null;
+        if ($row) {
+            rtxCacheSet($itemKey, $row);
+            return $row;
+        }
+        return null;
     } catch (Throwable $e) {
         return null;
     }
@@ -321,9 +350,13 @@ function rtxRegSetSetting(PDO $pdo, string $key, ?string $value): void
 
 function rtxRegGetQrSrc(array $settings, string $pathPrefix = ''): string
 {
+    if (!empty($settings['qr_has_custom'])) {
+        $ver = preg_replace('/[^0-9]/', '', (string)($settings['qr_ver'] ?? '1'));
+        return $pathPrefix . 'poster.php?type=reg_qr&id=1&v=' . ($ver !== '' ? $ver : '1');
+    }
     $dataUri = trim((string)($settings['qr_image_data'] ?? ''));
     if ($dataUri !== '' && strpos($dataUri, 'data:image/') === 0) {
-        return $dataUri;
+        return $pathPrefix . 'poster.php?type=reg_qr&id=1&v=' . sprintf('%u', crc32($dataUri));
     }
     return $pathPrefix . 'admin/intern/uploads/DIBIN SBI QR.jpg';
 }

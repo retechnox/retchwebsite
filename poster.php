@@ -8,7 +8,7 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $ver = isset($_GET['v']) ? preg_replace('/[^0-9]/', '', (string)$_GET['v']) : '0';
 $isThumb = isset($_GET['thumb']) && $_GET['thumb'] === '1';
 
-if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner', 'internship', 'workshop', 'tuition_topic', 'tut_qr'], true)) {
+if ($id <= 0 || !in_array($type, ['event', 'gallery', 'partner', 'internship', 'workshop', 'tuition_topic', 'tut_qr', 'reg_qr'], true)) {
     http_response_code(400);
     exit;
 }
@@ -66,12 +66,14 @@ try {
         $stmt = $pdo->prepare('SELECT poster_data FROM tut_topics WHERE id = ? LIMIT 1');
     } elseif ($type === 'tut_qr') {
         $stmt = $pdo->prepare("SELECT setting_value FROM tut_settings WHERE setting_key = 'qr_image_data' LIMIT 1");
+    } elseif ($type === 'reg_qr') {
+        $stmt = $pdo->prepare("SELECT setting_value FROM reg_settings WHERE setting_key = 'qr_image_data' LIMIT 1");
     } elseif ($type === 'partner') {
         $stmt = $pdo->prepare('SELECT image_data FROM partner_logos WHERE id = ? LIMIT 1');
     } else {
         $stmt = $pdo->prepare('SELECT image_data FROM gallery_photos WHERE id = ? LIMIT 1');
     }
-    if ($type === 'tut_qr') {
+    if ($type === 'tut_qr' || $type === 'reg_qr') {
         $stmt->execute();
     } else {
         $stmt->execute([$id]);

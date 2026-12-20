@@ -744,7 +744,7 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
                 <div class="col-md-6">
                     <div class="qr-frame">
                         <div class="small fw-bold text-uppercase text-muted mb-2">DO PAYMENT USING THE QR CODE</div>
-                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Retechnox Tuition Payment QR Code">
+                        <img src="<?php echo htmlspecialchars($qrSrc); ?>" alt="Retechnox Tuition Payment QR Code" loading="lazy" decoding="async" fetchpriority="low">
                         <div class="mt-3 fw-bold text-dark"><?php echo htmlspecialchars($merchantName); ?></div>
                         <div class="d-flex justify-content-center align-items-center gap-2 mt-1 flex-wrap">
                             <code id="upiCodeText" class="px-2 py-1 rounded bg-white border text-primary fw-bold"><?php echo htmlspecialchars($upiId); ?></code>
@@ -950,7 +950,6 @@ $offlineLocation = trim((string)($settings['offline_location'] ?? 'Ernakulam'));
 </div>
 
 <?php include __DIR__ . '/includes/site_footer.php'; ?>
-<?php include __DIR__ . '/includes/social_modal.php'; ?>
 
 <!-- Subject Details Popup Modal -->
 <div class="modal fade" id="topicDetailModal" tabindex="-1" aria-hidden="true">

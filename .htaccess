@@ -6,6 +6,8 @@
     RewriteCond %{QUERY_STRING} (kudahoki|ngobrolin|slot[-_]?gacor|judi|togel|sbobet|maxwin|casino) [NC]
     RewriteRule ^ - [G,L]
 
+    RewriteRule ^RegisterNow/$ /RegisterNow [R=301,NC,L,QSA]
+    RewriteRule ^Tuition_RegisterNow/$ /Tuition_RegisterNow [R=301,NC,L,QSA]
     RewriteRule ^RegisterNow/?$ internship_register.php?intern_id=33 [NC,L,QSA]
     RewriteRule ^Tuition_RegisterNow/?$ tuition_register.php?topic_id=1&mode=online [NC,L,QSA]
     RewriteRule ^event-dec2026/?$ upcoming_events.php [L,QSA]
