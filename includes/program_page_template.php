@@ -1139,10 +1139,16 @@ $seoCfg['canonical'] = $seoCanonical;
                                 'plans' => $plans
                             ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
                         ?>
-                        <div class="<?php echo $hasCustomPoster ? 'col-12' : 'col-12 col-md-6 col-lg-4'; ?> program-item" id="<?php echo htmlspecialchars($anchorSlug); ?>" data-status="<?php echo $statusSlug; ?>">
+                        <?php $isPinnedItem = !empty($row['is_pinned']); ?>
+                        <div class="<?php echo $hasCustomPoster ? 'col-12' : 'col-12 col-md-6 col-lg-4'; ?> program-item" id="<?php echo htmlspecialchars($anchorSlug); ?>" data-status="<?php echo $statusSlug; ?>" data-pinned="<?php echo $isPinnedItem ? '1' : '0'; ?>">
                             <article class="event-card<?php echo $hasCustomPoster ? ' event-card--featured' : ''; ?>">
                                 <div class="event-card-top">
-                                    <span class="event-badge-cat"><?php echo htmlspecialchars($cfg['typeLabel']); ?></span>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="event-badge-cat"><?php echo htmlspecialchars($cfg['typeLabel']); ?></span>
+                                        <?php if ($isPinnedItem): ?>
+                                            <span class="badge bg-warning text-dark fw-bold" style="font-size:0.68rem;border-radius:999px;padding:4px 9px;"><i class="fas fa-thumbtack me-1"></i> Pinned</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <span class="event-badge-seats <?php echo $statusBadgeClass; ?>">
                                         <?php echo htmlspecialchars($statusLabel); ?>
                                     </span>
@@ -1404,6 +1410,7 @@ $seoCfg['canonical'] = $seoCanonical;
             const now = Date.now();
             const items = Array.from(grid.querySelectorAll(':scope > .program-item'));
             const list = items.map((el, idx) => {
+                const isPinned = (el.getAttribute('data-pinned') === '1') ? 1 : 0;
                 const isClosed = (el.getAttribute('data-status') === 'closed') || !!el.querySelector('.seats-closed, .btn-register.disabled');
                 const box = el.querySelector('.countdown-box');
                 let diff = Infinity;
@@ -1419,9 +1426,10 @@ $seoCfg['canonical'] = $seoCanonical;
                     }
                 }
                 const hasTimer = Number.isFinite(diff) && diff >= 0;
-                return { el, idx, isClosed: isClosed ? 1 : 0, noTimer: hasTimer ? 0 : 1, diff };
+                return { el, idx, isPinned, isClosed: isClosed ? 1 : 0, noTimer: hasTimer ? 0 : 1, diff };
             });
             list.sort((a, b) => {
+                if (a.isPinned !== b.isPinned) return b.isPinned - a.isPinned;
                 if (a.isClosed !== b.isClosed) return a.isClosed - b.isClosed;
                 if (a.noTimer !== b.noTimer) return a.noTimer - b.noTimer;
                 if (a.diff !== b.diff) return a.diff - b.diff;

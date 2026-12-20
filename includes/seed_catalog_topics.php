@@ -134,6 +134,25 @@ function ensureProgramTablesAndSeed(PDO $pdo): void
         $pdo->prepare("INSERT IGNORE INTO rtx_seed_flags (seed_key) VALUES ('intern_dt_v1')")->execute();
     }
 
+    $hasPinColFlag = $pdo->query("SELECT 1 FROM rtx_seed_flags WHERE seed_key = 'pin_col_v1' LIMIT 1")->fetchColumn();
+    if (!$hasPinColFlag) {
+        foreach (['internships', 'workshops', 'upcoming_events'] as $tbl) {
+            try {
+                if (!$pdo->query("SHOW COLUMNS FROM {$tbl} LIKE 'is_pinned'")->fetch()) {
+                    $pdo->exec("ALTER TABLE {$tbl} ADD COLUMN is_pinned TINYINT(1) NOT NULL DEFAULT 0");
+                }
+            } catch (PDOException $e) {}
+        }
+        try {
+            $pdo->exec("UPDATE internships SET is_pinned = 1 WHERE UPPER(title) LIKE '%CHRISTMAS INTERNSHIP%'");
+            $pdo->exec("UPDATE upcoming_events SET is_pinned = 1 WHERE UPPER(title) LIKE '%CHRISTMAS INTERNSHIP%'");
+        } catch (PDOException $e) {}
+        $pdo->prepare("INSERT IGNORE INTO rtx_seed_flags (seed_key) VALUES ('pin_col_v1')")->execute();
+        if (function_exists('rtxCacheInvalidate')) {
+            rtxCacheInvalidate('all_internships', 'all_workshops', 'upcoming_events', 'index_internships');
+        }
+    }
+
     $alreadySeeded = $pdo->query("SELECT 1 FROM rtx_seed_flags WHERE seed_key = 'catalog_topics_v1' LIMIT 1")->fetchColumn();
     if ($alreadySeeded) {
         return;

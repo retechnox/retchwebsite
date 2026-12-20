@@ -2,15 +2,15 @@
 require_once __DIR__ . '/includes/data_cache.php';
 
 $items = rtxCacheGet('all_internships', 3600);
-if ($items === null) {
+if ($items === null || (!empty($items) && !array_key_exists('is_pinned', $items[0]))) {
     $pdo = include __DIR__ . '/db.php';
     require_once __DIR__ . '/includes/seed_catalog_topics.php';
     ensureProgramTablesAndSeed($pdo);
     $stmt = $pdo->query("
         SELECT id, title, description, gpay_link, qr_code_image, amount, payment_plans,
-               whatsapp_message, display_image, LENGTH(poster_data) AS poster_len, event_datetime, status, created_at
+               whatsapp_message, display_image, LENGTH(poster_data) AS poster_len, event_datetime, is_pinned, status, created_at
         FROM internships
-        ORDER BY FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC
+        ORDER BY is_pinned DESC, FIELD(status, 'open', 'upcoming', 'closed'), created_at DESC
     ");
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
     try {

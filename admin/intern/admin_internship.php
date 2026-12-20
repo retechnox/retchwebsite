@@ -94,7 +94,8 @@ function syncInternshipToUpcomingEvent(
     string $eventDatetimeInput,
     int $availableSeats,
     bool $forceCreate,
-    bool $clearPoster = false
+    bool $clearPoster = false,
+    int $isPinned = 0
 ): void {
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS upcoming_events (
@@ -146,17 +147,17 @@ function syncInternshipToUpcomingEvent(
             UPDATE upcoming_events
             SET title = ?, category = 'Internship', description = ?, event_datetime = ?,
                 venue_mode = 'Online / Offline', available_seats = ?, payment_plans = ?,
-                poster_image = ?, poster_data = ?, register_link = ?, status = ?
+                poster_image = ?, poster_data = ?, register_link = ?, is_pinned = ?, status = ?
             WHERE id = ?
         ");
-        $up->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $finalPosterData, $regLink, $eventStatus, (int)$existing['id']]);
+        $up->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $finalPosterData, $regLink, $isPinned, $eventStatus, (int)$existing['id']]);
     } elseif ($forceCreate || $status === 'open') {
         $ins = $pdo->prepare("
             INSERT INTO upcoming_events
-            (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, status)
-            VALUES (?, 'Internship', ?, ?, 'Online / Offline', ?, ?, ?, ?, ?, ?)
+            (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, is_pinned, status)
+            VALUES (?, 'Internship', ?, ?, 'Online / Offline', ?, ?, ?, ?, ?, ?, ?)
         ");
-        $ins->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $finalPosterData, $regLink, $eventStatus]);
+        $ins->execute([$title, $description, $dt, $seats, $paymentPlansJson, $posterRel ?: null, $finalPosterData, $regLink, $isPinned, $eventStatus]);
     }
 }
 
@@ -172,6 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
     $eventDateInput = trim((string)($_POST['event_date'] ?? ''));
     $eventSeats = max(0, (int)($_POST['available_seats'] ?? 30));
     $syncToEvents = isset($_POST['sync_to_upcoming_events']);
+    $isPinned = isset($_POST['is_pinned']) ? 1 : 0;
     $paymentPlansJson = parseInternshipPlans($_POST);
     if ($amount === '' && $paymentPlansJson !== null) {
         $decodedFirst = json_decode($paymentPlansJson, true);
@@ -191,12 +193,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_internship'])) {
     if ($errorMsg === '' && $title !== '' && $description !== '') {
         $resolvedEventDt = $eventDateInput !== '' ? date('Y-m-d 09:00:00', strtotime($eventDateInput)) : null;
         $stmt = $pdo->prepare("
-            INSERT INTO internships (title, description, gpay_link, qr_code_image, amount, payment_plans, whatsapp_message, display_image, poster_data, event_datetime, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO internships (title, description, gpay_link, qr_code_image, amount, payment_plans, whatsapp_message, display_image, poster_data, event_datetime, is_pinned, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $posterData, $resolvedEventDt, $status]);
+        $stmt->execute([$title, $description, $gpayLink, $qrCodePath, $amount, $paymentPlansJson, $whatsappMessage, $displayImagePath, $posterData, $resolvedEventDt, $isPinned, $status]);
         $newInternId = (int)$pdo->lastInsertId();
-        syncInternshipToUpcomingEvent($pdo, $newInternId, $title, $description, $paymentPlansJson, $displayImagePath, $posterData, $status, $eventDateInput, $eventSeats, $syncToEvents);
+        syncInternshipToUpcomingEvent($pdo, $newInternId, $title, $description, $paymentPlansJson, $displayImagePath, $posterData, $status, $eventDateInput, $eventSeats, $syncToEvents, false, $isPinned);
         $successMsg = 'Internship saved & synced cleanly!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in Title and Description.';
@@ -216,6 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
     $eventDateInput = trim((string)($_POST['event_date'] ?? ''));
     $eventSeats = max(0, (int)($_POST['available_seats'] ?? 30));
     $syncToEvents = isset($_POST['sync_to_upcoming_events']);
+    $isPinned = isset($_POST['is_pinned']) ? 1 : 0;
     $paymentPlansJson = parseInternshipPlans($_POST);
     if ($amount === '' && $paymentPlansJson !== null) {
         $decodedFirst = json_decode($paymentPlansJson, true);
@@ -273,15 +276,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_internship'])) {
         if ($errorMsg === '') {
             $stmt = $pdo->prepare("
                 UPDATE internships
-                SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, event_datetime = ?, status = ?
+                SET title = ?, description = ?, gpay_link = ?, qr_code_image = ?, amount = ?, payment_plans = ?, whatsapp_message = ?, display_image = ?, poster_data = ?, event_datetime = ?, is_pinned = ?, status = ?
                 WHERE id = ?
             ");
-            $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $resolvedEventDt, $status, $internId]);
-            syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $finalPosterData, $status, $eventDateInput, $eventSeats, $syncToEvents, $removePoster);
+            $stmt->execute([$title, $description, $gpayLink, $finalQrImg, $amount, $paymentPlansJson, $whatsappMessage, $finalDisplayImg, $finalPosterData, $resolvedEventDt, $isPinned, $status, $internId]);
+            syncInternshipToUpcomingEvent($pdo, $internId, $title, $description, $paymentPlansJson, $finalDisplayImg, $finalPosterData, $status, $eventDateInput, $eventSeats, $syncToEvents, $removePoster, $isPinned);
             $successMsg = $removePoster ? 'Internship poster removed and changes saved.' : 'Internship updated & synced cleanly!';
         }
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in all required fields.';
+    }
+}
+
+// Pin / Unpin Internship
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_pin_internship'])) {
+    $internId = (int)($_POST['internship_id'] ?? 0);
+    $newPin = (int)($_POST['new_pin_state'] ?? 0) === 1 ? 1 : 0;
+    if ($internId > 0) {
+        $pdo->prepare("UPDATE internships SET is_pinned = ? WHERE id = ?")->execute([$newPin, $internId]);
+        try {
+            $pdo->prepare("UPDATE upcoming_events SET is_pinned = ? WHERE register_link = ?")
+                ->execute([$newPin, 'internship_register.php?intern_id=' . $internId]);
+        } catch (PDOException $e) {}
+        $successMsg = $newPin === 1 ? 'Internship pinned to the top!' : 'Internship unpinned.';
     }
 }
 
@@ -321,7 +338,7 @@ try {
                ue.poster_data AS synced_poster_data
         FROM internships i
         LEFT JOIN upcoming_events ue ON ue.register_link = CONCAT('internship_register.php?intern_id=', i.id)
-        ORDER BY FIELD(i.status, 'open', 'upcoming', 'closed'), i.created_at DESC
+        ORDER BY i.is_pinned DESC, FIELD(i.status, 'open', 'upcoming', 'closed'), i.created_at DESC
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($internships as &$inBackfill) {
@@ -471,11 +488,17 @@ try {
                         <label class="form-label">Event Date (for Upcoming Events sync)</label>
                         <input type="date" class="form-control" name="event_date" value="<?php echo date('Y-m-d', strtotime('+1 day')); ?>">
                     </div>
-                    <div class="col-md-6 d-flex align-items-end">
-                        <div class="form-check form-switch mb-2">
+                    <div class="col-md-6 d-flex flex-column justify-content-end gap-1">
+                        <div class="form-check form-switch">
                             <input class="form-check-input" type="checkbox" name="sync_to_upcoming_events" id="addSyncEvents" checked>
                             <label class="form-check-label small fw-semibold" for="addSyncEvents">
                                 Auto-sync live Internship to Upcoming Events &amp; common Drive Excel
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" name="is_pinned" id="addInternPinned" value="1">
+                            <label class="form-check-label small fw-semibold text-warning" for="addInternPinned">
+                                <i class="fas fa-thumbtack me-1"></i> Pin to Top of Internships
                             </label>
                         </div>
                     </div>
@@ -508,7 +531,12 @@ try {
                         <img src="<?php echo htmlspecialchars($thumbSrc); ?>" alt="Poster" style="width:100%;height:150px;object-fit:cover;background:#050a14;">
                         <div class="p-3 d-flex flex-column flex-grow-1">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge <?php echo $stBadge; ?>"><?php echo strtoupper(htmlspecialchars($st)); ?></span>
+                                <div class="d-flex align-items-center gap-1 flex-wrap">
+                                    <span class="badge <?php echo $stBadge; ?>"><?php echo strtoupper(htmlspecialchars($st)); ?></span>
+                                    <?php if (!empty($internItem['is_pinned'])): ?>
+                                        <span class="badge bg-warning text-dark fw-bold"><i class="fas fa-thumbtack me-1"></i>PINNED</span>
+                                    <?php endif; ?>
+                                </div>
                                 <?php if (!empty($internItem['amount']) && (float)$internItem['amount'] > 0): ?>
                                     <span class="small text-info fw-semibold">₹<?php echo htmlspecialchars((string)$internItem['amount']); ?></span>
                                 <?php endif; ?>
@@ -525,6 +553,13 @@ try {
                                 </div>
                             <?php endif; ?>
                             <div class="d-flex gap-2 mt-2">
+                                <form action="admin_internship.php" method="post" class="d-inline">
+                                    <input type="hidden" name="internship_id" value="<?php echo (int)$internItem['id']; ?>">
+                                    <input type="hidden" name="new_pin_state" value="<?php echo !empty($internItem['is_pinned']) ? 0 : 1; ?>">
+                                    <button type="submit" name="toggle_pin_internship" class="btn btn-sm <?php echo !empty($internItem['is_pinned']) ? 'btn-warning text-dark fw-semibold' : 'btn-outline-warning'; ?>" title="<?php echo !empty($internItem['is_pinned']) ? 'Unpin from top' : 'Pin to top'; ?>">
+                                        <i class="fas fa-thumbtack"></i> <?php echo !empty($internItem['is_pinned']) ? 'Pinned' : 'Pin'; ?>
+                                    </button>
+                                </form>
                                 <button type="button" class="btn btn-outline-info btn-sm flex-grow-1" data-bs-toggle="modal" data-bs-target="#editInternModal<?php echo (int)$internItem['id']; ?>">
                                     <i class="fas fa-edit me-1"></i> Edit
                                 </button>
@@ -630,11 +665,17 @@ try {
                                             <label class="form-label">Description *</label>
                                             <textarea class="form-control" name="description" rows="4" required><?php echo htmlspecialchars($internItem['description']); ?></textarea>
                                         </div>
-                                        <div class="col-12">
+                                        <div class="col-12 d-flex flex-wrap gap-4">
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input" type="checkbox" name="sync_to_upcoming_events" id="editSyncEvents<?php echo (int)$internItem['id']; ?>" <?php echo $st === 'open' ? 'checked' : ''; ?>>
                                                 <label class="form-check-label small fw-semibold" for="editSyncEvents<?php echo (int)$internItem['id']; ?>">
                                                     Auto-sync changes to Upcoming Events page &amp; common Drive Excel
+                                                </label>
+                                            </div>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" name="is_pinned" id="editInternPinned<?php echo (int)$internItem['id']; ?>" value="1" <?php echo !empty($internItem['is_pinned']) ? 'checked' : ''; ?>>
+                                                <label class="form-check-label small fw-semibold text-warning" for="editInternPinned<?php echo (int)$internItem['id']; ?>">
+                                                    <i class="fas fa-thumbtack me-1"></i> Pin to Top of Internships
                                                 </label>
                                             </div>
                                         </div>

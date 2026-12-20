@@ -65,16 +65,16 @@ function decodeEventPlans(?string $raw): array
 }
 
 $events = rtxCacheGet('upcoming_events', 3600);
-if ($events === null) {
+if ($events === null || (!empty($events) && !array_key_exists('is_pinned', $events[0]))) {
     $pdo = include __DIR__ . '/db.php';
     require_once __DIR__ . '/includes/seed_catalog_topics.php';
     ensureProgramTablesAndSeed($pdo);
 
     $eventsQuerySql = "
         SELECT id, title, category, description, event_datetime, venue_mode, available_seats,
-               payment_plans, poster_image, LENGTH(poster_data) AS poster_len, register_link, url_slug, status
+               payment_plans, poster_image, LENGTH(poster_data) AS poster_len, register_link, url_slug, is_pinned, status
         FROM upcoming_events
-        ORDER BY FIELD(status, 'open', 'closed'), event_datetime ASC
+        ORDER BY is_pinned DESC, FIELD(status, 'open', 'closed'), event_datetime ASC
     ";
 
     try {
@@ -103,10 +103,10 @@ if ($events === null) {
     try {
         $openInternRows = $pdo->query("
             SELECT id, title, description, payment_plans, display_image,
-                   LENGTH(poster_data) AS poster_len, event_datetime, status, created_at
+                   LENGTH(poster_data) AS poster_len, event_datetime, is_pinned, status, created_at
             FROM internships
             WHERE status = 'open'
-            ORDER BY created_at DESC
+            ORDER BY is_pinned DESC, created_at DESC
         ")->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($openInternRows as $inRow) {
@@ -154,6 +154,7 @@ if ($events === null) {
                 'poster_len' => $posterLen,
                 'register_link' => 'internship_register.php?intern_id=' . $inId,
                 'url_slug' => !empty($synced['url_slug']) ? $synced['url_slug'] : ('INTERNSHIP-' . $inId),
+                'is_pinned' => (!empty($inRow['is_pinned']) || !empty($synced['is_pinned'])) ? 1 : 0,
                 'status' => 'open',
             ];
         }
@@ -1369,10 +1370,16 @@ if (!empty($events[0])) {
                             ];
                             $payloadJson = htmlspecialchars(json_encode($eventPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
                         ?>
-                        <div class="col-12 col-md-6 col-lg-4 event-item" id="<?php echo htmlspecialchars($eventAnchor); ?>" data-legacy-id="event-<?php echo $eventId; ?>"<?php if ($legacyAnchor !== $eventAnchor): ?> data-alt-id="<?php echo htmlspecialchars($legacyAnchor); ?>"<?php endif; ?> data-category="<?php echo htmlspecialchars($ev['category']); ?>">
+                        <?php $isPinnedEv = !empty($ev['is_pinned']); ?>
+                        <div class="col-12 col-md-6 col-lg-4 event-item" id="<?php echo htmlspecialchars($eventAnchor); ?>" data-legacy-id="event-<?php echo $eventId; ?>"<?php if ($legacyAnchor !== $eventAnchor): ?> data-alt-id="<?php echo htmlspecialchars($legacyAnchor); ?>"<?php endif; ?> data-category="<?php echo htmlspecialchars($ev['category']); ?>" data-pinned="<?php echo $isPinnedEv ? '1' : '0'; ?>">
                             <article class="event-card">
                                 <div class="event-card-top">
-                                    <span class="event-badge-cat"><?php echo htmlspecialchars($ev['category']); ?></span>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="event-badge-cat"><?php echo htmlspecialchars($ev['category']); ?></span>
+                                        <?php if ($isPinnedEv): ?>
+                                            <span class="badge bg-warning text-dark fw-bold" style="font-size:0.68rem;border-radius:999px;padding:4px 9px;"><i class="fas fa-thumbtack me-1"></i> Pinned</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <span class="event-badge-seats <?php echo $seatClass; ?>"><?php echo htmlspecialchars($seatLabel); ?></span>
                                 </div>
 
@@ -1601,6 +1608,7 @@ if (!empty($events[0])) {
             const now = Date.now();
             const items = Array.from(grid.querySelectorAll(':scope > ' + itemSelector));
             const getMeta = (el, idx) => {
+                const isPinned = (el.getAttribute('data-pinned') === '1') ? 1 : 0;
                 const isClosed = !!el.querySelector('.seats-closed, .btn-register.disabled');
                 const box = el.querySelector('.countdown-box');
                 let diff = Infinity;
@@ -1616,10 +1624,11 @@ if (!empty($events[0])) {
                     }
                 }
                 const hasTimer = Number.isFinite(diff) && diff >= 0;
-                return { el, idx, isClosed: isClosed ? 1 : 0, noTimer: hasTimer ? 0 : 1, diff };
+                return { el, idx, isPinned, isClosed: isClosed ? 1 : 0, noTimer: hasTimer ? 0 : 1, diff };
             };
             const list = items.map(getMeta);
             list.sort((a, b) => {
+                if (a.isPinned !== b.isPinned) return b.isPinned - a.isPinned;
                 if (a.isClosed !== b.isClosed) return a.isClosed - b.isClosed;
                 if (a.noTimer !== b.noTimer) return a.noTimer - b.noTimer;
                 if (a.diff !== b.diff) return a.diff - b.diff;

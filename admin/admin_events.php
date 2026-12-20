@@ -39,6 +39,10 @@ $hasUrlSlugCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'url_slug'"
 if (!$hasUrlSlugCol) {
     $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN url_slug VARCHAR(150) DEFAULT NULL AFTER register_link");
 }
+$hasPinnedCol = $pdo->query("SHOW COLUMNS FROM upcoming_events LIKE 'is_pinned'")->fetch();
+if (!$hasPinnedCol) {
+    $pdo->exec("ALTER TABLE upcoming_events ADD COLUMN is_pinned TINYINT(1) NOT NULL DEFAULT 0 AFTER status");
+}
 
 $successMsg = '';
 $errorMsg = '';
@@ -228,6 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     $registerLink = trim($_POST['register_link'] ?? '');
     $urlSlug = normalizeEventSlug($_POST['url_slug'] ?? '');
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
+    $isPinned = isset($_POST['is_pinned']) ? 1 : 0;
 
     $posterPath = handlePosterUpload('poster', $errorMsg);
     $posterData = buildPosterDataUri($posterPath);
@@ -235,8 +240,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
     if ($errorMsg === '' && $title !== '' && $description !== '') {
         $stmt = $pdo->prepare("
             INSERT INTO upcoming_events
-                (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, url_slug, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (title, category, description, event_datetime, venue_mode, available_seats, payment_plans, poster_image, poster_data, register_link, url_slug, is_pinned, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $stmt->execute([
             $title,
@@ -250,6 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event'])) {
             $posterData,
             $registerLink !== '' ? $registerLink : null,
             $urlSlug,
+            $isPinned,
             $status
         ]);
         $successMsg = 'Upcoming event added successfully!';
@@ -271,6 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
     $registerLink = trim($_POST['register_link'] ?? '');
     $urlSlug = normalizeEventSlug($_POST['url_slug'] ?? '');
     $status = ($_POST['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
+    $isPinned = isset($_POST['is_pinned']) ? 1 : 0;
 
     $newPosterPath = handlePosterUpload('poster', $errorMsg);
     $removePoster = ($newPosterPath === null && isset($_POST['remove_poster']));
@@ -289,7 +296,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
             $stmt = $pdo->prepare("
                 UPDATE upcoming_events
                 SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                    available_seats = ?, payment_plans = ?, poster_image = NULL, poster_data = NULL, register_link = ?, url_slug = ?, status = ?
+                    available_seats = ?, payment_plans = ?, poster_image = NULL, poster_data = NULL, register_link = ?, url_slug = ?, is_pinned = ?, status = ?
                 WHERE id = ?
             ");
             $stmt->execute([
@@ -302,6 +309,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $paymentPlansJson,
                 $registerLink !== '' ? $registerLink : null,
                 $urlSlug,
+                $isPinned,
                 $status,
                 $id
             ]);
@@ -321,7 +329,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
             $stmt = $pdo->prepare("
                 UPDATE upcoming_events
                 SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                    available_seats = ?, payment_plans = ?, poster_image = ?, poster_data = ?, register_link = ?, url_slug = ?, status = ?
+                    available_seats = ?, payment_plans = ?, poster_image = ?, poster_data = ?, register_link = ?, url_slug = ?, is_pinned = ?, status = ?
                 WHERE id = ?
             ");
             $stmt->execute([
@@ -336,6 +344,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $newPosterData,
                 $registerLink !== '' ? $registerLink : null,
                 $urlSlug,
+                $isPinned,
                 $status,
                 $id
             ]);
@@ -353,7 +362,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $stmt = $pdo->prepare("
                     UPDATE upcoming_events
                     SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                        available_seats = ?, payment_plans = ?, poster_data = ?, register_link = ?, url_slug = ?, status = ?
+                        available_seats = ?, payment_plans = ?, poster_data = ?, register_link = ?, url_slug = ?, is_pinned = ?, status = ?
                     WHERE id = ?
                 ");
                 $stmt->execute([
@@ -367,6 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                     $backfillData,
                     $registerLink !== '' ? $registerLink : null,
                     $urlSlug,
+                    $isPinned,
                     $status,
                     $id
                 ]);
@@ -374,7 +384,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                 $stmt = $pdo->prepare("
                     UPDATE upcoming_events
                     SET title = ?, category = ?, description = ?, event_datetime = ?, venue_mode = ?,
-                        available_seats = ?, payment_plans = ?, register_link = ?, url_slug = ?, status = ?
+                        available_seats = ?, payment_plans = ?, register_link = ?, url_slug = ?, is_pinned = ?, status = ?
                     WHERE id = ?
                 ");
                 $stmt->execute([
@@ -387,6 +397,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
                     $paymentPlansJson,
                     $registerLink !== '' ? $registerLink : null,
                     $urlSlug,
+                    $isPinned,
                     $status,
                     $id
                 ]);
@@ -395,6 +406,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_event'])) {
         $successMsg = 'Event updated successfully!';
     } elseif ($errorMsg === '') {
         $errorMsg = 'Please fill in all required fields.';
+    }
+}
+
+// Handle Pin / Unpin Event
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_pin_event'])) {
+    $id = (int)($_POST['event_id'] ?? 0);
+    $newPin = (int)($_POST['new_pin_state'] ?? 0) === 1 ? 1 : 0;
+    if ($id > 0) {
+        $pdo->prepare("UPDATE upcoming_events SET is_pinned = ? WHERE id = ?")->execute([$newPin, $id]);
+        $rlStmt = $pdo->prepare("SELECT register_link FROM upcoming_events WHERE id = ?");
+        $rlStmt->execute([$id]);
+        $rl = (string)$rlStmt->fetchColumn();
+        if (preg_match('/^internship_register\.php\?intern_id=(\d+)/', $rl, $m)) {
+            try {
+                $pdo->prepare("UPDATE internships SET is_pinned = ? WHERE id = ?")->execute([$newPin, (int)$m[1]]);
+            } catch (PDOException $e) {}
+        }
+        $successMsg = $newPin === 1 ? 'Event pinned to the top!' : 'Event unpinned.';
     }
 }
 
@@ -419,11 +448,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_event'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $successMsg !== '') {
-    rtxCacheInvalidate('upcoming_events', 'index_internships');
+    rtxCacheInvalidate('upcoming_events', 'index_internships', 'all_internships');
 }
 
-// Fetch all events ordered by upcoming date
-$events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC")->fetchAll(PDO::FETCH_ASSOC);
+// Fetch all events (pinned first, then upcoming date)
+$events = $pdo->query("SELECT * FROM upcoming_events ORDER BY is_pinned DESC, event_datetime ASC")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -658,6 +687,14 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                         <textarea class="form-control" id="description" name="description" rows="3" placeholder="Mention topics covered, eligibility, certification, and schedule..." required></textarea>
                     </div>
                     <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="is_pinned" id="addEvPinned" value="1">
+                            <label class="form-check-label small fw-semibold text-warning" for="addEvPinned">
+                                <i class="fas fa-thumbtack me-1"></i> Pin this event to the top
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-12">
                         <button type="submit" name="add_event" class="btn btn-accent px-4 py-2">
                             <i class="fas fa-upload me-2"></i> Publish Event
                         </button>
@@ -691,7 +728,12 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                             <img src="<?php echo htmlspecialchars($posterSrc); ?>" alt="Event Poster" class="event-thumb">
                             <div class="p-3 d-flex flex-column flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="badge badge-light-blue"><?php echo htmlspecialchars($ev['category']); ?></span>
+                                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                                        <span class="badge badge-light-blue"><?php echo htmlspecialchars($ev['category']); ?></span>
+                                        <?php if (!empty($ev['is_pinned'])): ?>
+                                            <span class="badge bg-warning text-dark fw-bold"><i class="fas fa-thumbtack me-1"></i>PINNED</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <span class="badge <?php echo $ev['status'] === 'open' ? 'bg-success' : 'bg-secondary'; ?>">
                                         <?php echo strtoupper(htmlspecialchars($ev['status'])); ?>
                                     </span>
@@ -728,6 +770,13 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                 <?php endif; ?>
                                 <p class="small text-secondary flex-grow-1" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"><?php echo htmlspecialchars($ev['description']); ?></p>
                                 <div class="d-flex gap-2 mt-2">
+                                    <form action="admin_events.php" method="post" class="d-inline">
+                                        <input type="hidden" name="event_id" value="<?php echo (int)$ev['id']; ?>">
+                                        <input type="hidden" name="new_pin_state" value="<?php echo !empty($ev['is_pinned']) ? 0 : 1; ?>">
+                                        <button type="submit" name="toggle_pin_event" class="btn btn-sm <?php echo !empty($ev['is_pinned']) ? 'btn-warning text-dark fw-semibold' : 'btn-outline-warning'; ?>" title="<?php echo !empty($ev['is_pinned']) ? 'Unpin from top' : 'Pin to top'; ?>">
+                                            <i class="fas fa-thumbtack"></i> <?php echo !empty($ev['is_pinned']) ? 'Pinned' : 'Pin'; ?>
+                                        </button>
+                                    </form>
                                     <button type="button" class="btn btn-outline-info btn-sm flex-grow-1"
                                         data-bs-toggle="modal" data-bs-target="#editEventModal<?php echo (int)$ev['id']; ?>">
                                         <i class="fas fa-edit me-1"></i> Edit
@@ -846,6 +895,14 @@ $events = $pdo->query("SELECT * FROM upcoming_events ORDER BY event_datetime ASC
                                             <div class="col-12">
                                                 <label class="form-label">Details</label>
                                                 <textarea class="form-control" name="description" rows="3" required><?php echo htmlspecialchars($ev['description']); ?></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" name="is_pinned" id="editEvPinned<?php echo (int)$ev['id']; ?>" value="1" <?php echo !empty($ev['is_pinned']) ? 'checked' : ''; ?>>
+                                                    <label class="form-check-label small fw-semibold text-warning" for="editEvPinned<?php echo (int)$ev['id']; ?>">
+                                                        <i class="fas fa-thumbtack me-1"></i> Pin this event to the top
+                                                    </label>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
