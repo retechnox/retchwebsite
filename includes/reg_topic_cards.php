@@ -826,7 +826,7 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                         'mode' => $planMode,
                     ];
                 }
-                $previewPlans = array_slice($plans, 0, 2);
+                $previewPlans = array_slice($plans, 0, 3);
             } else {
                 $filterByFlags = static function (array $pkgList) use ($tpAllowTuitionOnly, $tpAllowIntern): array {
                     return array_values(array_filter($pkgList, static function (array $p) use ($tpAllowTuitionOnly, $tpAllowIntern): bool {
