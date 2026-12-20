@@ -874,6 +874,15 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 $settings
             );
 
+            $hasTopicPoster = ($isTuitionFlow && (!empty($tp['has_poster']) || !empty($tp['poster_data'])));
+            $topicPosterVer = (int)($tp['poster_ver'] ?? 0);
+            $topicPosterUrl = $hasTopicPoster
+                ? (!empty($tp['poster_data']) ? (string)$tp['poster_data'] : ('poster.php?type=tuition_topic&id=' . $topicId . '&v=' . $topicPosterVer))
+                : '';
+            $topicPosterThumb = $hasTopicPoster
+                ? (!empty($tp['poster_data']) ? (string)$tp['poster_data'] : ($topicPosterUrl . '&thumb=1'))
+                : '';
+
             $cards[] = [
                 'topic_id' => $topicId,
                 'anchor' => $anchorPrefix . $topicId,
@@ -882,6 +891,9 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                 'typeLabel' => $typeLabel,
                 'iconClass' => $iconClass,
                 'subTag' => $subTag,
+                'hasPoster' => $hasTopicPoster,
+                'poster' => $topicPosterUrl,
+                'posterThumb' => $topicPosterThumb,
                 'dateSummary' => $dateSummary,
                 'modeLabel' => $modeLabel,
                 'modeRows' => $modeRows,
@@ -952,6 +964,10 @@ if (!function_exists('rtxRenderRegTopicCards')) {
             $cdMins = str_pad((string)floor(($cdDiff % 3600) / 60), 2, '0', STR_PAD_LEFT);
             $cdSecs = str_pad((string)($cdDiff % 60), 2, '0', STR_PAD_LEFT);
 
+            $cardHasPoster = !empty($card['hasPoster']) && !empty($card['poster']);
+            $cardPoster = (string)($card['poster'] ?? '');
+            $cardPosterThumb = (string)($card['posterThumb'] ?? $cardPoster);
+
             if ($context === 'event') {
                 $payloadArr = [
                     'id' => 200000 + $card['topic_id'],
@@ -969,10 +985,10 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'seatLabel' => $statusLabel,
                     'seatClass' => $isOpen ? 'rtx-badge-live-open' : 'seats-closed',
                     'isClosed' => !$isOpen,
-                    'isTopicCard' => true,
+                    'isTopicCard' => !$cardHasPoster,
                     'topicIcon' => $card['iconClass'],
                     'topicSub' => $card['subTag'] . ' • ' . $card['modeLabel'],
-                    'poster' => '',
+                    'poster' => $cardPoster,
                     'description' => $card['description'],
                     'regUrl' => $card['regHref'],
                     'isDirectSiteForm' => true,
@@ -997,8 +1013,8 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     'endIsoDate' => $cdEndIso,
                     'countdownLabel' => $cdLabel,
                     'countdownState' => $cdState,
-                    'hasPoster' => false,
-                    'poster' => '',
+                    'hasPoster' => $cardHasPoster,
+                    'poster' => $cardPoster,
                     'topicIcon' => $card['iconClass'],
                     'topicSub' => $card['subTag'] . ' • ' . $card['modeLabel'],
                     'regHref' => $card['regHref'],
@@ -1022,13 +1038,20 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                         <?php endif; ?>
                     </div>
 
-                    <div class="topic-mini-banner">
-                        <div class="topic-mini-icon"><i class="<?php echo htmlspecialchars($card['iconClass']); ?>"></i></div>
-                        <div class="topic-mini-meta">
-                            <span class="topic-mini-sub"><?php echo htmlspecialchars($card['dateSummary']); ?></span>
-                            <span class="topic-mini-mode"><i class="fas fa-laptop-house me-1 text-info"></i> <?php echo htmlspecialchars($card['modeLabel']); ?></span>
+                    <?php if ($cardHasPoster): ?>
+                        <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($cardPoster, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($card['title'], ENT_QUOTES); ?>')" style="padding:10px 14px 4px;">
+                            <img src="<?php echo htmlspecialchars($cardPosterThumb); ?>" alt="<?php echo htmlspecialchars($card['title']); ?> Poster" loading="lazy" decoding="async" style="max-height:240px;object-fit:contain;">
+                            <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
                         </div>
-                    </div>
+                    <?php else: ?>
+                        <div class="topic-mini-banner">
+                            <div class="topic-mini-icon"><i class="<?php echo htmlspecialchars($card['iconClass']); ?>"></i></div>
+                            <div class="topic-mini-meta">
+                                <span class="topic-mini-sub"><?php echo htmlspecialchars($card['dateSummary']); ?></span>
+                                <span class="topic-mini-mode"><i class="fas fa-laptop-house me-1 text-info"></i> <?php echo htmlspecialchars($card['modeLabel']); ?></span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="event-body">
                         <h2 class="event-title"><?php echo htmlspecialchars($card['title']); ?></h2>
