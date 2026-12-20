@@ -626,6 +626,32 @@ if (!function_exists('rtxResolveTopicCountdown')) {
     }
 }
 
+if (!function_exists('rtxTutShortTopicLabel')) {
+    function rtxTutShortTopicLabel(string $name): string
+    {
+        $low = strtolower($name);
+        if (strpos($low, 'graphics') !== false || strpos($low, 'gmest103') !== false) {
+            return 'Graphics';
+        }
+        if (strpos($low, 'ieee') !== false || strpos($low, 'electrical') !== false || strpos($low, 'gxest104') !== false) {
+            return 'IEEE';
+        }
+        if (strpos($low, 'python') !== false || strpos($low, 'ucest105') !== false) {
+            return 'Python';
+        }
+        if (strpos($low, 'programming in c') !== false || strpos($low, 'gxest204') !== false) {
+            return 'Programming in C';
+        }
+        $clean = preg_replace('/^[A-Z]{2,}[0-9]{2,}\s*[-–—:]\s*/i', '', trim($name));
+        $clean = preg_replace('/\([^)]*scheme[^)]*\)/i', '', (string)$clean);
+        $clean = trim((string)$clean);
+        if (strlen($clean) > 26) {
+            $clean = rtrim(substr($clean, 0, 24)) . '…';
+        }
+        return $clean !== '' ? $clean : $name;
+    }
+}
+
 if (!function_exists('rtxBuildRegTopicCards')) {
     function rtxBuildRegTopicCards(?PDO $pdo = null, array $options = []): array
     {
@@ -659,6 +685,37 @@ if (!function_exists('rtxBuildRegTopicCards')) {
             } else {
                 $onlinePkgs[] = $item;
             }
+        }
+
+        $isTuitionRegBase = (strpos($regBase, 'tuition') !== false);
+        $s1ShortList = [];
+        foreach ($topics as $tpCheck) {
+            if ($isTuitionRegBase || isset($tpCheck['allow_tuition_only'])) {
+                $isS1 = function_exists('rtxTutClassifyTopicSection')
+                    ? (rtxTutClassifyTopicSection($tpCheck) === 's1')
+                    : true;
+                if ($isS1 && !empty($tpCheck['topic_name'])) {
+                    $lbl = rtxTutShortTopicLabel((string)$tpCheck['topic_name']);
+                    if (!in_array($lbl, $s1ShortList, true)) {
+                        $s1ShortList[] = $lbl;
+                    }
+                }
+            }
+        }
+        $s1Pairs = [];
+        for ($i = 0; $i < count($s1ShortList); $i++) {
+            for ($j = $i + 1; $j < count($s1ShortList); $j++) {
+                $s1Pairs[] = $s1ShortList[$i] . ' & ' . $s1ShortList[$j];
+            }
+        }
+        $s1AnyTwoSuffix = !empty($s1Pairs)
+            ? ' (' . implode(' / ', $s1Pairs) . ')'
+            : ' (Graphics & IEEE / Graphics & Python / Python & IEEE)';
+        $s1AllComboSuffix = '';
+        if (count($s1ShortList) >= 2) {
+            $last = $s1ShortList[count($s1ShortList) - 1];
+            $rest = array_slice($s1ShortList, 0, -1);
+            $s1AllComboSuffix = ' (' . implode(', ', $rest) . ' & ' . $last . ')';
         }
 
         $cards = [];
@@ -740,29 +797,31 @@ if (!function_exists('rtxBuildRegTopicCards')) {
                     ? (rtxTutClassifyTopicSection($tp) === 's1')
                     : true;
 
+                $thisShort = rtxTutShortTopicLabel($topicName);
+
                 if ($tpAllowTuitionOnly) {
                     if ($tpTuitionOnlyFee > 0) {
                         if ($isS1Topic && $tpTuitionOnlyFee === 199) {
-                            $plans[] = ['label' => 'SINGLE SUBJECT', 'amount' => '199', 'mode' => $planMode];
-                            $plans[] = ['label' => 'ANY 2 SUBJECTS', 'amount' => '399', 'mode' => $planMode];
-                            $plans[] = ['label' => 'COMBO OFFER : ALL 3 SUBJECTS', 'amount' => '550', 'mode' => $planMode];
+                            $plans[] = ['label' => 'SINGLE SUBJECT (' . $thisShort . ')', 'amount' => '199', 'mode' => $planMode];
+                            $plans[] = ['label' => 'ANY 2 SUBJECTS' . $s1AnyTwoSuffix, 'amount' => '399', 'mode' => $planMode];
+                            $plans[] = ['label' => 'COMBO OFFER : ALL ' . max(3, count($s1ShortList)) . ' SUBJECTS' . $s1AllComboSuffix, 'amount' => '550', 'mode' => $planMode];
                         } else {
                             $plans[] = [
-                                'label' => 'Basic Plan (Tuition Only)',
+                                'label' => 'Basic Plan - Tuition Only (' . $thisShort . ')',
                                 'amount' => (string)$tpTuitionOnlyFee,
                                 'mode' => $planMode,
                             ];
                         }
                     } elseif ($isS1Topic) {
-                        // S1 Admin auto pricing (0 = 199 / 399 / 550) — never show unrelated 499 package
-                        $plans[] = ['label' => 'SINGLE SUBJECT', 'amount' => '199', 'mode' => $planMode];
-                        $plans[] = ['label' => 'ANY 2 SUBJECTS', 'amount' => '399', 'mode' => $planMode];
-                        $plans[] = ['label' => 'COMBO OFFER : ALL 3 SUBJECTS', 'amount' => '550', 'mode' => $planMode];
+                        // S1 Admin auto pricing (0 = 199 / 399 / 550) — include topic names clearly
+                        $plans[] = ['label' => 'SINGLE SUBJECT (' . $thisShort . ')', 'amount' => '199', 'mode' => $planMode];
+                        $plans[] = ['label' => 'ANY 2 SUBJECTS' . $s1AnyTwoSuffix, 'amount' => '399', 'mode' => $planMode];
+                        $plans[] = ['label' => 'COMBO OFFER : ALL ' . max(3, count($s1ShortList)) . ' SUBJECTS' . $s1AllComboSuffix, 'amount' => '550', 'mode' => $planMode];
                     }
                 }
                 if ($tpAllowIntern && $tpInternFee > 0) {
                     $plans[] = [
-                        'label' => 'Offer Plan (Internship with Certificate + 10 KTU Points)',
+                        'label' => 'Offer Plan - ' . $thisShort . ' (Internship Certificate + 10 KTU Points)',
                         'amount' => (string)$tpInternFee,
                         'mode' => $planMode,
                     ];
