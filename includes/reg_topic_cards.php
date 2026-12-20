@@ -109,8 +109,8 @@ if (!function_exists('rtxRegTopicCardStyles')) {
         .rtx-topic-modes-wrap {
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            margin-bottom: 10px;
+            gap: 4px;
+            margin-bottom: 8px;
         }
 
         .rtx-mode-pill {
@@ -120,9 +120,9 @@ if (!function_exists('rtxRegTopicCardStyles')) {
             gap: 8px;
             background: rgba(19, 47, 81, 0.55);
             border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 8px;
-            padding: 5px 10px;
-            font-size: 0.75rem;
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.72rem;
             color: #e2e8f0;
         }
 
@@ -144,7 +144,7 @@ if (!function_exists('rtxRegTopicCardStyles')) {
         }
 
         .rtx-topic-card .event-title {
-            min-height: 2.7em;
+            min-height: 2.5em;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -158,25 +158,25 @@ if (!function_exists('rtxRegTopicCardStyles')) {
         .topic-mini-banner {
             background: linear-gradient(135deg, #071629 0%, #0d2544 100%);
             border-bottom: 1px solid rgba(56, 189, 248, 0.16);
-            padding: 14px 16px;
+            padding: 10px 13px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .topic-mini-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
             background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(56, 189, 248, 0.12));
             border: 1px solid rgba(56, 189, 248, 0.45);
             color: #38bdf8;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.05rem;
             flex-shrink: 0;
-            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.26);
+            box-shadow: 0 5px 14px rgba(14, 165, 233, 0.24);
         }
 
         .topic-mini-meta {
@@ -1039,8 +1039,8 @@ if (!function_exists('rtxRenderRegTopicCards')) {
                     </div>
 
                     <?php if ($cardHasPoster): ?>
-                        <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($cardPoster, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($card['title'], ENT_QUOTES); ?>')" style="padding:10px 14px 4px;">
-                            <img src="<?php echo htmlspecialchars($cardPosterThumb); ?>" alt="<?php echo htmlspecialchars($card['title']); ?> Poster" loading="lazy" decoding="async" style="max-height:240px;object-fit:contain;">
+                        <div class="poster-wrap" onclick="openPosterModal('<?php echo htmlspecialchars($cardPoster, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($card['title'], ENT_QUOTES); ?>')" style="padding:8px 12px 3px;">
+                            <img src="<?php echo htmlspecialchars($cardPosterThumb); ?>" alt="<?php echo htmlspecialchars($card['title']); ?> Poster" loading="lazy" decoding="async" style="max-height:195px;object-fit:contain;">
                             <span class="poster-zoom-hint"><i class="fas fa-expand-alt"></i> Full Poster</span>
                         </div>
                     <?php else: ?>
