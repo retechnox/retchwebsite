@@ -372,6 +372,9 @@ $batch2Xlsx = rtxRegBuildSheetExportUrl($masterUrl, (string)($settings['batch2_s
             <a href="?tab=<?php echo htmlspecialchars($tab); ?>&amp;refresh=1" class="btn btn-outline-secondary btn-sm" title="Refresh fresh data from database">
                 <i class="fas fa-sync-alt me-1"></i> Refresh
             </a>
+            <a href="admin_summer_prereg.php" class="btn btn-outline-info btn-sm fw-semibold">
+                <i class="fas fa-sun me-1"></i> Summer Pre-Reg
+            </a>
             <a href="../internship_register.php" target="_blank" class="btn btn-outline-primary btn-sm">
                 <i class="fas fa-external-link-alt me-1"></i> Open 3-Page Form
             </a>

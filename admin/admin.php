@@ -238,6 +238,9 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                 <a href="admin_internships_v2.php" class="btn-rtx-primary">
                     <i class="fas fa-file-excel"></i> Internship Reg &amp; Excel Sync
                 </a>
+                <a href="admin_summer_prereg.php" class="btn-rtx-primary">
+                    <i class="fas fa-sun"></i> Summer Pre-Reg Excel
+                </a>
                 <a href="admin_tuitions_v2.php" class="btn-rtx-primary">
                     <i class="fas fa-chalkboard-teacher"></i> Tuition Reg &amp; Excel Sync
                 </a>
@@ -423,6 +426,27 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                                 <i class="fas fa-external-link-alt"></i> Public Page
                             </a>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Summer Internship Pre-Registration -->
+            <div class="col-md-6 col-lg-4">
+                <div class="admin-box">
+                    <div class="box-head">
+                        <div class="box-icon"><i class="fas fa-sun"></i></div>
+                        <h3 class="box-title">Summer Internship Pre-Reg</h3>
+                    </div>
+                    <p class="box-desc">
+                        View homepage Summer Internship pre-registrations and auto-sync them into the dedicated "Summer Internship Pre Reg" Drive Excel (auto-removed after sync).
+                    </p>
+                    <div class="box-actions">
+                        <a href="admin_summer_prereg.php" class="btn-rtx-primary">
+                            <i class="fas fa-file-excel"></i> Manage Pre-Reg &amp; Drive Excel
+                        </a>
+                        <a href="../index.php" target="_blank" class="btn-rtx-light">
+                            <i class="fas fa-external-link-alt"></i> Open Homepage Popup
+                        </a>
                     </div>
                 </div>
             </div>

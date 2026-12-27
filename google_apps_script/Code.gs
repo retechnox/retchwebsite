@@ -20,6 +20,18 @@ const ROOT_FOLDER_NAME = 'Retechnox Internship Data';
 const MASTER_SHEET_NAME = 'Retechnox Master Registrations';
 const SCREENSHOT_FOLDER_NAME = 'Payment Screenshots';
 const TOPIC_SHEETS_FOLDER_NAME = 'Topic Wise Excel Sheets';
+const SUMMER_PREREG_SHEET_NAME = 'Summer Internship Pre Reg';
+const SUMMER_PREREG_HEADERS = [
+  'Pre-Reg ID',
+  'Timestamp (IST)',
+  'Student Name',
+  'College Name',
+  'Contact Number',
+  'Selected Topics',
+  'Friends / Group Size',
+  'Mode',
+  'Location / Online Type'
+];
 
 const HEADERS = [
   'Registration ID',
@@ -85,6 +97,17 @@ function doGet(e) {
         masterSheetUrl: ctx.masterSs.getUrl(),
         tabs: getTabGids(ctx.masterSs),
         driveSheets: listTopicSheetsInFolder(folder)
+      });
+    }
+
+    if (action === 'init_summer_prereg_sheet') {
+      const ctx = ensureDriveContext();
+      const sprInfo = ensureSummerPreRegSpreadsheet(ctx.rootFolder);
+      return jsonOut({
+        ok: true,
+        sheetName: sprInfo.name,
+        sheetId: sprInfo.id,
+        sheetUrl: sprInfo.url
       });
     }
 
@@ -471,6 +494,67 @@ function doPost(e) {
       });
     }
 
+    if (action === 'init_summer_prereg_sheet') {
+      const sprInfo = ensureSummerPreRegSpreadsheet(ctx.rootFolder);
+      return jsonOut({
+        ok: true,
+        sheetName: sprInfo.name,
+        sheetId: sprInfo.id,
+        sheetUrl: sprInfo.url
+      });
+    }
+
+    if (action === 'submit_summer_prereg') {
+      const prereg = body.prereg || {};
+      const preregId = String(prereg.prereg_id || '').trim();
+      if (!preregId) return jsonOut({ ok: false, error: 'Missing Pre-Reg ID.' });
+
+      const sprInfo = ensureSummerPreRegSpreadsheet(ctx.rootFolder);
+      const sprSs = SpreadsheetApp.openById(sprInfo.id);
+      const sprSheet = ensureTab(sprSs, 'Pre-Registrations', SUMMER_PREREG_HEADERS);
+      const def = sprSs.getSheetByName('Sheet1');
+      if (def && sprSs.getSheets().length > 1 && def.getLastRow() === 0) {
+        sprSs.deleteSheet(def);
+      }
+
+      if (hasRegId(sprSheet, preregId)) {
+        return jsonOut({
+          ok: true,
+          duplicate: true,
+          prereg_id: preregId,
+          sheetName: sprInfo.name,
+          sheetId: sprInfo.id,
+          sheetUrl: sprInfo.url
+        });
+      }
+
+      const tsStr = String(prereg.submitted_at || Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss'));
+      const topicsStr = Array.isArray(prereg.topics) && prereg.topics.length > 0
+        ? prereg.topics.join(', ')
+        : String(prereg.topics_text || '');
+
+      appendRowsForSheet(sprSheet, [{
+        'Pre-Reg ID': preregId,
+        'Timestamp (IST)': tsStr,
+        'Student Name': String(prereg.student_name || ''),
+        'College Name': String(prereg.college_name || ''),
+        'Contact Number': String(prereg.contact_number || ''),
+        'Selected Topics': topicsStr,
+        'Friends / Group Size': String(prereg.group_size || '1'),
+        'Mode': String(prereg.mode || ''),
+        'Location / Online Type': String(prereg.location_choice || '')
+      }]);
+      SpreadsheetApp.flush();
+
+      return jsonOut({
+        ok: true,
+        prereg_id: preregId,
+        sheetName: sprInfo.name,
+        sheetId: sprInfo.id,
+        sheetUrl: sprInfo.url
+      });
+    }
+
     return jsonOut({ ok: false, error: 'Unsupported action: ' + action });
   } catch (err) {
     return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
@@ -810,4 +894,31 @@ function ensureTuitionSectionSheet(tutFolder, sectionKey) {
   }
   props.setProperty(propKey, ss.getId());
   return { name: cleanName, id: ss.getId(), url: ss.getUrl() };
+}
+
+function ensureSummerPreRegSpreadsheet(rootFolder) {
+  const props = PropertiesService.getScriptProperties();
+  const cachedId = props.getProperty('SUMMER_PREREG_SHEET_ID');
+  if (cachedId) {
+    try {
+      const f = DriveApp.getFileById(cachedId);
+      if (!f.isTrashed()) {
+        return { name: SUMMER_PREREG_SHEET_NAME, id: cachedId, url: 'https://docs.google.com/spreadsheets/d/' + cachedId + '/edit' };
+      }
+    } catch (ignore) {}
+  }
+  const existing = findSpreadsheetByName(rootFolder, SUMMER_PREREG_SHEET_NAME);
+  if (existing) {
+    props.setProperty('SUMMER_PREREG_SHEET_ID', existing.getId());
+    return { name: existing.getName(), id: existing.getId(), url: existing.getUrl() };
+  }
+  const ss = SpreadsheetApp.create(SUMMER_PREREG_SHEET_NAME);
+  DriveApp.getFileById(ss.getId()).moveTo(rootFolder);
+  ensureTab(ss, 'Pre-Registrations', SUMMER_PREREG_HEADERS);
+  const def = ss.getSheetByName('Sheet1');
+  if (def && ss.getSheets().length > 1 && def.getLastRow() === 0) {
+    ss.deleteSheet(def);
+  }
+  props.setProperty('SUMMER_PREREG_SHEET_ID', ss.getId());
+  return { name: SUMMER_PREREG_SHEET_NAME, id: ss.getId(), url: ss.getUrl() };
 }
