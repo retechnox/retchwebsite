@@ -519,6 +519,27 @@
         }
 
         @media (max-width: 768px) {
+            html {
+                font-size: 13.5px;
+            }
+            .rtx-announcement {
+                font-size: 0.74rem;
+                padding: 6px 10px;
+                line-height: 1.35;
+            }
+            .rtx-navbar,
+            .rtx-navbar.scrolled {
+                padding: 8px 14px;
+            }
+            .rtx-brand-mark img {
+                height: 28px;
+            }
+            .rtx-brand-name {
+                font-size: 1.05rem;
+            }
+            .rtx-brand-sub {
+                font-size: 0.56rem;
+            }
             .pre-footer-cta {
                 margin-top: -40px;
                 margin-bottom: 34px;
@@ -538,6 +559,12 @@
             .rtx-bg-decor *,
             .live-dot {
                 animation: none !important;
+            }
+        }
+
+        @media (max-width: 430px) {
+            html {
+                font-size: 13px;
             }
         }
 

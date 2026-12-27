@@ -117,6 +117,10 @@ $brochureTitle = (string)($meta['title'] ?? 'Retechnox Official Brochure 2027');
         .b-sheet { background: #fff; border: 1px solid #dbe7f3; border-top: 6px solid #0ea5e9; border-radius: 18px; padding: 30px; box-shadow: 0 18px 46px rgba(12, 29, 51, 0.08); }
         .b-chip { display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; border-radius: 999px; padding: 4px 12px; font-size: 0.74rem; font-weight: 700; }
         .b-topic-pill { display: inline-block; background: #f8fafc; border: 1px solid #dbe7f3; border-radius: 9px; padding: 6px 11px; font-size: 0.8rem; font-weight: 600; margin: 3px; color: #0c1d33; }
+        @media (max-width: 767px) {
+            html { font-size: 13.5px; }
+            .b-sheet { padding: 16px 14px; border-radius: 14px; }
+        }
         @media print {
             .no-print { display: none !important; }
             body { background: #fff; }

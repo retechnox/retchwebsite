@@ -300,22 +300,50 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
 }
 @media (max-width: 600px) {
     .rtx-spr-dialog {
-        padding: 20px 15px 16px;
-        border-radius: 18px;
+        padding: 16px 13px 14px;
+        border-radius: 16px;
     }
-    .rtx-spr-topics-grid,
-    .rtx-spr-mode-grid {
-        grid-template-columns: 1fr;
+    .rtx-spr-badge {
+        font-size: 0.64rem;
+        padding: 3px 9px;
+        margin-bottom: 5px;
     }
     .rtx-spr-title {
-        font-size: 1.12rem;
+        font-size: 1.04rem;
+    }
+    .rtx-spr-sub {
+        font-size: 0.75rem;
+        margin-bottom: 10px;
+    }
+    .rtx-spr-topics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        max-height: 150px;
+        padding: 6px;
+    }
+    .rtx-spr-topic-chip {
+        font-size: 0.72rem;
+        padding: 6px 7px;
+        gap: 6px;
+    }
+    .rtx-spr-mode-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+    .rtx-spr-pill {
+        padding: 6px 10px;
+        font-size: 0.76rem;
     }
     .rtx-spr-actions {
         flex-direction: column-reverse;
+        gap: 7px;
+        margin-top: 12px;
     }
     .rtx-spr-btn-cancel,
     .rtx-spr-btn-submit {
         width: 100%;
+        padding: 9px 14px;
+        font-size: 0.84rem;
     }
     .rtx-spr-launcher {
         left: 12px;

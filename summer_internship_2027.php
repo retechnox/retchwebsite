@@ -421,8 +421,24 @@ $megaTopics = rtxSummerPreRegGetTopics();
             .mf-topics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 576px) {
-            .mega-form-shell { padding: 20px 15px; }
-            .mf-topics-grid, .mf-mode-grid, .mega-stat-strip { grid-template-columns: 1fr; }
+            .mega-hero { padding: 24px 0 22px; }
+            .mega-pill { font-size: 0.66rem; padding: 4px 10px; margin-bottom: 8px; }
+            .mega-hero h1 { font-size: 1.36rem; margin-bottom: 8px; }
+            .mega-hero-sub { font-size: 0.82rem; line-height: 1.5; margin-bottom: 14px; }
+            .mega-hero .btn { font-size: 0.78rem; padding: 7px 12px !important; }
+            .mega-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+            .mega-stat-card { padding: 10px 11px; border-radius: 11px; }
+            .mega-stat-card strong { font-size: 0.86rem; }
+            .mega-stat-card span { font-size: 0.68rem; line-height: 1.25; display: block; }
+            .mega-section { padding: 24px 0; }
+            .sec-heading { font-size: 1.22rem; }
+            .detail-card { padding: 14px; }
+            .team-promo-box { padding: 16px; }
+            .mega-form-shell { padding: 16px 13px; }
+            .mf-topics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; }
+            .mf-topic-chip { font-size: 0.72rem; padding: 6px 7px; gap: 6px; }
+            .mf-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .about-strip-box { padding: 18px 15px; }
         }
     </style>
 </head>
