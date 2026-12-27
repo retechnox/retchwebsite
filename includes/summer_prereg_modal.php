@@ -351,7 +351,7 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
                     </div>
                     <div class="col-md-6">
                         <label class="rtx-spr-label" for="sprContact">Contact / WhatsApp Number <span class="text-danger">*</span></label>
-                        <input type="tel" id="sprContact" class="rtx-spr-input" placeholder="e.g., 9876543210" required>
+                        <input type="tel" id="sprContact" class="rtx-spr-input" placeholder="e.g., XXXXXXXXXX" required>
                     </div>
                     <div class="col-12">
                         <label class="rtx-spr-label" for="sprCollege">College Name <span class="text-danger">*</span></label>

@@ -567,7 +567,7 @@ $waSupportDigits = preg_replace('/\D+/', '', (string)($settings['support_whatsap
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small">WhatsApp Number <span class="text-danger">*</span></label>
-                    <input type="tel" id="whatsapp_number" class="form-control" placeholder="e.g., +91 9876543210" required>
+                    <input type="tel" id="whatsapp_number" class="form-control" placeholder="e.g., +91 XXXXXXXXXX" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>

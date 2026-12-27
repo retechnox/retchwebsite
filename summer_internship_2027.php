@@ -629,7 +629,7 @@ $megaTopics = rtxSummerPreRegGetTopics();
                             </div>
                             <div class="col-md-4">
                                 <label class="mf-label" for="mfContact">Contact / WhatsApp Number <span class="text-danger">*</span></label>
-                                <input type="tel" id="mfContact" class="mf-input" placeholder="e.g., 9876543210" required>
+                                <input type="tel" id="mfContact" class="mf-input" placeholder="e.g., XXXXXXXXXX" required>
                             </div>
                         </div>
 
