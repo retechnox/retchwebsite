@@ -4121,6 +4121,9 @@ function getHomePdo(): PDO
                 <a href="about.php" class="btn-about-band">
                     <i class="fas fa-building"></i> About Us <i class="fas fa-arrow-right"></i>
                 </a>
+                <a href="brochure" target="_blank" class="btn-about-reviews">
+                    <i class="fas fa-file-pdf" style="color:#38bdf8;"></i> Official Brochure
+                </a>
                 <a href="about.php#reviews" class="btn-about-reviews">
                     <i class="fas fa-star"></i> Student Reviews
                 </a>
