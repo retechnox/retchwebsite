@@ -76,6 +76,10 @@ function rtxSummerPreRegGetTopics(): array
             return;
         }
         $key = strtolower($clean);
+        // Exclude event-series / campaign banners (only include actual training topics)
+        if (preg_match('/\b(christmas|winter|mega|series|south india|may[- ]?june|2025|2026|2027|offline\/online)\b/i', $key)) {
+            return;
+        }
         if (!isset($seen[$key])) {
             $seen[$key] = true;
             $topics[] = $clean;
@@ -92,18 +96,11 @@ function rtxSummerPreRegGetTopics(): array
         }
     }
 
-    // Also include any extra topics already cached in reg_public_bundle or all_internships
+    // Also include any extra real registration topics cached in reg_public_bundle
     $regBundle = rtxCacheGet('reg_public_bundle', 86400);
     if (is_array($regBundle) && !empty($regBundle['topics'])) {
         foreach ($regBundle['topics'] as $tp) {
             $addTopic((string)($tp['topic_name'] ?? ''));
-        }
-    }
-
-    $cachedInterns = rtxCacheGet('all_internships', 86400);
-    if (is_array($cachedInterns)) {
-        foreach ($cachedInterns as $it) {
-            $addTopic((string)($it['title'] ?? ''));
         }
     }
 
