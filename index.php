@@ -1426,16 +1426,17 @@ function getHomePdo(): PDO
             overflow: hidden;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 10px;
-            padding: 12px 28px;
-            border-radius: 999px;
+            padding: 12px 24px;
+            border-radius: 12px;
             background: linear-gradient(135deg, var(--rtx-white) 0%, #e0f2fe 100%);
             color: var(--rtx-dark-blue);
             font-size: 0.94rem;
             font-weight: 700;
             text-decoration: none;
             border: 1.5px solid var(--rtx-light-blue);
-            box-shadow: 0 12px 28px rgba(5, 10, 20, 0.36), 0 0 0 4px rgba(56, 189, 248, 0.14);
+            box-shadow: 0 10px 24px rgba(5, 10, 20, 0.36), 0 0 0 3px rgba(56, 189, 248, 0.16);
             transition: transform 0.22s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
         }
 
@@ -1447,37 +1448,64 @@ function getHomePdo(): PDO
             background: var(--rtx-light-blue);
             color: var(--rtx-black);
             transform: translateY(-2px);
-            box-shadow: 0 16px 34px rgba(56, 189, 248, 0.35), 0 0 0 4px rgba(255, 255, 255, 0.18);
+            box-shadow: 0 14px 30px rgba(56, 189, 248, 0.38), 0 0 0 4px rgba(255, 255, 255, 0.2);
         }
 
         .btn-about-band:hover i.fa-arrow-right {
             transform: translateX(4px);
         }
 
+        .btn-about-brochure {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1.5px solid #7dd3fc;
+            box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35), 0 0 0 3px rgba(56, 189, 248, 0.14);
+            transition: transform 0.22s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .btn-about-brochure:hover {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+            color: #050a14;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45);
+        }
+
         .btn-about-reviews {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 12px 22px;
-            border-radius: 999px;
-            background: rgba(5, 10, 20, 0.55);
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #132f51 0%, #0c1d33 100%);
             color: var(--rtx-white);
-            font-size: 0.9rem;
-            font-weight: 600;
+            font-size: 0.94rem;
+            font-weight: 700;
             text-decoration: none;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+            border: 1.5px solid #38bdf8;
+            box-shadow: 0 10px 24px rgba(5, 10, 20, 0.42), 0 0 0 3px rgba(56, 189, 248, 0.12);
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
         }
 
-        .btn-about-reviews i {
+        .btn-about-reviews i.fa-star {
             color: #fbbf24;
         }
 
         .btn-about-reviews:hover {
             color: var(--rtx-light-blue);
-            border-color: var(--rtx-light-blue);
-            background: rgba(5, 10, 20, 0.85);
+            border-color: #7dd3fc;
+            background: linear-gradient(135deg, #1e40af 0%, #0c1d33 100%);
             transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(14, 165, 233, 0.3);
         }
 
         /* ================= SECTION HEADINGS ================= */
@@ -3297,12 +3325,13 @@ function getHomePdo(): PDO
                 gap: 10px;
             }
             .btn-about-band,
+            .btn-about-brochure,
             .btn-about-reviews {
-                flex: 1 1 140px;
-                max-width: 176px;
+                flex: 1 1 150px;
+                max-width: 210px;
                 justify-content: center;
-                padding: 9px 14px;
-                font-size: 0.8rem;
+                padding: 10px 15px;
+                font-size: 0.82rem;
                 white-space: nowrap;
             }
             .internships-showcase {
@@ -4121,11 +4150,11 @@ function getHomePdo(): PDO
                 <a href="about.php" class="btn-about-band">
                     <i class="fas fa-building"></i> About Us <i class="fas fa-arrow-right"></i>
                 </a>
-                <a href="brochure" target="_blank" class="btn-about-reviews">
-                    <i class="fas fa-file-pdf" style="color:#38bdf8;"></i> Official Brochure
+                <a href="brochure" target="_blank" class="btn-about-brochure">
+                    <i class="fas fa-file-pdf"></i> Official Brochure <i class="fas fa-arrow-right"></i>
                 </a>
                 <a href="about.php#reviews" class="btn-about-reviews">
-                    <i class="fas fa-star"></i> Student Reviews
+                    <i class="fas fa-star"></i> Student Reviews <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
