@@ -57,7 +57,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pdo = $getPdo();
     $action = $_POST['action'] ?? '';
     try {
-        if ($action === 'init_drive_sheet') {
+        if ($action === 'save_summer_gas_url') {
+            $newUrl = trim((string)($_POST['summer_prereg_gas_url'] ?? ''));
+            rtxRegSetSetting($pdo, 'summer_prereg_gas_url', $newUrl);
+            rtxCacheInvalidate('admin_summer_prereg_snapshot', 'reg_public_bundle');
+            $res = rtxSummerPreRegInitDriveSheet($pdo);
+            if (!empty($res['ok'])) {
+                $flushRes = rtxSummerPreRegFlushQueue($pdo, 50);
+                $extra = $flushRes['synced'] > 0 ? (' Synced ' . $flushRes['synced'] . ' queued row(s) and cleared them from Admin.') : '';
+                $flashSuccess = 'Saved URL & connected "' . ($res['sheetName'] ?? 'Summer Internship Pre Reg') . '" Excel in Google Drive!' . $extra;
+            } else {
+                $flashError = 'URL saved, but Drive connection check returned: ' . ($res['error'] ?? 'Unknown error');
+            }
+        } elseif ($action === 'init_drive_sheet') {
             $res = rtxSummerPreRegInitDriveSheet($pdo);
             if (!empty($res['ok'])) {
                 $flashSuccess = 'Google Drive Excel "' . ($res['sheetName'] ?? 'Summer Internship Pre Reg') . '" is connected and ready!';
@@ -102,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $snapshot = rtxCacheGet('admin_summer_prereg_snapshot', 30);
 if ($snapshot === null || !isset($snapshot['rows'], $snapshot['settings'])) {
     $pdo = $getPdo();
-    $settings = $pdo->query("SELECT setting_key, setting_value FROM reg_settings WHERE setting_key IN ('gas_web_app_url','gas_secret','summer_prereg_sheet_id','summer_prereg_sheet_url','summer_prereg_synced_count')")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $settings = $pdo->query("SELECT setting_key, setting_value FROM reg_settings WHERE setting_key IN ('summer_prereg_gas_url','gas_web_app_url','gas_secret','summer_prereg_sheet_id','summer_prereg_sheet_url','summer_prereg_synced_count')")->fetchAll(PDO::FETCH_KEY_PAIR);
     $envUrl = trim((string)(getenv('RTX_GAS_WEBAPP_URL') ?: ''));
     $envSecret = trim((string)(getenv('RTX_GAS_SECRET') ?: ''));
     if ($envUrl !== '' && trim((string)($settings['gas_web_app_url'] ?? '')) === '') {
@@ -202,6 +214,29 @@ if ($rawGasCode !== '' && $activeSecret !== '') {
     <?php endif; ?>
 
     <textarea id="sprGasCodeBox" class="d-none" readonly><?php echo htmlspecialchars($rawGasCode); ?></textarea>
+
+    <!-- Dedicated Google Apps Script Web App URL Setup -->
+    <div class="panel-card mb-4">
+        <form method="POST" class="row g-2 align-items-end">
+            <input type="hidden" name="action" value="save_summer_gas_url">
+            <div class="col-lg-8">
+                <label class="form-label small fw-bold mb-1">
+                    <i class="fas fa-link text-primary me-1"></i> Summer Pre-Reg Google Apps Script Web App URL (<code>/exec</code>)
+                </label>
+                <input type="url" name="summer_prereg_gas_url" class="form-control"
+                    value="<?php echo htmlspecialchars((string)($settings['summer_prereg_gas_url'] ?? '')); ?>"
+                    placeholder="https://script.google.com/macros/s/.../exec (Paste your SUMMER PRE BOOK Web App URL here)">
+            </div>
+            <div class="col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-accent w-100">
+                    <i class="fas fa-plug me-1"></i> Save &amp; Connect Drive Excel
+                </button>
+            </div>
+        </form>
+        <div class="small text-secondary mt-2">
+            Paste your <strong>SUMMER PRE BOOK</strong> deployment <code>/exec</code> URL above and click <strong>Save &amp; Connect Drive Excel</strong>. (If left blank, it falls back to the main Internship GAS URL.)
+        </div>
+    </div>
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">

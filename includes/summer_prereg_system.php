@@ -127,6 +127,49 @@ function rtxSummerPreRegSpawnBackgroundSync(int $queueId): bool
     return false;
 }
 
+function rtxSummerPreRegCallGas(PDO $pdo, array $postBody, int $timeout = 20): array
+{
+    $settings = rtxRegGetSettings($pdo);
+    $dedicatedUrl = trim((string)($settings['summer_prereg_gas_url'] ?? ''));
+    if ($dedicatedUrl === '') {
+        $dedicatedUrl = trim((string)(getenv('RTX_SUMMER_GAS_WEBAPP_URL') ?: ''));
+    }
+    $url = $dedicatedUrl !== '' ? $dedicatedUrl : trim((string)($settings['gas_web_app_url'] ?? ''));
+    $secret = trim((string)($settings['gas_secret'] ?? ''));
+
+    if ($url === '') {
+        return ['ok' => false, 'error' => 'Google Apps Script Web App URL is not configured yet in Admin -> Summer Pre-Reg Excel.'];
+    }
+
+    $postBody['secret'] = $secret;
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postBody, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+    $raw = curl_exec($ch);
+    $err = curl_error($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($raw === false || $err !== '') {
+        return ['ok' => false, 'error' => 'Network error connecting to Google Apps Script: ' . $err];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return ['ok' => false, 'error' => 'Invalid JSON from Google Apps Script (HTTP ' . $httpCode . ').'];
+    }
+    if (empty($decoded['ok'])) {
+        return ['ok' => false, 'error' => (string)($decoded['error'] ?? 'Unknown Apps Script error')];
+    }
+    return $decoded;
+}
+
 /**
  * Syncs one pre-registration row to the "Summer Internship Pre Reg" Google Sheet in Drive.
  * Removes the row from MySQL/Admin automatically once Google confirms { ok: true }.
@@ -138,7 +181,7 @@ function rtxSummerPreRegSyncRow(PDO $pdo, array $row): array
         $topicsArr = [];
     }
 
-    $res = rtxRegCallGas($pdo, [
+    $res = rtxSummerPreRegCallGas($pdo, [
         'action' => 'submit_summer_prereg',
         'prereg' => [
             'prereg_id' => (string)$row['prereg_id'],
@@ -156,7 +199,7 @@ function rtxSummerPreRegSyncRow(PDO $pdo, array $row): array
             'duration' => (string)($row['duration'] ?? ''),
             'notes' => (string)($row['notes'] ?? ''),
         ],
-    ], null, 20);
+    ], 20);
 
     if (!empty($res['ok'])) {
         if (!empty($res['sheetId'])) {
@@ -221,7 +264,7 @@ function rtxSummerPreRegFlushQueue(PDO $pdo, int $maxRows = 25): array
 
 function rtxSummerPreRegInitDriveSheet(PDO $pdo): array
 {
-    $res = rtxRegCallGas($pdo, ['action' => 'init_summer_prereg_sheet'], null, 20);
+    $res = rtxSummerPreRegCallGas($pdo, ['action' => 'init_summer_prereg_sheet'], 20);
     if (!empty($res['ok'])) {
         if (!empty($res['sheetId'])) {
             rtxRegSetSetting($pdo, 'summer_prereg_sheet_id', (string)$res['sheetId']);
