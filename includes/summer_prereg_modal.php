@@ -327,7 +327,7 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
 </style>
 
 <button type="button" id="rtxSprLauncher" class="rtx-spr-launcher" onclick="openSummerPreRegModal(true)">
-    <span class="live-dot" style="margin-right:2px;"></span> Summer Internship Pre-Reg
+    <span class="live-dot" style="margin-right:2px;"></span> Summer Internship 2027 Pre-Reg
 </button>
 
 <div id="rtxSummerPreRegModal" class="rtx-spr-overlay" role="dialog" aria-modal="true" aria-labelledby="rtxSprHeading">
@@ -336,10 +336,10 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
 
         <div id="rtxSprFormView">
             <div class="rtx-spr-badge">
-                <i class="fas fa-sun"></i> Summer Internship Pre-Registration
+                <i class="fas fa-sun"></i> SUMMER INTERNSHIP 2027 &bull; APRIL, MAY, JUNE &amp; JULY
             </div>
-            <h2 id="rtxSprHeading" class="rtx-spr-title">Reserve Priority Access for Summer Internships</h2>
-            <p class="rtx-spr-sub">Pre-register now to lock early batch dates, topic preferences &amp; group discounts — or click Cancel to browse first.</p>
+            <h2 id="rtxSprHeading" class="rtx-spr-title">Summer Internship 2027 Pre-Registration</h2>
+            <p class="rtx-spr-sub">Upcoming Batches: <strong>April, May, June &amp; July 2027</strong> &mdash; pre-register now to lock priority seats, topic preferences &amp; group discounts, or click Cancel to browse first.</p>
 
             <div id="sprErrorBox" class="rtx-spr-err d-none"></div>
 
@@ -429,8 +429,8 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
             <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center" style="width:62px;height:62px;border-radius:50%;background:#dcfce7;color:#15803d;font-size:1.75rem;">
                 <i class="fas fa-check-circle"></i>
             </div>
-            <h3 class="fw-bold mb-1" style="color:#050a14;">Summer Pre-Registration Saved!</h3>
-            <p class="small text-secondary mb-3">Thank you! Our team will reach out with summer batch schedules and priority seats.</p>
+            <h3 class="fw-bold mb-1" style="color:#050a14;">Summer Internship 2027 Pre-Registration Saved!</h3>
+            <p class="small text-secondary mb-3">Thank you! Our team will reach out with <strong>April, May, June &amp; July 2027</strong> batch schedules and priority seats.</p>
             <div class="p-3 rounded-3 text-start mb-3" style="background:#f8fafc;border:1px solid #dbe7f3;font-size:0.84rem;" id="rtxSprSuccessDetails"></div>
             <button type="button" class="rtx-spr-btn-submit" onclick="closeSummerPreRegModal()">Done</button>
         </div>
