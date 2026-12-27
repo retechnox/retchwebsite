@@ -6,6 +6,10 @@
     RewriteCond %{QUERY_STRING} (kudahoki|ngobrolin|slot[-_]?gacor|judi|togel|sbobet|maxwin|casino) [NC]
     RewriteRule ^ - [G,L]
 
+    # Route summer2027.pre-book.retechnox.in (and summer2027.retechnox.in) root directly to Summer Internship 2027 page
+    RewriteCond %{HTTP_HOST} ^(www\.)?summer2027\.(pre-book\.)?retechnox\.in$ [NC]
+    RewriteRule ^$ summer_internship_2027.php [L,QSA]
+
     RewriteRule ^RegisterNow/$ /RegisterNow [R=301,NC,L,QSA]
     RewriteRule ^Tuition_RegisterNow/$ /Tuition_RegisterNow [R=301,NC,L,QSA]
     RewriteRule ^RegisterNow/?$ internship_register.php?intern_id=33 [NC,L,QSA]
