@@ -448,14 +448,13 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
     function getModalEl() { return document.getElementById('rtxSummerPreRegModal'); }
     function getLauncherEl() { return document.getElementById('rtxSprLauncher'); }
 
-    window.openSummerPreRegModal = function (forceOpen) {
+    window.openSummerPreRegModal = function () {
         const modal = getModalEl();
         if (!modal) return;
-        if (!forceOpen && sessionStorage.getItem('rtx_spr_dismissed') === '1') {
-            const launcher = getLauncherEl();
-            if (launcher) launcher.classList.add('is-visible');
-            return;
-        }
+        const formView = document.getElementById('rtxSprFormView');
+        const successView = document.getElementById('rtxSprSuccessView');
+        if (formView) formView.classList.remove('d-none');
+        if (successView) successView.classList.add('d-none');
         modal.classList.add('is-open');
         const launcher = getLauncherEl();
         if (launcher) launcher.classList.remove('is-visible');
@@ -464,7 +463,6 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
     window.closeSummerPreRegModal = function () {
         const modal = getModalEl();
         if (modal) modal.classList.remove('is-open');
-        try { sessionStorage.setItem('rtx_spr_dismissed', '1'); } catch (e) {}
         const launcher = getLauncherEl();
         if (launcher) launcher.classList.add('is-visible');
     };
@@ -572,7 +570,6 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
                 throw new Error(data.error || 'Submission failed.');
             }
 
-            try { sessionStorage.setItem('rtx_spr_dismissed', '1'); } catch (ignore) {}
             document.getElementById('rtxSprFormView').classList.add('d-none');
             document.getElementById('rtxSprSuccessView').classList.remove('d-none');
             document.getElementById('rtxSprSuccessDetails').innerHTML =
@@ -602,11 +599,16 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
         }
     });
 
-    // Auto-open on homepage entry after first paint
+    // Auto-open on every homepage visit (fresh load or back/forward navigation)
     window.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () {
-            openSummerPreRegModal(false);
-        }, 650);
+            openSummerPreRegModal();
+        }, 450);
+    });
+    window.addEventListener('pageshow', function (ev) {
+        if (ev.persisted) {
+            openSummerPreRegModal();
+        }
     });
 })();
 </script>
