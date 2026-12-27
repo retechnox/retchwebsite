@@ -1199,6 +1199,12 @@ include __DIR__ . '/includes/site_header.php';
                             <a href="upcoming_events.php" class="btn-about-outline">
                                 <i class="far fa-calendar-alt"></i> Check Upcoming Dates
                             </a>
+                            <a href="brochure" target="_blank" class="btn-about-outline">
+                                <i class="fas fa-file-pdf text-danger"></i> Official Brochure
+                            </a>
+                            <button type="button" class="btn-about-outline" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://retechnox.in/brochure').then(()=>{this.innerHTML='<i class=\'fas fa-check text-success\'></i> Brochure Link Copied';setTimeout(()=>{this.innerHTML='<i class=\'fas fa-share-alt\'></i> Share Brochure Link';},2000);}).catch(()=>window.prompt('Copy Brochure Link:','https://retechnox.in/brochure'))">
+                                <i class="fas fa-share-alt"></i> Share Brochure Link
+                            </button>
                         </div>
 
                         <div class="standout-card">

@@ -4946,6 +4946,8 @@ function getHomePdo(): PDO
                             <li><a href="master.php"><i class="fas fa-chevron-right"></i> Master Course</a></li>
                             <li><a href="kerala-internships"><i class="fas fa-chevron-right"></i> Kerala Districts</a></li>
                             <li><a href="upcoming_events.php"><i class="fas fa-chevron-right"></i> Upcoming Event Dates</a></li>
+                            <li><a href="summer-internship-2027"><i class="fas fa-chevron-right"></i> Summer Internship 2027</a></li>
+                            <li><a href="brochure" target="_blank"><i class="fas fa-chevron-right"></i> Official Brochure</a></li>
                             <li><a href="admin/admin.php"><i class="fas fa-chevron-right"></i> Admin Portal</a></li>
                         </ul>
                     </div>

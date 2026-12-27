@@ -988,6 +988,12 @@ $seoCfg['canonical'] = $seoCanonical;
                     <a href="internship_register.php?mode=offline" class="btn btn-outline-primary fw-bold px-3 py-2" style="border-radius:10px;">
                         <i class="fas fa-building me-1"></i> Register Offline Internship – Ernakulam (Dec 20–30)
                     </a>
+                    <a href="brochure" target="_blank" class="btn btn-outline-dark fw-bold px-3 py-2" style="border-radius:10px;">
+                        <i class="fas fa-file-pdf me-1 text-danger"></i> Official Brochure
+                    </a>
+                    <button type="button" class="btn btn-outline-info text-dark fw-bold px-3 py-2" style="border-radius:10px;" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://retechnox.in/brochure').then(()=>{this.innerHTML='<i class=\'fas fa-check text-success me-1\'></i> Copied';setTimeout(()=>{this.innerHTML='<i class=\'fas fa-share-alt me-1\'></i> Share Brochure Link';},2000);}).catch(()=>window.prompt('Copy Brochure Link:','https://retechnox.in/brochure'))">
+                        <i class="fas fa-share-alt me-1"></i> Share Brochure Link
+                    </button>
                 </div>
                 <?php elseif (($cfg['activeNav'] ?? '') === 'all_tut.php'): ?>
                 <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">

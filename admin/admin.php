@@ -455,6 +455,27 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                     </div>
                 </div>
             </div>
+
+            <!-- 8. Official Brochure & Share Link -->
+            <div class="col-md-6 col-lg-4">
+                <div class="admin-box">
+                    <div class="box-head">
+                        <div class="box-icon"><i class="fas fa-file-pdf"></i></div>
+                        <h3 class="box-title">Official Brochure &amp; Share Link</h3>
+                    </div>
+                    <p class="box-desc">
+                        Upload your PDF/Image brochure or external link and share <strong>retechnox.in/brochure</strong> across About Us, Summer 2027, Internships &amp; Footer.
+                    </p>
+                    <div class="box-actions">
+                        <a href="admin_brochure.php" class="btn-rtx-primary">
+                            <i class="fas fa-cloud-upload-alt"></i> Upload / Manage Brochure
+                        </a>
+                        <a href="../brochure" target="_blank" class="btn-rtx-light">
+                            <i class="fas fa-share-alt"></i> Open Shareable Brochure Link
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

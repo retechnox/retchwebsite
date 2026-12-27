@@ -22,6 +22,8 @@
     RewriteRule ^tuitions/?$ all_tut.php [L,QSA]
     RewriteRule ^master-courses/?$ master.php [L,QSA]
     RewriteRule ^about/?$ about.php [L,QSA]
+    RewriteRule ^brochure/$ /brochure [R=301,NC,L,QSA]
+    RewriteRule ^brochure/?$ brochure.php [NC,L,QSA]
     RewriteRule ^kerala-internships/?$ kerala_internships.php [NC,L,QSA]
     RewriteRule ^internship-in-([a-zA-Z-]+)/?$ kerala_internships.php?district=$1 [NC,L,QSA]
     RewriteRule ^register/?$ internship_register.php [L,QSA]

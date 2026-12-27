@@ -17,6 +17,7 @@ $urls = [
     ['loc' => $base . '/all_tut.php', 'changefreq' => 'weekly', 'priority' => '0.85'],
     ['loc' => $base . '/master.php', 'changefreq' => 'weekly', 'priority' => '0.85'],
     ['loc' => $base . '/about.php', 'changefreq' => 'monthly', 'priority' => '0.80'],
+    ['loc' => $base . '/brochure', 'changefreq' => 'weekly', 'priority' => '0.80'],
     ['loc' => $base . '/kerala-internships', 'changefreq' => 'weekly', 'priority' => '0.90'],
     ['loc' => $base . '/internship_register.php', 'changefreq' => 'daily', 'priority' => '0.80'],
     ['loc' => $base . '/llms.txt', 'changefreq' => 'weekly', 'priority' => '0.60'],

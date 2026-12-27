@@ -451,6 +451,9 @@ $megaTopics = rtxSummerPreRegGetTopics();
             <a href="#topicsSection" class="btn btn-outline-info fw-semibold px-3 py-2" style="border-radius:11px;">
                 <i class="fas fa-th-list me-1"></i> 18+ Available Topics
             </a>
+            <a href="brochure" target="_blank" class="btn btn-outline-light fw-semibold px-3 py-2" style="border-radius:11px;">
+                <i class="fas fa-file-pdf me-1 text-info"></i> Official Brochure
+            </a>
         </div>
 
         <div class="mega-stat-strip">
@@ -759,6 +762,12 @@ $megaTopics = rtxSummerPreRegGetTopics();
                             <a href="all_internship.php" class="btn btn-outline-dark fw-semibold" style="border-radius:10px;">
                                 <i class="fas fa-laptop-code me-1"></i> Current Live Internships
                             </a>
+                            <a href="brochure" target="_blank" class="btn btn-outline-danger fw-semibold" style="border-radius:10px;">
+                                <i class="fas fa-file-pdf me-1"></i> Download / View Brochure
+                            </a>
+                            <button type="button" class="btn btn-outline-info text-dark fw-semibold" style="border-radius:10px;" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://retechnox.in/brochure').then(()=>{this.innerHTML='<i class=\'fas fa-check text-success me-1\'></i> Link Copied';setTimeout(()=>{this.innerHTML='<i class=\'fas fa-share-alt me-1\'></i> Share Brochure Link';},2000);}).catch(()=>window.prompt('Copy Brochure Link:','https://retechnox.in/brochure'))">
+                                <i class="fas fa-share-alt me-1"></i> Share Brochure Link
+                            </button>
                         </div>
                     </div>
                     <div class="col-lg-5">
