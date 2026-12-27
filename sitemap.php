@@ -11,6 +11,7 @@ $today = gmdate('Y-m-d');
 $urls = [
     ['loc' => $base . '/', 'changefreq' => 'daily', 'priority' => '1.0'],
     ['loc' => $base . '/event-dec2026', 'changefreq' => 'daily', 'priority' => '0.95'],
+    ['loc' => $base . '/summer-internship-2027', 'changefreq' => 'daily', 'priority' => '0.95'],
     ['loc' => $base . '/all_internship.php', 'changefreq' => 'daily', 'priority' => '0.95'],
     ['loc' => $base . '/all_work.php', 'changefreq' => 'weekly', 'priority' => '0.85'],
     ['loc' => $base . '/all_tut.php', 'changefreq' => 'weekly', 'priority' => '0.85'],

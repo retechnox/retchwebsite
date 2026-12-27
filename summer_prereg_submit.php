@@ -15,6 +15,10 @@ if (!is_array($input)) {
     exit;
 }
 
+$roleTypeRaw = trim((string)($input['role_type'] ?? 'Student Pre-Reg'));
+$allowedRoles = ['Student Pre-Reg', 'Campus Ambassador', 'Business Executive Development Team'];
+$roleType = in_array($roleTypeRaw, $allowedRoles, true) ? $roleTypeRaw : 'Student Pre-Reg';
+
 $studentName = trim((string)($input['name'] ?? ''));
 $collegeName = trim((string)($input['college'] ?? ''));
 $contactNumber = preg_replace('/\s+/', ' ', trim((string)($input['contact_number'] ?? '')));
@@ -22,6 +26,9 @@ $rawTopics = is_array($input['topics'] ?? null) ? $input['topics'] : [];
 $groupSize = trim((string)($input['group_size'] ?? ''));
 $mode = ucfirst(strtolower(trim((string)($input['mode'] ?? ''))));
 $locationChoice = trim((string)($input['location_choice'] ?? ''));
+$preferredMonth = trim((string)($input['preferred_month'] ?? 'April – July 2027'));
+$duration = trim((string)($input['duration'] ?? '1 Week – 3 Months'));
+$notes = substr(trim((string)($input['notes'] ?? '')), 0, 500);
 
 $cleanTopics = [];
 foreach ($rawTopics as $tp) {
@@ -29,6 +36,14 @@ foreach ($rawTopics as $tp) {
     if ($t !== '' && !in_array($t, $cleanTopics, true)) {
         $cleanTopics[] = substr($t, 0, 120);
     }
+}
+
+$isTeamApp = ($roleType !== 'Student Pre-Reg');
+if ($isTeamApp && empty($cleanTopics)) {
+    $cleanTopics = [$roleType];
+}
+if ($isTeamApp && $groupSize === '') {
+    $groupSize = '1';
 }
 
 if ($studentName === '') {
@@ -44,7 +59,7 @@ if (strlen($digits) < 7 || strlen($digits) > 15) {
     echo json_encode(['ok' => false, 'error' => 'Please enter a valid Contact Number (at least 10 digits).', 'field' => 'sprContact']);
     exit;
 }
-if (empty($cleanTopics)) {
+if (!$isTeamApp && empty($cleanTopics)) {
     echo json_encode(['ok' => false, 'error' => 'Please select at least one Internship Topic.', 'field' => 'sprTopicsWrap']);
     exit;
 }
@@ -79,15 +94,16 @@ try {
 
     $topicsText = implode(', ', $cleanTopics);
     $topicsJson = json_encode($cleanTopics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $preregId = 'RTX-SPR-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
+    $prefix = $roleType === 'Campus Ambassador' ? 'RTX-CA27-' : ($roleType === 'Business Executive Development Team' ? 'RTX-BDE27-' : 'RTX-SPR-');
+    $preregId = $prefix . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
     $createdAt = date('Y-m-d H:i:s');
 
     $insertSql = "
         INSERT INTO summer_prereg_queue
-        (prereg_id, student_name, college_name, contact_number, topics_json, topics_text, group_size, mode, location_choice, sync_status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+        (prereg_id, role_type, student_name, college_name, contact_number, topics_json, topics_text, group_size, mode, location_choice, preferred_month, duration, notes, sync_status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
     ";
-    $params = [$preregId, $studentName, $collegeName, $contactNumber, $topicsJson, $topicsText, $groupSize, $mode, $locationChoice, $createdAt];
+    $params = [$preregId, $roleType, $studentName, $collegeName, $contactNumber, $topicsJson, $topicsText, $groupSize, $mode, $locationChoice, $preferredMonth, $duration, $notes, $createdAt];
 
     try {
         $pdo->prepare($insertSql)->execute($params);
@@ -106,6 +122,7 @@ try {
             'id' => $queueId,
             'prereg_id' => $preregId,
             'created_at' => $createdAt,
+            'role_type' => $roleType,
             'student_name' => $studentName,
             'college_name' => $collegeName,
             'contact_number' => $contactNumber,
@@ -114,6 +131,9 @@ try {
             'group_size' => $groupSize,
             'mode' => $mode,
             'location_choice' => $locationChoice,
+            'preferred_month' => $preferredMonth,
+            'duration' => $duration,
+            'notes' => $notes,
         ]);
         $syncedNow = !empty($syncRes['ok']);
     }
@@ -121,6 +141,7 @@ try {
     echo json_encode([
         'ok' => true,
         'prereg_id' => $preregId,
+        'role_type' => $roleType,
         'student_name' => $studentName,
         'college_name' => $collegeName,
         'contact_number' => $contactNumber,
@@ -128,6 +149,8 @@ try {
         'group_size' => $groupSize,
         'mode' => $mode,
         'location_choice' => $locationChoice,
+        'preferred_month' => $preferredMonth,
+        'duration' => $duration,
         'synced' => $syncedNow || $spawnedBg,
     ]);
 } catch (Throwable $e) {

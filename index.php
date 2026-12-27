@@ -3380,6 +3380,46 @@ function getHomePdo(): PDO
                 width: 52px;
                 height: 52px;
             }
+            .rtx-fixed-summer-btn {
+                right: 14px;
+                bottom: 76px;
+                padding: 8px 13px;
+                font-size: 0.74rem;
+            }
+        }
+
+        /* ================= FLOATING SUMMER 2027 CTA ABOVE WHATSAPP ================= */
+        .rtx-fixed-summer-btn {
+            position: fixed;
+            right: 22px;
+            bottom: 94px;
+            z-index: 1035;
+            background: linear-gradient(135deg, var(--rtx-dark-blue) 0%, var(--rtx-sky) 100%);
+            color: #ffffff;
+            border: 1.5px solid var(--rtx-light-blue);
+            border-radius: 999px;
+            padding: 10px 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 26px rgba(5, 10, 20, 0.34);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .rtx-fixed-summer-btn:hover {
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(14, 165, 233, 0.42);
+        }
+        .rtx-fixed-summer-btn .summer-sub-pill {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
         }
 
         /* ================= FLOATING CHAT WIDGET ================= */
@@ -3861,6 +3901,13 @@ function getHomePdo(): PDO
     </nav>
 
 <?php include __DIR__ . '/includes/mobile_nav.php'; ?>
+
+    <!-- Fixed Right-Side Button Above WhatsApp -> 2027 Mega Summer Internship Page -->
+    <a href="summer-internship-2027" class="rtx-fixed-summer-btn" aria-label="2027 South India Mega Summer Internship Series">
+        <i class="fas fa-sun" style="color:#fde047;"></i>
+        <span>Summer 2027</span>
+        <span class="summer-sub-pill">Apr&ndash;Jul</span>
+    </a>
 
     <!-- Floating WhatsApp Chat Widget -->
     <div class="whatsapp-widget">

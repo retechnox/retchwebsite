@@ -1254,6 +1254,25 @@ if (!empty($events[0])) {
     <!-- Events Grid -->
     <main class="events-section">
         <div class="container">
+            <!-- 2027 South India's Mega Summer Internship Series Feature Box -->
+            <div class="mb-4 p-4 rounded-4 text-white position-relative overflow-hidden" style="background:linear-gradient(135deg,#050a14 0%,#0c1d33 55%,#132f51 100%);border:1.5px solid rgba(56,189,248,0.45);box-shadow:0 16px 38px rgba(5,10,20,0.16);">
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                    <div>
+                        <span class="badge rounded-pill mb-2" style="background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);font-size:0.74rem;padding:6px 12px;">
+                            <i class="fas fa-sun me-1"></i> 2027 SOUTH INDIA'S MEGA INTERNSHIP SERIES
+                        </span>
+                        <h2 class="h4 fw-bold mb-1 text-white">Summer Internship 2027 &mdash; April, May, June &amp; July</h2>
+                        <p class="small mb-0" style="color:#cbd5e1;max-width:780px;">
+                            1 Week to 3 Month programs across <strong>18+ Tech Topics</strong> in <strong>Fully Online</strong> &amp; <strong>Offline (Kochi, Kozhikode, Thiruvananthapuram)</strong> modes. Also open for <strong>Campus Ambassador</strong> &amp; <strong>Business Executive Development Team</strong> applications.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                        <a href="summer-internship-2027" class="btn btn-info fw-bold text-dark px-4 py-2" style="border-radius:11px;">
+                            <i class="fas fa-rocket me-1"></i> Explore &amp; Pre-Register 2027
+                        </a>
+                    </div>
+                </div>
+            </div>
             <?php
                 $regTopicCardsList = rtxBuildRegTopicCards($pdo ?? null);
                 $tutTopicCardsList = rtxBuildRegTopicCards($pdo ?? null, [

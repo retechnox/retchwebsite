@@ -29,11 +29,12 @@ if (isset($_GET['download_csv'])) {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="summer-internship-pre-reg-pending-' . date('Ymd-His') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Pre-Reg ID', 'Timestamp (IST)', 'Student Name', 'College Name', 'Contact Number', 'Selected Topics', 'Friends / Group Size', 'Mode', 'Location / Online Type', 'Sync Status', 'Last Error']);
+    fputcsv($out, ['Pre-Reg ID', 'Timestamp (IST)', 'Role', 'Student Name', 'College Name', 'Contact Number', 'Selected Topics', 'Friends / Group Size', 'Mode', 'Location / Online Type', 'Preferred Month', 'Duration', 'Notes', 'Sync Status', 'Last Error']);
     foreach ($rows as $r) {
         fputcsv($out, [
             $r['prereg_id'],
             $r['created_at'],
+            $r['role_type'] ?? 'Student Pre-Reg',
             $r['student_name'],
             $r['college_name'],
             $r['contact_number'],
@@ -41,6 +42,9 @@ if (isset($_GET['download_csv'])) {
             $r['group_size'],
             $r['mode'],
             $r['location_choice'],
+            $r['preferred_month'] ?? '',
+            $r['duration'] ?? '',
+            $r['notes'] ?? '',
             $r['sync_status'],
             $r['last_error'],
         ]);
@@ -161,7 +165,8 @@ if ($rawGasCode !== '' && $activeSecret !== '') {
         <h5 class="mb-0 fw-bold"><i class="fas fa-sun me-2 text-info"></i>Summer Internship Pre-Registration &amp; Drive Excel</h5>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="../index.php" target="_blank" class="btn btn-sm btn-info fw-semibold text-dark"><i class="fas fa-external-link-alt me-1"></i> View Homepage Popup</a>
+        <a href="../summer_internship_2027.php" target="_blank" class="btn btn-sm btn-info fw-semibold text-dark"><i class="fas fa-sun me-1"></i> 2027 Mega Series Page</a>
+        <a href="../index.php" target="_blank" class="btn btn-sm btn-outline-info"><i class="fas fa-external-link-alt me-1"></i> Homepage Popup</a>
         <a href="admin_internships_v2.php?tab=settings" class="btn btn-sm btn-outline-light"><i class="fas fa-cog me-1"></i> GAS Settings</a>
         <a href="?refresh=1" class="btn btn-sm btn-outline-info"><i class="fas fa-sync-alt me-1"></i> Refresh</a>
         <a href="admin.php" class="btn btn-sm btn-light fw-semibold"><i class="fas fa-arrow-left me-1"></i> Dashboard</a>
@@ -285,14 +290,23 @@ if ($rawGasCode !== '' && $activeSecret !== '') {
                         <tr>
                             <td>
                                 <code><?php echo htmlspecialchars($r['prereg_id']); ?></code>
+                                <div class="mt-1"><span class="badge bg-dark"><?php echo htmlspecialchars((string)($r['role_type'] ?? 'Student Pre-Reg')); ?></span></div>
                                 <div class="small text-muted"><?php echo htmlspecialchars($r['created_at']); ?></div>
                             </td>
                             <td>
                                 <div class="fw-bold"><?php echo htmlspecialchars($r['student_name']); ?></div>
                                 <div class="small text-secondary"><?php echo htmlspecialchars($r['college_name']); ?></div>
+                                <?php if (!empty($r['notes'])): ?>
+                                    <div class="small text-muted mt-1"><?php echo nl2br(htmlspecialchars($r['notes'])); ?></div>
+                                <?php endif; ?>
                             </td>
                             <td class="fw-semibold"><?php echo htmlspecialchars($r['contact_number']); ?></td>
-                            <td class="small" style="max-width:260px;"><?php echo htmlspecialchars($r['topics_text']); ?></td>
+                            <td class="small" style="max-width:260px;">
+                                <?php echo htmlspecialchars($r['topics_text']); ?>
+                                <?php if (!empty($r['preferred_month']) || !empty($r['duration'])): ?>
+                                    <div class="text-primary fw-semibold mt-1"><?php echo htmlspecialchars((string)($r['preferred_month'] ?? '')); ?> &bull; <?php echo htmlspecialchars((string)($r['duration'] ?? '')); ?></div>
+                                <?php endif; ?>
+                            </td>
                             <td class="small">
                                 <span class="badge bg-info text-dark">Friends: <?php echo htmlspecialchars($r['group_size']); ?></span>
                                 <span class="badge bg-primary"><?php echo htmlspecialchars($r['mode']); ?></span>

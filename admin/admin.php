@@ -435,18 +435,23 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
                 <div class="admin-box">
                     <div class="box-head">
                         <div class="box-icon"><i class="fas fa-sun"></i></div>
-                        <h3 class="box-title">Summer Internship Pre-Reg</h3>
+                        <h3 class="box-title">2027 Mega Summer Series &amp; Pre-Reg</h3>
                     </div>
                     <p class="box-desc">
-                        View homepage Summer Internship pre-registrations and auto-sync them into the dedicated "Summer Internship Pre Reg" Drive Excel (auto-removed after sync).
+                        Manage 2027 South India's Mega Summer Internship Series pre-registrations (Students, Campus Ambassadors &amp; BDE Team) synced to "Summer Internship Pre Reg" Drive Excel.
                     </p>
                     <div class="box-actions">
                         <a href="admin_summer_prereg.php" class="btn-rtx-primary">
                             <i class="fas fa-file-excel"></i> Manage Pre-Reg &amp; Drive Excel
                         </a>
-                        <a href="../index.php" target="_blank" class="btn-rtx-light">
-                            <i class="fas fa-external-link-alt"></i> Open Homepage Popup
-                        </a>
+                        <div class="action-row-2">
+                            <a href="../summer_internship_2027.php" target="_blank" class="btn-rtx-light">
+                                <i class="fas fa-external-link-alt"></i> 2027 Mega Page
+                            </a>
+                            <a href="../index.php" target="_blank" class="btn-rtx-light">
+                                <i class="fas fa-window-restore"></i> Homepage Popup
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -11,6 +11,7 @@
     RewriteRule ^RegisterNow/?$ internship_register.php?intern_id=33 [NC,L,QSA]
     RewriteRule ^Tuition_RegisterNow/?$ tuition_register.php?topic_id=1&mode=online [NC,L,QSA]
     RewriteRule ^event-dec2026/?$ upcoming_events.php [L,QSA]
+    RewriteRule ^summer-internship-2027/?$ summer_internship_2027.php [NC,L,QSA]
     RewriteRule ^events/?$ upcoming_events.php [L,QSA]
     RewriteRule ^internships/?$ all_internship.php [L,QSA]
     RewriteRule ^workshops/?$ all_work.php [L,QSA]

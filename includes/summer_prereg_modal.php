@@ -416,11 +416,16 @@ $rtxSummerTopics = rtxSummerPreRegGetTopics();
                     </div>
                 </div>
 
-                <div class="rtx-spr-actions">
-                    <button type="button" class="rtx-spr-btn-cancel" onclick="closeSummerPreRegModal()">Cancel</button>
-                    <button type="submit" id="sprSubmitBtn" class="rtx-spr-btn-submit">
-                        <i class="fas fa-paper-plane me-1"></i> Submit Pre-Registration
-                    </button>
+                <div class="rtx-spr-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">
+                    <a href="summer-internship-2027" class="small fw-semibold text-decoration-none" style="color:#0284c7;">
+                        <i class="fas fa-arrow-circle-right me-1"></i> Full 2027 Details &amp; Campus Ambassador / BDE
+                    </a>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="rtx-spr-btn-cancel" onclick="closeSummerPreRegModal()">Cancel</button>
+                        <button type="submit" id="sprSubmitBtn" class="rtx-spr-btn-submit">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Pre-Registration
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>

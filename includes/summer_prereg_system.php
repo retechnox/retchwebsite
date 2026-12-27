@@ -14,7 +14,7 @@ function rtxSummerPreRegEnsureSchema(PDO $pdo, bool $force = false): void
     if ($initialized && !$force) {
         return;
     }
-    if (!$force && rtxCacheGet('summer_prereg_schema_ready_v1', 86400) !== null) {
+    if (!$force && rtxCacheGet('summer_prereg_schema_ready_v2', 86400) !== null) {
         $initialized = true;
         return;
     }
@@ -25,6 +25,7 @@ function rtxSummerPreRegEnsureSchema(PDO $pdo, bool $force = false): void
         CREATE TABLE IF NOT EXISTS summer_prereg_queue (
             id INT AUTO_INCREMENT PRIMARY KEY,
             prereg_id VARCHAR(40) NOT NULL UNIQUE,
+            role_type VARCHAR(80) NOT NULL DEFAULT 'Student Pre-Reg',
             student_name VARCHAR(160) NOT NULL,
             college_name VARCHAR(200) NOT NULL,
             contact_number VARCHAR(40) NOT NULL,
@@ -33,6 +34,9 @@ function rtxSummerPreRegEnsureSchema(PDO $pdo, bool $force = false): void
             group_size VARCHAR(40) NOT NULL,
             mode VARCHAR(30) NOT NULL,
             location_choice VARCHAR(120) NOT NULL,
+            preferred_month VARCHAR(80) NOT NULL DEFAULT 'Apr–Jul 2027',
+            duration VARCHAR(60) NOT NULL DEFAULT '1 Week – 3 Months',
+            notes TEXT DEFAULT NULL,
             sync_status ENUM('pending', 'failed') NOT NULL DEFAULT 'pending',
             retry_count INT NOT NULL DEFAULT 0,
             last_error TEXT DEFAULT NULL,
@@ -40,7 +44,20 @@ function rtxSummerPreRegEnsureSchema(PDO $pdo, bool $force = false): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
 
-    rtxCacheSet('summer_prereg_schema_ready_v1', ['ok' => 1]);
+    foreach ([
+        'role_type' => "ALTER TABLE summer_prereg_queue ADD COLUMN role_type VARCHAR(80) NOT NULL DEFAULT 'Student Pre-Reg' AFTER prereg_id",
+        'preferred_month' => "ALTER TABLE summer_prereg_queue ADD COLUMN preferred_month VARCHAR(80) NOT NULL DEFAULT 'Apr–Jul 2027' AFTER location_choice",
+        'duration' => "ALTER TABLE summer_prereg_queue ADD COLUMN duration VARCHAR(60) NOT NULL DEFAULT '1 Week – 3 Months' AFTER preferred_month",
+        'notes' => "ALTER TABLE summer_prereg_queue ADD COLUMN notes TEXT DEFAULT NULL AFTER duration",
+    ] as $col => $sql) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM summer_prereg_queue LIKE '{$col}'")->fetch()) {
+                $pdo->exec($sql);
+            }
+        } catch (Throwable $e) {}
+    }
+
+    rtxCacheSet('summer_prereg_schema_ready_v2', ['ok' => 1]);
     $initialized = true;
 }
 
@@ -129,6 +146,7 @@ function rtxSummerPreRegSyncRow(PDO $pdo, array $row): array
         'prereg' => [
             'prereg_id' => (string)$row['prereg_id'],
             'submitted_at' => (string)($row['created_at'] ?? date('Y-m-d H:i:s')),
+            'role_type' => (string)($row['role_type'] ?? 'Student Pre-Reg'),
             'student_name' => (string)$row['student_name'],
             'college_name' => (string)$row['college_name'],
             'contact_number' => (string)$row['contact_number'],
@@ -137,6 +155,9 @@ function rtxSummerPreRegSyncRow(PDO $pdo, array $row): array
             'group_size' => (string)$row['group_size'],
             'mode' => (string)$row['mode'],
             'location_choice' => (string)$row['location_choice'],
+            'preferred_month' => (string)($row['preferred_month'] ?? 'Apr–Jul 2027'),
+            'duration' => (string)($row['duration'] ?? ''),
+            'notes' => (string)($row['notes'] ?? ''),
         ],
     ], null, 20);
 

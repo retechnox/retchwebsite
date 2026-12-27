@@ -24,13 +24,17 @@ const SUMMER_PREREG_SHEET_NAME = 'Summer Internship Pre Reg';
 const SUMMER_PREREG_HEADERS = [
   'Pre-Reg ID',
   'Timestamp (IST)',
+  'Application Role',
   'Student Name',
   'College Name',
   'Contact Number',
   'Selected Topics',
   'Friends / Group Size',
   'Mode',
-  'Location / Online Type'
+  'Location / Online Type',
+  'Preferred Month',
+  'Program Duration',
+  'Notes'
 ];
 
 const HEADERS = [
@@ -536,13 +540,17 @@ function doPost(e) {
       appendRowsForSheet(sprSheet, [{
         'Pre-Reg ID': preregId,
         'Timestamp (IST)': tsStr,
+        'Application Role': String(prereg.role_type || 'Student Pre-Reg'),
         'Student Name': String(prereg.student_name || ''),
         'College Name': String(prereg.college_name || ''),
         'Contact Number': String(prereg.contact_number || ''),
         'Selected Topics': topicsStr,
         'Friends / Group Size': String(prereg.group_size || '1'),
         'Mode': String(prereg.mode || ''),
-        'Location / Online Type': String(prereg.location_choice || '')
+        'Location / Online Type': String(prereg.location_choice || ''),
+        'Preferred Month': String(prereg.preferred_month || 'Apr–Jul 2027'),
+        'Program Duration': String(prereg.duration || '1 Week – 3 Months'),
+        'Notes': String(prereg.notes || '')
       }]);
       SpreadsheetApp.flush();
 
