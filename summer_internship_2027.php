@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/seo_head.php';
 require_once __DIR__ . '/includes/summer_prereg_system.php';
 require_once __DIR__ . '/includes/reg_topic_cards.php';
 
-$activeNav = 'all_internship.php';
+$activeNav = 'summer_internship_2027.php';
 $megaTopics = rtxSummerPreRegGetTopics();
 ?>
 <!DOCTYPE html>

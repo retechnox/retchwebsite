@@ -285,6 +285,17 @@
                     <span class="mobile-live-pill">Live</span>
                 </a>
 
+                <a href="summer-internship-2027" class="mobile-nav-box mobile-nav-box--highlight" onclick="closeNav()">
+                    <div class="mobile-nav-box-left">
+                        <div class="mobile-nav-box-icon"><i class="fas fa-sun"></i></div>
+                        <div class="mobile-nav-box-info">
+                            <strong>Summer Internship 2027</strong>
+                            <span>Apr&ndash;Jul Mega Series &bull; 1W&ndash;3M</span>
+                        </div>
+                    </div>
+                    <span class="mobile-live-pill">2027</span>
+                </a>
+
                 <a href="all_internship.php" class="mobile-nav-box">
                     <div class="mobile-nav-box-icon"><i class="fas fa-laptop-code"></i></div>
                     <div class="mobile-nav-box-info">

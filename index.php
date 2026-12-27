@@ -3862,8 +3862,8 @@ function getHomePdo(): PDO
     <!-- Top Announcement Bar -->
     <div class="rtx-announcement">
         <span class="live-dot"></span>
-        New Internships, Workshops &amp; Live Tech Batches Open
-        <a href="upcoming_events.php">Check Upcoming Event Dates <i class="fas fa-arrow-right"></i></a>
+        2027 South India's Mega Summer Internship Series (Apr &ndash; Jul) Open
+        <a href="summer-internship-2027">Pre-Register Now <i class="fas fa-arrow-right"></i></a>
     </div>
 
     <!-- Header / Navbar -->
@@ -3882,6 +3882,7 @@ function getHomePdo(): PDO
             <a href="index.php">Home</a>
             <a href="about.php">About Us</a>
             <a href="upcoming_events.php">Upcoming Dates <span class="nav-badge-new">Live</span></a>
+            <a href="summer-internship-2027">Summer 2027 <span class="nav-badge-new">Open</span></a>
             <a href="all_internship.php">Internship</a>
             <a href="all_work.php">Workshops &amp; Events</a>
             <a href="all_tut.php">Tuitions</a>
